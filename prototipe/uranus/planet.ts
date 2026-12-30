@@ -48,10 +48,10 @@ const padang: Babak = {
 
 // ---------- Miranda ----------
 const JAUH = 999;
-/** Fase satu dia pincang dan menjauh, selangkah tiap dua ketukan. Fase dua dia mendekat dan membayangi pemain. */
+/** Fase satu dia pincang dan menjauh, selangkah tiap dua ketukan. Fase dua dia mendekat dan membayangi pemain, dan berdiri diam selama menarik benangnya. */
 function gerakMiranda(d: Laga, l: LawanKini) {
   const k = d.khas, n = Math.floor(d.ketuk / 2), dekat = d.fase > 0;
-  if (n !== k.langkah) { k.langkah = n; k.dari = l.x; k.ke = d.celah ? l.x : dekat ? jepit(l.x + jepit(d.x - l.x, 7), 12) : jepit(l.x + jepit((d.x > 0 ? -7 : 7) + Math.sin(n * 2.1) * 4 - l.x, 5), 11); }
+  if (n !== k.langkah) { k.langkah = n; k.dari = l.x; k.ke = d.celah || d.antre.some((a) => a.nama === ACARA.tarik && a.awal <= d.ketuk) ? l.x : dekat ? jepit(l.x + jepit(d.x - l.x, 7), 12) : jepit(l.x + jepit((d.x > 0 ? -7 : 7) + Math.sin(n * 2.1) * 4 - l.x, 5), 11); }
   const t = Math.min(1, (d.ketuk / 2 - n) * 2.4); l.x = k.dari! + (k.ke! - k.dari!) * t * t * (3 - 2 * t); l.y = (dekat ? 3.5 : 2.5) + Math.abs(Math.sin(t * Math.PI)) * 1.2; l.z += jepit((dekat ? 36 : 56) - l.z, 8 * DT);
 }
 /** Fase satu: dua modulmu dijahit ke lengannya dan mengitari badannya. Fase dua sudah menyatu, jadi tidak bisa dilepas lagi. */

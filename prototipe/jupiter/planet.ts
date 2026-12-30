@@ -63,7 +63,7 @@ const io: Babak = {
   lawan: [{ nama: 'Io', gelar: 'Penjaga Jupiter', hp: 2600, r: 4.2, z: 46, gerak: gerakIo }],
   fase: [
     { kenal: ['kenalPalu', 'kenalGelombang', 'kenalBongkah'], acak: ['paluDua', 'paluGelombang', 'bongkahPalu', 'petirPalu'], tutup: 'paluMacet' },
-    { kenal: ['kenalRetak', 'kenalHantam'], acak: ['pulauHantam', 'pulauPetir', 'pulauBongkah', 'paluPulau'], tutup: 'tarikNapas' },
+    { kenal: ['kenalRetak', 'kenalRuntuh', 'kenalHantam'], acak: ['pulauHantam', 'pulauBongkah', 'runtuhKanan', 'runtuhKiri'], tutup: 'tarikNapas' },
   ],
   rasa: (d) => ({ lapis: 2 + +(d.fase > 0), marah: d.fase > 0 }),
   ucap: {
@@ -89,15 +89,16 @@ function nilai(d: Laga, x: number, y: number): number {
   return n;
 }
 /** Bot jago meluncur begitu bisa, menyeberangi retakan sambil menghindar, dan selalu menahan tembakan terakhir. Bot santai jarang memakai sumurnya. */
-function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
+export const buatAkal = (pakaiSumur: boolean) => (d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan => {
   if (bidikan(d)) return { ...m, tembak: false };
-  const jago = profil === 'jago', gawat = d.serangan.some((s) => s.tampil && s.t - d.ketuk < (s.id === 'palu' ? 3.5 : 1.2) && d.ketuk < s.t + s.def.lama), l = lawanTerdekat(d), giliran = jago || Math.floor(d.ketuk) % 7 === 0;
+  const jago = profil === 'jago', gawat = d.serangan.some((s) => s.tampil && s.t - d.ketuk < (s.id === 'palu' || s.id === 'runtuh' ? 3.5 : 1.2) && d.ketuk < s.t + s.def.lama), l = lawanTerdekat(d), giliran = jago || Math.floor(d.ketuk) % 7 === 0;
   // Perintah bot sampai terlambat, jadi garis retakannya dilihat lebih jauh.
   const retak = d.serangan.find((s) => s.id === 'retakTegak' && s.tampil && s.t - d.ketuk < 1.2 && d.ketuk < s.t + s.def.lama - 0.5 && Math.abs(s.x - d.x) < (jago ? 6.4 : 5) && (s.x - d.x) * m.x > 0);
   if (retak && (jago || retak.no % 3 > 0)) return d.tenaga > hargaHindar(d) + 10 && giliran ? { ...m, hindar: true, y: 0 } : { ...m, x: Math.abs(retak.x - d.x) < 2.6 ? -m.x : 0 };
-  if (bisaMeluncur(d) && (berat(d) > 0 || !!l) && !gawat && giliran) return { ...m, hindar: true, x: m.x || (d.x > 0 ? -1 : 1) };
+  if (pakaiSumur && bisaMeluncur(d) && (berat(d) > 0 || !!l) && !gawat && giliran) return { ...m, hindar: true, x: m.x || (d.x > 0 ? -1 : 1) };
   return zona(d) === 'dalam' && jago ? { ...m, tembak: false } : m;
-}
+};
+const akal = buatAkal(true);
 
 const suara = (dasar: number, rongga: number, rentang: number, kuat = 0.7) => ({ bunyi: 'mulut', rongga, dasar, rentang, lama: 0.06, tiap: 2, kuat }) as const;
 const K = { x: 'kamu', y: 'kamu' } as const;
@@ -122,7 +123,7 @@ export const JUPITER: DefPlanet = {
     gelombang: { nama: 'Gelombang Palu', kiat: 'Naik atau turun dari garisnya.', bentuk: 'baris', aba: 2.5, lama: 0.4, r: 2.8, rusak: 20 },
     bongkah: { nama: 'Bongkah Kota', kiat: 'Tembak sampai pecah, atau pancing ke dalam sumur supaya kembali ke Io.', bentuk: 'lingkaran', aba: 4, lama: 0.3, r: 3.6, rusak: 24, hp: 48, kunci: 1.5 },
     retakTegak: { nama: 'Retakan', kiat: 'Menghindar sambil menyeberang. Dekat sumur, gratis.', bentuk: 'jalur', aba: 4, lama: 5, r: 1.1, rusak: 18 },
-    retakDatar: { nama: 'Retakan', kiat: 'Menghindar sambil menyeberang. Dekat sumur, gratis.', bentuk: 'baris', aba: 4, lama: 5, r: 1, rusak: 18 },
+    runtuh: { nama: 'Pulau Runtuh', kiat: 'Pindah ke pulau tempat Io berdiri. Cuma itu yang tidak jatuh.', bentuk: 'lindung', aba: 4.5, lama: 0.8, r: 4.2, rusak: 28 },
     hantam: { nama: 'Hantaman Io', kiat: 'Pindah ke ujung lain pulaumu, atau menyeberang sambil menghindar.', bentuk: 'lingkaran', aba: 3, lama: 0.4, r: 3.4, rusak: 24 },
   },
   kalimat: {
@@ -154,11 +155,11 @@ export const JUPITER: DefPlanet = {
     paluDua: { nama: 'Dua Pukulan', panjang: 12, isi: [['palu', 5, { x: -7, y: 1 }], ['palu', 10, { x: 7, y: -1 }]] }, paluGelombang: { nama: 'Pukul dan Guncang', panjang: 10, isi: [['palu', 5, { x: 7, y: 0 }], ['gelombang', 8.5, { y: 'kamu' }]] },
     bongkahPalu: { nama: 'Lempar lalu Pukul', panjang: 12, isi: [['bongkah', 4, K], ['bongkah', 6, K], ['palu', 10.5, { x: -6, y: -1 }]] }, petirPalu: { nama: 'Badai di Palunya', panjang: 11, isi: [['petir', 3, { x: 'kamu' }], ['petir', 5, { x: 'kamu' }], ['palu', 9.5, { x: 0, y: 2 }]] },
     paluMacet: { nama: 'Palu Tersangkut', celah: 'Palunya tersangkut!', isi: [], ucap: [[1, ['Io', 'Berat. Dari dulu juga berat.']]] },
-    kenalRetak: { nama: 'Arena Pecah', panjang: 10, isi: [['retakTegak', 5, { x: -6 }]] }, kenalHantam: { nama: 'Hantaman', isi: [['hantam', 5, K]] },
-    pulauHantam: { nama: 'Pulau Kecil', panjang: 11, isi: [['retakTegak', 5, { x: -6 }], ['retakTegak', 5, { x: 6 }], ['hantam', 7, K], ['hantam', 9, K]] },
-    pulauPetir: { nama: 'Pulau Tersambar', panjang: 11, isi: [['retakTegak', 5, { x: -6 }], ['retakTegak', 5, { x: 6 }], ['petir', 7.5, { x: 'kamu' }], ['petir', 9.5, { x: 'kamu' }]] },
-    pulauBongkah: { nama: 'Pulau Tertimpa', panjang: 11, isi: [['retakTegak', 5, { x: 6 }], ['retakTegak', 5, { x: -6 }], ['bongkah', 8, K], ['hantam', 10, K]] },
-    paluPulau: { nama: 'Palu Terakhir', panjang: 14, isi: [['palu', 5, { x: 0, y: 0 }], ['retakTegak', 8.5, { x: -6 }], ['retakTegak', 8.5, { x: 6 }], ['hantam', 11, K]] },
+    kenalRetak: { nama: 'Arena Pecah', panjang: 10, isi: [['retakTegak', 5, { x: -7.5 }]] }, kenalHantam: { nama: 'Hantaman', isi: [['hantam', 5, K]] },
+    pulauHantam: { nama: 'Pulau Kecil', panjang: 11, isi: [['retakTegak', 5, { x: -7.5 }], ['retakTegak', 5, { x: 7.5 }], ['hantam', 7, K], ['hantam', 9, K]] },
+    pulauBongkah: { nama: 'Pulau Tertimpa', panjang: 11, isi: [['retakTegak', 5, { x: 7.5 }], ['retakTegak', 5, { x: -7.5 }], ['bongkah', 7.5, K], ['petir', 9.5, { x: 'kamu' }]] },
+    kenalRuntuh: { nama: 'Pulau Runtuh', isi: [['runtuh', 5.5, { x: 0 }]], ucap: [[0, ['Io', 'Satu pulau cukup. Berdiri di sini.']]] },
+    runtuhKanan: { nama: 'Tinggal Satu Pulau', panjang: 12, isi: [['runtuh', 5, { x: 11 }], ['hantam', 8, K], ['hantam', 10, K]] }, runtuhKiri: { nama: 'Tinggal Satu Pulau', panjang: 12, isi: [['runtuh', 5, { x: -11 }], ['hantam', 8, K], ['gelombang', 10.5, { y: 'kamu' }]] },
     tarikNapas: { nama: 'Menarik Napas', celah: 'Io kehabisan napas!', isi: [], ucap: [[1, ['Io', 'Sebentar. Mereka cuma datang kalau aku memejamkan mata.']]] },
   },
   alur: [

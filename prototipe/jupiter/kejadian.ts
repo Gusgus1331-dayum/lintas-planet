@@ -82,11 +82,13 @@ export function mataBadai(d: Laga) {
 }
 
 // ---------- Io ----------
-const PULAU = [0, 11, -11, 0, -11, 11];
-/** Fase satu: melangkah berat tepat di ketukan, selalu ke arah palunya. Fase dua: melompat antar pulau tiap delapan ketukan. */
+const PULAU = [0, 12, -12, 0, -12, 12];
+/** Fase satu: melangkah berat tepat di ketukan, selalu ke arah palunya. Fase dua: melompat antar pulau tiap delapan ketukan, dan selalu berdiri di pulau yang tidak runtuh. */
 export function gerakIo(d: Laga, l: LawanKini) {
   if (d.fase) {
     const k = Math.max(0, d.ketuk), n = Math.floor(k / 8), f = Math.min(1, (k - n * 8) / 1.2), dari = PULAU[(n + PULAU.length - 1) % PULAU.length]!, ke = PULAU[n % PULAU.length]!;
+    const aman = d.serangan.find((s) => s.id === 'runtuh' && s.tampil && d.ketuk < s.t + 5);
+    if (aman && !d.celah) { l.x = lunak(l.x, aman.x, 0.3); l.y = lunak(l.y, d.ketuk < aman.t ? 5 : 1.5, 0.15); return; }
     l.x = d.celah ? lunak(l.x, 0, 0.4) : lunak(l.x, dari + (ke - dari) * f, 0.12); l.y = lunak(l.y, 1.5 + Math.sin(f * Math.PI) * 6, 0.1); return;
   }
   const p = palu(d), langkah = d.ketuk - Math.floor(d.ketuk) < 0.35, tuju = p ? p.x : jepit(d.x, 8);

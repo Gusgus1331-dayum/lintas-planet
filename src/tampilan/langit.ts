@@ -34,6 +34,7 @@ export class Langit {
   readonly #r: THREE.WebGLRenderer;
   readonly #gambar: THREE.WebGLRenderTarget; readonly #pantul: THREE.WebGLRenderTarget; #bumi: THREE.WebGLRenderTarget | null = null;
   readonly #kuas: THREE.ShaderMaterial; readonly #pmrem: THREE.PMREMGenerator; #env: THREE.WebGLRenderTarget | null = null;
+  /** Arah matahari di langit. `bersama.uSurya` adalah arah yang sama dilihat dari kapal, jadi ikut berputar saat membelok. */ readonly surya = new THREE.Vector3(0, 1, 0);
 
   constructor(r: THREE.WebGLRenderer) {
     this.#r = r;
@@ -44,7 +45,7 @@ export class Langit {
     this.#pmrem = new THREE.PMREMGenerator(r);
     this.#kuas = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false, vertexShader: LAYAR_PENUH,
-      uniforms: { s: bersama.uSurya, atas: { value: new THREE.Color() }, ufuk: { value: new THREE.Color() }, tanah: { value: new THREE.Color() }, campur: { value: 0 }, terang: { value: 1 }, debu: { value: 1 }, serat: { value: 0 }, pantul: { value: 0 }, cahaya: bersama.uSuryaWarna },
+      uniforms: { s: { value: this.surya }, atas: { value: new THREE.Color() }, ufuk: { value: new THREE.Color() }, tanah: { value: new THREE.Color() }, campur: { value: 0 }, terang: { value: 1 }, debu: { value: 1 }, serat: { value: 0 }, pantul: { value: 0 }, cahaya: bersama.uSuryaWarna },
       fragmentShader: `varying vec2 vUv; uniform vec3 s, atas, ufuk, tanah, cahaya; uniform float campur, terang, debu, serat, pantul; ${DERAU} ${HAMBURAN}
         void main(){
           float a = (vUv.x-.5)*6.2831853, b = (vUv.y-.5)*3.1415927; vec3 d = vec3(cos(a)*cos(b), sin(b), sin(a)*cos(b)), h = normalize(vec3(d.x, max(d.y, .02), d.z));
@@ -65,31 +66,31 @@ export class Langit {
       depthTest: false, depthWrite: false,
       uniforms: {
         ...bersama, balik: { value: new THREE.Matrix4() }, tBumi: { value: null }, tAwan: { value: null },
-        /** xyz = arah, w = jari sudut */ piringan: { value: new THREE.Vector4(0, 1, 0, 0) }, piringanWarna: { value: new THREE.Color() },
+        surya: { value: this.surya }, jari: { value: 0 }, piringanWarna: { value: new THREE.Color() },
         bintang: { value: 0 }, bumi: { value: new THREE.Vector4() }, pakaiAwan: { value: 0 }, bulan: { value: new THREE.Vector4(0, 1, 0, 0) },
       },
-      vertexShader: 'uniform mat4 balik; varying vec3 vArah; varying vec2 vUv; void main(){ vUv = uv; vec4 p = balik * vec4(position.xy, 1., 1.); vArah = p.xyz / p.w - cameraPosition; gl_Position = vec4(position.xy, 1., 1.); }',
-      fragmentShader: `varying vec3 vArah; varying vec2 vUv; uniform sampler2D uLangit, tBumi, tAwan; uniform vec4 piringan, bumi, bulan; uniform vec3 piringanWarna, uSurya, uSuryaWarna; uniform float bintang, uWaktu, pakaiAwan;
+      vertexShader: 'uniform mat4 balik; varying vec3 vArah; varying vec2 vUv; void main(){ vUv = uv; vec4 p = balik * vec4(position.xy, 1., 1.); vArah = p.xyz / p.w; gl_Position = vec4(position.xy, 1., 1.); }',
+      fragmentShader: `varying vec3 vArah; varying vec2 vUv; uniform sampler2D uLangit, tBumi, tAwan; uniform vec4 bumi, bulan; uniform vec3 piringanWarna, surya; uniform float bintang, uWaktu, pakaiAwan, jari, uTerang;
         ${DERAU} ${ARAH_LANGIT}
         void main(){
-          vec3 d = normalize(vArah), w = texture2D(uLangit, titikLangit(d)).rgb; float tutup = 0.;
+          vec3 d = normalize(vArah), w = textureLod(uLangit, titikLangit(d), 0.).rgb; float tutup = 0.;
           if(bumi.w > 0.){
             vec3 c = bumi.xyz; float R = bumi.w, b = dot(d, c), h2 = dot(c,c) - b*b, h = sqrt(h2);
             if(h < R && b > 0.){
-              vec3 n = normalize(d*(b - sqrt(R*R - h2)) - c); float siang = dot(n, uSurya), pinggir = 1. - max(0., dot(n, -d));
+              vec3 n = normalize(d*(b - sqrt(R*R - h2)) - c); float siang = dot(n, surya), pinggir = 1. - max(0., dot(n, -d));
               float a = uWaktu*.0012; vec3 q = vec3(n.x*cos(a)+n.z*sin(a), n.y, n.z*cos(a)-n.x*sin(a)); vec2 uv = titikLangit(q);
               float lod = 1.2; vec4 t = textureLod(tBumi, uv, lod); float awan = textureLod(tBumi, uv + vec2(uWaktu*.00016, 0.), lod).a;
               vec3 laut = mix(vec3(.004,.03,.085), vec3(.01,.11,.17), smoothstep(.3,.5,t.r)), darat = mix(mix(vec3(.05,.12,.035), vec3(.3,.22,.11), t.g), vec3(.75), smoothstep(.78,.9,abs(q.y)+t.r*.1));
               float ld = smoothstep(.5,.515,t.r); vec3 warna = mix(laut, darat, ld);
               float terang = smoothstep(-.06,.28,siang); vec3 r = reflect(d, n);
-              vec3 k = warna*terang*2.1 + (1.-ld)*pow(max(0.,dot(r,uSurya)), 40.)*vec3(1.,.8,.55)*1.6*terang;
+              vec3 k = warna*terang*2.1 + (1.-ld)*pow(max(0.,dot(r,surya)), 40.)*vec3(1.,.8,.55)*1.6*terang;
               k = mix(k, vec3(1.,1.02,1.06)*(terang*.8 + .008), smoothstep(.42,.75,awan)*.92);
               k += vec3(1.,.62,.24)*t.b*smoothstep(.08,-.12,siang)*2.4*(1.-smoothstep(.4,.7,awan)*.8);
               k = mix(k, vec3(.22,.5,1.)*(.03 + 1.05*smoothstep(-.18,.4,siang)), pow(pinggir, 2.6)*.9);
               k += vec3(1.,.35,.1)*smoothstep(.16,.0,abs(siang-.02))*.25*pinggir;
               w = k; tutup = 1.;
             } else if(b > 0.){
-              vec3 n = normalize(d*b - c); float siang = smoothstep(-.25,.35,dot(n,uSurya)), j = (h-R)/R;
+              vec3 n = normalize(d*b - c); float siang = smoothstep(-.25,.35,dot(n,surya)), j = (h-R)/R;
               w += vec3(.18,.45,1.)*(exp(-j*95.)*1.7 + exp(-j*24.)*.22)*siang;
             }
           }
@@ -106,10 +107,10 @@ export class Langit {
               float laut = smoothstep(.42,.62,fbm(n*2.2+5.,256.,5)), kw = smoothstep(.0,.25,sel(n*4.+3.,256.).x); w = mix(w, vec3(1.,.95,.84)*mix(1.,.55,laut)*mix(.8,1.,kw)*(.7+.5*z)*1.9, smoothstep(1.,.965,r)); }
             else if(c > 0.) w += vec3(.75,.8,1.)*(.05/(r*r+.2));
           }
-          float c = dot(d, piringan.xyz);
-          if(tutup < .5){ float r = acos(clamp(c,-1.,1.))/max(piringan.w,1e-4); w += piringanWarna*(smoothstep(1.,.82,r)*26. + .25/(1.+r*r*.6)*step(1e-3,piringan.w)); }
+          float c = dot(d, surya);
+          if(tutup < .5){ float r = acos(clamp(c,-1.,1.))/max(jari,1e-4); w += piringanWarna*(smoothstep(1.,.82,r)*26. + .25/(1.+r*r*.6)*step(1e-3,jari)); }
           if(pakaiAwan > .5){ vec4 a = texture2D(tAwan, vUv); w = w*(1.-a.a) + a.rgb; }
-          gl_FragColor = vec4(w, 1.);
+          gl_FragColor = vec4(w * uTerang, 1.);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -132,7 +133,7 @@ export class Langit {
   /** Hitung ulang langit dan cahaya pantulnya untuk satu tempat. */
   atur(s: Suasana, adegan: THREE.Scene) {
     const u = this.#kuas.uniforms, v = this.mesh.material.uniforms, q = new FullScreenQuad(this.#kuas);
-    bersama.uSurya.value.set(...s.surya).normalize();
+    bersama.uSurya.value.copy(this.surya.set(...s.surya).normalize());
     bersama.uSuryaWarna.value.set(s.suryaWarna).multiplyScalar(s.suryaKuat);
     u.atas!.value.set(s.langit.atas).multiplyScalar(s.langit.terang); u.ufuk!.value.set(s.langit.ufuk).multiplyScalar(s.langit.terang);
     u.tanah!.value.set(s.langit.tanah).multiplyScalar(s.langit.terangTanah ?? 0.5);
@@ -147,14 +148,14 @@ export class Langit {
     v.tBumi!.value = this.#bumi?.texture ?? null;
     v.bumi!.value.set(...(s.bumi ?? [0, 0, 0, 0]));
     v.bintang!.value = s.bintang ?? 0;
-    v.piringan!.value.set(...bersama.uSurya.value.toArray(), s.piringan ?? 0); v.piringanWarna!.value.set(s.suryaWarna);
+    v.jari!.value = s.piringan ?? 0; v.piringanWarna!.value.set(s.suryaWarna);
     const b = new THREE.Vector3(...(s.bulan ?? [0, 1, 0])).normalize();
     v.bulan!.value.set(b.x, b.y, b.z, s.bulan ? 0.075 : 0);
   }
-  /** Dipanggil tiap frame, setelah kamera ditaruh. */
-  ikuti(kamera: THREE.PerspectiveCamera, awan: THREE.Texture | null) {
+  /** Dipanggil tiap frame, setelah kamera ditaruh. `putar` mengubah arah dari kapal menjadi arah di langit. */
+  ikuti(kamera: THREE.PerspectiveCamera, awan: THREE.Texture | null, putar: THREE.Matrix4) {
     const u = this.mesh.material.uniforms;
-    u.balik!.value.multiplyMatrices(kamera.matrixWorld, kamera.projectionMatrixInverse);
+    u.balik!.value.extractRotation(kamera.matrixWorld).premultiply(putar).multiply(kamera.projectionMatrixInverse);
     u.tAwan!.value = awan; u.pakaiAwan!.value = awan ? 1 : 0;
   }
 }

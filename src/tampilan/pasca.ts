@@ -12,7 +12,7 @@ export class Pasca {
   readonly #pendar = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.17, 0.55, 1.25);
   readonly #campur: THREE.ShaderMaterial; readonly #halus: THREE.ShaderMaterial; readonly #kuas = new FullScreenQuad();
   #s: Pick<Setelan, 'pasca' | 'cahaya' | 'tepi'> = { pasca: 0, cahaya: 0, tepi: 0 }; #sampel = 0;
-  /** 0..1, diisi tiap frame oleh Tampilan. */ readonly rasa = { melesat: 0, kena: 0, sekarat: 0, kilat: 0, gelap: 0 };
+  /** 0..1, diisi tiap frame oleh Tampilan. */ readonly rasa = { melesat: 0, kena: 0, sekarat: 0, kilat: 0, gelap: 0, /** Lapis lagu: makin lengkap makin kaya warnanya. */ kaya: 0 }; #jenuh = 1;
 
   constructor(r: THREE.WebGLRenderer) {
     this.#r = r;
@@ -35,7 +35,7 @@ export class Pasca {
             w = texture2D(t, vUv).rgb;
           #endif
           #if SINAR
-            if(surya.z > 0.){ vec2 l = (surya.xy - vUv); float n = 20., j = acak(gl_FragCoord.xy + waktu*1.7), b = 0.; for(int i=0;i<20;i++){ vec2 p = vUv + l*(float(i)+j)/n*.9; vec3 c = texture2D(t, clamp(p,.001,.999)).rgb; b += smoothstep(1.1, 5., dot(c, vec3(.3,.5,.2))) * (1. - float(i)/n*.55); } w += suryaW * (b/n) * .34 * smoothstep(1.5, .1, length(l*vec2(rasio,1.))) * surya.z; }
+            if(surya.z > 0.){ vec2 l = (surya.xy - vUv); float n = 20., j = acak(gl_FragCoord.xy + waktu*1.7), b = 0.; for(int i=0;i<20;i++){ vec2 p = vUv + l*(float(i)+j)/n*.9; vec3 c = texture2D(t, clamp(p,.001,.999)).rgb; b += smoothstep(1.1, 5., dot(c, vec3(.3,.5,.2))) * (1. - float(i)/n*.55); } w += suryaW * min(b/n, .4) * .17 * (1. - smoothstep(.1, 1.25, length(l*vec2(rasio,1.)))) * surya.z; }
           #endif
           w += kilat * vec3(1.,.93,.8) * .5;
           w = film(w * pajanan * terang + gelapW*.35);
@@ -69,7 +69,7 @@ export class Pasca {
     this.#adegan.setSize(w, h); this.#akhir.setSize(w, h); this.#pendar.setSize(w / 2, h / 2);
     this.#halus.uniforms.resolution!.value.set(1 / w, 1 / h); this.#campur.uniforms.rasio!.value = w / h;
   }
-  warna(s: Suasana) { const u = this.#campur.uniforms; u.pajanan!.value = s.pajanan; u.terang!.value.set(...s.film.terang); u.gelapW!.value.set(...s.film.gelap); u.jenuh!.value = s.film.jenuh; }
+  warna(s: Suasana) { const u = this.#campur.uniforms; u.pajanan!.value = s.pajanan; u.terang!.value.set(...s.film.terang); u.gelapW!.value.set(...s.film.gelap); this.#jenuh = s.film.jenuh; }
 
   /** Bahan yang disiapkan sebelum gambar pertama: ke gambar antara, dan ke layar. */
   bahan(): [antara: THREE.Material[], layar: THREE.Material[]] {
@@ -85,6 +85,7 @@ export class Pasca {
     if (this.#s.pasca > 0) this.#pendar.render(r, this.#adegan, this.#adegan, 0, false);
     u.t!.value = this.#adegan.texture; u.waktu!.value = waktu % 1000;
     for (const k of ['melesat', 'kena', 'sekarat', 'kilat', 'gelap'] as const) u[k]!.value = this.rasa[k];
+    u.jenuh!.value = this.#jenuh * (1 + 0.1 * this.rasa.kaya); this.#pendar.strength = 0.17 + 0.05 * this.rasa.kaya;
     if (this.#s.cahaya > 1) { // letak matahari di layar; z = seberapa searah dengan kamera
       const depan = surya.dot(kamera.getWorldDirection(new THREE.Vector3())), p = surya.clone().multiplyScalar(500).add(kamera.position).project(kamera);
       u.surya!.value.set(p.x * 0.5 + 0.5, p.y * 0.5 + 0.5, Math.max(0, Math.min(1, depan * 2.5 - 0.5))); u.suryaW!.value.copy(suryaWarna);

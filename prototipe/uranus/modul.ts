@@ -17,7 +17,7 @@ export const MODUL: Record<IdModul, DefModul> = {
   pemanas: { nama: 'Pemanas', guna: 'Tenaga cepat pulih', jadi: 'pemanasmu', ancam: 'Uap mendatar', lepas: ['Pipit', 'Pemanasnya lepas. Aneh, badanku tetap anget.'], pamit: ['Pipit', 'Dilepas pun masih anget. Dari mana, ya.'] },
   pegas: { nama: 'Pegas Sirip', guna: 'Menghindar lebih murah', jadi: 'pegasmu', ancam: 'Cuma lingkaran yang aman', lepas: ['Pipit', 'Pegasnya loncat sendiri. Dasar pegas.'], pamit: ['Sena', 'Mbok Obeng bakal ngomel.'] },
 };
-export const BEKU = { /** Ketukan tanpa bergerak. */ diam: 2, /** Dengan kopi Mang Selo. */ kopi: 3, /** Ketukan. */ telat: 0.5, /** Di Padang Rebah dan Miranda: selama kapal masih di dalam lingkaran sebesar ini, dia dianggap diam. */ r: 3, /** Nyawa yang pulih selama diam di dalamnya, per ketukan, dikali lamanya diam. Berhenti begitu beku. */ istirahat: 1, /** Kopi Mang Selo juga membuat istirahatnya lebih hangat. */ hangat: 2, /** Ketukan terbang sampai esnya meleleh sendiri. */ leleh: 6 } as const;
+export const BEKU = { /** Ketukan tanpa bergerak. */ diam: 2, /** Dengan kopi Mang Selo. */ kopi: 3, /** Ketukan. */ telat: 0.5, /** Di Padang Rebah dan Miranda: selama kapal masih di dalam lingkaran sebesar ini, dia dianggap diam. */ r: 3, /** Nyawa yang pulih selama diam di dalamnya, per ketukan, dikali lamanya diam. Berhenti begitu beku. */ istirahat: 1, /** Kopi Mang Selo juga membuat istirahatnya lebih hangat. */ hangat: 2.5, /** Ketukan terbang sampai esnya meleleh sendiri. */ leleh: 6 } as const;
 /** `mesin` bagian tarikan ke bawah yang masih terasa. */
 export const GUNA = { laras: 1.25, mesin: 0.4, pemanas: 1.35, pegas: 0.7 } as const;
 /** Tarikan ke bawah, satuan per detik. `aba` dan `lama` dalam ketukan. */

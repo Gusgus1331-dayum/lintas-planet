@@ -1,4 +1,4 @@
-# SPEC 2.3.0
+# SPEC game utama (Bumi)
 
 Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk dan alasannya.
 
@@ -200,87 +200,4 @@ Batas yang diketahui: menutup tab di tengah stage mengulang stage itu tanpa huku
 
 Bot membandingkan kesulitan antar stage dan antar kapal. Bot tidak bisa menilai seru.
 
-## Prototipe planet
-
-Halaman sendiri di `/prototipe/`, terpisah dari game utama. Tiap folder `prototipe/<id>/` yang punya `index.html` jadi satu halaman.
-
-| Berkas | Isi |
-|---|---|
-| `prototipe/daftar.ts` | Planet yang terdaftar. Halaman daftar dan semua tes membacanya |
-| `prototipe/inti/tipe.ts` | Bentuk data satu planet: serangan, kalimat, babak, dan alur adegan |
-| `prototipe/inti/serangan.ts` | Enam bentuk serangan. `dalamSerangan` dipakai gambar, tabrakan, bot, dan tes |
-| `prototipe/inti/laga.ts` | Aturan satu babak, termasuk harga gerakan di `HARGA` |
-| `prototipe/inti/bot.ts` | Bot santai dan jago untuk semua planet |
-| `prototipe/inti/simpanan.ts` | Simpanan prototipe |
-| `prototipe/inti/jalan.ts` | Alur adegan, putaran utama, musik. Dipanggil `main.ts` tiap planet |
-| `prototipe/inti/panggung.ts`, `hud.ts`, `layar.ts`, `tokoh.ts` | Gambar 3D polos, panel, layar, dan wajah tokoh |
-
-**Harga gerakan.** Nyawa dan tenaga 100, tiga sel pulih.
-
-| Aksi | Harga |
-|---|---|
-| Menghindar | 26 tenaga, separuh kalau pas ketukan (selisih paling banyak 0,12 detik) |
-| Menghindar lagi dalam 2 ketukan | 1,5 kali lipat, dan jeda sesudahnya 0,6 detik, bukan 0,2 |
-| Menembak | 5 tenaga tiap setengah ketukan, laju kapal jadi 62%, tenaga tidak pulih |
-| Tenaga habis | Oleng satu ketukan: bisa bergerak, tidak bisa menghindar atau menembak |
-| Sel pulih | Satu ketukan, lalu nyawa +45. Kena saat itu, selnya hangus |
-
-**Boss.** Kalau sendirian, nyawanya dibagi rata antar fase. Kalau lebih dari satu, tiap lawan punya nyawa sendiri dan `faseLanjut` memilih fase berikutnya saat salah satu tumbang. Tiap fase memutar `kenal` sekali, lalu `acak` yang dikocok, lalu `tutup` yang jadi celah dengan kerusakan dua kali lipat. Ganti fase membatalkan serangan yang belum terlihat dan memberi jeda empat ketukan.
-
-**Mekanik khas.** Lewat `babak.khas`, dipanggil tiap langkah. Boleh mengubah `pengali`, `dorong`, dan `khas`, atau memanggil `lukai`. Ukurannya tampil lewat `babak.meter`.
-
-**Simpanan.** Kunci `lintas-planet-prototipe`, versi 1: `jejak` (pilihan tiap planet), `dibuka`, `kemajuan` (adegan terjauh), dan `menang` (boss yang pernah dikalahkan). Yang tidak terbaca disalin ke `lintas-planet-prototipe-rusak`.
-
-**Tes tiap planet.** Data lengkap, serangan baru dikenalkan sendirian dulu, semua serangan bisa dihindari dengan laju tiga perempat tanpa menghindar, bot diam kalah, bot jago menang minimal 90%, bot santai di rentang `santai`. Di browser: tamat sampai pilihan (Chrome), simpanan Bumi tidak berubah, layar gagal menyebut sebab dan kiat, dan minimal 55 fps di 1080p.
-
-**Benda terbang.** Serangan yang punya `hp` bisa ditembak sebelum sampai. Yang pecah tidak jadi mendarat, dan `babak.saatPecah` dipanggil.
-
-**Lajur aman.** Bentuk `lindung` berbahaya di mana-mana kecuali lajur tegak selebar `r`. Dengan `geser`, lajurnya berjalan selama serangan menyala.
-
-**Adegan bersyarat.** Cerita dengan `syarat` cuma muncul kalau bossnya pernah kalah, pilihannya diambil, atau `jika` cocok dengan pilihan di planet lain. Aturan membaca hal yang sama lewat `d.bekal`.
-
-**Alat ukur.** `node uji/seimbang-prototipe.ts <planet>` mengukur semua babak dengan bot dan bisa mencoba banyak angka sekaligus. `node uji/foto-prototipe.ts <planet> <babak>@<ketukan>` memotretnya.
-
-### Mars
-
-Angkanya di `AMARAH` dalam `prototipe/mars/amarah.ts`.
-
-| Kejadian | Amarah |
-|---|---|
-| Kena, atau pelat menahan tabrakan | +22 |
-| Tembakan meleset atau dipantulkan | +6 |
-| Diejek Kompor | +10 |
-| Menghindar pas ketukan | -18 |
-| Berhenti menembak lebih dari 2 ketukan | -2 tiap ketukan |
-
-| Tingkat | Mulai | Akibat |
-|---|---|---|
-| Tenang | 0 | Menghindar 0,8 kali harga |
-| Panas | 40 | Tembakan 1,5 kali, menghindar 1,5 kali harga |
-| Meledak | 100 | Tembakan 2 kali dan sel pulih terkunci selama 8 ketukan. Setelah itu tenaga habis dan amarah tinggal 30 |
-
-- **Pasir di mesin:** 4 ketukan di luar lajur hijau saat badai datang. Tembakan macet tiap ketukan keempat, sampai berhenti menembak 2 ketukan.
-- **Kompor:** tembakan ke toa yang tertutup kembali ke penembaknya. Satu ketukan setelah toa menutup masih dianggap masuk.
-- **Fobos dan Deimos:** laras Deimos mengurangi 90 nyawa Fobos kalau dia di jalurnya. Ranjau yang pecah mengurangi 70 nyawa penjaga di dekatnya, dan memecahkan ranjau lain dalam jarak 8.
-- **Pipit Baja:** laju 0,88 kali, menahan satu tabrakan tiap babak.
-
-### Merkurius
-
-Angkanya di `PANAS` dalam `prototipe/merkurius/panas.ts`. Semua per ketukan, kecuali disebut lain.
-
-| Keadaan | Panas |
-|---|---|
-| Kena matahari | +7 |
-| Terkejar fajar (Garis Fajar) | +11 |
-| Di bayangan atau malam | -10 |
-| Saat sayap Induk Laron menutup matahari | -4 |
-| Tiap tembakan | +3 |
-
-- **Terbakar:** panas 100. Nyawa berkurang 5 tiap ketukan dan tidak bisa ditangkis, sampai masuk bayangan.
-- **Bayangan:** lajur selebar 9 yang pindah tiap 8 ketukan, selama 2 ketukan. Tujuannya terlihat 4 ketukan sebelumnya.
-- **Sirip (Q):** terbuka 1,2 ketukan, harga 12 tenaga, jeda 10 ketukan, atau 4 setelah mengalahkan Si Suluh. Sinar yang dipantulkan mengurangi 110 nyawa boss. Selama terbuka tidak bisa menembak.
-- **Cermin Dewan:** kalau ditembak, sinarnya pindah ke sisi seberang.
-- **Si Suluh:** menyorot yang paling panas, pemain atau salah satu dari dua bangkai. Bangkai yang disorot meledak dan mengurangi 190 nyawanya. Tembakan langsung cuma seperempat, kecuali saat celah.
-- **Garis Fajar:** jaraknya mulai 260 meter, berkurang saat menembak dan saat kena. Kalau nol, tidak ada tempat teduh sampai jaraknya 80 meter lagi.
-- **Induk Laron:** fase pertama menyergap tempat bayangan berada saat serangannya mendarat. Fase kedua gelap: di atas 45 panas, terkamannya mengunci 0,8 ketukan sebelum mendarat, bukan 1,2.
-- **Pipit Cermin:** laju 0,95 kali.
+Aturan planet prototipe ada di `SPEC-PROTOTIPE.md`.

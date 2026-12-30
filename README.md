@@ -44,7 +44,7 @@ Setiap push ke `main` yang lolos tes otomatis terbit ke tautan main di atas.
 
 - [CLAUDE.md](CLAUDE.md): mulai dari sini, termasuk untuk AI
 - [docs/PRD.md](docs/PRD.md): apa yang dibuat dan kenapa
-- [docs/SPEC.md](docs/SPEC.md): aturan game dan cara kerjanya
+- [docs/SPEC.md](docs/SPEC.md): aturan game utama, dan [docs/SPEC-PROTOTIPE.md](docs/SPEC-PROTOTIPE.md) untuk planet prototipe
 - [docs/CERITA.md](docs/CERITA.md): cerita delapan planet, berisi bocoran
 - [CHANGELOG.md](CHANGELOG.md): perubahan tiap versi
 

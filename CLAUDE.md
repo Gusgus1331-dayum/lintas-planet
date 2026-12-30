@@ -2,12 +2,22 @@
 
 Game pesawat 3D berbahasa Indonesia untuk browser laptop. TypeScript, Three.js, Vite. Tanpa server.
 
-## Mulai sesi
+## Baca ini dulu
 
-1. Baca entri teratas `CHANGELOG.md` dan `docs/ANTREAN.md`.
-2. Cari kode lewat graphify sebelum membaca banyak berkas: `graphify explain "langkah"`, `graphify path src_main_terbang rakitKapal`.
-3. Mengerjakan planet dari antrean? Ikuti `docs/PROTOKOL.md`, dan konsepnya ada di `docs/PLANET.md`. Satu sesi satu planet.
-4. Baca `PRINCIPLES.md`, lalu bagian `docs/SPEC.md` yang menyangkut tugasmu. Untuk teks cerita, baca `docs/CERITA.md`.
+Berkas ini dan entri teratas `CHANGELOG.md` cukup untuk mulai. Sisanya dibaca hanya kalau tugasnya menyentuh itu:
+
+| Tugasmu | Baca |
+|---|---|
+| Planet prototipe | `docs/ANTREAN.md`, `docs/PROTOKOL.md`, bagian planet itu di `docs/PLANET.md`, laporan planet sebelumnya |
+| Aturan atau mekanik prototipe | `docs/SPEC-PROTOTIPE.md`, lalu contoh terlengkap: `prototipe/merkurius/` |
+| Bumi, game utama | Bagian yang cocok di `docs/SPEC.md` |
+| Teks cerita | `docs/CERITA.md`, dan `docs/IDE.md` untuk adegan setelah Bumi |
+| Memilih di antara dua cara | `PRINCIPLES.md`, dan `GOALS.md` untuk angka target |
+| Mencari fitur untuk dicoba | `docs/PETA-FITUR.md` |
+
+Tidak perlu dibaca untuk bekerja: `docs/arsip/`, `docs/PRD.md`, dan entri lama `CHANGELOG.md`.
+
+Mencari kode: `graphify explain "langkah"` atau `graphify path src_main_terbang rakitKapal` lebih murah daripada membuka banyak berkas. `prototipe/<planet>/planet.ts` panjang, jadi cari bagiannya dulu.
 
 ## Perintah
 
@@ -42,7 +52,7 @@ Mekanik khas planet ditulis di foldernya sendiri lewat `babak.khas`, dan gambar 
 ## Setiap ada perubahan
 
 1. Naikkan versi di `package.json` dan tulis di `CHANGELOG.md`. `npm run cek` menolak kalau keduanya beda.
-2. Perbarui SPEC kalau aturannya berubah.
+2. Perbarui `SPEC.md` atau `SPEC-PROTOTIPE.md` kalau aturannya berubah.
 3. Jalankan `npm run cek`, lalu `npm run peta`, dan ikutkan `graphify-out` di commit.
 
 Push ke `main` langsung menerbitkan game ke https://gusgus1331-dayum.github.io/lintas-planet/ lewat `.github/workflows/terbit.yml`. Pemilik proyek bermain di Firefox, dari tautan itu.

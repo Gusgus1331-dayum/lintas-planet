@@ -2,7 +2,7 @@
 
 Bumi selesai di 2.1.0. Berikutnya prototipe tiap planet. Cara kerjanya di `PROTOKOL.md`, isinya di `PLANET.md`.
 
-Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Kerjakan dari atas. Satu sesi satu tugas.
+Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Terbit berurutan dari atas.
 
 | ID | Tugas | Status | Butuh | Versi |
 |---|---|---|---|---|
@@ -51,29 +51,8 @@ Rentang bot santai adalah terjemahan dari jumlah percobaan di `PLANET.md`. Bot b
 
 Ukur dengan minimal 200 percobaan. Meleset beberapa persen tidak apa-apa kalau urutan sulitnya tetap benar. Catat angkanya.
 
-## T0: Kerangka prototipe
-
-**Hasil:** halaman daftar prototipe di `/prototipe/` pada situs, dan satu arena uji polos yang bisa dimainkan.
-
-**Isi**
-- Folder `prototipe/` dengan halaman sendiri per planet. `vite build` ikut membangunnya, dan `tsconfig.json` ikut memeriksanya.
-- `prototipe/inti/`: kendali, jam ketukan, harga gerakan, aba-aba, dialog dekat kapal, layar gagal, pilihan, dan simpanan. Pakai ulang isi `src/` yang cocok. Isi `inti/` hanya yang dipakai lebih dari satu planet.
-- Aturan main murni, tanpa Three.js atau DOM, supaya tes dan bot bisa menjalankannya.
-- Simpanan di kunci `lintas-planet-prototipe`, dengan nomor versi. Isinya jejak pilihan, dan planet yang sudah dibuka. Semua planet boleh langsung dibuka.
-- Tautan kecil "Prototipe planet" di menu utama game, dengan catatan bahwa isinya kasar dan berisi bocoran.
-- Tes bersama yang otomatis memeriksa **setiap** planet terdaftar: serangan bisa dihindari, bot diam kalah, bot jago menang, halaman terbuka tanpa galat, dan fps. Tambahkan ke `npm run cek`.
-
-**Selesai kalau**
-- [x] Arena uji bisa dimainkan di situs, menang dan kalah.
-- [x] Tes bersama pernah terlihat merah: rusak satu serangan, lihat merah, kembalikan.
-- [x] Menambah planet baru cukup menambah folder dan satu baris daftar. Caranya ditulis di `CLAUDE.md`.
-- [x] Ukuran unduhan halaman utama game tidak bertambah lebih dari 5 KB.
-- [x] `npm run cek` hijau dan terbit.
-
 ## Catatan khusus tiap planet
 
-- **T1 Mars:** langitnya merah, jadi tanda serangan merah harus tetap terbaca. Beri pinggir gelap dan garis miring yang lebih tebal. Pilihan menolong Jali disimpan sebagai jejak.
-- **T2 Merkurius:** hitung bayangan di aturan, bukan dari gambar, supaya tes bisa memeriksanya.
 - **T3 Venus:** Gema merekam masukan pemain. Pastikan pemain yang diam tidak membuat Gema ikut diam selamanya.
 - **T4 Jupiter:** jangan memaksa kalah dari Io. Mencabut suara Pipit cuma satu tombol, setelah boss utama.
 - **T5 Bumi Padam:** pakai ulang kota dari `src/tampilan/medan.ts` kalau murah. Kalau tidak, kotak polos dengan urutan belokan yang sama.
@@ -84,7 +63,3 @@ Ukur dengan minimal 200 percobaan. Meleset beberapa persen tidak apa-apa kalau u
 ## Setelah semua selesai
 
 Sesi terakhir menulis `docs/laporan/ringkasan.md`: tautan semua planet, angka kesulitan berurutan, dan 10 hal terpenting yang perlu dinilai pemilik. Setelah itu berhenti. Memoles grafik menunggu pemilik proyek.
-
-## Riwayat
-
-Tugas Bumi (0.1.0 sampai 2.1.0) sudah selesai semua, rinciannya di `CHANGELOG.md`. Papan taktis tidak dikerjakan, perannya sudah diisi peta lokasi.

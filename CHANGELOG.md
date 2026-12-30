@@ -15,7 +15,7 @@ Planet kedua setelah Bumi, dalam bentuk kasar. Siangnya tidak pernah selesai.
 - Lagu tema baru. Teredam di bayangan, dan tinggal nina bobo saat gelap.
 - Tulisan di pojok kanan prototipe punya alas gelap, supaya terbaca di langit terang.
 
-Untuk yang mengembangkan: alat ukur kesulitan dan alat foto khusus prototipe, dan aturan kerja paralel di `docs/PROTOKOL.md`. `npm run cek` memeriksa tiap planet di proses sendiri, isinya sama.
+Untuk yang mengembangkan: alat ukur kesulitan dan alat foto khusus prototipe, dan aturan kerja paralel di `docs/PROTOKOL.md`. `npm run cek` memeriksa tiap planet di proses sendiri, isinya sama. Dokumen dirapikan: `CLAUDE.md` menunjukkan apa yang wajib dibaca, aturan prototipe pindah ke `docs/SPEC-PROTOTIPE.md`, dan ide lama masuk `docs/arsip/`.
 
 ## 2.3.0 (2026-12-31): Prototipe Mars
 

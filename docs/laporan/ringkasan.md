@@ -38,7 +38,7 @@ Bumi Padam dan Saturnus memang lebih longgar daripada Jupiter. Setelah kehilanga
 
 ## 10 hal yang paling perlu kamu nilai
 
-1. **Lagunya.** Belum ada yang mendengarkannya. Tes cuma memeriksa nada dan pola. Mana yang cocok, mana yang mengganggu setelah lama?
+1. **Lagunya.** Belum ada yang mendengarkannya. Tes cuma memeriksa nada, pola, dan kerasnya. Mana yang cocok, mana yang mengganggu setelah lama?
 2. **Cara main khas tiap planet.** Mana yang terasa seperti pilihan, dan mana yang cuma tombol tambahan? Ini yang menentukan planet mana yang dilanjutkan.
 3. **Venus:** menekan sonar bersamaan dengan lonceng terasa sebagai irama, atau sebagai menunggu?
 4. **Jupiter:** tembakan terakhir ke Jali adalah pilihan tanpa menu. Waktunya cukup, atau terasa diburu?
@@ -54,10 +54,11 @@ Pertanyaan lain ada di bagian "Perlu dinilai pemilik" di tiap laporan.
 ## Yang belum
 
 - Belum ada manusia yang memainkannya. Semua angka dari bot.
-- Belum ada yang memainkan delapan planet berurutan dalam satu simpanan sampai akhir. Yang dites tiap planet sendiri, dan akhir ceritanya dengan simpanan buatan.
 - Surat Telat belum dibuat, jadi belum ikut dihitung di akhir cerita.
 - Grafiknya sengaja belum dipoles. Itu menunggu kamu memilih planet mana yang dilanjutkan.
 
 ## Cara kerjanya
 
 Aturan awalnya satu sesi baru per planet. Sejak Venus, planetnya dikerjakan beberapa agen bersamaan atas permintaan pemilik, lalu digabung satu per satu. Tiap planet diukur ulang, dilihat fotonya, dan baru terbit setelah `npm run cek` hijau di Chrome dan Firefox.
+
+Di akhir, bot memainkan delapan planet berurutan dalam satu simpanan, sekali untuk tiap akhir cerita. Semua pilihannya terbawa sampai Neptunus. Keras semua lagu tema juga disamakan dengan lagu Bumi.

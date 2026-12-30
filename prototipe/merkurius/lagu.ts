@@ -2,7 +2,7 @@ import type { DefLagu } from '../../src/data/lagu.ts';
 
 /** Siang yang tidak selesai: nada tinggi ditahan, logam memuai. Bagian terakhir nina bobo, cuma bunyi saat gelap. */
 export const SIANG: DefLagu = {
-  bpm: 104, bar: 4, tangga: ['A4', 'mayor'], keras: 1.02, gema: 0.42,
+  bpm: 104, bar: 4, tangga: ['A4', 'mayor'], keras: 1.3, gema: 0.42,
   akor: 'A E F#m7 D A E D A',
   drum: [
     [0, 'kick', 0.8, 'x.......x.......'], [0, 'jam', 0.4, 'x...o...x...o...'], [1, 'besi', 0.34, '......x......... ..........x..x.. ....x........... ..x.......x.....'],

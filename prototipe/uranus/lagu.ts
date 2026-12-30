@@ -3,7 +3,7 @@ import type { DefLagu } from '../../src/data/lagu.ts';
 
 /** Kotak musik di padang es. Melodinya motif Kala, dan di sini akhirnya selesai. Lapisnya hilang satu-satu mengikuti modul: tanpa modul tinggal detak. */
 export const KOTAK: DefLagu = {
-  bpm: 92, bar: 4, tangga: ['D4', 'mayor'], keras: 1.05, gema: 0.48,
+  bpm: 92, bar: 4, tangga: ['D4', 'mayor'], keras: 1.3, gema: 0.48,
   akor: 'D F#m7 GM7 A D Bm7 GM7 A7sus4',
   drum: [
     [1, 'jam', 0.22, 'x...o...x...o...'], [2, 'kocok', 0.22, '..o...o...o...o.'], [3, 'kick', 0.6, 'x.......x.o.....'], [3, 'sikat', 0.3, '....x.......x...'],

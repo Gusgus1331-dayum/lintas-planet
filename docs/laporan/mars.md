@@ -57,7 +57,7 @@ Sekali jalan tanpa kalah sekitar 7 menit ditambah cerita. Dengan 2 sampai 3 perc
 
 ## Belum dites
 
-- Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan, dan kerasnya belum diukur seperti lagu Bumi.
+- Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan. Kerasnya sudah disamakan dengan lagu Bumi di 2.10.0.
 - Bot santai cuma patokan. Percobaan orang sungguhan bisa beda.
 - Laptop tanpa kartu grafis terpisah.
 - Peta planet dengan titik dan garis belum ada. Bagian yang sudah dicapai dipilih dari daftar di layar awal.

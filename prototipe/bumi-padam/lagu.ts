@@ -5,7 +5,7 @@ import type { DefLagu } from '../../src/data/lagu.ts';
  * Lapis ketiga kotak musik, alat yang hilang sejak suara Pipit dicabut. Lapis keempat waltz Purnama yang tersandung.
  */
 export const PULANG: DefLagu = {
-  bpm: 126, bar: 4, tangga: ['D4', 'mayor'], keras: 1.02, gema: 0.5,
+  bpm: 126, bar: 4, tangga: ['D4', 'mayor'], keras: 1.35, gema: 0.5,
   akor: 'D D A/C# A/C# Bm7 Bm7 GM7 GM7 D D A A GM7 Gm A7sus4 A',
   drum: [
     [0, 'kick', 0.72, 'x............... ........x.......'], [0, 'desir', 0.24, 'x............... . . .'], [0, 'jam', 0.26, 'x.......o.......'], [2, 'sikat', 0.3, '........x.......'],

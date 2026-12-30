@@ -110,8 +110,8 @@ Tidak ada. `src` dan `prototipe/inti` tidak disentuh.
 ## Belum dites
 
 - Belum dimainkan manusia. Semua angka dari bot.
-- Lagunya lolos tes nada dan pola, tapi belum didengarkan, dan kerasnya belum diukur.
-- Jejak baru dicoba dengan simpanan buatan. Belum ada yang memainkan delapan planet berurutan sampai ke sini.
+- Lagunya lolos tes nada dan pola, tapi belum didengarkan. Kerasnya sudah disamakan dengan lagu Bumi di 2.10.0.
+- Bot jago sudah memainkan delapan planet berurutan dalam satu simpanan, tiga kali, sekali untuk tiap akhir. Orang belum.
 - Akhir Pulang dan Mengantar diperiksa lewat tes aturan. Uji browser cuma menempuh satu jalan dengan simpanan kosong.
 - Surat Telat belum ada, jadi belum ikut dihitung. Layar akhirnya menyebutkan itu.
 

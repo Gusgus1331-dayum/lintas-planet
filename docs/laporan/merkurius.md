@@ -65,7 +65,7 @@ Tidak ada.
 
 ## Belum dites
 
-- Belum dimainkan manusia, dan lagunya belum didengarkan. Kerasnya belum diukur seperti lagu Bumi.
+- Belum dimainkan manusia, dan lagunya belum didengarkan. Kerasnya sudah disamakan dengan lagu Bumi di 2.10.0.
 - Bot jarang memakai sirip, jadi untung dari sirip dan dari hadiah Si Suluh tidak terlihat di angka bot. Yang diuji cuma bahwa mekaniknya jalan.
 - Laptop tanpa kartu grafis terpisah.
 - Macet di awal penerbangan Bumi di Chrome belum diperbaiki. Dugaannya panel layar belum disiapkan saat memuat, seperti yang dulu diperbaiki di prototipe. Dicoba di versi berikutnya.

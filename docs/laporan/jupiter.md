@@ -85,7 +85,7 @@ Tidak ada.
 
 ## Belum dites
 
-- Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan, dan kerasnya belum diukur seperti lagu Bumi.
+- Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan. Kerasnya sudah disamakan dengan lagu Bumi di 2.10.0.
 - Tes bersama Jupiter lama: sekitar dua setengah menit di laptop yang sedang dipakai agen lain. Itu ikut menambah lama `npm run cek`.
 - Laptop tanpa kartu grafis terpisah.
 - Fase dua Jali sesudah sel pulihnya berhasil, dan dialog Io untuk menang di percobaan pertama, cuma diperiksa lewat aturan, tidak difoto.

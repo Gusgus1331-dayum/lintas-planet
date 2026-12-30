@@ -97,6 +97,6 @@ Tidak ada. `src/` dan `prototipe/inti` tidak disentuh. Di luar foldernya cuma be
 
 ## Belum dites
 
-- Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan, dan kerasnya belum diukur.
+- Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan. Kerasnya sudah disamakan dengan lagu Bumi di 2.10.0.
 - Gerak Purnama tepat sesudah kalah belum difoto. Adegan sesudahnya sudah.
 - Bot santai cuma patokan. Percobaan orang sungguhan bisa beda.

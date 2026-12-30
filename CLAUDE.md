@@ -16,6 +16,7 @@ Game pesawat 3D berbahasa Indonesia untuk browser laptop. TypeScript, Three.js, 
 | `npm run cek` | Wajib hijau sebelum commit. Tipe, aturan, build, lalu main di browser sungguhan |
 | `npm run seimbang` | Tabel kesulitan semua stage |
 | `npm run peta` | Perbarui graphify |
+| `node uji/foto.ts boss:panen@8` | Memotret game tanpa menekan apa pun, pilihan lengkap di kepala berkasnya |
 
 `?bot=jago` membuat game main sendiri, `&cepat=8` mempercepatnya. Di konsol browser, `lintas.masuk('bumi-kaldera', 2)` langsung masuk ke stage ketiga Kaldera.
 
@@ -42,4 +43,8 @@ Push ke `main` langsung menerbitkan game ke https://gusgus1331-dayum.github.io/l
 - Benda yang banyak digambar lewat `Kumpulan`, bukan `Mesh` satu-satu.
 - Shader layar penuh baru: daftarkan di `bahan()` milik kelasnya, supaya ikut disiapkan di layar memuat. Kalau tidak, permainan tersentak saat pertama dipakai.
 - Kalimat bertanda `(*)` di `bumi.ts` adalah petunjuk twist. Baca `docs/CERITA.md` sebelum mengubahnya, dan jangan bocorkan twist di layar.
+- Serangan baru ditulis di `src/data/pola.ts` dalam ketukan, bukan detik. Tes memastikan selalu ada tempat aman yang bisa dicapai.
+- Letak serangan yang digambar harus memakai fungsi di `src/aturan/bahaya.ts`, supaya yang terlihat sama dengan yang kena.
+- Shader benda dunia memakai `layarkan()` dari `glsl.ts`. Tanpa itu bendanya tidak ikut membelok di tikungan.
+- Hal baru yang bisa melukai pemain wajib punya nama dan kiat di `src/data/sebab.ts`.
 - Teks di layar: "kamu", kalimat pendek, tanpa istilah teknis.

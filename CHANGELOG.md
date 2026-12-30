@@ -2,6 +2,43 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.1.0 (2026-12-30): Bumi Berirama
+
+Seluruh Bumi sekarang jalan mengikuti lagu. Simpanan lama tetap terbaca.
+
+**Irama dan musik**
+- Semua serangan mendarat pas ketukan. Menghindar pas ketukan cuma makan separuh tenaga.
+- 18 lagu: menu, dermaga, tiap tempat, tiap boss, dan adegan cerita punya lagu sendiri. Lagunya makin lengkap selama kamu jarang kena.
+- Tembakanmu ikut jadi nada di lagu yang sedang bunyi.
+
+**Boss**
+- Panen-07 meninju dan melempar rongsokan, Sipir memberi perintah DIAM dan JALAN, Purnama menarik dan menenggelamkan. Tidak ada jurus yang dipakai dua boss.
+- Tiap boss berhenti di tengah pertarungan dengan alasannya sendiri. Itu waktu terbaik untuk menembak.
+- Boss bicara selama bertarung.
+
+**Terbang**
+- Jalannya berbelok, menanjak, dan menukik. Ada hembusan angin saat ngebut.
+- Rintangan dan musuh muncul samar dari jauh, tidak lagi mendadak.
+- Tiap stage punya kejadian khas: mercusuar dan ombak, bangkai satelit berputar, pintu yang pindah tiap ketukan, pohon tumbang, kereta tanpa masinis.
+- Ngarai Karat dirombak supaya tidak sepi.
+- Layar gagal memberi tahu apa yang mengenaimu dan cara menghadapinya.
+
+**Kapal**
+- Yang kamu beli kelihatan di Pipit, termasuk jumlah laras yang bertambah sampai empat.
+- Empat senjata, dan pilihan satu dari tiga bekal di tiap pos.
+
+**Dialog**
+- Obrolan saat terbang pindah ke dekat kapal, lengkap dengan wajah. Tiap tokoh punya suara dan irama bicara sendiri.
+- Semua dialog Bumi ditulis ulang supaya terdengar seperti orang ngobrol.
+
+**Keputusan**
+- Letak kena dihitung di jalan lurus dan tikungannya hanya gambar, supaya adil dan ringan.
+- Suara jadi patokan waktu, bukan gambar, karena telinga lebih peka terhadap meleset.
+- Kesulitan naik tiap level dan dijaga tes. Upgrade membantu, tapi kapal polos tetap bisa menamatkan Bumi.
+- Situs memasang aturan isi halaman (CSP): hanya berkas dari situs ini yang boleh jalan.
+
+**Belum ada:** planet lain, main di HP.
+
 ## 2.0.0 (2026-12-30): Update Besar Bumi
 
 Babak pertama selesai: Bumi dari dermaga sampai balik Bulan, lalu pulang ke kota. Simpanan lama tetap terbaca.

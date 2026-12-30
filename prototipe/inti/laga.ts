@@ -17,7 +17,7 @@ export const HARGA = {
 } as const;
 const AWAL = 4, PELURU = 150, Z_LAWAN = 62, INTIP = 5;
 
-export type JenisKejadian = 'tembak' | 'kena' | 'meleset' | 'terluka' | 'hindar' | 'pas' | 'lelah' | 'pulih' | 'gagalPulih' | 'aba' | 'kunci' | 'mendarat' | 'marah' | 'hampir' | 'datang' | 'tumbang' | 'celah' | 'menang' | 'kalah' | 'perisai' | 'macet' | 'pecah' | 'ucap';
+export type JenisKejadian = 'tembak' | 'kena' | 'meleset' | 'terluka' | 'hindar' | 'pas' | 'lelah' | 'pulih' | 'gagalPulih' | 'aba' | 'kunci' | 'mendarat' | 'marah' | 'hampir' | 'datang' | 'tumbang' | 'celah' | 'menang' | 'kalah' | 'perisai' | 'macet' | 'pecah' | 'ucap' | 'pantul';
 export interface Kejadian { jenis: JenisKejadian; teks: string; siapa?: string }
 export interface LawanKini { def: Lawan; no: number; x: number; y: number; z: number; hp: number; tumbang: boolean }
 /** Yang dibawa dari luar babak. */
@@ -32,7 +32,7 @@ export interface Laga {
   /** Kosong kalau babak ini tanpa boss. */ lawan: LawanKini[]; fase: number; hampir: boolean;
   /** Pukulan yang masih bisa ditahan. */ perisai: number; bekal: Bekal;
   /** Jumlah sejak babak mulai. Mekanik khas membandingkannya antar langkah. */ hitung: { luput: number; kena: number; pas: number; ucap: number };
-  /** Diatur ulang tiap langkah, dinyalakan `babak.khas`: tembakan macet, dan sel pulih terkunci. */ macet: boolean; kunciPulih: boolean;
+  /** Diatur ulang tiap langkah, dinyalakan `babak.khas`: tembakan macet, dan sel pulih terkunci. */ macet: boolean; kunciPulih: boolean; /** Tidak bisa menembak sama sekali. */ kunciTembak: boolean;
   /** Kalimat yang sudah dijadwalkan. `ujung` ketukan akhir yang terakhir. */ antre: { nama: string; celah?: string; awal: number; akhir: number; ucap: (readonly [number, Kata])[] }[]; ujung: number; langkahUrut: number; kocok: string[]; kenal: number;
   celah: string | null; hasil: 'jalan' | 'menang' | 'kalah'; sebab: string | null; /** Berapa kali kena. */ kena: number; kejadian: Kejadian[];
   /** Diatur ulang ke 1 tiap langkah, lalu boleh diubah `babak.khas`. */ pengali: { hindar: number; rusak: number; laju: number; pulihTenaga: number };
@@ -47,7 +47,7 @@ export function buatLaga(planet: DefPlanet, babak: Babak, benih = 1, bekal: Beka
     x: 0, y: -2, vx: 0, vy: 0, nyawa: HARGA.nyawa, tenaga: HARGA.tenaga, sel: HARGA.sel,
     hindar: 0, hx: 0, hy: 0, jedaHindar: 0, kebal: 0, jedaTembak: 0, hindarAkhir: -99, olengSampai: -99, pulihSampai: 0, menembak: false,
     serangan: [], peluru: [], no: 0, lawan: (babak.lawan ?? []).map((def, no) => ({ def, no, x: 0, y: 2, z: def.z ?? Z_LAWAN, hp: def.hp, tumbang: false })), fase: 0, hampir: false,
-    perisai: planet.kapal?.perisai ?? 0, bekal, hitung: { luput: 0, kena: 0, pas: 0, ucap: 0 }, macet: false, kunciPulih: false,
+    perisai: planet.kapal?.perisai ?? 0, bekal, hitung: { luput: 0, kena: 0, pas: 0, ucap: 0 }, macet: false, kunciPulih: false, kunciTembak: false,
     antre: [], ujung: AWAL, langkahUrut: 0, kocok: [], kenal: 0, celah: null, hasil: 'jalan', sebab: null, kena: 0, kejadian: [],
     pengali: { hindar: 1, rusak: 1, laju: 1, pulihTenaga: 1 }, dorong: { x: 0, y: 0 }, khas: {},
   };
@@ -55,8 +55,9 @@ export function buatLaga(planet: DefPlanet, babak: Babak, benih = 1, bekal: Beka
   if (d.lawan.length) catat(d, 'datang');
   return d;
 }
-const catat = (d: Laga, jenis: JenisKejadian, teks = '') => { d.kejadian.push({ jenis, teks }); };
+export const catat = (d: Laga, jenis: JenisKejadian, teks = '') => { d.kejadian.push({ jenis, teks }); };
 export const lawanHidup = (d: Laga) => d.lawan.filter((l) => !l.tumbang);
+export const bossHidup = (d: Laga) => d.lawan.filter((l) => !l.tumbang && !l.def.alat);
 /** Lawan hidup yang paling searah dengan x ini. */
 export const lawanTerdekat = (d: Laga, x = d.x): LawanKini | undefined => lawanHidup(d).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
 /** Benda terbang yang masih utuh dan sudah terlihat. */
@@ -132,7 +133,7 @@ function gantiFase(d: Laga, ke: number) {
 export function langkahLaga(d: Laga, m: Masukan): void {
   if (d.hasil !== 'jalan') return;
   d.waktu += DT; d.ketuk = (d.waktu - MULAI_LAGU) / d.spb;
-  Object.assign(d.pengali, { hindar: 1, rusak: 1, laju: 1, pulihTenaga: 1 }); d.dorong.x = d.dorong.y = 0; d.macet = d.kunciPulih = false;
+  Object.assign(d.pengali, { hindar: 1, rusak: 1, laju: 1, pulihTenaga: 1 }); d.dorong.x = d.dorong.y = 0; d.macet = d.kunciPulih = d.kunciTembak = false;
   jadwalkan(d);
   d.babak.khas?.(d, m);
   if (d.hasil !== 'jalan') return;
@@ -152,7 +153,7 @@ function gerak(d: Laga, m: Masukan) {
   }
   if (m.pulih && d.sel > 0 && !d.pulihSampai && !d.kunciPulih && d.nyawa < HARGA.nyawa) { d.sel--; d.pulihSampai = d.ketuk + HARGA.pulih; }
   if (d.pulihSampai && d.ketuk >= d.pulihSampai) { d.pulihSampai = 0; d.nyawa = Math.min(HARGA.nyawa, d.nyawa + HARGA.isiSel); catat(d, 'pulih'); }
-  d.menembak = m.tembak && !oleng && d.hasil === 'jalan';
+  d.menembak = m.tembak && !d.kunciTembak && !oleng && d.hasil === 'jalan';
   const laju = HARGA.laju * (d.planet.kapal?.laju ?? 1) * d.pengali.laju * (d.menembak ? HARGA.lambatTembak : 1), a = 1 - Math.exp(-14 * DT);
   if (d.hindar > 0) { d.vx = d.hx * HARGA.laju * 2.2; d.vy = d.hy * HARGA.laju * 2.2; }
   else { d.vx += (m.x / p * laju - d.vx) * a; d.vy += (m.y / p * laju - d.vy) * a; }
@@ -161,7 +162,7 @@ function gerak(d: Laga, m: Masukan) {
 }
 function tembak(d: Laga, m: Masukan) {
   d.jedaTembak = Math.max(0, d.jedaTembak - DT);
-  if (!m.tembak || sedangOleng(d) || d.jedaTembak > 0) return;
+  if (!m.tembak || d.kunciTembak || sedangOleng(d) || d.jedaTembak > 0) return;
   d.jedaTembak = HARGA.tiapTembak * d.spb;
   if (d.macet) { catat(d, 'macet'); return; }
   // Peluru lurus ke depan, dibelokkan sedikit ke lawan. Kapal tetap harus kurang lebih searah.
@@ -192,12 +193,12 @@ function jalankanSerangan(d: Laga) {
   for (const s of d.serangan) {
     if (!s.tampil && d.ketuk >= s.t - s.def.aba) { s.tampil = true; catat(d, 'aba', s.id); }
     if (!s.terkunci) {
-      if (s.ikutX) s.x = d.x; if (s.ikutY) s.y = d.y;
+      if (s.ikutX) s.x = d.babak.incar?.(d, s) ?? d.x; if (s.ikutY) s.y = d.y;
       if (d.ketuk >= kunciPada(s)) { s.terkunci = true; catat(d, 'kunci', s.id); }
     }
     if (d.ketuk < s.t) continue;
     if (!s.mendarat) { s.mendarat = true; catat(d, 'mendarat', s.id); d.babak.saatMendarat?.(d, s); }
-    if (!s.kena && d.ketuk < s.t + s.def.lama && dalamSerangan(pada(s, d.ketuk), d.x, d.y) && lukai(d, s.def.rusak, s.id)) s.kena = true;
+    if (!s.kena && d.ketuk < s.t + s.def.lama && dalamSerangan(pada(s, d.ketuk), d.x, d.y) && (d.babak.tangkis?.(d, s) || lukai(d, s.def.rusak, s.id))) s.kena = true;
   }
   d.serangan = d.serangan.filter((s) => d.ketuk < s.t + s.def.lama + 1);
 }
@@ -205,12 +206,12 @@ function jalankanLawan(d: Laga) {
   if (!d.lawan.length || d.hasil !== 'jalan') return;
   for (const l of lawanHidup(d)) {
     if (l.def.gerak) l.def.gerak(d, l); else { l.x = Math.sin(d.ketuk * Math.PI / 16) * 7; l.y = 2 + Math.sin(d.ketuk * Math.PI / 12) * 1.5; }
-    if (l.hp > 0) continue;
+    if (l.def.alat || l.hp > 0) continue;
     l.hp = 0; l.tumbang = true; catat(d, 'tumbang', l.def.nama);
-    if (!lawanHidup(d).length) { d.serangan = []; d.hasil = 'menang'; catat(d, 'menang'); return; }
+    if (!bossHidup(d).length) { d.serangan = []; d.hasil = 'menang'; catat(d, 'menang'); return; }
     if (d.babak.faseLanjut) gantiFase(d, d.babak.faseLanjut(d));
   }
-  const penuh = d.lawan.reduce((n, l) => n + l.def.hp, 0), sisa = d.lawan.reduce((n, l) => n + l.hp, 0), fase = d.babak.fase!.length;
+  const boss = d.lawan.filter((l) => !l.def.alat), penuh = boss.reduce((n, l) => n + l.def.hp, 0), sisa = boss.reduce((n, l) => n + l.hp, 0), fase = d.babak.fase!.length;
   if (!d.babak.faseLanjut && d.fase < fase - 1 && sisa <= penuh * (1 - (d.fase + 1) / fase)) gantiFase(d, d.fase + 1);
   if (!d.hampir && sisa < penuh * 0.15) { d.hampir = true; catat(d, 'hampir'); }
 }

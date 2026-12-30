@@ -64,7 +64,7 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
       if (jenis === 'aba' || jenis === 'kunci' || jenis === 'mendarat') bunyi(jenis, BUNYI_BENTUK[planet.serangan[teks]!.bentuk]);
       else if (jenis === 'tumbang') bunyi('hancur', 'bos'); else if (BUNYI[jenis]) bunyi(BUNYI[jenis], teks);
       if (jenis === 'pecah') bunyi('ledak'); if (jenis === 'perisai') { bunyi('mental'); beriKabar('Pelat bajanya menahan satu tabrakan.'); } if (jenis === 'macet') bunyi('mental'); if (jenis === 'ucap') ucapkan([siapa!, teks]);
-      if (jenis === 'pas') seru('Pas!'); if (jenis === 'lelah') beriKabar('Tenaga habis. Kapal oleng sebentar.'); if (jenis === 'gagalPulih') beriKabar('Kena saat memulihkan. Selnya hangus.');
+      if (jenis === 'pantul') { bunyi('mental'); seru('Pantul!'); } if (jenis === 'pas') seru('Pas!'); if (jenis === 'lelah') beriKabar('Tenaga habis. Kapal oleng sebentar.'); if (jenis === 'gagalPulih') beriKabar('Kena saat memulihkan. Selnya hangus.');
       if (jenis === 'aba' && !sudahKiat.has(teks)) { sudahKiat.add(teks); beriKabar(planet.serangan[teks]!.kiat, 3); }
       if (jenis === 'datang' || jenis === 'marah' || jenis === 'hampir') u?.[jenis]?.forEach(ucapkan); if (jenis === 'menang') u?.kalah?.forEach(ucapkan);
       if (cepat === 1) henti = Math.max(henti, jenis === 'terluka' ? 3 : jenis === 'tumbang' ? 16 : 0); // waktu berhenti sekejap supaya pukulan terasa
@@ -96,7 +96,7 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
       for (let i = n * cepat; i > 0 && d.hasil === 'jalan'; i--) langkahLaga(d, bot ? bot(d) : bacaMasukan());
       tanggapi(d);
       const r = d.babak.rasa?.(d) ?? { lapis: d.lawan.length ? Math.min(3, 1 + d.fase) : 2, marah: d.fase > 0 };
-      rasaLagu({ ...r, diam: false, gelap: false, rehat: !!d.celah, genting: !d.babak.aman && d.nyawa < HARGA.nyawa * 0.3 });
+      rasaLagu({ gelap: false, ...r, diam: false, rehat: !!d.celah, genting: !d.babak.aman && d.nyawa < HARGA.nyawa * 0.3 });
       perbaruiHud(d, panggung.kapalDiLayar);
     }
     panggung.gambar(d, diam ? 0 : n); if (d) d.kejadian.length = 0;

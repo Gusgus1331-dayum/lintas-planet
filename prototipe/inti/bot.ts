@@ -18,7 +18,7 @@ export function buatBot(profil: Profil = 'jago', benih = 1): (d: Laga) => Masuka
     const ada = d.serangan.filter((s) => s.tampil && d.ketuk < s.t + s.def.lama), dekat = Math.min(...ada.map((s) => Math.max(s.t, d.ketuk))), l = lawanTerdekat(d);
     let baik = Infinity;
     for (let x = -BATAS.x + 1; x < BATAS.x; x += 1.5) for (let y = -BATAS.y + 1; y < BATAS.y; y += 1.5) {
-      let n = Math.hypot(x - d.x, y - d.y) + (l ? Math.max(0, Math.abs(x - l.x) - 4) * 0.7 : Math.abs(x) * 0.1) + Math.abs(y) * 0.05;
+      let n = Math.hypot(x - d.x, y - d.y) + (l ? Math.max(0, Math.abs(x - l.x) - 4) * 0.7 : Math.abs(x) * 0.1) + Math.abs(y) * 0.05 + (d.planet.nilai?.(d, x, y) ?? 0);
       for (const s of ada) if (dalamSerangan(pada(s, d.ketuk + 0.4), x, y, p.jarak)) n += Math.max(s.t, d.ketuk) - dekat < 0.6 ? 200 : 40;
       if (n < baik) { baik = n; tx = x; ty = y; }
     }

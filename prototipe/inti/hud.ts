@@ -2,7 +2,7 @@
 import { layar, pasangBalon } from '../../src/tampilan/balon.ts';
 import { tenang } from '../../src/tampilan/dialog.ts';
 import type { Baris } from '../../src/data/tipe.ts';
-import { HARGA, lawanHidup, sedangOleng } from './laga.ts';
+import { HARGA, bossHidup, sedangOleng } from './laga.ts';
 import type { Laga } from './laga.ts';
 import { gambarTokoh } from './tokoh.ts';
 import type { Kata } from './tipe.ts';
@@ -36,18 +36,19 @@ let jam = 0, lalu = 0, sampai = 0;
 export function beriKabar(teks: string, detik = 2.2) { kabar.textContent = teks; sampai = jam + detik * 1000; }
 export function seru(teks: string) { const b = document.createElement('b'); b.textContent = teks; tulisanSeru.replaceChildren(b); }
 export const ucapkan = (k: Kata) => balon.putar(k as Baris);
-export function tampilkanHud(ya: boolean) { el.hidden = !ya; balon.kosongkan(); tulisanSeru.replaceChildren(); kabar.textContent = ''; if (ya) { lama.clear(); balon.ukur(); } }
+export function tampilkanHud(ya: boolean) { el.hidden = !ya; balon.kosongkan(); tulisanSeru.replaceChildren(); kabar.textContent = ''; if (ya) { const t = lama.get('tombol'); lama.clear(); if (t !== undefined) lama.set('tombol', t); balon.ukur(); } }
 
 export function perbaruiHud(d: Laga, kapal: { x: number; y: number }) {
-  const kini = performance.now(), ms = Math.min(50, kini - lalu), kx = kapal.x * layar.lebar, ky = kapal.y * layar.tinggi, b = d.babak; lalu = kini; jam += ms;
+  const kini = performance.now(), ms = Math.min(50, kini - lalu), kx = kapal.x * layar.lebar, ky = kapal.y * layar.tinggi, b = d.babak, boss = d.lawan.filter((l) => !l.def.alat); lalu = kini; jam += ms;
   isi('nyawa', nyawa, d.nyawa / HARGA.nyawa); tulis('nyawaT', b.aman ? 'Belum bisa kalah' : `${Math.ceil(d.nyawa)} nyawa${d.perisai ? `, ${d.perisai} pelat` : ''}`, (v) => { nyawa.lastElementChild!.textContent = v; });
   isi('tenaga', tenaga, d.tenaga / HARGA.tenaga); tulis('oleng', String(sedangOleng(d)), (v) => { tenaga.lastElementChild!.textContent = v === 'true' ? 'Oleng' : 'Tenaga'; tenaga.classList.toggle('lelah', v === 'true'); });
   tulis('sel', `${d.sel}${!!d.pulihSampai}`, () => { sel.innerHTML = `${'<i class="ada"></i>'.repeat(d.sel)}${'<i></i>'.repeat(HARGA.sel - d.sel)}<span>${d.pulihSampai ? 'Memulihkan' : `Sel pulih ${d.sel}`}</span>`; });
   const m = b.meter?.(d) ?? null; tulis('khasT', m?.nama ?? '', (v) => { khas.hidden = !v; khas.lastElementChild!.textContent = v; }); if (m) { isi('khas', khas, m.isi); tulis('khasW', m.warna ?? '', (v) => { (khas.firstElementChild as HTMLElement).style.background = v; }); }
+  const k = d.planet.tombol; tulis('tombol', k?.join() ?? '', () => { if (k) el.querySelector('.tombol')!.insertAdjacentHTML('beforeend', ` <kbd>${k[0]}</kbd> ${k[1]}`); });
   tulis('tujuan', b.tujuan, (v) => { jalur.firstElementChild!.textContent = v; }); tulis('rel', String(!d.lawan.length), (v) => { (jalur.lastElementChild as HTMLElement).hidden = v === 'false'; });
   if (b.urut) { const penuh = b.urut.reduce((n, id) => n + (d.planet.kalimat[id]!.panjang ?? 8), 4); isi('jalur', jalur, d.ketuk / penuh); }
-  tulis('bos', d.lawan.map((l) => l.def.nama).join(' dan '), (v) => { bos.hidden = !v; bos.firstElementChild!.textContent = v; bos.lastElementChild!.innerHTML = d.lawan.map((l) => `<div class="batang"><i class="jejak"></i><i class="isi"></i>${d.lawan.length > 1 ? `<b>${l.def.nama}</b>` : ''}</div>`).join(''); });
-  if (d.lawan.length) { for (const l of d.lawan) isi(`bosHp${l.no}`, bos.lastElementChild!.children[l.no] as HTMLElement, l.hp / l.def.hp); tulis('jurus', d.antre.find((a) => a.awal <= d.ketuk)?.nama ?? lawanHidup(d)[0]?.def.gelar ?? '', (v) => { bos.children[1]!.textContent = v; }); }
+  tulis('bos', boss.map((l) => l.def.nama).join(' dan '), (v) => { bos.hidden = !v; bos.firstElementChild!.textContent = v; bos.lastElementChild!.innerHTML = boss.map((l) => `<div class="batang"><i class="jejak"></i><i class="isi"></i>${boss.length > 1 ? `<b>${l.def.nama}</b>` : ''}</div>`).join(''); });
+  if (d.lawan.length) { for (const l of boss) isi(`bosHp${l.no}`, bos.lastElementChild!.children[l.no] as HTMLElement, l.hp / l.def.hp); tulis('jurus', d.antre.find((a) => a.awal <= d.ketuk)?.nama ?? bossHidup(d)[0]?.def.gelar ?? '', (v) => { bos.children[1]!.textContent = v; }); }
   tulis('celah', d.celah ?? '', (v) => { celah.hidden = !v; celah.firstElementChild!.textContent = v; });
   const f = d.ketuk - Math.floor(d.ketuk), main = d.hasil === 'jalan' && d.ketuk > -1; irama.style.transform = `translate3d(${kx.toFixed(1)}px, ${Math.min(ky, layar.tinggi * 0.86).toFixed(1)}px, 0)`;
   denyut.style.opacity = main ? (f * f * 0.85).toFixed(2) : '0'; if (!tenang.matches) denyut.style.transform = `scale(${(1.42 - 0.42 * f).toFixed(3)})`;

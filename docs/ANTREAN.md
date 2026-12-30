@@ -18,6 +18,13 @@ Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Kerjakan dari atas. Satu sesi satu
 
 Kalau ada tugas yang dilewati, pakai nomor versi berikutnya yang kosong.
 
+**T2 Merkurius sedang dipindah ke sesi lain.** Pekerjaannya ada di cabang `proto/merkurius`, belum masuk `main`. Lanjutkan dari cabang itu.
+
+- Sudah ada: tambahan di `prototipe/inti` (sasaran bukan boss, `incar`, `tangkis`, `tombol`, `nilai`, `kunciTembak`, lagu teredam), lalu `panas.ts`, `lagu.ts`, `planet.ts`, dan `index.html` di `prototipe/merkurius`.
+- Belum ada: `prototipe/merkurius/main.ts` (rupa), `uji/merkurius.test.ts`, dokumen, versi 2.4.0, dan laporan. Karena `main.ts` belum ada, build di cabang itu belum jalan.
+- Belum diukur: semua angka Merkurius masih tebakan. Belum ada bot yang memainkannya, dan tes prototipe belum dijalankan untuk planet ini.
+- Sudah dicek: tipe bersih dengan Merkurius. Tes Mars hijau setelah `prototipe/inti` diubah.
+
 ## Syarat semua planet (T1 sampai T8)
 
 **Hasil:** satu prototipe sekitar 10 menit yang bisa dimainkan dari tautan, dari pembuka sampai pilihan akhir.

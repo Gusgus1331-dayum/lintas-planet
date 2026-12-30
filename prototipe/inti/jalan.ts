@@ -16,7 +16,7 @@ import type { Bentuk } from './serangan.ts';
 import { bukaPlanet, catatJejak, catatKemajuan, catatMenang, muat, tulis } from './simpanan.ts';
 import { daftarkan } from './tokoh.ts';
 import { daftarBabak } from './tipe.ts';
-import type { Babak, DefPlanet } from './tipe.ts';
+import type { Babak, DefPlanet, Opsi } from './tipe.ts';
 
 const BUNYI: Partial<Record<JenisKejadian, IdEfek>> = { tembak: 'tembak', kena: 'kena', terluka: 'terluka', hindar: 'hindar', pas: 'pas', lelah: 'lelah', pulih: 'pulih', gagalPulih: 'mental', marah: 'marah', datang: 'datang', kalah: 'kalah' };
 /** Bunyi serangan dipinjam dari serangan Bumi yang bentuknya paling mirip. */
@@ -26,7 +26,7 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
   daftarkan(planet);
   const opsi = new URLSearchParams(location.search), statistik = document.getElementById('statistik')!, kanvas = document.getElementById('kanvas') as HTMLCanvasElement;
   const profil = opsi.get('bot'), sudahKiat = new Set<string>();
-  let s = bukaPlanet(muat(), planet.id), laga: Laga | null = null, ke = 0, jeda = false, usai = 0, henti = 0, lagu = '', bot: ((d: Laga) => Masukan) | null = null, cepat = Number(opsi.get('cepat')) || 1, percobaan = 0, kabarKe = 0, radioKe = 0;
+  let s = bukaPlanet(muat(), planet.id), laga: Laga | null = null, ke = 0, jeda = false, usai = 0, henti = 0, lagu = '', bot: ((d: Laga) => Masukan) | null = null, cepat = Number(opsi.get('cepat')) || 1, percobaan = 0, kabarKe = 0, radioKe = 0, putusan: string | null = null;
   const simpan = (baru: typeof s) => { s = baru; tulis(s); }; simpan(s);
 
   // ---------- Alur ----------
@@ -38,7 +38,7 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
     simpan(catatKemajuan(s, planet.id, i)); const lanjut = () => adegan(i + 1);
     if (!a) { aturMusik('menu'); L.akhir(planet, s.jejak[planet.id], { kembali: keAwal }); return; }
     if (a.jenis === 'cerita') { aturMusik('sendu'); L.cerita(a.baris, lanjut); }
-    else if (a.jenis === 'pilih') { aturMusik('sendu'); L.pilihan(a, (o) => { simpan(catatJejak(s, planet.id, o.id)); L.cerita(o.akibat, lanjut); }); }
+    else if (a.jenis === 'pilih') { aturMusik('sendu'); const ambil = (o: Opsi) => { simpan(catatJejak(s, planet.id, o.id)); L.cerita(o.akibat, lanjut); }, sudah = a.opsi.find((o) => o.id === putusan); putusan = null; if (sudah) ambil(sudah); else L.pilihan(a, ambil); }
     else main(a.babak);
   }
   function main(b: Babak) {
@@ -48,7 +48,7 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
   }
   function turun(d: Laga) {
     laga = null; hentiLagu(1.2); tampilkanHud(false); lepasSemua();
-    if (d.hasil === 'menang') { if (d.lawan.length) simpan(catatMenang(s, `${planet.id}/${d.babak.id}`)); adegan(ke + 1); return; }
+    if (d.hasil === 'menang') { putusan = d.babak.putusan?.(d) ?? null; if (d.lawan.length) simpan(catatMenang(s, `${planet.id}/${d.babak.id}`)); adegan(ke + 1); return; }
     aturMusik('jatuh'); L.gagal(d.babak, jelaskanSebab(planet, d.sebab ?? ''), { ulangi: () => main(d.babak), lewati: () => adegan(ke + 1), kembali: keAwal });
   }
   function mintaJeda() {

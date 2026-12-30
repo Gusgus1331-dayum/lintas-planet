@@ -20,6 +20,7 @@ export interface Babak {
   /** Boss, boleh lebih dari satu. Kalau sendirian, nyawanya dibagi rata antar fase. */ lawan?: readonly Lawan[]; fase?: readonly Fase[];
   /** Untuk lawan lebih dari satu: nomor fase berikutnya saat salah satu tumbang. */ faseLanjut?: (d: Laga) => number;
   /** Boleh dilewati dari layar gagal. */ bolehLewat?: boolean;
+  /** Pilihan yang sudah diambil pemain di dalam babak ini. Adegan `pilih` berikutnya langsung memakainya, tanpa layar. */ putusan?: (d: Laga) => string | null;
   /** Persen menang bot santai yang dianggap pas, dari 200 kali main. */ santai?: readonly [number, number];
   ucap?: Partial<Record<'datang' | 'marah' | 'hampir' | 'kalah', readonly Kata[]>>;
   /** Obrolan pada ketukan tertentu. */ radio?: readonly (readonly [number, Kata])[];

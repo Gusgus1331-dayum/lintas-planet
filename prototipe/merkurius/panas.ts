@@ -5,7 +5,7 @@ import type { Laga } from '../inti/laga.ts';
 
 /** Semua per ketukan, kecuali disebut lain. */
 export const PANAS = {
-  penuh: 100, matahari: 4.5, siang: 10, teduh: 9, /** Tiap tembakan. */ tembak: 2.5, /** Nyawa. */ bakar: 4,
+  penuh: 100, matahari: 7, siang: 11, teduh: 10, /** Tiap tembakan. */ tembak: 3, /** Nyawa. */ bakar: 5,
   /** Bayangan pindah tiap `tiap` ketukan selama `geser` ketukan, dan tujuannya terlihat `aba` ketukan sebelumnya. */ tiap: 8, geser: 2, aba: 4, r: 4.5,
   sirip: { lama: 1.2, jeda: 5, jedaKaca: 3, tenaga: 12 },
   fajar: { awal: 40, maks: 60, maju: 1.2, tembak: 4, kena: 9, /** Setelah terkejar, siang baru lewat di jarak ini. */ lepas: 8 },
@@ -26,10 +26,8 @@ export function teduh(d: Laga, x = d.x): boolean {
 export const siripTerbuka = (d: Laga) => d.ketuk < (d.khas.sirip ?? -99);
 
 export function panas(d: Laga, m: Masukan) {
-  const k = d.khas, lalu = k.ketuk ?? d.ketuk, dk = d.ketuk - lalu, tembakan = d.peluru.length ? d.peluru.at(-1)!.vx + d.peluru.at(-1)!.z : 0; k.ketuk = d.ketuk;
-  // Tembakan baru: peluru terakhir masih menempel di hidung kapal.
-  if (d.peluru.length && d.peluru.at(-1)!.z < 1.01 && k.peluru !== tembakan) naikkan(d, PANAS.tembak);
-  k.peluru = tembakan;
+  const k = d.khas, lalu = k.ketuk ?? d.ketuk, dk = d.ketuk - lalu; k.ketuk = d.ketuk;
+  naikkan(d, PANAS.tembak * (d.hitung.tembak - (k.tembak ?? 0))); k.tembak = d.hitung.tembak;
   if (d.babak.id === 'fajar') fajar(d, dk);
   const t = teduh(d); naikkan(d, (t ? -PANAS.teduh : cahaya(d) === 'siang' ? PANAS.siang : PANAS.matahari) * dk);
   if (k.panas! >= PANAS.penuh && !k.bakar) { k.bakar = 1; k.api = d.ketuk + 1; if (!k.pernah) { k.pernah = 1; ucap(d, ['Pipit', 'Aku kebakar. Bayangan. Sekarang.']); } }

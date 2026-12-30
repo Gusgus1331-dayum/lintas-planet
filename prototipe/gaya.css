@@ -10,3 +10,6 @@ a { color: var(--emas); } a:focus-visible { outline: 3px solid var(--asing); out
 /* Hampir pekat, bukan pekat: browser tidak menggambar apa yang tertutup penuh, padahal panel di baliknya justru sedang dipanaskan. */
 #muat { height: auto; display: grid; place-content: center; background: #120a08fa; }
 #hud .bos .semua { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1rem; width: 100%; } #hud .bos .semua .batang { width: 100%; } #hud .bos .semua .batang:has(b) { height: 1.35rem; } #hud .bos .semua b { position: relative; font: 600 1rem/1.35rem var(--peta); }
+/* Langit planet boleh terang, jadi tulisan di pojok kanan butuh alasnya sendiri. */
+#hud .jalur span { display: inline-block; padding: 0.1rem 0.6rem 0.2rem; background: #1a0a07a8; } #layar.planet .versi { padding: 0.2rem 0.7rem 0.3rem; background: #1a0a07b8; }
+#hud .bos:not([hidden]) { background: radial-gradient(closest-side, #1a0a0799, #1a0a0700); }

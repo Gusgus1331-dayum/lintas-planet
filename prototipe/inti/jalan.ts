@@ -34,7 +34,7 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
   const pernahMenang = (id: string) => s.menang.includes(`${planet.id}/${id}`);
   function adegan(i: number) {
     ke = i; const a = planet.alur[i], y = a?.jenis === 'cerita' ? a.syarat : undefined;
-    if (y && (y.menang && !pernahMenang(y.menang) || y.pilih && s.jejak[planet.id] !== y.pilih)) { adegan(i + 1); return; }
+    if (y && (y.menang && !pernahMenang(y.menang) || y.pilih && s.jejak[planet.id] !== y.pilih || y.jika && !y.jika(s.jejak))) { adegan(i + 1); return; }
     simpan(catatKemajuan(s, planet.id, i)); const lanjut = () => adegan(i + 1);
     if (!a) { aturMusik('menu'); L.akhir(planet, s.jejak[planet.id], { kembali: keAwal }); return; }
     if (a.jenis === 'cerita') { aturMusik('sendu'); L.cerita(a.baris, lanjut); }
@@ -42,7 +42,7 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
     else main(a.babak);
   }
   function main(b: Babak) {
-    L.tutup(); lepasSemua(); laga = buatLaga(planet, b, ++percobaan, { jejak: s.jejak[planet.id], menang: daftarBabak(planet).map((x) => x.id).filter(pernahMenang) }); jeda = false; usai = henti = kabarKe = radioKe = 0; lagu = '';
+    L.tutup(); lepasSemua(); laga = buatLaga(planet, b, ++percobaan, { jejak: s.jejak[planet.id], menang: daftarBabak(planet).map((x) => x.id).filter(pernahMenang), semua: s.jejak }); jeda = false; usai = henti = kabarKe = radioKe = 0; lagu = '';
     bot = profil ? buatBot(profil === 'santai' ? 'santai' : 'jago', percobaan) : null;
     tampilkanHud(true); if (!b.kabar) beriKabar(b.nama, 2.5);
   }

@@ -35,7 +35,7 @@ export interface Babak {
 }
 export interface Opsi { id: string; nama: string; /** Risikonya, tampil sebelum dipilih. */ risiko: string; akibat: readonly Kata[] }
 /** Adegan bersyarat dilewati kalau syaratnya tidak terpenuhi. */
-export interface Syarat { /** Boss dengan id babak ini pernah dikalahkan. */ menang?: string; /** Pilihan yang diambil di planet ini. */ pilih?: string }
+export interface Syarat { /** Boss dengan id babak ini pernah dikalahkan. */ menang?: string; /** Pilihan yang diambil di planet ini. */ pilih?: string; /** Melihat pilihan di semua planet, termasuk yang ini. */ jika?: (jejak: Readonly<Record<string, string>>) => boolean }
 export type Adegan = { jenis: 'cerita'; baris: readonly Kata[]; syarat?: Syarat } | { jenis: 'main'; babak: Babak } | { jenis: 'pilih'; tanya: string; opsi: readonly [Opsi, Opsi] };
 export interface DefPlanet {
   id: string; nama: string; rasa: string;

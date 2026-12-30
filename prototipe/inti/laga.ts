@@ -21,7 +21,7 @@ export type JenisKejadian = 'tembak' | 'kena' | 'meleset' | 'terluka' | 'hindar'
 export interface Kejadian { jenis: JenisKejadian; teks: string; siapa?: string }
 export interface LawanKini { def: Lawan; no: number; x: number; y: number; z: number; hp: number; tumbang: boolean }
 /** Yang dibawa dari luar babak. */
-export interface Bekal { /** Pilihan di planet ini. */ jejak?: string; /** Id babak yang bossnya pernah dikalahkan. */ menang?: readonly string[] }
+export interface Bekal { /** Pilihan di planet ini. */ jejak?: string; /** Id babak yang bossnya pernah dikalahkan. */ menang?: readonly string[]; /** Pilihan di semua planet, misalnya { merkurius: 'habisi' }. */ semua?: Readonly<Record<string, string>> }
 export interface Peluru { x: number; y: number; z: number; vx: number; vy: number; rusak: number }
 export interface Laga {
   planet: DefPlanet; babak: Babak; acak: () => number; /** Detik per ketukan. */ spb: number; waktu: number; ketuk: number;
@@ -31,7 +31,7 @@ export interface Laga {
   serangan: Serangan[]; peluru: Peluru[]; no: number;
   /** Kosong kalau babak ini tanpa boss. */ lawan: LawanKini[]; fase: number; hampir: boolean;
   /** Pukulan yang masih bisa ditahan. */ perisai: number; bekal: Bekal;
-  /** Jumlah sejak babak mulai. Mekanik khas membandingkannya antar langkah. */ hitung: { luput: number; kena: number; pas: number; ucap: number };
+  /** Jumlah sejak babak mulai. Mekanik khas membandingkannya antar langkah. */ hitung: { tembak: number; luput: number; kena: number; pas: number; ucap: number };
   /** Diatur ulang tiap langkah, dinyalakan `babak.khas`: tembakan macet, dan sel pulih terkunci. */ macet: boolean; kunciPulih: boolean; /** Tidak bisa menembak sama sekali. */ kunciTembak: boolean;
   /** Kalimat yang sudah dijadwalkan. `ujung` ketukan akhir yang terakhir. */ antre: { nama: string; celah?: string; awal: number; akhir: number; ucap: (readonly [number, Kata])[] }[]; ujung: number; langkahUrut: number; kocok: string[]; kenal: number;
   celah: string | null; hasil: 'jalan' | 'menang' | 'kalah'; sebab: string | null; /** Berapa kali kena. */ kena: number; kejadian: Kejadian[];
@@ -47,7 +47,7 @@ export function buatLaga(planet: DefPlanet, babak: Babak, benih = 1, bekal: Beka
     x: 0, y: -2, vx: 0, vy: 0, nyawa: HARGA.nyawa, tenaga: HARGA.tenaga, sel: HARGA.sel,
     hindar: 0, hx: 0, hy: 0, jedaHindar: 0, kebal: 0, jedaTembak: 0, hindarAkhir: -99, olengSampai: -99, pulihSampai: 0, menembak: false,
     serangan: [], peluru: [], no: 0, lawan: (babak.lawan ?? []).map((def, no) => ({ def, no, x: 0, y: 2, z: def.z ?? Z_LAWAN, hp: def.hp, tumbang: false })), fase: 0, hampir: false,
-    perisai: planet.kapal?.perisai ?? 0, bekal, hitung: { luput: 0, kena: 0, pas: 0, ucap: 0 }, macet: false, kunciPulih: false, kunciTembak: false,
+    perisai: planet.kapal?.perisai ?? 0, bekal, hitung: { tembak: 0, luput: 0, kena: 0, pas: 0, ucap: 0 }, macet: false, kunciPulih: false, kunciTembak: false,
     antre: [], ujung: AWAL, langkahUrut: 0, kocok: [], kenal: 0, celah: null, hasil: 'jalan', sebab: null, kena: 0, kejadian: [],
     pengali: { hindar: 1, rusak: 1, laju: 1, pulihTenaga: 1 }, dorong: { x: 0, y: 0 }, khas: {},
   };
@@ -169,7 +169,7 @@ function tembak(d: Laga, m: Masukan) {
   const tuju = [...lawanHidup(d), ...bendaUtuh(d).map((s) => ({ x: s.x, y: s.y, z: jarakBenda(s, d.ketuk, d.spb) * PELURU / (PELURU + LAJU_MAJU) })).filter((s) => s.z > 4 && Math.abs(s.x - d.x) < 6)].sort((a, b) => Math.abs(a.x - d.x) - Math.abs(b.x - d.x))[0];
   const lama = (tuju?.z ?? Z_LAWAN) / PELURU, bx = tuju ? jepit(tuju.x - d.x, 5) : 0, by = tuju ? jepit(tuju.y - d.y, 9) : 0;
   d.peluru.push({ x: d.x, y: d.y, z: 1, vx: bx / lama, vy: by / lama, rusak: HARGA.rusakTembak * d.pengali.rusak });
-  catat(d, 'tembak'); habiskan(d, HARGA.tembak);
+  d.hitung.tembak++; catat(d, 'tembak'); habiskan(d, HARGA.tembak);
 }
 function jalankanPeluru(d: Laga) {
   const hidup = lawanHidup(d), habis = Math.max(Z_LAWAN, ...hidup.map((l) => l.z)) + 6;

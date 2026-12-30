@@ -98,3 +98,30 @@ Yang harus diketahui sesi planet berikutnya: bagian yang bisa dipakai ulang, jeb
 ```
 
 AI bisa membuktikan boss bisa dikalahkan dan serangannya bisa dihindari. AI tidak bisa membuktikan bahwa planetnya seru. Jangan menulis "seru" di laporan, tulis apa yang perlu dicoba.
+
+## Kerja paralel
+
+Sejak 2026-12-31 pemilik meminta beberapa planet dikerjakan bersamaan. Satu sesi jadi penggabung, tiap agen memegang satu planet.
+
+**Agen**
+- Bekerja di worktree dan cabang `proto/<planet>` miliknya, dan mendorong tiap bagian yang selesai ke cabang itu. Tidak pernah ke `main`.
+- Menulis `prototipe/<planet>/`, `uji/<planet>.test.ts`, `docs/laporan/<planet>.md`, dan satu baris di `prototipe/daftar.ts`.
+- `prototipe/inti` boleh ditambah kalau mekaniknya mustahil tanpa itu. Tambahannya pilihan (tanda tanya di tipe), planet lain tidak berubah, dan dicatat di laporan.
+- Tidak menyentuh `src/`, versi, CHANGELOG, README, SPEC, PETA-FITUR, `ANTREAN.md`, dan `graphify-out`. Bahan untuk itu ditulis di bagian "Untuk penggabung" di laporannya.
+- Tidak menjalankan `npm run cek`. Kecepatan gambar cuma jujur kalau diukur sendirian.
+- Hemat laptop: `inti=2` saat mengukur kesulitan. Foto bergiliran sendiri lewat `uji/giliran.ts`.
+
+**Penggabung** mengambil cabang satu per satu sesuai antrean, memeriksa isinya, menjalankan `npm run cek`, menulis dokumen bersama, lalu menerbitkan. Satu planet, satu versi, satu rilis.
+
+Kode pilihan, yang belas kasih ditulis pertama:
+
+| Planet | Belas kasih | Lainnya |
+|---|---|---|
+| `mars` | `tolong` | `kejar` |
+| `merkurius` | `lepas` | `habisi` |
+| `venus` | `namai` | `pecahkan` |
+| `jupiter` | `tahan` | `jatuhkan` |
+| `bumi-padam` | `nyalakan` | `gelap` |
+| `saturnus` | `mengaku` | `diam` |
+| `uranus` | `lepas` | `simpan` |
+| `neptunus` | `tolak` | `terima` |

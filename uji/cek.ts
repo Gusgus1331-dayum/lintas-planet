@@ -1,6 +1,7 @@
 // Satu perintah yang membuktikan game masih jalan: `npm run cek`.
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { ambilGiliran } from './giliran.ts';
 
 const jalankan = (nama: string, perintah: string, bantuan: string) => new Promise<boolean>((selesai) => {
   const mulai = Date.now(), p = spawn(perintah, { shell: true });
@@ -20,6 +21,7 @@ const catatan = /^## (\d+\.\d+\.\d+)/m.exec(readFileSync('CHANGELOG.md', 'utf8')
 const cocok = versi === catatan;
 console.log(cocok ? `HIJAU versi ${versi}` : `MERAH versi: package.json ${versi}, CHANGELOG.md ${catatan}\n-> Samakan keduanya dan tulis apa yang berubah di CHANGELOG.md`);
 
+await ambilGiliran('cek'); await ambilGiliran('foto'); // yang memotret dan mengukur di sesi lain menunggu
 const dasar = await Promise.all([
   jalankan('tipe', 'npx tsc --noEmit', 'Perbaiki galat tipe di atas'),
   jalankan('aturan', 'node --test uji/*.test.ts', 'Baca nama tes yang gagal. Kalau soal keseimbangan, ubah angka di src/data lalu lihat `npm run seimbang`'),

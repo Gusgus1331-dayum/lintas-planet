@@ -1,6 +1,6 @@
 // Merkurius: nekat. Diam pun berbahaya, dan satu-satunya yang mengincar mereka cuma mau anaknya kembali.
 import type { Masukan } from '../../src/aturan/simulasi.ts';
-import { bendaUtuh, bossHidup, pecahkan, pukulLawan } from '../inti/laga.ts';
+import { HARGA, bendaUtuh, bossHidup, catat, pecahkan, pukulLawan } from '../inti/laga.ts';
 import type { Laga, LawanKini } from '../inti/laga.ts';
 import type { Babak, DefPlanet } from '../inti/tipe.ts';
 import { SIANG } from './lagu.ts';
@@ -28,16 +28,21 @@ const siang: Babak = {
 };
 
 // ---------- Si Suluh ----------
-const BANGKAI = { tembak: 14, reda: 1.2, mulai: 15, ledak: 200 };
+const BANGKAI = { tembak: 14, reda: 1.2, mulai: 15, ledak: 190, /** Bagian tembakan langsung yang menembus kacanya, di luar celah. */ tembus: 0.25 };
 /** Panas dua bangkai di dekat Si Suluh, nomor 1 dan 2 di daftar lawan. */
 export const panasBangkai = (d: Laga, no: number) => d.khas[`bangkai${no}`] ?? 0;
 /** Yang paling panas: 0 pemain, 1 atau 2 bangkai. */
 export function terpanas(d: Laga): number { const a = panasBangkai(d, 1), b = panasBangkai(d, 2), p = Math.max(BANGKAI.mulai, d.khas.panas ?? 0); return a > p && a >= b ? 1 : b > p ? 2 : 0; }
 const suluh: Babak = {
-  ...dasar, id: 'suluh', nama: 'Si Suluh', tujuan: 'Panaskan bangkai di dekatnya', kuat: 1.3, bolehLewat: true, santai: [20, 60],
-  lawan: [{ nama: 'Si Suluh', gelar: 'Perawat cermin yang buta', hp: 1500, r: 3.4, z: 44 }, ...[-9, 9].map((x) => ({ nama: 'Bangkai', gelar: '', hp: 1, r: 2.6, z: 38, alat: true, gerak: (_: Laga, l: LawanKini) => { l.x = x; l.y = -2; } }))],
+  ...dasar, id: 'suluh', nama: 'Si Suluh', tujuan: 'Panaskan bangkai di dekatnya', kuat: 2.2, bolehLewat: true, santai: [20, 60],
+  lawan: [{ nama: 'Si Suluh', gelar: 'Perawat cermin yang buta', hp: 1400, r: 3.4, z: 44 }, ...[-9, 9].map((x) => ({ nama: 'Bangkai', gelar: '', hp: 1, r: 2.6, z: 38, alat: true, gerak: (_: Laga, l: LawanKini) => { l.x = x; l.y = -2; } }))],
   khas: (d, m) => { const lalu = d.khas.ketuk ?? d.ketuk; for (const n of [1, 2]) d.khas[`bangkai${n}`] = Math.max(0, panasBangkai(d, n) - BANGKAI.reda * (d.ketuk - lalu)); panas(d, m); },
-  saatTembakan: (d, l) => { if (!l?.def.alat) return true; d.hitung.kena++; d.khas[`bangkai${l.no}`] = Math.min(100, panasBangkai(d, l.no) + BANGKAI.tembak); return false; },
+  saatTembakan: (d, l) => {
+    if (!l) return true;
+    d.hitung.kena++;
+    if (!l.def.alat) { l.hp -= HARGA.rusakTembak * (d.celah ? HARGA.celah : BANGKAI.tembus); catat(d, 'kena', d.celah ? 'kritis' : ''); return false; }
+    d.khas[`bangkai${l.no}`] = Math.min(100, panasBangkai(d, l.no) + BANGKAI.tembak); return false;
+  },
   incar: (d, s) => { const n = s.id === 'sorot' ? terpanas(d) : 0; return n ? d.lawan[n]!.x : d.x; },
   saatMendarat: (d, s) => {
     if (s.id !== 'sorot') return;
@@ -70,10 +75,10 @@ const kebun: Babak = {
 
 // ---------- Induk Laron ----------
 const laron: Babak = {
-  ...dasar, id: 'laron', nama: 'Induk Laron', tujuan: 'Cari bayangannya di tanah', kuat: 1.3, santai: [25, 33],
-  lawan: [{ nama: 'Induk Laron', gelar: 'Bersembunyi di silau', hp: 2200, r: 4.4, z: 46, gerak: (d, l) => { l.x = Math.sin(d.ketuk * Math.PI / 14) * 10; l.y = 6 + Math.sin(d.ketuk * Math.PI / 8); } }],
+  ...dasar, id: 'laron', nama: 'Induk Laron', tujuan: 'Cari bayangannya di tanah', kuat: 1.4, santai: [25, 33],
+  lawan: [{ nama: 'Induk Laron', gelar: 'Bersembunyi di silau', hp: 2250, r: 4.4, z: 46, gerak: (d, l) => { l.x = Math.sin(d.ketuk * Math.PI / 14) * 10; l.y = 6 + Math.sin(d.ketuk * Math.PI / 8); } }],
   fase: [
-    { kenal: ['kenalTerkam', 'kenalKilau', 'kenalKepak'], acak: ['terkamDua', 'kilauTerkam', 'kepakKilau', 'serbuk'], tutup: 'hinggap' },
+    { kenal: ['kenalTerkam', 'kenalKilau', 'kenalKepak', 'kenalSerbuk'], acak: ['terkamDua', 'kilauTerkam', 'kepakKilau', 'serbuk'], tutup: 'hinggap' },
     { kenal: ['gelapDatang', 'kenalDekap'], acak: ['dekapTerkam', 'terkamTiga', 'kepakDua', 'serbuk'], tutup: 'memanggil' },
   ],
   ucap: {
@@ -138,6 +143,7 @@ export const MERKURIUS: DefPlanet = {
     usapMata: { nama: 'Mengusap Mata', celah: 'Dia mengusap matanya!', isi: [], ucap: [[1, ['Suluh', 'Sebentar. Dulu saya bisa lihat, lho.']]] },
     kenalTerkam: { nama: 'Terkaman', isi: [['terkam', 5, K]] }, kenalKilau: { nama: 'Kilau', isi: [['kilau', 5, { x: 'kamu' }]] }, kenalKepak: { nama: 'Kepakan', isi: [['kepak', 4, { y: 0 }]] },
     terkamDua: { nama: 'Mencari Inti', isi: [['terkam', 4, K], ['terkam', 7, K]] }, kilauTerkam: { nama: 'Silau', isi: [['kilau', 4, { x: 'kamu' }], ['terkam', 7, K]] }, kepakKilau: { nama: 'Sayap Terbuka', isi: [['kepak', 3, { y: 'kamu' }], ['kilau', 6, { x: 'kamu' }]] },
+    kenalSerbuk: { nama: 'Serbuk', isi: [['serbuk', 5, { x: 0, y: 0 }]] },
     serbuk: { nama: 'Serbuk', isi: [['serbuk', 5, { x: -10, y: 0 }], ['serbuk', 5, { x: 0, y: 4 }], ['serbuk', 5, { x: 0, y: -5 }], ['serbuk', 5, { x: 10, y: 0 }]] },
     hinggap: { nama: 'Hinggap', celah: 'Dia hinggap!', isi: [] },
     gelapDatang: { nama: 'Gelap', panjang: 8, isi: [] }, kenalDekap: { nama: 'Dekapan', isi: [['dekap', 5, { x: 0, y: 0 }]] },
@@ -149,7 +155,7 @@ export const MERKURIUS: DefPlanet = {
     { jenis: 'main', babak: siang },
     { jenis: 'cerita', baris: [['', 'Sebuah mesin tua mengelap cermin yang sudah bersih. Matanya putih.'], ['Suluh', 'Siapa itu? Hangatnya kecil. Kurir, ya?'], ['Sena', 'Matanya kenapa?'], ['Suluh', 'Saya lihat Suarnya menyala dari dekat. Sekali saja. Cukup.']] },
     { jenis: 'main', babak: suluh },
-    { jenis: 'cerita', syarat: { menang: 'suluh' }, baris: [['Suluh', 'Setahun lalu ada yang jatuh di sini. Hangatnya sebentar, lalu hilang.'], ['Sena', '...Hilang ke mana?'], ['Suluh', 'Masuk ke yang kuning. Maaf, saya tidak lihat warna. Orang bilang kuning.'], ['', 'Si Suluh memberi kaca lap terbaiknya. Sirip Pipit lebih cepat siap dibuka lagi.']] },
+    { jenis: 'cerita', syarat: { menang: 'suluh' }, baris: [['Suluh', 'Setahun lalu ada yang jatuh di sini. Hangatnya sebentar, lalu hilang.'], ['Sena', '...Hilang ke mana?'], ['Suluh', 'Tidak tahu. Yang di sebelahnya jadi lebih hangat. Mungkin mesin.'], ['', 'Si Suluh memberi kaca lap terbaiknya. Sirip Pipit lebih cepat siap dibuka lagi.']] },
     { jenis: 'cerita', baris: [['Pipit', 'Siangnya jalan ke arah kita. Pelan, tapi nggak berhenti.'], ['Sena', 'Berarti kita jangan berhenti juga.']] },
     { jenis: 'main', babak: fajar },
     { jenis: 'cerita', baris: [['', 'Di balik garis fajar, cermin Dewan berdiri rapat seperti kebun.'], ['Pipit', 'Lewat pinggir lebih teduh. Lebih lama, tapi teduh.'], ['Sena', 'Lewat tengah.'], ['Pipit', 'Sena, badanku...'], ['Sena', 'Lewat tengah, Pipit.']] },

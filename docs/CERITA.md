@@ -18,17 +18,17 @@ Yang pemain belum tahu:
 
 | Tokoh | Peran | Suara |
 |---|---|---|
-| **Sena Dua Roti** | Kurir pos, selalu bawa dua roti. Satu buat yang pulang telat | Kalimat pendek, mengelak saat takut |
-| **Pipit Kapal Pos** | Kapal tua dengan wajah di hidungnya | Hangat, sedikit lucu, jujur |
+| **Sena Dua Roti** | Kurir pos, selalu bawa dua roti. Satu buat yang pulang telat | "Aku" dan "nggak". Mengelak soal Kala, bercanda kalau gugup, berhenti di tengah kalimat kalau kena |
+| **Pipit Kapal Pos** | Kapal tua dengan wajah di hidungnya | "Aku" dan "nggak". Kering, pendek, jujur. Sayang, tapi tidak pernah mengaku |
 | **Kala Sang Navigator** | Kakak Sena | Tenang. Selalu dalam tanda kutip selama masih rekaman |
-| **Nakhoda Elang** | Kepala Dewan Suar | Kebapakan. Tidak pernah bertanya apakah Sena terluka |
-| **Dara Anak Genteng** | Anak yang membajak radio Dewan dari atap rumah | Polos, banyak bertanya |
-| **Togar Tiga Harga** | Pedagang yang selalu sampai duluan di setiap pos | Jenaka, tahu lebih banyak dari yang dia jual |
-| **Mbok Obeng** | Montir dermaga | Santai, semua hal disamakan dengan dapur |
-| **Jali Gas Pol** | Kurir saingan | Sombong, tapi selalu memberi peringatan yang benar |
-| **Purnama, Penjaga Bumi** | Menahan siapa pun karena janji | Pelan, tidak pernah jahat |
-| **Sipir Gembok** | Penjaga gerbang Bulan | Seperti membaca peraturan |
-| **Panen-07** | Mesin panen inti yang lupa dimatikan | Huruf besar semua |
+| **Nakhoda Elang** | Kepala Dewan Suar | "Saya", "Nak", dan "tidak". Kebapakan, terlalu sopan. Menanyakan kapalnya, tidak pernah menanyakan Sena |
+| **Dara Anak Genteng** | Anak yang membajak radio Dewan dari atap rumah | "Kak" dan "nggak". Semangat, polos, banyak bertanya |
+| **Togar Tiga Harga** | Pedagang yang selalu sampai duluan di setiap pos | Logat Medan: "kau", "tak", "bah", "kali". Dagang terus, tahu lebih banyak dari yang dia jual |
+| **Mbok Obeng** | Montir dermaga | Jawa: "ndak", "Le", "lha", "to". Omelan sayang, semua hal disamakan dengan dapur |
+| **Jali Gas Pol** | Kurir saingan | "Gue" dan "lu". Sombong, tapi selalu memberi peringatan yang benar |
+| **Purnama, Penjaga Bumi** | Menahan siapa pun karena janji | "Aku" dan "tidak". Sedikit kata, menahan diri, tidak pernah jahat |
+| **Sipir Gembok** | Penjaga gerbang Bulan | "Saya", "Saudara", dan pasal. Kaku dan kesepian. Baru bilang "kamu" setelah kalah |
+| **Panen-07** | Mesin panen inti yang lupa dimatikan | Huruf besar semua, seperti laporan kerja. Mengira regunya masih makan siang |
 
 ## Bumi
 
@@ -51,12 +51,27 @@ Kalimat bertanda `(*)` di `src/data/bumi.ts` punya dua arti.
 
 | Kalimat | Dikira | Artinya |
 |---|---|---|
-| Purnama: "Kapal kecil itu... masih ada yang menerbangkannya rupanya." | Dia ingat kapalnya | Dia tahu siapa di dalamnya |
-| Pipit: "Aku ingat. Kamu selalu bawa dua roti." | Pipit setia | Roti kedua untuk Kala. Itu ingatan Kala |
+| Purnama: "Kapal kecil itu... masih ada yang menerbangkannya, rupanya." | Dia ingat kapalnya | Dia tahu siapa di dalamnya |
+| Pipit: "Aku ingat. Kamu selalu bawa dua roti. Yang satu pasti keburu dingin." | Pipit setia | Yang tahu rotinya dingin cuma yang memakannya. Itu ingatan Kala |
 | Pipit: "...itu nada kapal Kala." | Kapal lain | Kotak hitam Pipit sendiri |
-| Pipit: "Pakai kode milik Kala." | Kala menyusup | Benar, dan Sena yang membuka pintu |
+| Pipit: "Pakai kode Kala." | Kala menyusup | Benar, dan Sena yang membuka pintu |
 | Purnama: "Dia bilang kamu memang begitu." | Kata Kala, dulu | Kata Kala, tadi malam |
 | Pipit: "Kode kapal Kala. Dikirim kemarin." | Kala di Mars | Dikirim dari dermaga waktu Sena tidur |
+| Pipit: "Kok rasanya deket banget, ya." | Kotak hitamnya sudah dekat | Sinyalnya dari badan Pipit sendiri |
+| Elang: "Kapalnya tidak rusak, kan?" | Basa-basi | Yang dia pedulikan kapalnya, bukan Sena |
+| Elang: "Itu alat tua dari sebelum kamu lahir, Nak." | Pabrik kuno | Panen baru lembur 4.015 hari, sebelas tahun. Dewan yang memakainya |
+| Elang: "Saya tidak salah memilih orang." | Pujian | Dia memilih orang yang paling putus asa |
+
+Yang berikut ada di `UCAP_BOS` dan `CELETUKAN`, di `src/data/tokoh.ts`.
+
+| Kalimat | Dikira | Artinya |
+|---|---|---|
+| Purnama: "Kapal itu jangan sampai lecet. Tolong." | Penjaga yang baik hati | Kala ada di dalamnya |
+| Purnama: "Persis yang dia ceritakan." | Cerita lama Kala | Kala masih bercerita kepadanya |
+| Purnama: "Maaf. Aku sudah berusaha menahannya." | Bicara sendiri | Bicara ke Kala, di dalam Pipit |
+| Purnama, prolog: "Kapal itu. Kamu dapat dari mana?" | Heran | Dia mengenali kapal Kala |
+| Sipir: "Kalau bertemu navigator itu, sampaikan: gerbang aman." | Pesan untuk nanti | Kala ada di depannya waktu itu juga |
+| Mbok Obeng: "Mesinnya suka anget sendiri kalau malam." | Mesin tua | Kala setengah bangun |
 
 ## Arti kalimat rahasia pada barang
 

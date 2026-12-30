@@ -7,6 +7,7 @@ import { KUNCI, bacaSimpanan } from './aturan/simpanan.ts';
 import { PLANET, cariLevel } from './data/planet.ts';
 import { SEBAB } from './data/sebab.ts';
 import type { Baris, DefStage, IdLagu, IdSebab, IdTempat } from './data/tipe.ts';
+import { UCAP_BOS } from './data/tokoh.ts';
 import { bacaMasukan, lepasSemua, pasangKendali } from './kendali.ts';
 import { Tampilan } from './tampilan/dunia3d.ts';
 import { beriKabar, perbaruiHud, putarRadio, tampilkanHud } from './tampilan/hud.ts';
@@ -24,6 +25,7 @@ let bot: ((d: Dunia) => Masukan) | null = null;
 const sudahBaca = new Set<string>();
 let cepat = Number(opsi.get('cepat')) || 1;
 let sebab: IdSebab | null = null;
+let ucap = { rehat: false, hampir: false, giliran: 0 }; // yang sudah diucapkan boss di pertarungan ini
 
 // ---------- Simpanan ----------
 try {
@@ -101,7 +103,7 @@ function terbang(st: DefStage, o: Parameters<typeof buatDunia>[2], selesai: (d: 
   L.tutup(); lepasSemua();
   dunia = buatDunia(st, rakitKapal(s), o);
   jeda = false; usai = 0; henti = 0; radio = [...(st.radio ?? [])]; setelah = selesai;
-  lagu = '';
+  lagu = ''; ucap = { rehat: false, hampir: false, giliran: 0 };
   tampilkanHud(true, !!o?.prolog || (s.perjalanan?.level === 'bumi-teluk' && s.mati < 4));
   beriKabar(st.nama, 2.5);
 }
@@ -121,11 +123,27 @@ function turun() { sebab = dunia?.sebab ?? null; dunia = null; hentiLagu(1.2); j
 /** Kejadian yang namanya sama dengan bunyinya tidak perlu ditulis. */
 const BUNYI: Partial<Record<Kejadian['jenis'], IdEfek>> = { bangkai: 'hadiah', surat: 'hadiah', antar: 'hadiah' };
 const KABAR: Partial<Record<Kejadian['jenis'], (k: Kejadian) => string>> = {
-  lelah: () => 'Tenaga habis. Berhenti menembak sebentar.', bangkai: (k) => `Kargo lama terambil: ${k.nilai} serpih`, tepat: () => 'Hindaran tepat!',
-  maling: (k) => `Maling menyambar ${k.nilai} serpih. Kejar!`, surat: () => 'Surat Telat ketemu. Bacanya nanti di dermaga.', antar: (k) => k.teks ?? 'Surat sampai.', marah: () => `${dunia?.bos?.def.nama ?? 'Boss'} mulai serius`,
+  lelah: () => 'Tenaga habis. Lepas tembakan dulu bentar.', bangkai: (k) => `Kargo lama terambil: ${k.nilai} serpih`, tepat: () => 'Hindaran tepat!',
+  maling: (k) => `Maling nyambar ${k.nilai} serpih. Kejar!`, surat: () => 'Surat Telat ketemu! Bacanya nanti di dermaga.', antar: (k) => k.teks ?? 'Surat sampai.', marah: () => `${dunia?.bos?.def.nama ?? 'Boss'} mulai serius`,
   lapis: (k) => ['', 'Melodinya masuk', 'Belnya masuk', 'Lagunya penuh!'][k.nilai]!, balik: () => 'Balik ke sana!',
 };
+/** Boss bicara saat datang, marah, berhenti, hampir kalah, dan kalah. */
+function ucapkan(d: Dunia) {
+  const u = UCAP_BOS[d.prolog ? 'purnama-prolog' : (d.bos?.def ?? d.stage.bos)?.id ?? '']; if (!u) return;
+  const putar = (b: readonly Baris[]) => { for (const x of b) putarRadio(x); };
+  for (const k of d.kejadian) {
+    if (k.jenis === 'datang') putar(u.datang);
+    if (k.jenis === 'marah' && !d.prolog) putar(u.marah);
+    if (k.jenis === 'hancur' && k.teks === 'bos') putar(u.kalah);
+  }
+  if (d.prolog && d.hasil === 'menang' && !ucap.hampir) { ucap.hampir = true; putar(u.kalah); } // di prolog dia berhenti sendiri
+  const b = d.bos; if (!b) return;
+  if (!ucap.hampir && b.nyawa < b.def.hp * 0.15) { ucap.hampir = true; putar(u.hampir); }
+  else if (d.rehat && !ucap.rehat) putar([u.rehat[ucap.giliran++ % u.rehat.length]!]);
+  ucap.rehat = !!d.rehat;
+}
 function dengar(d: Dunia) {
+  ucapkan(d);
   for (const k of d.kejadian) {
     if (k.jenis === 'tembak') bunyiTembak(k.nilai, d.kapal.senjata, d.kapal.laras); else bunyi(BUNYI[k.jenis] ?? k.jenis as IdEfek, k.teks);
     // Kiat muncul sekali per sesi, saat serangannya pertama kali kelihatan.
@@ -169,7 +187,7 @@ function putar(kini: number) {
     tampilan!.tanggapi(dunia);
     dunia.kejadian.length = 0;
     perbaruiHud(dunia, s.perjalanan?.palka.serpih ?? 0, tampilan!.kapalDiLayar);
-    if (dunia.hasil !== 'jalan' && (usai += n * DT * cepat) > 1.3) { const d = dunia, f = setelah; turun(); f(d); }
+    if (dunia.hasil !== 'jalan' && (usai += n * DT * cepat) > (dunia.hasil === 'menang' && (dunia.prolog || dunia.stage.bos) ? 4.5 : 1.3)) { const d = dunia, f = setelah; turun(); f(d); }
   }
   if (!L.pekat()) tampilan!.gambar(dunia, jeda || henti > 0 ? 0 : n);
 

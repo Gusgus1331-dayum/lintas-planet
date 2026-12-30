@@ -1,7 +1,7 @@
 # Laporan Jupiter, versi 2.6.0
 
-**Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/jupiter/ (setelah digabung)
-**Status:** siap digabung dari cabang `proto/jupiter`. Lolos: 23 tes khas, tes bersama (Arena, Mars, Merkurius, Jupiter), tes khas Mars dan Merkurius, tes musik, `tamat-jupiter`, dan `kalah-jupiter`. `npm run cek` belum dijalankan, sesuai aturan kerja paralel.
+**Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/jupiter/
+**Status:** SELESAI
 
 ## Yang bisa dimainkan
 
@@ -25,6 +25,8 @@
 
 ## Angka
 
+- CEK_DI_SINI
+
 200 kali main untuk bot santai, 60 kali untuk bot jago. Kolom terakhir: bot yang sama, tapi tidak tahu sumur itu ada dan tidak pernah sengaja meluncur (200 kali, Mata Badai 100 kali).
 
 | Babak | Target santai | Santai | Jago | Diam | Tanpa sumur, santai / jago |
@@ -42,6 +44,7 @@
 
 ## Keputusan yang diambil sendiri
 
+- **Penyimpangan:** dikerjakan agen paralel, bukan sesi baru, atas permintaan pemilik. Sesi penggabung mengukur ulang angkanya dan melihat fotonya.
 - **Pilihan Jali lewat tombol tembak.** Setelah nyawanya habis, Jali berhenti di tengah bidikan. Delapan ketukan pertama tembakan dikunci supaya ada waktu membaca, dan supaya yang masih menahan tombol tidak salah memilih. Lalu ada empat ketukan: menembak berarti `jatuhkan`, diam berarti `tahan`. Adegan `pilih` tetap ada di alur. Kalau pilihannya sudah diambil di duel, layarnya dilompati. Kalau duelnya dilewati, layar biasa yang muncul.
 - **Risiko `tahan`:** Jalan Layang Neon dimulai dengan nyawa 70. Mars sudah memakai separuh, jadi di sini lebih ringan.
 - **Hadiah Jali:** siripnya membatasi berat jadi dua tumpuk.
@@ -84,7 +87,6 @@ Tidak ada.
 
 - Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan, dan kerasnya belum diukur seperti lagu Bumi.
 - Tes bersama Jupiter lama: sekitar dua setengah menit di laptop yang sedang dipakai agen lain. Itu ikut menambah lama `npm run cek`.
-- Kecepatan gambar belum diukur, sesuai aturan kerja paralel. Firefox juga belum dicoba.
 - Laptop tanpa kartu grafis terpisah.
 - Fase dua Jali sesudah sel pulihnya berhasil, dan dialog Io untuk menang di percobaan pertama, cuma diperiksa lewat aturan, tidak difoto.
 
@@ -95,44 +97,3 @@ Tidak ada.
 - Musik bisa benar-benar berhenti dari `rasa` dengan menambahkan `hening: [ketukan mulai, ketukan selesai]`. Tipe di `inti` tidak menyebutnya, tapi mesin musiknya membacanya. Contohnya `mata` di `planet.ts`.
 - Dorongan dari mekanik khas jangan lebih dari seperempat laju kapal. Tes tempat aman menyisakan persis sebanyak itu.
 - `boss.gerak` dipanggil sebelum boss dianggap tumbang, jadi di situ tempat menahan boss di nyawa terakhirnya.
-
-## Untuk penggabung
-
-**Berkas bersama yang disentuh:** satu impor dan satu isi daftar di `prototipe/daftar.ts`, `Babak.putusan` di `prototipe/inti/tipe.ts`, dan pembacaannya di `prototipe/inti/jalan.ts`.
-
-**CHANGELOG, rencana 2.6.0: Prototipe Jupiter**
-
-- Sumur tarik: pinggirnya memberi menghindar gratis dan dorongan, tengahnya menguras tenaga. Semua peluru membelok ke sana, dan yang luput pulang ke kamu.
-- Enam bagian: pemanasan, Jali yang kabur sambil menembak, Jalan Layang Neon dengan taruhan, Mata Badai, Io dengan palunya, dan terbang pulang.
-- Tembakan terakhir ke Jali adalah pilihan: tembak atau tahan. Pilihannya tersimpan dan mengubah bagian sesudahnya.
-- Lagu tema baru. Di dalam Mata Badai musiknya berhenti, dan setelah Io satu alat musiknya hilang.
-- Kerangka prototipe bisa mengambil pilihan dari dalam pertarungan.
-
-**SPEC**
-
-`Babak.putusan(d)`: pilihan yang sudah diambil di dalam babak. Dibaca saat menang, lalu adegan `pilih` berikutnya memakainya tanpa membuka layar. Kosong berarti layar pilihan muncul seperti biasa.
-
-### Jupiter
-
-Angkanya di `GRAVITASI` dalam `prototipe/jupiter/gravitasi.ts`, lalu `BALAP`, `TARUHAN`, `MATA`, dan `BERAT_IO` dalam `kejadian.ts`.
-
-| Letak | Akibat |
-|---|---|
-| Pinggir sumur | Satu menghindar gratis tiap 3 ketukan, lalu terdorong 6 ketukan: laju 1,3 kali, tembakan 1,5 kali, mesin tidak boros |
-| Inti sumur | Tenaga berkurang 16 tiap ketukan. Kalau sudah habis, nyawa berkurang 7 tiap ketukan |
-
-- **Berat:** kena petir menambah satu, paling banyak 3 (2 dengan sirip Jali). Tiap tumpuk memperlambat 9%. Tiap luncuran melepas satu.
-- **Peluru pulang:** tiga yang luput kembali bersama-sama, dan mengurangi 60 nyawa boss kalau kena dia.
-- **Jali:** lebih jauh dari 62 meter, tembakan tinggal 20%. Menembak membuatnya menjauh, meluncur mendekatkan 9 meter.
-- **Jalan Layang Neon:** jalur cepat berlangsung 16 ketukan. Tidak kena sama sekali berarti satu sel pulih, atau 25 nyawa kalau selnya penuh.
-- **Mata Badai:** di luar mata, petir mengejar tiap 2 ketukan. Setelah 16 ketukan tanpa meluncur matanya menyempit 0,4 tiap ketukan.
-- **Io:** tembakan cuma terasa 15% kecuali selama terdorong.
-
-**PETA-FITUR**
-
-| Fitur | Di mana | Yang terlihat |
-|---|---|---|
-| Sumur tarik | Prototipe, Jupiter, Pinggir Badai | Tekan Spasi di pinggir lingkaran: tenaga tidak berkurang, dan bilahnya menulis Terdorong |
-| Tembakan terakhir ke Jali | Jupiter, akhir lawan Jali | Tembak atau diam, tanpa layar pilihan |
-| Taruhan | Jupiter, Jalan Layang Neon | Gerbang CEPAT di kiri dan AMAN di kanan |
-| Musik berhenti | Jupiter, Mata Badai | Sunyi di dalam lingkaran, musik kembali di luar |

@@ -98,3 +98,20 @@ Angkanya di `PANAS` dalam `prototipe/merkurius/panas.ts`. Semua per ketukan, kec
 | Rombongan | 6 perahu, masing-masing menunggu 8 ketukan. Tiga tertinggal: gagal | `ROMBONGAN` di `pasar.ts` |
 | Penagih | 3 sampai 5 orang, satu yang asli. Salah tembak: tambah satu, dibalas, yang asli pulih 6 | `PENAGIH` di `penagih.ts` |
 | Gema | Telat 4 ketukan, gema kedua 6. Lonceng 150, tabrakan 170, tembakan biasa 15% | `GEMA` di `gema.ts` |
+
+## Jupiter
+
+Angkanya di `GRAVITASI` dalam `prototipe/jupiter/gravitasi.ts`, lalu `BALAP`, `TARUHAN`, `MATA`, dan `BERAT_IO` dalam `kejadian.ts`.
+
+| Letak | Akibat |
+|---|---|
+| Pinggir sumur | Satu menghindar gratis tiap 3 ketukan, lalu terdorong 6 ketukan: laju 1,3 kali, tembakan 1,5 kali, mesin tidak boros |
+| Inti sumur | Tenaga berkurang 16 tiap ketukan. Kalau sudah habis, nyawa berkurang 7 tiap ketukan |
+
+- **Berat:** kena petir menambah satu, paling banyak 3 (2 dengan sirip Jali). Tiap tumpuk memperlambat 9%. Tiap luncuran melepas satu.
+- **Peluru pulang:** tiga yang luput kembali bersama-sama, dan mengurangi 60 nyawa boss kalau kena dia.
+- **Jali:** lebih jauh dari 62 meter, tembakan tinggal 20%. Menembak membuatnya menjauh, meluncur mendekatkan 9 meter.
+- **Jalan Layang Neon:** jalur cepat berlangsung 16 ketukan. Tidak kena sama sekali berarti satu sel pulih, atau 25 nyawa kalau selnya penuh.
+- **Mata Badai:** di luar mata, petir mengejar tiap 2 ketukan. Setelah 16 ketukan tanpa meluncur matanya menyempit 0,4 tiap ketukan.
+- **Io:** tembakan cuma terasa 15% kecuali selama terdorong.
+- **Pilihan di dalam pertarungan:** `Babak.putusan(d)`: pilihan yang sudah diambil di dalam babak. Dibaca saat menang, lalu adegan `pilih` berikutnya memakainya tanpa membuka layar. Kosong berarti layar pilihan muncul seperti biasa.

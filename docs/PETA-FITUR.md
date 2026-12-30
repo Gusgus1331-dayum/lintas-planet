@@ -31,4 +31,8 @@
 | Sonar di Venus | Prototipe, Venus, Kota di Dalam Awan, tekan Q | Kabut terbuka, gelang melesat ke depan, batang di bawah sel pulih berubah warna |
 | Penagih palsu | Venus, Tiga Penagih, tekan Q | Cuma satu yang punya bayangan |
 | Menjebak Gema | Venus, Gema, lewat di bawah tanda lonceng lalu pergi | Loncengnya menimpa Gema dan dia terpaku |
+| Sumur tarik | Prototipe, Jupiter, Pinggir Badai | Tekan Spasi di pinggir lingkaran: tenaga tidak berkurang, dan bilahnya menulis Terdorong |
+| Tembakan terakhir ke Jali | Jupiter, akhir lawan Jali | Tembak atau diam, tanpa layar pilihan |
+| Taruhan | Jupiter, Jalan Layang Neon | Gerbang CEPAT di kiri dan AMAN di kanan |
+| Musik berhenti | Jupiter, Mata Badai | Sunyi di dalam lingkaran, musik kembali di luar |
 | Statistik | F3 saat terbang | fps, segitiga, benda terlihat, benda dilewati |

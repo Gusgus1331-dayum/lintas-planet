@@ -2,6 +2,14 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.6.0 (2026-12-31): Prototipe Jupiter
+
+- Sumur tarik: pinggirnya memberi menghindar gratis dan dorongan, tengahnya menguras tenaga. Semua peluru membelok ke sana, dan yang luput pulang ke kamu.
+- Enam bagian: pemanasan, Jali yang kabur sambil menembak, Jalan Layang Neon dengan taruhan, Mata Badai, Io dengan palunya, dan terbang pulang.
+- Tembakan terakhir ke Jali adalah pilihan: tembak atau tahan. Pilihannya tersimpan dan mengubah bagian sesudahnya.
+- Lagu tema baru. Di dalam Mata Badai musiknya berhenti, dan setelah Io satu alat musiknya hilang.
+- Kerangka prototipe bisa mengambil pilihan dari dalam pertarungan.
+
 ## 2.5.0 (2026-12-31): Prototipe Venus
 
 Planet ketiga setelah Bumi, dalam bentuk kasar. Kota di dalam kabut yang mendengar tiap bunyimu.

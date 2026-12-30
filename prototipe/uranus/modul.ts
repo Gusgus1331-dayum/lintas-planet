@@ -26,7 +26,7 @@ export const NAMA_ARAH = ['bawah', 'kanan', 'atas', 'kiri'] as const;
 /** Nama kalimat yang punya aturan sendiri. */
 export const ACARA = { lepas: 'Lepas Satu Modul', putar: 'Dunia Berputar', tawaran: 'Tawaran Miranda', tarik: 'Benang Tarik' } as const;
 /** Kalau planetnya dibuka dari tengah dan belum ada catatan pilihan. */
-const URUT_BAWAAN: readonly IdModul[] = ['laras', 'pegas', 'mesin', 'pelat', 'pemanas'];
+const URUT_BAWAAN: readonly IdModul[] = ['mesin', 'pegas', 'laras', 'pelat', 'pemanas'];
 const LAMA_PILIH = 8;
 
 // ---------- Modul ----------

@@ -58,8 +58,8 @@ function gerakMiranda(d: Laga, l: LawanKini) {
 /** Fase satu: dua modulmu dijahit ke lengannya dan mengitari badannya. Fase dua sudah menyatu, jadi tidak bisa dilepas lagi. */
 const gerakBarang = (no: number) => (d: Laga, l: LawanKini) => { const m = d.lawan[0]!, a = d.ketuk * Math.PI / 9 + no * Math.PI, ada = !d.fase && !sobek(d, no) && terlepas(d).length >= no; l.x = ada ? m.x + Math.cos(a) * 7.5 : JAUH; l.y = m.y + Math.sin(a) * 2.5; };
 const miranda: Babak = {
-  ...dasar, id: 'miranda', nama: 'Miranda', tujuan: 'Putuskan jahitan modulmu, lalu tembak badannya', kuat: 2.45, santai: [10, 15], siapkan: (d) => siapkanModul(d, 2, 1), titip,
-  lawan: [{ nama: 'Miranda', gelar: 'Yang memungut', hp: 2400, r: 4.2, z: 56, gerak: gerakMiranda }, ...[1, 2].map((no) => ({ nama: 'Jahitan', gelar: '', hp: 1, r: 2.2, z: 48, alat: true, gerak: gerakBarang(no) }))],
+  ...dasar, id: 'miranda', nama: 'Miranda', tujuan: 'Putuskan jahitan modulmu, lalu tembak badannya', kuat: 2.9, santai: [10, 15], siapkan: (d) => siapkanModul(d, 2, 1), titip,
+  lawan: [{ nama: 'Miranda', gelar: 'Yang memungut', hp: 2600, r: 4.2, z: 56, gerak: gerakMiranda }, ...[1, 2].map((no) => ({ nama: 'Jahitan', gelar: '', hp: 1, r: 2.2, z: 48, alat: true, gerak: gerakBarang(no) }))],
   saatTembakan: (d, l) => {
     if (!l) return true; d.hitung.kena++; if (l.def.alat) { robek(d, l.no); return false; }
     const t = tameng(d); l.hp -= HARGA.rusakTembak * d.pengali.rusak * t * (d.celah ? HARGA.celah : 1); catat(d, t < 0.5 ? 'macet' : 'kena', d.celah ? 'kritis' : ''); return false;

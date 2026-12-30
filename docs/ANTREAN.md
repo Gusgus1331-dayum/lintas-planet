@@ -13,7 +13,7 @@ Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Terbit berurutan dari atas.
 | T4 | Jupiter | SELESAI | T0 | 2.6.0 |
 | T5 | Bumi Padam | SELESAI | T0 | 2.7.0 |
 | T6 | Saturnus | SELESAI | T0 | 2.8.0 |
-| T7 | Uranus | JALAN | T0 | 2.9.0 |
+| T7 | Uranus | SELESAI | T0 | 2.9.0 |
 | T8 | Neptunus dan tiga akhir | JALAN | T0, dan minimal 5 planet SELESAI | 2.10.0 |
 
 Kalau ada tugas yang dilewati, pakai nomor versi berikutnya yang kosong.

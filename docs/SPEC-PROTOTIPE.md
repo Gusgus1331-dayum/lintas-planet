@@ -115,6 +115,7 @@ Angkanya di `GRAVITASI` dalam `prototipe/jupiter/gravitasi.ts`, lalu `BALAP`, `T
 - **Mata Badai:** di luar mata, petir mengejar tiap 2 ketukan. Setelah 16 ketukan tanpa meluncur matanya menyempit 0,4 tiap ketukan.
 - **Io:** tembakan cuma terasa 15% kecuali selama terdorong.
 - **Pilihan di dalam pertarungan:** `Babak.putusan(d)`: pilihan yang sudah diambil di dalam babak. Dibaca saat menang, lalu adegan `pilih` berikutnya memakainya tanpa membuka layar. Kosong berarti layar pilihan muncul seperti biasa.
+- **Yang dibawa ke babak lain:** `Babak.titip(d)` mengembalikan angka yang dicatat saat menang. Babak berikutnya di planet yang sama membacanya dari `d.bekal.titipan`. Contohnya modul yang dilepas di Uranus.
 
 ## Bumi Padam
 
@@ -145,3 +146,20 @@ Angkanya di `GRAVITASI` dalam `prototipe/jupiter/gravitasi.ts`, lalu `BALAP`, `T
 | Tepat | Lepas tangan di tengah: +3 nyawa, +15 tenaga, tergesa turun 30 |
 | Kancil | Jarak 1500, garis di ketukan 128, mengalah 6 ketukan mulai ketukan 112 |
 | Titan | 7 tanda kalau mengaku, 4 kalau diam. Menjawab dalam 5 ketukan dengan tangan di kemudi |
+
+## Uranus
+
+| Aturan Uranus | Angka |
+|---|---|
+| Laras kembar | Tembakan 1,25 kali. Dilepas jadi jalur tegak |
+| Mesin sayap | Tarikan ke bawah tinggal 0,4. Dilepas jadi sambaran cepat |
+| Pelat depan | Menahan satu pukulan. Dilepas jadi serangan yang menutup separuh layar |
+| Pemanas | Tenaga pulih 1,35 kali. Dilepas jadi uap mendatar |
+| Pegas sirip | Harga menghindar 0,7 kali. Dilepas jadi serangan yang cuma aman di dalam lingkaran |
+| Beku | Setelah 2 ketukan diam (3 dengan kopi), tombol telat 0,5 ketukan. Hindaran pas ketukan memecahkannya |
+| Beku di Padang Rebah dan Miranda | Diam berarti masih dalam jarak 3 satuan. Selama belum beku nyawa pulih, 2 kali lebih banyak dengan kopi. Es meleleh setelah 6 ketukan terbang |
+| Arah bawah | Tandanya 4 ketukan sebelumnya, berputar selama 2 ketukan. Kendali tetap mengikuti layar |
+| Pintu Mang Selo | Pindah tiap 8 ketukan. Di fase dua MASUK dan KELUAR berkedip, lalu bertukar |
+| Jahitan Miranda | Putus setelah 7 tembakan, selama 12 ketukan |
+| Benang tarik | Terlihat 2 ketukan, lalu menarik sampai ketukan ke-8 |
+| Miranda | 2.600 nyawa, pukulan 2,9 kali. Disetel dari rata-rata ke-20 pasangan modul |

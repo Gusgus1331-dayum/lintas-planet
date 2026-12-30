@@ -2,6 +2,16 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.9.0 (2026-12-31): Prototipe Uranus
+
+- Prototipe Uranus: dunia yang rebah, dan arah bawah yang berputar.
+- Diam memulihkan nyawa, tapi terlalu lama diam membuat kapal beku.
+- Lima modul yang harus dilepas satu-satu. Yang dilepas dipakai lawan.
+- Mang Selo yang cuma bisa ditembak lewat pintu lipatannya, dan boleh dilewati.
+- Miranda menjahit modulmu ke badannya, lalu menawarkan satu kembali.
+- Pilihan melepas semua modul atau menyimpan satu mengubah pesan Kala.
+- Lagu baru: kotak musik yang makin sederhana tiap modul lepas.
+
 ## 2.8.0 (2026-12-31): Prototipe Saturnus
 
 - Planet tanpa tembakan. Tahan J untuk lepas tangan: kapal terbawa arus cincin dan tenaganya pulih, tapi kendalinya berkurang.

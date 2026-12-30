@@ -1,6 +1,6 @@
 {
   "name": "lintas-planet",
-  "version": "0.1.3",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Game pesawat 3D antar planet dengan cerita, boss, dan upgrade. Jalan di browser laptop.",
@@ -16,6 +16,9 @@
     "cek": "node uji/cek.ts"
   },
   "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/grenze-gotisch": "^6.0.1",
+    "@fontsource/im-fell-english": "^6.0.0",
     "three": "^0.188.0"
   },
   "devDependencies": {

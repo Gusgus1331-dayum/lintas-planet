@@ -18,18 +18,22 @@ const buka = async () => {
 const browser = await buka();
 const galat: string[] = [];
 
-async function halaman(jalur = '', simpanan?: string, ukuran = { width: 1366, height: 768 }): Promise<Page> {
+/** `ringan` untuk uji yang tidak menilai gambar, supaya beberapa halaman bisa jalan bersamaan tanpa berebut kartu grafis. */
+async function halaman(jalur = '', simpanan?: string, ukuran = { width: 1366, height: 768 }, ringan = false): Promise<Page> {
   const p = await (await browser.newContext({ viewport: ukuran })).newPage();
+  if (ringan) await p.addInitScript(() => { if (location.protocol === 'http:') localStorage.setItem('lintas-planet-setelan', JSON.stringify({ paket: 'ringan' })); });
   p.on('pageerror', (e) => galat.push(`${jalur}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') galat.push(`${jalur}: ${m.text()}`); });
   if (simpanan !== undefined) await p.addInitScript((t) => { if (location.protocol === 'http:' && !sessionStorage.sudah) { localStorage.setItem('lintas-planet', t); sessionStorage.sudah = '1'; } }, simpanan);
   await p.goto(alamat + jalur);
-  await p.waitForSelector('#layar button, #layar h2');
+  await siap(p);
   return p;
 }
+/** Layar pertama sudah tampil dan bisa ditekan. */
+const siap = (p: Page) => p.waitForFunction('window.lintas && document.querySelector("#layar button, #layar h2")', undefined, { timeout: 30000 });
 const foto = (p: Page, n: string) => p.screenshot({ path: `uji/hasil/${FIREFOX ? 'firefox-' : ''}${n}.png` });
 const baca = <T>(p: Page, f: string) => p.evaluate(f) as Promise<T>;
-const simpanan = (p: Page) => baca<{ bank: number; mati: number; prolog: boolean; tamat: boolean; bentuk: number; modul: string[]; selesai: string[]; stat: Record<string, number>; perjalanan: { stage: number; matiDi: number | null } | null }>(p, 'structuredClone(lintas.simpanan)');
+const simpanan = (p: Page) => baca<{ bank: number; mati: number; prolog: boolean; tamat: boolean; bentuk: number; modul: string[]; selesai: string[]; surat: string[]; diantar: string[]; stat: Record<string, number>; perjalanan: { stage: number; matiDi: number | null } | null }>(p, 'structuredClone(lintas.simpanan)');
 /** Tekan tombol utama layar seperti pemain: tunggu jeda anti salah tekan, lalu Enter. */
 async function klik(p: Page, pilih = '[data-utama]') { await p.waitForTimeout(400); await p.click(`#layar ${pilih}`); }
 const terbang = (p: Page) => p.waitForFunction('!!lintas.dunia', undefined, { timeout: 10000 }).catch(async () => {
@@ -43,7 +47,9 @@ async function jalurKeyboard() {
   await p.waitForTimeout(400);
   await p.keyboard.press('Enter');
   await foto(p, '02-cerita');
-  for (let i = 0; i < 5; i++) { await p.waitForTimeout(i ? 60 : 400); await p.keyboard.press('Enter'); }
+  // Tiap baris butuh dua ketukan: satu menampilkan seluruh kalimat, satu lagi lanjut.
+  await p.waitForTimeout(400);
+  for (let i = 0; i < 20 && !await baca<boolean>(p, '!!lintas.dunia'); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(60); }
   await terbang(p);
   await p.keyboard.down('KeyD'); await p.keyboard.down('KeyJ');
   await p.waitForTimeout(700);
@@ -62,7 +68,8 @@ async function jalurKeyboard() {
   await p.waitForSelector('#layar.hangar');
   await p.evaluate('lintas.cepat = 1');
   assert.equal((await simpanan(p)).prolog, true, 'kalah di prolog tetap melanjutkan cerita');
-  await foto(p, '04-hangar');
+  await foto(p, '04-peta');
+  assert.equal(await p.evaluate('document.activeElement.dataset.a'), 'terbang:bumi-teluk', 'peta harus langsung menyorot perhentian berikutnya');
   await p.keyboard.press('Enter');
   await klik(p, '[data-a=lewati]');
   await terbang(p);
@@ -79,7 +86,7 @@ async function jalurKeyboard() {
   await mendarat(p);
   await p.waitForSelector('#layar.mati');
   await foto(p, '06-hancur');
-  await p.reload();
+  await p.reload(); await siap(p);
   await klik(p);
   await p.waitForSelector('#layar.mati', { timeout: 5000 }); // memuat ulang bukan jalan pintas menghindari hukuman
   assert.equal((await simpanan(p)).mati, 1);
@@ -90,23 +97,28 @@ async function jalurKeyboard() {
 }
 
 async function tamatkanBumi() {
-  const p = await halaman('?bot=jago&cepat=40');
+  const p = await halaman('?bot=jago&cepat=120', undefined, undefined, true);
   const batas = Date.now() + 60000;
   let foto2 = 0;
   while (Date.now() < batas) {
     if (await baca<boolean>(p, '!!lintas.dunia')) { await p.waitForTimeout(150); continue; }
     const kelas = await p.getAttribute('#layar', 'class') ?? '', s = await simpanan(p);
-    if (kelas.startsWith('hangar') && s.tamat) break;
+    if (kelas.startsWith('hangar') && s.selesai.includes('bumi-kota')) break;
     if (kelas.startsWith('hangar')) {
-      await p.click('[data-a="tab:kapal"]');
+      await p.click('[data-a="tab:surat"]');
+      while (await p.locator('[data-a^="antar:"]').count()) await p.locator('[data-a^="antar:"]').first().click();
+      await p.click('[data-a="tab:toko"]');
       for (let i = 0; i < 12; i++) {
-        const b = p.locator('[data-a^="stat:"]:not([aria-disabled]), [data-a=berubah]:not([aria-disabled])').first();
+        const b = p.locator('[data-a^="stat:"]:not([aria-disabled])').first();
         if (!await b.count()) break;
         await b.click();
       }
-      if (s.selesai.length === 3) await foto(p, '08-kapal');
+      if (s.selesai.length === 3) await foto(p, '08-toko');
+      await p.click('[data-a="tab:kapal"]');
+      const ubah = p.locator('[data-a=berubah]:not([aria-disabled])');
+      if (await ubah.count()) await ubah.click();
       await p.click('[data-a="tab:peta"]');
-      await p.click(s.selesai.length < 3 ? '[data-a^="terbang:"].utama' : '[data-a="terbang:bumi-bos"]');
+      await p.click('[data-a^="terbang:"]');
     } else if (kelas.startsWith('pos')) {
       const b = p.locator('[data-a^="beli:"]:not([aria-disabled])').first();
       if (await b.count()) await b.click();
@@ -117,17 +129,37 @@ async function tamatkanBumi() {
     await p.waitForTimeout(80);
   }
   const s = await simpanan(p);
-  assert.equal(s.tamat, true, `Bumi harus bisa ditamatkan, baru sampai: ${s.selesai}`);
+  assert.equal(s.tamat && s.selesai.includes('bumi-kota'), true, `Bumi harus bisa ditamatkan, baru sampai: ${s.selesai}`);
+  assert.ok(s.surat.length > 0 && s.diantar.length === s.surat.length, `surat yang ketemu harus bisa diantar: ${s.surat} / ${s.diantar}`);
   assert.ok(s.modul.length > 0, 'modul yang dibeli di pos harus jadi milik pemain');
   await foto(p, '09-tamat');
-  await p.reload();
+  await p.reload(); await siap(p);
   assert.deepEqual(await simpanan(p), s, 'simpanan harus sama setelah muat ulang');
   await p.context().close();
-  return `Bumi tamat oleh bot: mati ${s.mati}x, ${Object.values(s.stat).reduce((a, b) => a + b, 0)} upgrade, ${s.modul.length} modul`;
+  return `Bumi tamat oleh bot: mati ${s.mati}x, ${Object.values(s.stat).reduce((a, b) => a + b, 0)} upgrade, ${s.modul.length} modul, ${s.surat.length} surat`;
+}
+
+/** Semua paket grafik harus bisa dipasang sambil jalan, tersimpan, dan tetap menggambar pemandangan. */
+async function paketGrafik() {
+  const p = await halaman('?bot=jago', KUAT), hasil: string[] = [];
+  await klik(p, '[data-a=setelan]');
+  for (const paket of ['ringan', 'sedang', 'ultra', 'tinggi']) {
+    await p.click(`[data-a="paket:${paket}"]`);
+    await p.waitForTimeout(700);
+    const i = await baca<{ segitiga: number; resolusi: string }>(p, 'lintas.info()');
+    assert.ok(i.segitiga > 1000, `${paket}: pemandangan kosong`);
+    hasil.push(`${paket} ${Math.round(i.segitiga / 1000)}rb segitiga`);
+  }
+  await foto(p, '12-pengaturan');
+  await p.click('[data-a="geser:bayangan,-1"]');
+  await p.reload();
+  assert.deepEqual(await baca<unknown>(p, '(({paket, bayangan}) => [paket, bayangan])(JSON.parse(localStorage["lintas-planet-setelan"]))'), ['sendiri', 1], 'pengaturan harus tersimpan');
+  await p.context().close();
+  return `paket grafik: ${hasil.join(', ')}`;
 }
 
 async function simpananRusak() {
-  const p = await halaman('', '{"versi":1,"bank":');
+  const p = await halaman('', '{"versi":1,"bank":', undefined, true);
   assert.match(await p.textContent('#layar') ?? '', /tidak terbaca/);
   assert.equal(await baca<string>(p, 'localStorage.getItem("lintas-planet-rusak")'), '{"versi":1,"bank":', 'simpanan rusak harus disalin, bukan dibuang');
   await p.context().close();
@@ -138,7 +170,7 @@ async function simpananRusak() {
 async function pilihanGagal() {
   const gagal = JSON.stringify({ versi: 1, prolog: true, mati: 1, toko: { asuransi: 1 }, perjalanan: { level: 'bumi-1', stage: 1, palka: { serpih: 140, modul: ['magnet'] }, bangkai: null, matiDi: 600 } });
   const coba = async (tombol: string) => {
-    const p = await halaman('', gagal);
+    const p = await halaman('', gagal, undefined, true);
     await klik(p);
     if (tombol === 'ulang') await foto(p, '11-pilihan-gagal');
     await klik(p, `[data-a=${tombol}]`);
@@ -154,19 +186,22 @@ async function pilihanGagal() {
   return 'pilihan gagal: ulang (75% hilang), korbankan kemajuan, asuransi, pulang';
 }
 
-const KUAT = JSON.stringify({ versi: 1, prolog: true, bank: 900, inti: 1, bentuk: 1, stat: { lambung: 3, reaktor: 3, meriam: 3, sirip: 3 }, modul: [], dipasang: [], toko: {}, selesai: ['bumi-1', 'bumi-2'], mati: 0, perjalanan: { level: 'bumi-3', stage: 1, palka: { serpih: 120, modul: [] }, bangkai: null, matiDi: null } });
+const KUAT = JSON.stringify({ versi: 1, prolog: true, bank: 900, inti: 1, bentuk: 1, stat: { lambung: 3, reaktor: 3, meriam: 3, sirip: 3 }, modul: [], dipasang: [], toko: {}, selesai: ['bumi-teluk', 'bumi-1', 'bumi-2', 'bumi-kaldera'], mati: 0, perjalanan: { level: 'bumi-3', stage: 1, palka: { serpih: 120, modul: [] }, bangkai: null, matiDi: null } });
 async function kecepatan() {
   const p = await halaman('?bot=jago', KUAT, { width: 1920, height: 1080 });
   await klik(p); await klik(p, '[data-a=lanjut]');
   await terbang(p);
   await p.waitForTimeout(3000);
+  await p.evaluate('lintas.dunia.nyawa = 1e6'); // jangan sampai kalah di tengah pengukuran
   await p.keyboard.press('F3');
+  await p.evaluate('window.dibuang = 0; setInterval(() => { window.dibuang = Math.max(window.dibuang, lintas.info().dibuang); }, 30)');
   const ukur = async (detik: number) => {
     const a: number[] = [];
     for (let i = 0; i < detik; i++) { await p.waitForTimeout(1000); a.push(await baca<number>(p, 'lintas.fps')); }
     return a.reduce((x, y) => x + y, 0) / a.length;
   };
-  const biasa = await ukur(4), info = await baca<{ perintah: number; segitiga: number; digambar: number; dibuang: number }>(p, 'lintas.info()');
+  const biasa = await ukur(4), info = await baca<{ perintah: number; segitiga: number; digambar: number }>(p, 'lintas.info()');
+  const dibuang = await baca<number>(p, 'window.dibuang');
   await foto(p, '10-statistik');
   let lambat = 'tidak diukur di Firefox';
   if (!FIREFOX) {
@@ -176,8 +211,8 @@ async function kecepatan() {
   const gpu = await baca<string>(p, '(() => { const g = document.createElement("canvas").getContext("webgl2"); return g.getParameter(g.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL); })()');
   await p.context().close();
   assert.ok(biasa >= 55, `target 60 fps, terukur ${biasa.toFixed(1)}`);
-  assert.ok(info.dibuang > 0, 'benda di luar pandangan harus dilewati');
-  return `1080p: ${biasa.toFixed(1)} fps, CPU 6x lebih lambat: ${lambat}, ${info.perintah} perintah gambar, ${info.digambar} benda terlihat, ${info.dibuang} dilewati (${gpu})`;
+  assert.ok(dibuang > 0, 'benda di luar pandangan harus dilewati');
+  return `1080p: ${biasa.toFixed(1)} fps, CPU 6x lebih lambat: ${lambat}, ${info.perintah} perintah gambar, ${info.digambar} benda terlihat, ${dibuang} dilewati (${gpu})`;
 }
 
 let gagal = false;
@@ -185,9 +220,9 @@ const lapor = async (nama: string, f: () => Promise<string>) => {
   const awal = Date.now();
   try { const h = await f(); console.log(`OK    ${h} [${((Date.now() - awal) / 1000).toFixed(0)} dtk]`); } catch (e) { gagal = true; console.log(`GAGAL ${nama}: ${(e as Error).message.split('\n').slice(0, 6).join(' ')}`); }
 };
-// Firefox hanya memberi fokus ke satu halaman, dan tombol tidak bereaksi tanpa fokus. Jadi di sana keyboard diuji sendirian.
-if (FIREFOX) await lapor('keyboard', jalurKeyboard);
-await Promise.all([...(FIREFOX ? [] : [lapor('keyboard', jalurKeyboard)]), ...(FIREFOX ? [] : [lapor('tamat', tamatkanBumi)]), lapor('rusak', simpananRusak), lapor('gagal', pilihanGagal)]);
+// Firefox hanya memberi fokus ke satu halaman, dan tombol tidak bereaksi tanpa fokus. Uji ini juga mengukur gerak nyata, jadi selalu sendirian.
+await lapor('keyboard', jalurKeyboard);
+await Promise.all([...(FIREFOX ? [] : [lapor('tamat', tamatkanBumi)]), lapor('rusak', simpananRusak), lapor('gagal', pilihanGagal), lapor('grafik', paketGrafik)]);
 await lapor('kecepatan', kecepatan); // sendirian, supaya angkanya tidak terganggu
 if (galat.length) { gagal = true; console.log('GAGAL ada galat di konsol:', [...new Set(galat)].slice(0, 5).join(' | ')); }
 await browser.close();

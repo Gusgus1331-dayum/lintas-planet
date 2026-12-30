@@ -27,8 +27,8 @@ const dasar = await Promise.all([
 ]);
 const adaFirefox = ['C:/Program Files/Mozilla Firefox/firefox.exe', '/usr/bin/firefox', '/Applications/Firefox.app'].some(existsSync);
 if (!adaFirefox) console.log('LEWAT layar Firefox: Firefox tidak terpasang di sini');
-const layar = dasar[2] && (await Promise.all([
-  jalankan('layar', 'node uji/layar.ts', 'Lihat gambar di uji/hasil dan baris GAGAL di atas'),
-  ...(adaFirefox ? [jalankan('layar Firefox', 'node uji/layar.ts firefox', 'Lihat gambar firefox-* di uji/hasil dan baris GAGAL di atas')] : []),
-])).every(Boolean);
+// Bergantian: keduanya mengukur kecepatan gambar, dan berebut kartu grafis membuat angkanya bohong.
+let layar = dasar[2]!;
+if (layar) layar = await jalankan('layar', 'node uji/layar.ts', 'Lihat gambar di uji/hasil dan baris GAGAL di atas');
+if (dasar[2] && adaFirefox) layar = await jalankan('layar Firefox', 'node uji/layar.ts firefox', 'Lihat gambar firefox-* di uji/hasil dan baris GAGAL di atas') && layar;
 process.exit(cocok && dasar.every(Boolean) && layar ? 0 : 1);

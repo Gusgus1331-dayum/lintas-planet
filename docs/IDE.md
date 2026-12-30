@@ -1,6 +1,6 @@
 # Ide pengembangan (berisi bocoran)
 
-USULAN, belum disetujui pemilik proyek. Yang sudah resmi tetap `CERITA.md` dan `SPEC.md`. Kalau satu ide disetujui, pindahkan isinya ke sana saat dikerjakan.
+Sejak 2.0.0, cerita besar dan semua bagian Bumi sudah resmi dan dipindah ke `CERITA.md` dan `SPEC.md`. Kalau berbeda, ikuti kedua berkas itu. Yang masih USULAN di sini: papan taktis (bagian 4), adegan planet setelah Bumi, dan T5 serta T8. Bagian 3 dan 5 menggambarkan keadaan versi 0.1.
 
 Cara pakai: baca bagian 1 sampai 5, pilih yang cocok, lalu suruh Claude Code: `kerjakan T2 dari docs/IDE.md`. Daftar tugasnya di bagian 7.
 

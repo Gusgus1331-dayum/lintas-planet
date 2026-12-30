@@ -2,6 +2,34 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.0.0 (2026-12-30): Update Besar Bumi
+
+Babak pertama selesai: Bumi dari dermaga sampai balik Bulan, lalu pulang ke kota. Simpanan lama tetap terbaca.
+
+**Cerita dan tokoh**
+- 7 lokasi, 19 stage. Baru: Teluk Dermaga, Kaldera Tua, dan Kota Dermaga. Sebagian di Bumi, sebagian di orbit dan Bulan.
+- Tokoh baru dengan wajah dan gumaman sendiri: Togar Tiga Harga, Mbok Obeng, Jali Gas Pol, Dara Anak Genteng, Nakhoda Elang, Sipir Gembok, Panen-07.
+- Obrolan radio saat terbang, dan Surat Telat yang bisa dicari lalu diantar.
+
+**Cara main**
+- Musuh baru: Nyamuk berbaris, Laron, Maling, Ranjau. Rintangan baru: tiang, palang, pintu, laser, angin.
+- Hindaran tepat dan Paket Kilat.
+- Dua boss baru, dan dua jurus baru untuk Purnama. Stage tengah sampai akhir lebih menantang.
+- 4 modul baru, lapak Togar, dan Kacamata Tukang Pos.
+
+**Tampilan dan suara**
+- Sepuluh tempat dengan langit, cahaya, dan warna sendiri. Permukaan PBR, atmosfer, awan bervolume, partikel, bayangan, dan efek kamera.
+- Pengaturan: paket Ringan, Sedang, Tinggi, Ultra, atau ubah satu-satu. Ada penjaga 60 fps.
+- Menu utama baru, peta tua dengan lilin di tiap tempat, dan toko merah berbingkai ukir.
+- Efek suara dan musik, semuanya dibuat kode.
+
+**Keputusan**
+- Semua gambar, wajah, dan musik dibuat kode: tidak ada aset orang lain, dan unduhannya tetap kecil.
+- Kala kakak kandung Sena, dan twist besar di `docs/CERITA.md` sekarang resmi.
+- Nomor versi melompat ke 2.0 atas permintaan pemilik proyek.
+
+**Belum ada:** planet lain, main di HP.
+
 ## 0.1.3 (2026-12-30)
 
 - Usulan cerita di `docs/IDE.md` ditulis ulang dari arahan pemilik proyek: perjalanan Sena, dua twist, dan tiga ending. Tugas T9 ditambahkan. Permainan tidak berubah.

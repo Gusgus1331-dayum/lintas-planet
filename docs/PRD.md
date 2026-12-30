@@ -6,6 +6,7 @@
 
 ## Harus ada
 
+- Menu level berupa peta tua bergambar tempat sungguhan, dan toko yang dijaga tokoh.
 - Tiap planet punya cerita sendiri yang menyambung ke planet berikutnya, dan tiap level punya tujuan dalam cerita itu.
 - Tiap planet punya minimal 3 level, tiap level punya beberapa stage, dan satu boss.
 - Boss boleh dicoba sejak awal. Pemain baru kalah, pemain yang memperkuat kapal bisa menang.
@@ -16,13 +17,13 @@
 - Kamera 3D, target 60 fps, dan benda yang tidak terlihat tidak digambar.
 - Cara main, tantangan, dan warna berubah mengikuti cerita tiap planet.
 
-## Versi 0.1
+## Versi 2.0
 
-Bumi saja, bentuk polos, fokus ke sistem.
+Bumi sampai akhir babak pertama: 7 lokasi, cerita, tokoh, grafik jadi dengan pengaturannya, dan suara.
 
 ## Sengaja belum
 
-Grafik jadi, suara, planet lain, HP, akun, peringkat bersama, main bareng.
+Planet lain, HP, akun, peringkat bersama, main bareng.
 
 ## Selesai kalau
 

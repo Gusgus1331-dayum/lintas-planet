@@ -6,7 +6,7 @@ import { bacaSimpanan } from '../src/aturan/simpanan.ts';
 
 const awal = (ubah: Partial<P.Simpanan> = {}): P.Simpanan => ({ ...P.simpananBaru(), prolog: true, ...ubah });
 /** Sampai pos kedua di level 1 dengan 200 serpih, lalu beli magnet. */
-const diPos = () => P.beliModul(P.selesaiStage(P.mulaiLevel(awal(), 'bumi-1'), 200), 'magnet');
+const diPos = () => P.beliModul(P.selesaiStage(P.mulaiLevel(awal({ selesai: ['bumi-teluk'] }), 'bumi-1'), 200), 'magnet');
 
 test('gagal lalu ulang stage: 75% nilai kargo hilang, stage tetap', () => {
   const s = P.ulangStage(P.hancur(diPos(), 40, 700)), p = s.perjalanan!;
@@ -26,7 +26,7 @@ test('korbankan progres: kargo utuh, balik ke stage pertama level yang sama', ()
   assert.deepEqual(p.palka, { serpih: 180, modul: ['magnet'] });
 });
 test('asuransi: kargo dan stage utuh, terpakai satu', () => {
-  const s = P.pakaiAsuransi(P.hancur({ ...diPos(), toko: { sel: 0, asuransi: 1, slot: 0 } }, 0, 700));
+  const s = P.pakaiAsuransi(P.hancur({ ...diPos(), toko: { sel: 0, asuransi: 1, kacamata: 0, slot: 0 } }, 0, 700));
   assert.equal(s.toko.asuransi, 0);
   assert.equal(s.perjalanan!.stage, 1);
   assert.deepEqual(s.perjalanan!.palka.modul, ['magnet']);
@@ -38,26 +38,29 @@ test('barang dari stage baru aman setelah level tamat', () => {
   s = P.selesaiStage(P.selesaiStage(s, 10), 20);
   assert.equal(s.perjalanan, null);
   assert.deepEqual(s.modul, ['magnet']);
-  assert.equal(s.bank, 140 + 10 + 20 + 90);
+  assert.equal(s.bank, 140 + 10 + 20 + 100);
   const ulang = [0, 0, 0].reduce((a) => P.selesaiStage(a, 0), P.mulaiLevel(s, 'bumi-1'));
-  assert.equal(ulang.bank - s.bank, Math.round(90 * 0.35), 'bonus mengulang lebih kecil');
+  assert.equal(ulang.bank - s.bank, Math.round(100 * 0.35), 'bonus mengulang lebih kecil');
 });
 test('pulang di tengah level hanya menyelamatkan 25%', () => assert.equal(P.pulang(diPos()).bank, 50));
 test('level terbuka berurutan, boss terbuka sejak awal', () => {
-  assert.equal(P.terbuka(awal(), 'bumi-1'), true);
+  assert.equal(P.terbuka(awal(), 'bumi-teluk'), true);
+  assert.equal(P.terbuka(awal(), 'bumi-1'), false);
   assert.equal(P.terbuka(awal(), 'bumi-2'), false);
   assert.equal(P.terbuka(awal(), 'bumi-bos'), true);
   assert.equal(P.terbuka(awal({ selesai: ['bumi-1'] }), 'bumi-2'), true);
+  assert.equal(P.terbuka(awal(), 'bumi-kota'), false, 'epilog menunggu boss');
+  assert.equal(P.terbuka(awal({ selesai: ['bumi-bos'] }), 'bumi-kota'), true);
 });
 test('belanja tidak pernah membuat uang minus', () => {
   let s = awal({ bank: 500, inti: 1 });
   for (let i = 0; i < 40; i++) {
     for (const id of P.daftarStat) s = P.upgrade(s, id);
-    for (const id of ['sel', 'asuransi', 'slot'] as const) s = P.beliToko(s, id);
+    for (const id of ['sel', 'asuransi', 'kacamata', 'slot'] as const) s = P.beliToko(s, id);
     s = P.berubah(s);
     assert.ok(s.bank >= 0);
   }
-  const p = P.selesaiStage(P.mulaiLevel(awal(), 'bumi-1'), MODUL.magnet.harga - 1);
+  const p = P.selesaiStage(P.mulaiLevel(awal(), 'bumi-teluk'), MODUL.magnet.harga - 1);
   assert.equal(P.beliModul(p, 'magnet'), p);
 });
 test('berubah bentuk butuh upgrade, inti, dan serpih', () => {
@@ -65,6 +68,21 @@ test('berubah bentuk butuh upgrade, inti, dan serpih', () => {
   assert.equal(P.berubah(siap).bentuk, 1);
   assert.equal(P.berubah({ ...siap, inti: 0 }).bentuk, 0);
   assert.equal(P.berubah({ ...siap, bank: 149 }).bentuk, 0);
+});
+
+test('Surat Telat: ketemu dulu, diantar sekali, upah masuk bank', () => {
+  const kosong = awal(); assert.equal(P.antarSurat(kosong, 'bumi-teluk'), kosong);
+  const s = P.antarSurat(P.temukanSurat(kosong, 'bumi-teluk'), 'bumi-teluk'); assert.equal(s.bank, 60); assert.equal(P.antarSurat(s, 'bumi-teluk'), s);
+  assert.equal(P.temukanSurat(kosong, 'bumi-bos'), kosong, 'level tanpa surat');
+});
+test('lapak Togar hanya menjual modul dari level yang sudah tamat', () => {
+  assert.deepEqual(P.modulLapak(awal()), []);
+  const s = awal({ bank: 999, selesai: ['bumi-teluk'] }), b = P.beliAsing(s, 'magnet');
+  assert.deepEqual([b.modul, b.dipasang, P.beliAsing(b, 'magnet') === b, P.beliAsing(s, 'cermin') === s], [['magnet'], ['magnet'], true, true]);
+});
+test('simpanan versi lama tetap terbaca', () => {
+  const s = bacaSimpanan('{"versi":1,"bank":40,"prolog":true,"selesai":["bumi-1","bumi-2"],"toko":{"sel":1},"modul":["magnet"],"dipasang":["magnet"]}')!;
+  assert.deepEqual([s.bank, s.toko.kacamata, s.surat, P.terbuka(s, 'bumi-2'), P.terbuka(s, 'bumi-kaldera')], [40, 0, [], true, true]);
 });
 
 test('simpanan bolak-balik tanpa berubah', () => {

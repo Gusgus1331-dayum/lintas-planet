@@ -1,41 +1,95 @@
 # Cerita (berisi bocoran)
 
+Ini cerita resmi. Adegan lengkap untuk planet setelah Bumi masih berupa ide di `IDE.md`.
+
 ## Inti
 
-Delapan Suar memandu semua kapal pulang. Di **Malam Padam**, semuanya mati bersamaan dan **Kala** tidak pulang. **Sena** berangkat menyusul dengan **Pipit**, kapal pos tua milik Kala yang bisa bicara.
+Delapan Suar memandu semua kapal pulang. Di **Malam Padam**, semuanya mati dan **Kala** tidak pulang. **Sena**, adiknya, yang berjaga malam itu. Paginya nama Sena dicoret dari papan dermaga. Dia berangkat menyusul dengan **Pipit**, kapal pos tua yang bisa bicara.
 
-Kala yang memadamkan Suar. Tiap Suar menyala, sesuatu dari luar tata surya ikut melihat ke arah cahayanya. Kala meminta penjaga tiap planet menutup jalan, terutama dari Sena. Setiap Suar yang Sena nyalakan membawa dia lebih dekat ke Kala, dan membawa *sesuatu* itu lebih dekat ke semua orang.
+Yang pemain belum tahu:
 
-Hubungan Sena dan Kala sengaja hanya "Kak Kala": kakak, atau orang yang membesarkannya. Belum diputuskan.
+1. **Suar itu umpan.** Dewan Suar membangunnya untuk memancing **laron**, makhluk sebesar perahu yang cuma tertarik cahaya, lalu memanen inti asing dari tubuhnya. Inti itu yang menggerakkan kapal, kota, dan setiap perubahan wujud Pipit.
+2. **Kala yang memadamkan Suar**, supaya kawanan berhenti datang. Dia meminta penjaga tiap planet menutup jalan, terutama dari Sena.
+3. **Kala ada di dalam Pipit.** Dia terluka parah, dan inti asing membungkusnya seperti kepompong di badan kapal. Tiap Sena tidur, dia setengah bangun dan mengirim pesan lewat radio. Pipit tidak tahu. Purnama tahu, tapi berjanji diam, karena kepompong yang dibuka paksa membunuh isinya.
+4. **Sena yang membukakan pintu** untuk Kala malam itu, dan dia belum mengaku ke siapa pun.
+5. **Nakhoda Elang** memilih Sena karena dia cukup putus asa untuk menyalakan Suar lagi.
 
-## Busur perasaan
+## Tokoh
 
-Tiap planet satu tahap kehilangan. Yang berat diselingi yang tenang.
-
-| # | Planet | Tahap | Suasana | Yang terungkap | Perubahan cara main (rencana) |
-|---|---|---|---|---|---|
-| 1 | Bumi | Menyangkal | Ringan, hangat | Kala memadamkan Suar dengan sengaja | Dasar: tembak, hindar, tenaga |
-| 2 | Mars | Marah | Panas, berat | Kala masih hidup setahun ini | Meteran amarah: makin terluka makin kuat, tapi tenaga boros |
-| 3 | Merkurius | Nekat | Cepat, berbahaya | Kala terluka saat memadamkan Suar kedua | Panas matahari: berlindung di balik bayangan |
-| 4 | Venus | Bertanya | Sunyi, berkabut | Suar memanggil sesuatu | Pandangan pendek, pakai sonar |
-| 5 | Jupiter | Terpuruk | Paling berat | Suar yang Sena nyalakan sudah memakan korban | Gravitasi menarik; boss yang pertama kali memang tidak bisa menang |
-| 6 | Saturnus | Merenung | Tenang | Pesan Kala yang bukan larangan | Sedikit musuh, meluncur di cincin |
-| 7 | Uranus | Melepaskan | Miring, asing | Pipit makin jadi makhluk asing | Dunia miring; modul harus dilepas untuk maju |
-| 8 | Neptunus | Merelakan | Dingin, lalu hangat | Kala menjadi penutup terakhir | Semua mekanik kembali. Sena memilih nasib Suar terakhir |
+| Tokoh | Peran | Suara |
+|---|---|---|
+| **Sena Dua Roti** | Kurir pos, selalu bawa dua roti. Satu buat yang pulang telat | Kalimat pendek, mengelak saat takut |
+| **Pipit Kapal Pos** | Kapal tua dengan wajah di hidungnya | Hangat, sedikit lucu, jujur |
+| **Kala Sang Navigator** | Kakak Sena | Tenang. Selalu dalam tanda kutip selama masih rekaman |
+| **Nakhoda Elang** | Kepala Dewan Suar | Kebapakan. Tidak pernah bertanya apakah Sena terluka |
+| **Dara Anak Genteng** | Anak yang membajak radio Dewan dari atap rumah | Polos, banyak bertanya |
+| **Togar Tiga Harga** | Pedagang yang selalu sampai duluan di setiap pos | Jenaka, tahu lebih banyak dari yang dia jual |
+| **Mbok Obeng** | Montir dermaga | Santai, semua hal disamakan dengan dapur |
+| **Jali Gas Pol** | Kurir saingan | Sombong, tapi selalu memberi peringatan yang benar |
+| **Purnama, Penjaga Bumi** | Menahan siapa pun karena janji | Pelan, tidak pernah jahat |
+| **Sipir Gembok** | Penjaga gerbang Bulan | Seperti membaca peraturan |
+| **Panen-07** | Mesin panen inti yang lupa dimatikan | Huruf besar semua |
 
 ## Bumi
 
-- **Prolog.** Sena dan Pipit nekat ke balik Bulan. Purnama mengalahkan mereka, tapi mendorong mereka pulang. Dia mengenali Pipit.
-- **1. Sabuk Rongsok.** Kotak hitam Kala: "jangan menyusul". Sena menganggapnya rekaman lama.
-- **2. Stasiun Merpati.** Suar dipadamkan dari dalam memakai kode Kala. Sena yakin kodenya dicuri. Inti asing menempel di Pipit.
-- **3. Bayang Bulan.** Kala mengaku di rekaman. Sena bilang itu cuma suara yang mirip.
-- **Purnama.** Dia menahan Sena karena janjinya ke Kala. Suar Bumi menyala, lalu balasan dari Mars dikirim dengan kode Kala, kemarin. Sangkalan Sena runtuh dan berubah jadi marah.
+| Bagian | Yang terjadi |
+|---|---|
+| Prolog | Sena nekat ke balik Bulan dan dibantai. Purnama mengenali Pipit dan mendorong mereka pulang, bukan menghancurkan |
+| I. Teluk Dermaga | Dara melihat kapal kecil kuning naik di Malam Padam. Itu Pipit. Pipit sendiri malah bercanda soal warnanya |
+| II. Sabuk Rongsok | Kotak hitam Kala: "jangan menyusul". Sena menganggapnya rekaman lama |
+| III. Stasiun Merpati | Suar dipadamkan dari dalam dengan kode Kala. Pintunya dibuka dari dalam, dan Sena bilang dia lupa siapa yang jaga |
+| IV. Kaldera Tua | Pabrik panen inti asing. Elang bilang tidak perlu lihat-lihat |
+| V. Bayang Bulan | Kala mengaku di rekaman. Sena bilang itu cuma suara yang mirip |
+| VI. Purnama | Suar Bumi menyala. Balasan dari Mars dikirim dengan kode Kala, kemarin. Sangkalan Sena berubah jadi marah |
+| VII. Kota Dermaga | Festival. Sena mengantar surat, lalu laron pertama datang ke lampu kota. Mereka tidak menyerang, mereka mengejar cahaya |
 
-Kalau Purnama kalah sebelum semua rekaman ditemukan, ceritanya menahan diri dan menyuruh pemain mencari sisanya. Akhir penuh diputar setelah keempatnya selesai.
+Kalau Purnama kalah sebelum semua rekaman ditemukan, ceritanya menahan diri dan menyuruh pemain mencari sisanya. Adegan penuh diputar setelah semuanya selesai.
 
-## Suara tokoh
+## Petunjuk yang tidak boleh diubah sembarangan
 
-- **Sena:** kalimat pendek, mengelak saat takut.
-- **Pipit:** hangat, sedikit lucu, tahu lebih banyak dari yang dia katakan.
-- **Kala:** tenang. Selalu dalam tanda kutip karena hanya rekaman.
-- **Purnama:** pelan, tidak pernah jahat.
+Kalimat bertanda `(*)` di `src/data/bumi.ts` punya dua arti.
+
+| Kalimat | Dikira | Artinya |
+|---|---|---|
+| Purnama: "Kapal kecil itu... masih ada yang menerbangkannya rupanya." | Dia ingat kapalnya | Dia tahu siapa di dalamnya |
+| Pipit: "Aku ingat. Kamu selalu bawa dua roti." | Pipit setia | Roti kedua untuk Kala. Itu ingatan Kala |
+| Pipit: "...itu nada kapal Kala." | Kapal lain | Kotak hitam Pipit sendiri |
+| Pipit: "Pakai kode milik Kala." | Kala menyusup | Benar, dan Sena yang membuka pintu |
+| Purnama: "Dia bilang kamu memang begitu." | Kata Kala, dulu | Kata Kala, tadi malam |
+| Pipit: "Kode kapal Kala. Dikirim kemarin." | Kala di Mars | Dikirim dari dermaga waktu Sena tidur |
+
+## Arti kalimat rahasia pada barang
+
+Kalimatnya tampil di game tanpa penjelasan. Penjelasannya hanya di sini.
+
+| Barang | Arti |
+|---|---|
+| Magnet Serpih | Yang ikut tertarik adalah anak laron |
+| Pelat Pantul | Ditulis pilot yang tahu kawanan mengikuti cahaya |
+| Kapasitor, Jangkar Waktu | Kala setengah bangun di malam hari. Jam dua pagi adalah jam pintu stasiun dibuka |
+| Peluru Pelacak, Sel Pulih | Berisi inti asing, dan inti mencari kehangatan |
+| Baterai Ekspres | Togar menjual barang Dewan yang dia curi balik |
+| Helm Proyek | Milik pekerja Kaldera yang menulis Surat Telat |
+| Sel Serap | Alat panen Dewan |
+| Cermin Refleks | Bayangan yang terlambat itu Kala |
+| Asuransi Kargo | K adalah Kala. Dia menjamin kargo Sena jauh sebelum pergi |
+| Kacamata Tukang Pos | Dewan membuatnya untuk mengamati umpan |
+| Dudukan ketiga | Bekas tempat kotak hitam Pipit |
+
+## Surat Telat
+
+Satu surat tersembunyi di setiap level kecuali Purnama dan kota. Dua di antaranya catatan pekerja Kaldera yang makin ketakutan. Mengantar semuanya di seluruh game membuka akhir bahagia, jadi jumlahnya ikut disimpan sejak Bumi.
+
+## Busur seluruh game
+
+| # | Babak | Tahap | Yang terjadi pada Sena | Perubahan cara main (rencana) |
+|---|---|---|---|---|
+| 1 | Bumi | Menyangkal | Tidak mau percaya Kala pergi dengan sengaja | Dasar: tembak, hindar, tenaga |
+| 2 | Mars | Marah | Marah ke Kala, yang kena Pipit | Meteran amarah |
+| 3 | Merkurius | Nekat | Mengaku ke Pipit soal pintu itu | Panas: berlindung di balik bayangan |
+| 4 | Venus | Bertanya | Bersembunyi, membantu orang, hampir berhenti | Pandangan pendek, sonar |
+| 5 | Jupiter | Terpuruk | Mencabut suara Pipit demi Suar | Gravitasi, boss yang pertama kali memang menang |
+| 6 | Bumi Padam | Menyesal | Pulang sebagai pahlawan, tidak ada yang menyambut | Kota yang sama, gelap. Lampu bisa dinyalakan dan dimatikan |
+| 7 | Saturnus | Merenung | Minta maaf ke orang yang tidak wajib memaafkan | Hampir tanpa musuh |
+| 8 | Uranus | Melepaskan | Sinyal Kala berjarak 0 m | Modul dilepas satu per satu |
+| 9 | Neptunus | Merelakan | Melawan Elang, lalu memilih | Semua mekanik kembali, tiga akhir cerita |

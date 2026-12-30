@@ -26,6 +26,9 @@ export function bacaSimpanan(teks: string): Simpanan | null {
   s.dipasang = modul(m.dipasang).filter((x) => s.modul.includes(x)).slice(0, 2 + s.toko.slot);
   const semua = PLANET.flatMap((p) => p.level.map((l) => l.id));
   s.selesai = Array.isArray(m.selesai) ? semua.filter((id) => (m.selesai as unknown[]).includes(id)) : [];
+  const daftarSurat = PLANET.flatMap((p) => p.level.filter((l) => l.surat).map((l) => l.id));
+  s.surat = Array.isArray(m.surat) ? daftarSurat.filter((id) => (m.surat as unknown[]).includes(id)) : [];
+  s.diantar = Array.isArray(m.diantar) ? s.surat.filter((id) => (m.diantar as unknown[]).includes(id)) : [];
   s.prolog = m.prolog === true;
   s.tamat = m.tamat === true;
   const p = objek(m.perjalanan);

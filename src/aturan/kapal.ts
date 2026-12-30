@@ -4,6 +4,7 @@ export interface Kapal {
   nyawaMaks: number; tenagaMaks: number; pulihTenaga: number; kerusakan: number; laju: number;
   kebal: number; biayaHindar: number; sel: number; tahan: number; bidik: number;
   magnet: number; serap: number; sapu: boolean; bentuk: number;
+  /** Pengali isi Paket Kilat. */ isiKilat: number; /** Pengali sakit menabrak rintangan. */ helm: number; /** Pengali lebar waktu hindaran tepat. */ tepat: number; kacamata: boolean;
 }
 
 /** Angka akhir kapal dari upgrade, bentuk, dan modul yang dipasang. */
@@ -24,5 +25,9 @@ export function rakitKapal(s: Pick<Simpanan, 'stat' | 'bentuk' | 'dipasang' | 't
     serap: pakai('vampir') ? 4 : 0,
     sapu: s.bentuk >= 2,
     bentuk: s.bentuk,
+    isiKilat: pakai('baterai') ? 1.4 : 1,
+    helm: pakai('helm') ? 0.5 : 1,
+    tepat: pakai('cermin') ? 1.5 : 1,
+    kacamata: s.toko.kacamata > 0,
   };
 }

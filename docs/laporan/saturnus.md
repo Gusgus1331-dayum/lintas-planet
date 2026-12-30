@@ -20,7 +20,7 @@ Sekali jalan tanpa kalah sekitar 7 menit ditambah cerita. Dengan beberapa percob
 
 ## Angka
 
-- CEK_DI_SINI
+- `npm run cek` hijau di Chrome dan Firefox. Saturnus 60 fps di 1080p di keduanya.
 
 Bot santai dan bot jago dari `uji/seimbang-prototipe.ts`, bot santai 200 kali.
 

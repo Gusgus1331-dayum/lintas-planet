@@ -1,6 +1,6 @@
 # Cerita (berisi bocoran)
 
-Ini cerita resmi. Adegan lengkap untuk planet setelah Bumi masih berupa ide di `IDE.md`.
+Ini cerita resmi. Konsep, boss, dan pilihan tiap planet setelah Bumi ada di `PLANET.md`. Twist dan tiga akhir cerita disetujui pemilik proyek 2026-12-30.
 
 ## Inti
 
@@ -93,7 +93,7 @@ Kalimatnya tampil di game tanpa penjelasan. Penjelasannya hanya di sini.
 
 ## Surat Telat
 
-Satu surat tersembunyi di setiap level kecuali Purnama dan kota. Dua di antaranya catatan pekerja Kaldera yang makin ketakutan. Mengantar semuanya di seluruh game membuka akhir bahagia, jadi jumlahnya ikut disimpan sejak Bumi.
+Satu surat tersembunyi di setiap level kecuali Purnama dan kota. Dua di antaranya catatan pekerja Kaldera yang makin ketakutan. Mengantar semuanya di seluruh game jadi salah satu syarat akhir bahagia, bersama minimal 4 dari 7 pilihan belas kasih (`PLANET.md`), jadi jumlahnya ikut disimpan sejak Bumi.
 
 ## Busur seluruh game
 
@@ -103,8 +103,8 @@ Satu surat tersembunyi di setiap level kecuali Purnama dan kota. Dua di antarany
 | 2 | Mars | Marah | Marah ke Kala, yang kena Pipit | Meteran amarah |
 | 3 | Merkurius | Nekat | Mengaku ke Pipit soal pintu itu | Panas: berlindung di balik bayangan |
 | 4 | Venus | Bertanya | Bersembunyi, membantu orang, hampir berhenti | Pandangan pendek, sonar |
-| 5 | Jupiter | Terpuruk | Mencabut suara Pipit demi Suar | Gravitasi, boss yang pertama kali memang menang |
+| 5 | Jupiter | Terpuruk | Jali jadi lawan. Sena mencabut suara Pipit demi Suar | Gravitasi, boss yang sangat sulit tapi bisa dikalahkan sejak percobaan pertama |
 | 6 | Bumi Padam | Menyesal | Pulang sebagai pahlawan, tidak ada yang menyambut | Kota yang sama, gelap. Lampu bisa dinyalakan dan dimatikan |
-| 7 | Saturnus | Merenung | Minta maaf ke orang yang tidak wajib memaafkan | Hampir tanpa musuh |
+| 7 | Saturnus | Merenung | Minta maaf ke orang yang tidak wajib memaafkan | Tanpa senjata, ujian ketepatan |
 | 8 | Uranus | Melepaskan | Sinyal Kala berjarak 0 m | Modul dilepas satu per satu |
 | 9 | Neptunus | Merelakan | Melawan Elang, lalu memilih | Semua mekanik kembali, tiga akhir cerita |

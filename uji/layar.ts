@@ -122,13 +122,15 @@ async function tamatkanBumi() {
       await p.click('[data-a="tab:surat"]');
       while (await p.locator('[data-a^="antar:"]').count()) await p.locator('[data-a^="antar:"]').first().click();
       await p.click('[data-a="tab:toko"]');
-      for (let i = 0; i < 12; i++) {
+      // Senjata dulu, dan setelah tiga level uangnya ditabung untuk itu. Kalau upgrade didahulukan, kadang uangnya tidak pernah cukup.
+      const senjata = p.locator('[data-a="senjata:paku"]:not([aria-disabled])');
+      if (s.senjata !== 'paku' && await senjata.count()) await senjata.click();
+      const nabung = s.selesai.length >= 3 && !(await simpanan(p)).gudang.includes('paku');
+      for (let i = 0; i < 12 && !nabung; i++) {
         const b = p.locator('[data-a^="stat:"]:not([aria-disabled])').first();
         if (!await b.count()) break;
         await b.click();
       }
-      const senjata = p.locator('[data-a="senjata:paku"]:not([aria-disabled])');
-      if (s.senjata !== 'paku' && await senjata.count()) await senjata.click();
       if (s.selesai.length === 3) await foto(p, '08-toko');
       await p.click('[data-a="tab:kapal"]');
       const ubah = p.locator('[data-a=berubah]:not([aria-disabled])');

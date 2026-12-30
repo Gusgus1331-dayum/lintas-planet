@@ -1,6 +1,6 @@
 # Project Goals
 
-DRAF, belum disetujui pemilik proyek. Setelah disetujui, pindahkan ke root.
+Disetujui pemilik proyek 2026-12-30.
 
 ## Project goals
 
@@ -31,3 +31,4 @@ DRAF, belum disetujui pemilik proyek. Setelah disetujui, pindahkan ke root.
 ## Changelog
 
 - 2026-12-30: draf pertama, angka awal hasil ukur, menunggu persetujuan.
+- 2026-12-30: G1 sampai G3 disetujui. Target kesulitan prototipe planet ada di `docs/ANTREAN.md`.

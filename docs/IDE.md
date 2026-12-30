@@ -1,5 +1,7 @@
 # Ide pengembangan (berisi bocoran)
 
+**Konsep planet yang berlaku sekarang ada di `PLANET.md`, dan antreannya di `ANTREAN.md`.** Bagian 6, 7, dan 8 di bawah tinggal riwayat. Bagian 1 masih dipakai untuk adegan cerita.
+
 Sejak 2.0.0, cerita besar dan semua bagian Bumi sudah resmi dan dipindah ke `CERITA.md` dan `SPEC.md`. Kalau berbeda, ikuti kedua berkas itu. Yang masih USULAN di sini: papan taktis (bagian 4), adegan planet setelah Bumi, dan T5 serta T8. Bagian 3 dan 5 menggambarkan keadaan versi 0.1.
 
 Cara pakai: baca bagian 1 sampai 5, pilih yang cocok, lalu suruh Claude Code: `kerjakan T2 dari docs/IDE.md`. Daftar tugasnya di bagian 7.

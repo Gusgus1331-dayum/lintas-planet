@@ -6,7 +6,8 @@ Game pesawat 3D berbahasa Indonesia untuk browser laptop. TypeScript, Three.js, 
 
 1. Baca entri teratas `CHANGELOG.md` dan `docs/ANTREAN.md`.
 2. Cari kode lewat graphify sebelum membaca banyak berkas: `graphify explain "langkah"`, `graphify path src_main_terbang rakitKapal`.
-3. Baca bagian `docs/SPEC.md` yang menyangkut tugasmu. Untuk teks cerita, baca `docs/CERITA.md`.
+3. Mengerjakan planet dari antrean? Ikuti `docs/PROTOKOL.md`, dan konsepnya ada di `docs/PLANET.md`. Satu sesi satu planet.
+4. Baca `PRINCIPLES.md`, lalu bagian `docs/SPEC.md` yang menyangkut tugasmu. Untuk teks cerita, baca `docs/CERITA.md`.
 
 ## Perintah
 

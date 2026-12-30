@@ -2,6 +2,17 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.1.1 (2026-12-30): Rencana planet
+
+Game tidak berubah. Isinya bahan untuk prototipe planet setelah Bumi.
+
+- `docs/PLANET.md`: vibe, warna, cara main, boss, pilihan, dan target sulit untuk delapan babak setelah Bumi.
+- `docs/PROTOKOL.md`: cara kerja dan batas izin untuk sesi yang jalan tanpa pengawasan.
+- `docs/ANTREAN.md`: sembilan tugas, satu sesi satu tugas.
+- `PRINCIPLES.md` dan `GOALS.md` disetujui pemilik proyek. Prinsip baru: setiap gerakan punya harga.
+- Uji tamat tidak lagi kadang gagal karena bot kehabisan uang sebelum membeli senjata.
+- Cerita: Jali jadi lawan di Jupiter, Io tidak lagi dipaksa menang, dan akhir bahagia juga butuh pilihan belas kasih.
+
 ## 2.1.0 (2026-12-30): Bumi Berirama
 
 Seluruh Bumi sekarang jalan mengikuti lagu. Simpanan lama tetap terbaca.

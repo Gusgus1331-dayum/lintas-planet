@@ -1,6 +1,6 @@
 # Design Principles
 
-DRAF, belum disetujui pemilik proyek. Setelah disetujui, pindahkan ke root.
+Disetujui pemilik proyek 2026-12-30.
 
 ## P1 — Kekalahan yang adil
 
@@ -32,6 +32,13 @@ DRAF, belum disetujui pemilik proyek. Setelah disetujui, pindahkan ke root.
 **Because:** Gambar tidak menolong permainan yang membosankan.
 **Example:** Model kapal baru menunggu sampai gerak dan kesulitan Bumi disetujui.
 
+## P6 — Setiap gerakan punya harga
+
+**Rule:** Aksi yang bebas dipakai terus vs aksi yang harus dipilih: pilih aksi yang harus dipilih.
+**Because:** Menang terasa pantas kalau pemain memutuskan, bukan menekan semua tombol.
+**Example:** Menghindar pas ketukan separuh harga. Menghindar asal menguras tenaga dan membuka celah.
+
 ## Changelog
 
 - 2026-12-30: draf pertama dari permintaan pemilik proyek, menunggu persetujuan.
+- 2026-12-30: P1 sampai P5 disetujui, P6 ditambahkan atas permintaan pemilik proyek.

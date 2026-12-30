@@ -453,7 +453,7 @@ const halus = (q: number, lama: number) => Math.max(0, Math.min(1, q, lama - q))
 
 function urusBahaya(d: Dunia) {
   let bx = 0, by = 0, tx = 0, ty = 0;
-  const k = d.ketuk, kuat = d.bos?.def.kuat ?? d.stage.kuat ** 0.6 * d.kapal.helm;
+  const k = d.ketuk, kuat = d.bos?.def.kuat ?? d.stage.kuat ** 0.35 * d.kapal.helm;
   d.rehat = ''; d.gelap = false; d.perintah = null;
   for (const b of d.bahaya) {
     const q = k - b.t, s = SIFAT[b.jenis];

@@ -154,7 +154,11 @@ test('level pertama ramah untuk pemain santai', () => { for (const s of l1!.stag
 test('Purnama membantai kapal awal', () => assert.ok(persenMenang(30, stBos, rata(0)) <= 10));
 test('stage tengah menggigit kapal awal, tapi adil untuk kapal yang diperkuat', () => {
   const ngarai = PLANET[0].level.find((l) => l.id === 'bumi-kaldera')!.stage[1]!;
-  assert.ok(persenMenang(25, ngarai, rata(0)) <= 80); assert.ok(persenMenang(25, ngarai, { ...rata(2), bentuk: 1 }) >= 85);
+  assert.ok(persenMenang(60, ngarai, rata(0)) <= 80); assert.ok(persenMenang(60, ngarai, { ...rata(2), bentuk: 1 }) >= 85);
+});
+test('tiap level lebih susah dari level sebelumnya untuk kapal polos', () => {
+  const rataLevel = PLANET[0].level.filter((l) => !l.epilog).map((l) => l.stage.reduce((n, s) => n + persenMenang(24, s, rata(0)), 0) / l.stage.length);
+  for (let i = 1; i < rataLevel.length; i++) assert.ok(rataLevel[i]! <= rataLevel[i - 1]! + 3, `level ke-${i + 1} lebih gampang: ${rataLevel.map(Math.round)}`);
 });
 test('Purnama bisa dikalahkan setelah 12 upgrade', () => assert.ok(persenMenang(30, stBos, { ...rata(3), bentuk: 1 }) >= 60));
 test('prolog selalu berakhir', () => {

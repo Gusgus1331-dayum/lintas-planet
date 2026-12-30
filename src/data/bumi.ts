@@ -64,10 +64,10 @@ export const BUMI: DefPlanet = {
         { nama: 'Tembus Awan', tujuan: 'Ikuti jalur terbang terakhir Kala', panjang: 1400, tempat: 'awan', benih: 11, isi: { puing: 13, drone: 5, nyamuk: 3 }, pola: ['embusKanan', 'lega', 'embusKiri', 'nanjak', 'embusKanan', 'embusKiri', 'nukik', 'embusKanan'], kuat: 1.4, saran: 2, angin: 5,
           masuk: [['Pipit', 'Ini jalur yang Kala lewati malam itu. Sekarang isinya rongsokan semua.'], ['Sena', 'Anginnya dorong ke samping. Pegangan.']],
           radio: [{ jarak: 700, baris: ['Dara', 'Kak, dari atap kelihatan ada titik kuning masuk awan. Itu Kakak? Dadah!'] }] },
-        { nama: 'Kuburan Satelit', tujuan: 'Lewati satelit yang masih menyerang', panjang: 1500, tempat: 'orbit', benih: 12, isi: { puing: 18, drone: 5, turet: 5, ranjau: 5 }, pola: ['belokKiri', 'baling', 'lega', 'hujanBesi', 'baling', 'belokKanan', 'hujanBesi', 'balingDobel'], kuat: 1.5, saran: 2, surat: { jarak: 900, x: 13, y: 7 },
+        { nama: 'Kuburan Satelit', tujuan: 'Lewati satelit yang masih menyerang', panjang: 1500, tempat: 'orbit', benih: 12, isi: { puing: 18, drone: 5, turet: 5, ranjau: 5 }, pola: ['belokKiri', 'baling', 'lega', 'hujanBesi', 'baling', 'belokKanan', 'hujanBesi', 'balingDobel'], kuat: 1.6, saran: 2, surat: { jarak: 900, x: 13, y: 7 },
           masuk: [['Pipit', 'Satelit penjaga itu mestinya sudah mati. Ada yang menyalakannya lagi.']],
           radio: [{ jarak: 260, baris: ['Pipit', 'Yang berduri itu ranjau. Tembak satu, tetangganya ikut meledak.'] }] },
-        { nama: 'Kotak Hitam', tujuan: 'Ambil kotak hitam Kala', panjang: 1650, tempat: 'orbit', benih: 13, isi: { puing: 18, drone: 7, turet: 4, nyamuk: 4, maling: 1 }, pola: ['baling', 'hujanBesi', 'lega', 'balingDobel', 'nanjak', 'hujanBesi', 'balingDobel', 'lega', 'baling'], kuat: 1.65, saran: 3,
+        { nama: 'Kotak Hitam', tujuan: 'Ambil kotak hitam Kala', panjang: 1650, tempat: 'orbit', benih: 13, isi: { puing: 18, drone: 7, turet: 4, nyamuk: 4, maling: 1 }, pola: ['baling', 'hujanBesi', 'lega', 'balingDobel', 'nanjak', 'hujanBesi', 'balingDobel', 'lega', 'baling'], kuat: 1.9, saran: 3,
           masuk: [['Pipit', 'Sinyalnya di depan. Lemah, tapi itu nada kapal Kala.']] }, // (*)
       ],
       tamat: [
@@ -83,12 +83,12 @@ export const BUMI: DefPlanet = {
       bonus: 130, inti: 1, dagangan: ['baterai', 'helm'],
       surat: { untuk: 'Siapa saja di ruang jaga', isi: 'Catatan pekerja, hari ke-40. Tabungnya hangat kalau dipegang. Kata Dewan itu normal.', balasan: 'Tidak ada alamat pengirim. Togar menyimpannya di laci yang dikunci.', upah: 90 },
       stage: [
-        { nama: 'Lambung Luar', tujuan: 'Masuk lewat lambung yang robek', panjang: 1450, tempat: 'orbit', benih: 21, isi: { puing: 18, drone: 7, turet: 7, nyamuk: 3 }, pola: ['laserBaris', 'belokKanan', 'balingDobel', 'lega', 'laserBaris', 'hujanBesi', 'balingDobel', 'laserBaris'], kuat: 2.1, saran: 4,
+        { nama: 'Lambung Luar', tujuan: 'Masuk lewat lambung yang robek', panjang: 1450, tempat: 'orbit', benih: 21, isi: { puing: 18, drone: 7, turet: 7, nyamuk: 3 }, pola: ['laserBaris', 'belokKanan', 'balingDobel', 'lega', 'nanjak', 'hujanBesi', 'balingDobel', 'laserBaris'], kuat: 2.1, saran: 4,
           masuk: [['Sena', 'Dulu aku nunggu Kak Kala di dermaga stasiun ini tiap Jumat.'], ['Pipit', 'Aku ingat. Kamu selalu bawa dua roti.']] }, // (*)
-        { nama: 'Lorong Tanpa Lampu', tujuan: 'Terobos pintu dan laser stasiun', panjang: 1500, tempat: 'stasiun', benih: 22, isi: { puing: 8, drone: 6, penyergap: 4, nyamuk: 2 }, pola: ['pintuPindah', 'lampuMati', 'laserBaris', 'pintuDobel', 'lega', 'lampuMati', 'pintuPindah', 'laserBaris'], kuat: 2.1, saran: 5, surat: { jarak: 930, x: 12, y: -7 },
+        { nama: 'Lorong Tanpa Lampu', tujuan: 'Terobos pintu dan laser stasiun', panjang: 1500, tempat: 'stasiun', benih: 22, isi: { puing: 8, drone: 7, penyergap: 5, nyamuk: 3 }, pola: ['pintuPindah', 'lampuMati', 'laserBaris', 'pintuDobel', 'lega', 'lampuMati', 'pintuPindah', 'laserBaris'], kuat: 2.6, saran: 5, surat: { jarak: 930, x: 12, y: -7 },
           masuk: [['Pipit', 'Yang merah itu mengunci dulu baru menerjang. Tunggu dia bergerak, baru menghindar.']],
           radio: [{ jarak: 150, baris: ['Pipit', 'Pintunya macet setengah. Lewat lubangnya saja.'] }, { jarak: 1000, baris: ['Sena', 'Catatan pintu masih menyala. Dibuka dari dalam, jam dua pagi.'] }, { jarak: 1120, baris: ['Pipit', 'Siapa yang jaga malam itu?'] }, { jarak: 1230, baris: ['Sena', '...Lupa.'] }] },
-        { nama: 'Ruang Kendali', tujuan: 'Buka catatan Suar', panjang: 1650, tempat: 'stasiun', benih: 23, isi: { puing: 8, drone: 8, turet: 5, penyergap: 4 }, pola: ['laserBaris', 'pintuDobel', 'lampuMati', 'pintuPindah', 'lega', 'laserBaris', 'pintuDobel', 'lampuMati', 'pintuPindah'], kuat: 2.3, saran: 5,
+        { nama: 'Ruang Kendali', tujuan: 'Buka catatan Suar', panjang: 1650, tempat: 'stasiun', benih: 23, isi: { puing: 8, drone: 8, turet: 5, penyergap: 4 }, pola: ['laserBaris', 'pintuDobel', 'lampuMati', 'pintuPindah', 'lega', 'pintuPindah', 'pintuDobel', 'lampuMati', 'pintuPindah'], kuat: 2.5, saran: 5,
           masuk: [['Pipit', 'Ada yang tumbuh di dinding stasiun. Itu bukan buatan manusia.']] },
       ],
       tamat: [
@@ -105,10 +105,10 @@ export const BUMI: DefPlanet = {
       bonus: 150, inti: 0, dagangan: ['jangkar', 'vampir'],
       surat: { untuk: 'Istriku, kampung bawah', isi: 'Catatan pekerja, hari ke-61. Malam ini tabungnya bernyanyi. Kami disuruh pura-pura tidak dengar.', balasan: 'Rumahnya sudah lama kosong. Suratnya diselipkan di bawah pintu.', upah: 100 },
       stage: [
-        { nama: 'Hutan Kabut', tujuan: 'Terbang rendah di bawah kabut', panjang: 1500, tempat: 'hutan', benih: 61, isi: { nyamuk: 6, drone: 8, turet: 3, maling: 1 }, pola: ['pohonRapat', 'cabang', 'lega', 'cabangDua', 'pohonRapat', 'cabang', 'cabangDua'], kuat: 2.6, saran: 6, surat: { jarak: 1020, x: -14, y: 7 },
+        { nama: 'Hutan Kabut', tujuan: 'Terbang rendah di bawah kabut', panjang: 1500, tempat: 'hutan', benih: 61, isi: { nyamuk: 6, drone: 9, turet: 4, maling: 1 }, pola: ['pohonRapat', 'cabang', 'lega', 'cabangDua', 'pohonRapat', 'cabang', 'cabangDua'], kuat: 2.7, saran: 6, surat: { jarak: 1020, x: -14, y: 7 },
           masuk: [['Jali', 'Aku pernah antar paket ke sini. Yang terima cuma mesin. Tidak ada orangnya.'], ['Pipit', 'Jali jarang serius begitu.']],
           radio: [{ jarak: 420, baris: ['Dara', 'Kak, di belakang gunung itu dulu suka ada cahaya hijau. Kata Ibu kunang-kunang.'] }] },
-        { nama: 'Ngarai Karat', tujuan: 'Ikuti pipa tua menembus ngarai', panjang: 1550, tempat: 'ngarai', benih: 62, isi: { turet: 6, drone: 4, nyamuk: 3, ranjau: 5 }, pola: ['tikungPipa', 'sergapEmpat', 'tikungCadas', 'keretaLewat', 'lega', 'turunanPipa', 'sergapTikung', 'keretaDua', 'jembatanRuntuh'], kuat: 2.7, saran: 7, angin: 6,
+        { nama: 'Ngarai Karat', tujuan: 'Ikuti pipa tua menembus ngarai', panjang: 1550, tempat: 'ngarai', benih: 62, isi: { turet: 6, drone: 4, nyamuk: 3, ranjau: 5 }, pola: ['tikungPipa', 'sergapEmpat', 'tikungCadas', 'keretaLewat', 'lega', 'turunanPipa', 'sergapTikung', 'keretaDua', 'jembatanRuntuh'], kuat: 2.2, saran: 7, angin: 6,
           radio: [{ jarak: 200, baris: ['Pipit', 'Pipa melintang di depan. Lewat atas atau bawah, jangan lewat tengah.'] }] },
         { nama: 'Perut Gunung', tujuan: 'Matikan mesin yang menjaga kunci', panjang: 900, tempat: 'kawah', benih: 63, isi: { puing: 9, nyamuk: 4, drone: 5 }, pola: ['turunanPipa', 'hujanBesi', 'lega', 'jembatanRuntuh', 'hujanBesi'], kuat: 2.6, saran: 8, bos: PANEN,
           masuk: [['Pipit', 'Panasnya bikin catku melepuh. Itu bukan mesin tambang, Sena.'], ['Panen', 'TARGET PANEN BELUM TERCAPAI. LANJUTKAN.']] },
@@ -127,9 +127,9 @@ export const BUMI: DefPlanet = {
       bonus: 180, inti: 0, dagangan: ['cermin', 'vampir'],
       surat: { untuk: 'Penjaga Suar, giliran Jumat', isi: 'Rotinya kutaruh di laci. Jangan dimakan semua, sisakan satu buat yang pulang telat.', balasan: 'Sena membacanya lama sekali. Surat ini tidak jadi diantar.', upah: 120 },
       stage: [
-        { nama: 'Sisi Terang', tujuan: 'Dekati Bulan tanpa ketahuan', panjang: 1550, tempat: 'bulan', benih: 31, isi: { puing: 14, drone: 9, turet: 8 }, pola: ['kawahZigzag', 'laserBaris', 'belokKanan', 'kawahZigzag', 'lega', 'balingDobel', 'kawahZigzag', 'laserBaris'], kuat: 3.1, saran: 9,
+        { nama: 'Sisi Terang', tujuan: 'Dekati Bulan tanpa ketahuan', panjang: 1550, tempat: 'bulan', benih: 31, isi: { puing: 14, drone: 9, turet: 8 }, pola: ['kawahZigzag', 'laserBaris', 'belokKanan', 'kawahZigzag', 'lega', 'balingDobel', 'kawahZigzag', 'laserBaris'], kuat: 2.9, saran: 9,
           masuk: [['Sena', 'Dari sini Bumi kelihatan kecil sekali.'], ['Pipit', 'Kala juga bilang begitu, dulu. Di kursi yang sama.']] },
-        { nama: 'Garis Bayang', tujuan: 'Seberangi batas terang dan gelap', panjang: 1700, tempat: 'bulan', benih: 32, isi: { puing: 12, drone: 7, turet: 5, penyergap: 4, ranjau: 4 }, pola: ['kawahZigzag', 'sisiGelap', 'gelapCincin', 'belokKiri', 'sisiGelap', 'lega', 'gelapCincin', 'sisiGelap', 'gelapCincin'], kuat: 3.1, saran: 10, lagu: 'gelap', surat: { jarak: 1100, x: 14, y: -7 } },
+        { nama: 'Garis Bayang', tujuan: 'Seberangi batas terang dan gelap', panjang: 1700, tempat: 'bulan', benih: 32, isi: { puing: 14, drone: 9, turet: 7, penyergap: 5, ranjau: 5 }, pola: ['kawahZigzag', 'sisiGelap', 'gelapCincin', 'belokKiri', 'sisiGelap', 'lega', 'gelapCincin', 'sisiGelap', 'gelapCincin'], kuat: 3.1, saran: 10, lagu: 'gelap', surat: { jarak: 1100, x: 14, y: -7 } },
         { nama: 'Gerbang Sipir', tujuan: 'Kalahkan Sipir penjaga gerbang', panjang: 1000, tempat: 'bulan', benih: 33, isi: { puing: 9, drone: 5, penyergap: 3 }, pola: ['laserBaris', 'pintuDobel', 'lega', 'laserBaris', 'pintuPindah'], kuat: 3, saran: 11, bos: SIPIR,
           masuk: [['Sipir', 'Perintah navigator: tidak ada yang lewat.'], ['Sena', 'Navigator yang mana?']] },
       ],

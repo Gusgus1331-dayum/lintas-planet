@@ -10,6 +10,6 @@ export const SIPIR: DefBos = {
   fase: [{ acak: ['pasalBaris', 'pasalJarak', 'pasalDiam', 'pasalJalan'], tutup: 'ngecap' }, { acak: ['barisDiam', 'pasalGembok', 'jalanJarak', 'pasalJarak'], tutup: 'ngecapBuru' }],
 };
 export const PURNAMA: DefBos = {
-  id: 'purnama', nama: 'Purnama', gelar: 'Penjaga Bumi', hp: 4600, radius: 6.5, kuat: 1.3, lagu: 'purnama', serpih: 0,
+  id: 'purnama', nama: 'Purnama', gelar: 'Penjaga Bumi', hp: 5000, radius: 6.5, kuat: 1.9, lagu: 'purnama', serpih: 0,
   fase: [{ acak: ['tigaCincin', 'pasangNaik', 'tarikan'], tutup: 'nahanDiri' }, { acak: ['gerhana', 'pasangSamping', 'tarikanTurun', 'tigaCincin'], tutup: 'ragu' }],
 };

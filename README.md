@@ -2,7 +2,7 @@
 
 Game pesawat 3D di browser laptop. Kamu menerbangkan Pipit, kapal pos tua, dari planet ke planet untuk mencari Kala, navigator yang hilang di malam semua Suar padam. Bossnya boleh dicoba sejak awal, dan kemungkinan besar kamu dibantai dulu.
 
-**Versi 2.0, Update Besar Bumi:** 7 lokasi dari teluk sampai balik Bulan, 19 stage, 3 boss, dan sebelas tokoh.
+**Versi 2.1, Bumi Berirama:** 7 lokasi dari teluk sampai balik Bulan, 19 stage, dan 3 boss yang menyerang pas ketukan lagunya. Makin jarang kamu kena, makin lengkap musiknya.
 
 ![Peta Bumi](docs/gambar/peta.jpg)
 
@@ -19,7 +19,7 @@ Pencet tautan di atas, tanpa memasang apa pun. Pakai laptop dengan Firefox, Chro
 |---|---|
 | `W A S D` atau panah | Gerak |
 | `J` atau klik kiri | Tembak, memakai tenaga |
-| `Spasi` atau `K` | Menghindar, kebal sebentar |
+| `Spasi` atau `K` | Menghindar, kebal sebentar. Lebih hemat kalau pas ketukan |
 | `E` atau `L` | Pakai sel pulih |
 | `Q`, `I`, atau klik kanan | Paket Kilat, saat meternya penuh |
 | `Esc` | Jeda |

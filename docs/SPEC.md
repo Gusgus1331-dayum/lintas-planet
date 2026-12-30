@@ -1,4 +1,4 @@
-# SPEC 2.0.0
+# SPEC 2.1.0
 
 Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk dan alasannya.
 
@@ -7,22 +7,30 @@ Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk 
 | Berkas | Isi |
 |---|---|
 | `src/data/bumi.ts` | Level, stage, boss, dialog, radio, dan surat Bumi |
+| `src/data/pola.ts` | Kalimat serangan dan kejadian jalan, ditulis dalam ketukan |
+| `src/data/bos.ts` | Tiga boss Bumi: nyawa, kekuatan, lagu, dan susunan kalimatnya |
+| `src/data/lagu.ts` | Delapan belas lagu: tempo, akor, melodi, dan pola drum |
+| `src/data/senjata.ts` | Empat senjata dan dua belas bekal |
+| `src/data/sebab.ts` | Nama dan kiat tiap hal yang bisa melukai pemain |
 | `src/data/barang.ts` | Upgrade, wujud kapal, modul, toko, harga, kalimat rahasia |
-| `src/data/tokoh.ts` | Nama panggung, nada suara, dan celetukan tokoh |
+| `src/data/tokoh.ts` | Nama panggung, suara, celetukan, dan ucapan boss saat bertarung |
 | `src/data/planet.ts` | Daftar planet dan urutan rute |
 | `src/aturan/simulasi.ts` | Satu stage: gerak, musuh, rintangan, boss, peluru, menang, kalah |
+| `src/aturan/bahaya.ts` | Serangan berketukan: kapan mendarat, letaknya, dan siapa yang kena |
+| `src/aturan/tetap.ts` | Ukuran bidang terbang dan laju, dipakai bersama |
 | `src/aturan/kapal.ts` | Upgrade dan modul menjadi angka kapal |
 | `src/aturan/progres.ts` | Uang, toko, surat, kemajuan, aturan gagal |
 | `src/aturan/simpanan.ts` | Memeriksa dan membaca simpanan |
 | `src/aturan/bot.ts` | Pemain otomatis, profil `santai` dan `jago` |
 | `src/tampilan/dunia3d.ts` | `Tampilan`: kamera, benda, dan balasan visual tiap kejadian |
+| `src/tampilan/{bahaya3d,bos3d}.ts` | Gambar semua serangan, dan badan boss |
 | `src/tampilan/tempat.ts` | Suasana sepuluh tempat: matahari, langit, kabut, awan, warna film |
 | `src/tampilan/{langit,awan,medan,pasca,partikel}.ts` | Atmosfer, awan bervolume, medan dan bangunan, olahan akhir, partikel |
 | `src/tampilan/{bahan,tekstur,glsl,panaskan}.ts` | Bahan PBR, tekstur, potongan shader, penyiapan shader |
 | `src/tampilan/{model,instan}.ts` | Semua bentuk, dan pembuangan benda di luar pandangan |
 | `src/tampilan/setelan.ts` | Pengaturan grafik, kamera, dan suara |
 | `src/tampilan/{layar,hud,peta,potret,ikon}.ts` | Menu, indikator, peta tua, wajah tokoh, ikon |
-| `src/tampilan/suara.ts` | Efek, gumaman dialog, dan musik |
+| `src/tampilan/{suara,musik}.ts` | Efek dan suara tokoh, mesin musik empat lapis |
 | `src/main.ts` | Alur antar layar dan putaran utama |
 
 ## Alur layar
@@ -62,23 +70,70 @@ Level terbuka berurutan. Purnama selalu terbuka. Kota Dermaga terbuka setelah Pu
 |---|---|
 | Tiang, palang | Lewat samping, atau atas dan bawah |
 | Pintu | Masuk lubangnya |
-| Laser | Berkedip 0,4 detik, menyala 1 detik, mati 0,6 detik |
+| Laser | Berkedip, menyala, lalu mati, mengikuti ketukan |
 
 Rintangan berbagi satu antrean berjarak rata, dan tes membuktikan selalu ada celah.
 
+## Irama
+
+Semua serangan mendarat pas ketukan lagu. `Dunia.ketuk` adalah ketukan sekarang, dihitung dari waktu permainan dan tempo di `lagu.ts`.
+
+- **Suara jadi patokan.** Permainan mengejar jam lagu yang terdengar, paling banyak 12% lebih cepat atau 8% lebih lambat. Kalau selisihnya lewat 0,35 detik, lagunya yang dipindah. Tanpa suara, permainan jalan dengan jamnya sendiri. Lihat `selaras()` di `main.ts`.
+- **Irama** naik saat pemain menghindar pas ketukan (toleransi 0,12 detik, cuma memakai separuh tenaga) atau melewati bahaya tanpa kena. Kena serangan memotongnya separuh.
+- Irama membuka **lapis lagu**: melodi di 4, bel di 8, lagu penuh di 13. Tidak ada hukuman kalau pemain mengabaikan irama.
+- Senjata menembak tiap seperempat ketukan. Kerusakannya disamakan, jadi lagu cepat tidak menguntungkan.
+- Pemain bisa menggeser jamnya di Pengaturan kalau memakai earphone yang telat.
+
+## Kalimat serangan
+
+Satu kalimat di `pola.ts` biasanya 8 ketukan dan isinya selalu sama, supaya bisa dipelajari. Yang diacak cuma urutan dan cermin kiri kanannya. Angka kedua adalah ketukan mendarat. Aba-abanya selalu muncul lebih dulu, dan tes membuktikan tiap kalimat menyisakan tempat aman yang bisa dicapai.
+
+| Jenis | Yang terlihat | Jawaban |
+|---|---|---|
+| tinju | Jalur merah selebar kepalan | Pindah jalur |
+| lempar | Rongsokan terbang ke lingkaran | Menepi, atau tembak supaya balik |
+| laser | Garis tipis menebal | Keluar dari garis |
+| diam, jalan | Lampu merah atau hijau dan hitungan | Lepas kemudi, atau terus bergerak |
+| cincin | Lingkaran hijau di tengah cincin | Masuk lingkaran |
+| pasang | Air naik dari satu sisi, ada garis batas | Pindah ke sisi lain |
+| pintuIrama | Lubang melompat tiap ketukan lalu berhenti | Tunggu berhenti, lalu masuk |
+| lengan | Bangkai satelit berputar selangkah tiap ketukan | Lewat sisi yang kosong |
+| ombak | Sinar mercusuar menunjuk celahnya | Ikuti sinar |
+| kereta | Jalur merah, di hutan berupa pohon tumbang | Jangan di jalurnya |
+| gelap | Pemandangan cuma berpendar di ketukan | Ingat letaknya |
+| tikung, dorong | Jalan membelok, kapal terseret | Lawan tarikannya |
+
+Jalan membelok lewat shader (`BELOK` di `glsl.ts`). Hitungan kenanya tetap di jalan lurus, jadi yang dekat kapal tidak ikut bergeser.
+
 ## Boss
 
-Urutan: jeda, aba-aba, serang, lengah. Saat lengah kerusakan yang masuk 1,5x. Di bawah separuh nyawa boss marah dan lebih cepat.
+Tiap boss punya lagu dan jurus yang tidak dipakai boss lain. Setelah tiga kalimat (dua saat marah) dia berhenti sebentar. Di celah itu semua kerusakan dua kali lipat. Di bawah separuh nyawa dia masuk fase dua dengan kalimat baru.
 
-| Jurus | Tanda | Jawaban |
-|---|---|---|
-| Kipas | Mata membesar | Berbelok atau menghindar |
-| Terjang | Lingkaran merah | Keluar dari tanda |
-| Cincin | Lingkaran hijau | Masuk ke lingkaran |
-| Sapu | Lembar cahaya redup, lalu bergerak | Menghindar menembusnya |
-| Hujan | Beberapa lingkaran jatuh | Keluar dari tanda |
+| Boss | Lagu | Jurus | Celah |
+|---|---|---|---|
+| Panen-07 | Tekno pabrik 140 | Tinju tiga jalur, buang rongsokan, ban berjalan | Bel istirahat |
+| Sipir Gembok | Mars 112 | Laser berbaris, DIAM, JALAN | Mengecap berkas |
+| Purnama | Waltz 138 | Cincin, pasang, tarikan, gerhana | Dia menahan diri |
 
-Purnama memakai kipas, terjang, cincin, hujan, dan sapu saat marah. Panen-07: kipas, sapu, hujan. Sipir: kipas, terjang, sapu. Di prolog, pertarungan berhenti kalau nyawa Purnama tinggal separuh. Cerita lanjut baik kalah maupun menang.
+Di prolog, pertarungan berhenti kalau nyawa Purnama tinggal separuh. Cerita lanjut baik kalah maupun menang.
+
+## Kapal, senjata, dan bekal
+
+- Yang dibeli kelihatan di kapal: pelat, sirip pendingin, lebar sayap, modul, dan jumlah laras. `rupaKapal()` menentukan wujudnya.
+- **Laras** bertambah di Meriam 2, Meriam 4, dan wujud kedua. Kerusakan total per tembakan tetap ditentukan Meriam.
+
+| Senjata | Sifat |
+|---|---|
+| Stempel Pos | Lurus, jumlah peluru mengikuti laras |
+| Amplop Sobek | Kipas, sakit dari dekat, tidak sampai jauh |
+| Paku Rel | Pelan, menembus |
+| Prangko Lebah | Mengejar, kerusakan paling kecil |
+
+Tes menjaga keempatnya setara melawan boss. **Bekal**: di tiap pos pemain memilih satu dari tiga, berlaku sampai perhentian itu selesai. Memilih "korbankan kemajuan" mengosongkannya.
+
+## Kesulitan
+
+`DefStage.kuat` menguatkan luka yang diterima pemain, jumlah musuh dan pola menentukan kepadatannya, dan `DefStage.saran` adalah jumlah upgrade yang disarankan (0 sampai 12). Patokan dengan bot `santai`: kapal polos selalu lolos di Teluk dan Sabuk, sekitar separuh di Kaldera, dan hampir tidak pernah melawan Purnama. Dengan upgrade sesuai saran, menangnya di atas 70%. Bot `jago` bisa menamatkan semuanya dengan kapal polos.
 
 ## Uang dan gagal
 
@@ -117,9 +172,13 @@ Pengaturan (`setelan.ts`, disimpan di `lintas-planet-setelan`): empat paket (Rin
 
 - **Frustum culling** per benda di `Kumpulan`, dan per petak untuk medan.
 - **Instancing**: benda sejenis digambar dalam satu perintah.
-- Musuh muncul 170 satuan di depan, benda diam 260, dan dihapus setelah lewat.
+- Musuh muncul 170 satuan di depan, benda diam 260, dan dihapus setelah lewat. Semuanya muncul samar dulu, tidak pernah mendadak.
 - **Jaga 60 fps**: kalau fps di bawah 52 selama 3 detik, resolusi turun bertahap.
 - Shader disiapkan bersamaan lewat `panaskan()`, lalu semua benda digambar sekali di layar memuat. Tanpa ini pembukaan pertama 8 detik dan ada sentakan di stage pertama. Bahan layar penuh yang baru harus ikut didaftarkan di `bahan()` milik kelasnya.
+
+## Keamanan
+
+Tidak ada server, akun, atau pelacak. `index.html` memasang aturan isi halaman (CSP) yang hanya mengizinkan berkas dari situs ini sendiri. Semua teks dari simpanan diperiksa sebelum dipakai.
 
 ## Simpanan
 
@@ -132,7 +191,10 @@ Batas yang diketahui: menutup tab di tengah stage mengulang stage itu tanpa huku
 | Tes | Membuktikan |
 |---|---|
 | `uji/progres.test.ts` | Uang, aturan gagal, surat, lapak, simpanan lama dan rusak |
-| `uji/simulasi.test.ts` | Gerak, kebal, rintangan, Paket Kilat, dan batas kesulitan |
+| `uji/simulasi.test.ts` | Gerak, irama, tempat aman tiap kalimat, senjata, dan kesulitan yang naik tiap level |
+| `uji/musik.test.ts` | Semua lagu lengkap dan suara tokoh selalu sama |
 | `uji/layar.ts` | Keyboard, tamat penuh, pilihan gagal, paket grafik, dan fps di browser |
+
+`uji/foto.ts` memotret stage, boss, satu kalimat serangan, atau layar menu tanpa menekan apa pun. Cara pakainya ada di kepala berkas.
 
 Bot membandingkan kesulitan antar stage dan antar kapal. Bot tidak bisa menilai seru.

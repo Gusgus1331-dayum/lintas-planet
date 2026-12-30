@@ -8,10 +8,16 @@
 | Pilih level | Dermaga, tab Peta, pencet kartu, lalu Berangkat | Lilin menyala di tempat yang sudah tamat |
 | Lapak Togar | Dermaga, tab Lapak Togar | Arahkan ke barang, papan di bawah menampilkan komentarnya |
 | Upgrade | Lapak Togar, panel Meja Mbok Obeng | Balok di bawah nama upgrade bertambah |
-| Wujud kapal dan modul | Dermaga, tab Kapal | Kapal di belakang berubah bentuk |
+| Wujud kapal, senjata, dan modul | Dermaga, tab Kapal | Tiap yang dibeli kelihatan di kapal |
 | Surat Telat | Ambil tas pos di stage, lalu tab Surat Telat | Suratnya bisa dibaca, diantar, dan memberi upah |
-| Pos antar stage | Tamatkan satu stage | Togar menjual dua modul |
-| Pilihan saat gagal | Hancur di stage kedua atau lebih | Sampai empat pilihan dengan akibatnya |
+| Pos antar stage | Tamatkan satu stage | Pilih satu dari tiga bekal, lalu Togar menjual dua modul |
+| Senjata | Lapak Togar, rak Senjata | Bentuk hidung kapal dan tembakannya berubah |
+| Lapis lagu | Menghindar pas ketukan dan jangan kena | Melodi, bel, lalu lagu penuh masuk |
+| Dialog saat terbang | Terbang di stage mana pun | Balon berwajah di dekat kapal, tiap tokoh punya suara sendiri |
+| Celah boss | Bertahan tiga kalimat serangan | Tulisan besar, dan tembakan jadi dua kali lipat |
+| Rongsokan dipantulkan | Tembak rongsokan yang dilempar | Terbang balik ke pelemparnya |
+| Geser irama | Pengaturan | Ketukan pas dengan yang terdengar di earphone |
+| Pilihan saat gagal | Hancur di stage kedua atau lebih | Nama yang membunuhmu, kiatnya, dan sampai empat pilihan dengan akibatnya |
 | Bangkai kargo | Pilih Ulang, terbang ke tempat hancur | Permata hijau besar, lalu kabar "Kargo lama terambil" |
 | Hindaran tepat | Menghindar tepat sebelum kena | Kilat putih, tenaga tidak berkurang |
 | Paket Kilat | Isi meter ketiga, tekan Q | Delapan paket mengejar musuh |

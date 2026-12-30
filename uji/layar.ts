@@ -57,7 +57,7 @@ async function jalurKeyboard() {
   assert.ok(x > 5, `tombol D harus menggerakkan kapal ke kanan, x=${x}`);
   assert.ok(await baca<boolean>(p, 'lintas.dunia.peluru.some((q) => q.kawan)'), 'tombol J harus menembak');
   await p.keyboard.up('KeyJ'); await p.keyboard.up('KeyD');
-  await p.waitForFunction('lintas.dunia?.bos?.keadaan === "aba"', undefined, { timeout: 15000 });
+  await p.waitForFunction('lintas.dunia?.bahaya.some((b) => b.tampil && !["rehat", "tikung", "dorong", "gelap"].includes(b.jenis))', undefined, { timeout: 15000 });
   await foto(p, '03-boss');
   await p.keyboard.press('Space');
   await p.waitForTimeout(50);
@@ -168,25 +168,26 @@ async function simpananRusak() {
 
 /** Tiga jalan keluar saat gagal di stage 2 dengan palka bernilai 200, dicoba lewat tombolnya. */
 async function pilihanGagal() {
-  const gagal = JSON.stringify({ versi: 1, prolog: true, mati: 1, toko: { asuransi: 1 }, perjalanan: { level: 'bumi-1', stage: 1, palka: { serpih: 140, modul: ['magnet'] }, bangkai: null, matiDi: 600 } });
+  const gagal = JSON.stringify({ versi: 1, prolog: true, mati: 1, toko: { asuransi: 1 }, perjalanan: { level: 'bumi-1', stage: 1, palka: { serpih: 140, modul: ['magnet'] }, bangkai: null, bekal: ['kopi'], matiDi: 600 } });
   const coba = async (tombol: string) => {
     const p = await halaman('', gagal, undefined, true);
     await klik(p);
     if (tombol === 'ulang') await foto(p, '11-pilihan-gagal');
     await klik(p, `[data-a=${tombol}]`);
-    const s = await baca<{ bank: number; toko: { asuransi: number }; perjalanan: { stage: number; palka: { serpih: number; modul: string[] }; bangkai: { serpih: number } | null } | null }>(p, 'structuredClone(lintas.simpanan)');
+    const s = await baca<{ bank: number; toko: { asuransi: number }; perjalanan: { stage: number; palka: { serpih: number; modul: string[] }; bangkai: { serpih: number } | null; bekal: string[] } | null }>(p, 'structuredClone(lintas.simpanan)');
     await p.context().close();
     return s;
   };
   const [ulang, korban, asuransi, pulang] = await Promise.all(['ulang', 'korbankan', 'asuransi', 'pulang'].map(coba));
-  assert.deepEqual(ulang!.perjalanan, { level: 'bumi-1', stage: 1, palka: { serpih: 50, modul: [] }, bangkai: { stage: 1, jarak: 600, serpih: 150 }, matiDi: null });
+  assert.deepEqual(ulang!.perjalanan, { level: 'bumi-1', stage: 1, palka: { serpih: 50, modul: [] }, bangkai: { stage: 1, jarak: 600, serpih: 150 }, bekal: ['kopi'], tawaran: [], matiDi: null });
   assert.deepEqual([korban!.perjalanan!.stage, korban!.perjalanan!.palka], [0, { serpih: 140, modul: ['magnet'] }]);
+  assert.deepEqual([ulang!.perjalanan!.bekal, korban!.perjalanan!.bekal], [['kopi'], []], 'mengorbankan kemajuan juga mengosongkan bekal');
   assert.deepEqual([asuransi!.perjalanan!.stage, asuransi!.perjalanan!.palka.serpih, asuransi!.toko.asuransi], [1, 140, 0]);
   assert.deepEqual([pulang!.bank, pulang!.perjalanan], [50, null]);
   return 'pilihan gagal: ulang (75% hilang), korbankan kemajuan, asuransi, pulang';
 }
 
-const KUAT = JSON.stringify({ versi: 1, prolog: true, bank: 900, inti: 1, bentuk: 1, stat: { lambung: 3, reaktor: 3, meriam: 3, sirip: 3 }, modul: [], dipasang: [], toko: {}, selesai: ['bumi-teluk', 'bumi-1', 'bumi-2', 'bumi-kaldera'], mati: 0, perjalanan: { level: 'bumi-3', stage: 1, palka: { serpih: 120, modul: [] }, bangkai: null, matiDi: null } });
+const KUAT = JSON.stringify({ versi: 1, prolog: true, bank: 900, inti: 1, bentuk: 1, stat: { lambung: 3, reaktor: 3, meriam: 3, sirip: 3 }, modul: [], dipasang: [], toko: {}, selesai: ['bumi-teluk', 'bumi-1', 'bumi-2', 'bumi-kaldera'], mati: 0, perjalanan: { level: 'bumi-3', stage: 1, palka: { serpih: 120, modul: [] }, bangkai: null, bekal: ['kopi'], tawaran: [], matiDi: null } });
 async function kecepatan() {
   const p = await halaman('?bot=jago', KUAT, { width: 1920, height: 1080 });
   await klik(p); await klik(p, '[data-a=lanjut]');

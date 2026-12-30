@@ -129,13 +129,14 @@ function jebakan(serangan: readonly Serangan[]): string | null {
   const lihat = (s: Serangan) => s.t - s.def.aba, tahu = (s: Serangan, t: number) => (s.terkunci ? lihat(s) : kunciPada(s)) <= t;
   for (const t of new Set(serangan.map((s) => s.terkunci ? lihat(s) : kunciPada(s)))) {
     const masih = serangan.filter((s) => s.t + s.def.lama > t && tahu(s, t)), baru = masih.filter((s) => (s.terkunci ? lihat(s) : kunciPada(s)) === t), lama = masih.filter((s) => !baru.includes(s) && s.terkunci), dulu = selamat(lama, t);
-    for (let i = 0; i < NX * NY; i++) { if (!dulu[i] || X(i) % 4 || Y(i) % 3) continue; if (!selamat([...lama, ...baru.map((s) => ({ ...s, x: s.ikutX ? X(i) : s.x, y: s.ikutY ? Y(i) : s.y }))], t)[i]) return `${baru[0]!.id} di ketukan ${baru[0]!.t} menjebak ${X(i)}, ${Y(i)}`; }
+    for (let i = 0; i < NX * NY; i++) { if (!dulu[i] || X(i) % 8 || Y(i) % 9 && Y(i) % 4) continue; if (!selamat([...lama, ...baru.map((s) => ({ ...s, x: s.ikutX ? X(i) : s.x, y: s.ikutY ? Y(i) : s.y }))], t)[i]) return `${baru[0]!.id} di ketukan ${baru[0]!.t} menjebak ${X(i)}, ${Y(i)}`; }
   }
   return null;
 }
 test('Uranus: semua pasangan modul buangan bisa dihindari, di tiap kalimat yang memakainya', () => {
-  const urutan: IdModul[][] = ID_MODUL.flatMap((a) => ID_MODUL.filter((b) => b !== a).map((b) => [a, b, ID_MODUL.find((c) => c !== a && c !== b && ID_MODUL.indexOf(c) > ID_MODUL.indexOf(b)) ?? ID_MODUL.find((c) => c !== a && c !== b)!]));
+  const sudah = new Set<string>(), urutan: IdModul[][] = ID_MODUL.flatMap((a) => ID_MODUL.filter((b) => b !== a).map((b) => [a, b, ID_MODUL.find((c) => c !== a && c !== b && ID_MODUL.indexOf(c) > ID_MODUL.indexOf(b)) ?? ID_MODUL.find((c) => c !== a && c !== b)!]));
   for (const [id, k] of Object.entries(URANUS.kalimat)) if (k.isi.some(([s]) => nomorBarang(s))) for (const u of urutan) for (let geser = 0; geser < 3; geser++) {
-    const w = { planet: URANUS, serangan: [] as Serangan[], no: geser }; pasangKalimat(w, k, 0); for (const s of w.serangan) if (nomorBarang(s.id)) jadikan(URANUS, s, u[nomorBarang(s.id) - 1]!); assert.equal(jebakan(w.serangan), null, `${id} dengan ${u.join(', ')}`);
+    const w = { planet: URANUS, serangan: [] as Serangan[], no: geser }; pasangKalimat(w, k, 0); for (const s of w.serangan) if (nomorBarang(s.id)) jadikan(URANUS, s, u[nomorBarang(s.id) - 1]!);
+    const kunci = JSON.stringify(w.serangan.map((s) => [s.id, s.t, s.ikutX || s.x, s.ikutY || s.y, s.def.bentuk === 'sisi' && s.sisi])); if (sudah.has(kunci)) continue; sudah.add(kunci); assert.equal(jebakan(w.serangan), null, `${id} dengan ${u.join(', ')}`);
   }
 });

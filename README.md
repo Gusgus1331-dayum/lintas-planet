@@ -27,6 +27,8 @@ Pencet tautan di atas, tanpa memasang apa pun. Pakai laptop dengan Firefox, Chro
 
 Kemajuan tersimpan di browser yang dipakai, dan hilang kalau data browser dihapus.
 
+**Prototipe planet (sejak 2.2):** planet setelah Bumi dicoba dulu dalam bentuk kasar di [halaman prototipe](https://gusgus1331-dayum.github.io/lintas-planet/prototipe/). Gambarnya sengaja polos dan ceritanya berisi bocoran. Sekarang isinya Arena Uji, tempat mencoba gerakan dan serangan.
+
 ## Mengembangkan
 
 Butuh [Node.js](https://nodejs.org) 24 atau lebih baru dan Git. Jalankan berurutan:
@@ -46,6 +48,6 @@ Setiap push ke `main` yang lolos tes otomatis terbit ke tautan main di atas.
 - [docs/CERITA.md](docs/CERITA.md): cerita delapan planet, berisi bocoran
 - [CHANGELOG.md](CHANGELOG.md): perubahan tiap versi
 
-`npm run cek` memeriksa semuanya, termasuk menamatkan Bumi di Chrome atau Edge, dan mencoba kontrolnya di Firefox.
+`npm run cek` memeriksa semuanya, termasuk menamatkan Bumi di Chrome atau Edge, dan mencoba kontrolnya di Firefox. Setiap planet prototipe ikut diperiksa.
 
 Mesin 3D: [Three.js](https://threejs.org) (MIT). Huruf: Grenze Gotisch, IM Fell English, dan Alegreya Sans ([SIL OFL 1.1](public/lisensi-huruf.txt)). Gambar, wajah tokoh, efek suara, dan musik dibuat kode di repo ini.

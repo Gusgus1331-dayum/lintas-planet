@@ -62,11 +62,11 @@ Ukur dengan minimal 200 percobaan. Meleset beberapa persen tidak apa-apa kalau u
 - Tes bersama yang otomatis memeriksa **setiap** planet terdaftar: serangan bisa dihindari, bot diam kalah, bot jago menang, halaman terbuka tanpa galat, dan fps. Tambahkan ke `npm run cek`.
 
 **Selesai kalau**
-- [ ] Arena uji bisa dimainkan di situs, menang dan kalah.
-- [ ] Tes bersama pernah terlihat merah: rusak satu serangan, lihat merah, kembalikan.
-- [ ] Menambah planet baru cukup menambah folder dan satu baris daftar. Caranya ditulis di `CLAUDE.md`.
-- [ ] Ukuran unduhan halaman utama game tidak bertambah lebih dari 5 KB.
-- [ ] `npm run cek` hijau dan terbit.
+- [x] Arena uji bisa dimainkan di situs, menang dan kalah.
+- [x] Tes bersama pernah terlihat merah: rusak satu serangan, lihat merah, kembalikan.
+- [x] Menambah planet baru cukup menambah folder dan satu baris daftar. Caranya ditulis di `CLAUDE.md`.
+- [x] Ukuran unduhan halaman utama game tidak bertambah lebih dari 5 KB.
+- [x] `npm run cek` hijau dan terbit.
 
 ## Catatan khusus tiap planet
 

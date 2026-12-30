@@ -69,7 +69,7 @@ Kabari pemilik proyek tiap satu planet selesai, tiga baris: planetnya, tautan ma
 1. Semua butir "Selesai kalau" terpenuhi dan `npm run cek` hijau.
 2. Mainkan sendiri dari awal sampai habis lewat browser, dan lihat fotonya.
 3. Tulis `docs/laporan/<planet>.md` memakai bentuk di bawah.
-4. Ubah status jadi `SELESAI`, naikkan versi, isi `CHANGELOG.md`, sesuaikan `SPEC.md` dan `PETA-FITUR.md`, jalankan `npm run peta`.
+4. Ubah status jadi `SELESAI`, naikkan versi, isi `CHANGELOG.md`, sesuaikan `SPEC.md`, `PETA-FITUR.md`, dan `README.md`, jalankan `npm run peta`. Ini berlaku untuk setiap update yang masuk GitHub, bukan cuma saat planetnya selesai.
 5. Gabungkan ke `main`, push, tunggu workflow sukses, lalu buka tautan mainnya untuk memastikan.
 6. Buat rilis: `gh release create vX.Y-<planet> --prerelease --title "vX.Y Prototipe <Planet>"`. Rilis Bumi tetap yang bertanda terbaru.
 7. Lapor singkat, lalu berhenti. Jangan mulai planet berikutnya.

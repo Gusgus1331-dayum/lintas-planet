@@ -1,12 +1,12 @@
-// Ragu: harga khas Neptunus. Terus bergerak membuat yakin: tembakan jadi lebih sakit, dan di stage nyawa pulih pelan. Tempat aman mengajak diam, dan diam terlalu lama membuat Elang terdengar benar.
-import { HARGA, ucap } from '../inti/laga.ts';
+// Ragu: harga khas Neptunus. Terus bergerak membuat yakin: tembakan jadi lebih sakit. Di stage gunanya lain, ada di tuntun.ts. Tempat aman mengajak diam, dan diam terlalu lama membuat Elang terdengar benar.
+import { ucap } from '../inti/laga.ts';
 import type { Laga } from '../inti/laga.ts';
 import type { DefSerangan } from '../inti/serangan.ts';
 import type { Kata } from '../inti/tipe.ts';
 
 /** Satu ukuran dari -4 (ragu) sampai 4 (penuh). Semua dalam ketukan. */
 export const RAGU = {
-  ragu: -4, penuh: 4, /** Mulai dari sini tembakannya lebih sakit. */ yakin: 2, rusak: 1.5, /** Di babak tanpa boss, yakin memulihkan nyawa sekian tiap ketukan. */ sembuh: 0.5,
+  ragu: -4, penuh: 4, /** Mulai dari sini tembakannya lebih sakit. */ yakin: 2, rusak: 1.5,
   /** Dianggap diam kalau letaknya masih kurang dari `jauh` satuan dari letaknya `ingat` ketukan lalu. Goyang di tempat tidak dihitung bergerak. */ ingat: 3, jauh: 4.5, /** Naik sekian kali lebih cepat selama masih di bawah nol. */ bangkit: 2, /** Tambahan tiap menghindar pas ketukan. */ pas: 2,
   /** Ragu hilang setelah bergerak sekian ketukan, dihitung sejak ragunya muncul. */ lepas: 2,
   /** Aba-aba jadi sekian bagian, tapi tidak pernah dipotong sampai di bawah `abaMin` ketukan. */ aba: 0.8, abaMin: 2, /** Tirai yang memudarkan layar, 0 sampai 1. */ pudar: 0.26,
@@ -33,12 +33,12 @@ export function ragu(d: Laga) {
     k.maju = Math.min(RAGU.penuh, k.maju + (gerak ? k.maju < 0 ? RAGU.bangkit : 1 : -1) * dk + pas * RAGU.pas);
     if (k.maju <= RAGU.ragu) { k.ragu = 1; k.langkah = 0; k.kaliRagu = (k.kaliRagu ?? 0) + 1; ucap(d, BISIK[(k.kaliRagu - 1) % BISIK.length]!); }
   }
-  if (sedangYakin(d)) { d.pengali.rusak = RAGU.rusak; if (!d.lawan.length) d.nyawa = Math.min(HARGA.nyawa, d.nyawa + RAGU.sembuh * dk); }
+  if (sedangYakin(d)) d.pengali.rusak = RAGU.rusak;
   // Cuma yang belum terlihat. Yang sudah digambar tidak pernah berubah di tengah jalan.
   for (const s of d.serangan) if (!s.tampil) { const asli = d.planet.serangan[s.id]!; s.def = k.ragu ? versiSamar(asli) : asli; }
 }
 export function meterRagu(d: Laga) {
   if (sedangRagu(d)) return { nama: 'Ragu! Jauhi tempat ini', isi: d.khas.langkah! / RAGU.lepas, warna: 'linear-gradient(#c4508c, #8a2f60)' };
   const m = d.khas.maju ?? 0, isi = (m - RAGU.ragu) / (RAGU.penuh - RAGU.ragu);
-  return m >= RAGU.yakin ? { nama: d.lawan.length ? 'Yakin: tembakan lebih sakit' : 'Yakin: nyawa pulih pelan', isi, warna: 'linear-gradient(#b08f3e, #7d6222)' } : { nama: m < 0 ? 'Mulai ragu' : 'Berpindah supaya yakin', isi, warna: 'linear-gradient(#8a68d8, #5a33a8)' };
+  return m >= RAGU.yakin ? { nama: d.lawan.length ? 'Yakin: tembakan lebih sakit' : d.babak.id === 'dewan' ? 'Yakin: boleh duduk sebentar' : 'Yakin: lentera terbuka', isi, warna: 'linear-gradient(#b08f3e, #7d6222)' } : { nama: m < 0 ? d.babak.id === 'dewan' ? 'Ragu: palu mengincarmu' : 'Mulai ragu' : 'Berpindah supaya yakin', isi, warna: 'linear-gradient(#8a68d8, #5a33a8)' };
 }

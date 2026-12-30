@@ -8,6 +8,7 @@ import { BANTUAN, KURSI, berputar, gerbangKini, isiKursi, kalaPutus, waktuKursi 
 import { NEPTUNUS } from './planet.ts';
 import { RAGU, sedangRagu } from './ragu.ts';
 import { contoh } from './triton.ts';
+import { DUDUK, LENTERA, duduk, lentera, sedangDuduk } from './tuntun.ts';
 
 const LANGIT = 0x2c1c62, LAUT = 0x0a1a4a, EMAS = 0xc9b37a, NEBULA = 0xff9ad5, BATU = 0x4a4470, TERANG = 0x7a5c5a;
 const pasang = <T extends THREE.Object3D>(g: THREE.Object3D, m: T, x: number, y: number, z: number): T => { m.position.set(x, y, z); g.add(m); return m; };
@@ -46,6 +47,10 @@ const tambah: Rupa['tambah'] = (adegan) => {
   const pusar = Array.from({ length: 2 }, () => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.TorusGeometry(4.6 + i * 1.3, 0.12, 5, 26, Math.PI * 1.35), tembus(0x8fc4ff, 0.75 - i * 0.18)); c.rotation.z = i * 2.1; g.add(c); } adegan.add(g); return g; });
   // Celah yang ditunjuk Kala, ungu. Celah Pipit, kuning.
   const celah = [0xd9b8ff, 0xffd970].map((w) => { const g = new THREE.Group(), b = tembus(w, 0.85); for (const y of [-6, 0, 6]) { const o = new THREE.Mesh(new THREE.OctahedronGeometry(0.7), b); pasang(g, o, 0, y, 0); } adegan.add(g); return g; });
+  // Lentera Kala dan tempat duduk Dewan. Cincinnya persis selebar jangkauannya, dan menciut selama waktunya habis.
+  const tanda = (r: number, w: number) => { const g = new THREE.Group(), cincin = pasang(g, new THREE.Mesh(new THREE.TorusGeometry(r, 0.13, 6, 36), tembus(w, 0.9)), 0, 0, 0), isi = pasang(g, new THREE.Mesh(new THREE.CircleGeometry(r, 32), tembus(w, 0.2)), 0, 0, 0); g.renderOrder = cincin.renderOrder = isi.renderOrder = 12; adegan.add(g); return { g, cincin, isi }; };
+  const lampu = tanda(LENTERA.r, 0xd9b8ff), nyala = pasang(lampu.g, new THREE.Mesh(new THREE.OctahedronGeometry(0.9), tembus(0xffe27a, 1)), 0, 0, 0), kursiEmas = tanda(DUDUK.r, 0xffd970); nyala.renderOrder = 13;
+  pasang(kursiEmas.g, kotak(3, 0.5, 1.6, EMAS, 0.6), 0, -1.6, -1); pasang(kursiEmas.g, kotak(3, 3.6, 0.5, EMAS, 0.45), 0, 0, -1.8);
   // Contoh Triton: bidang putih di sisi yang nanti kena, dan titik hitungan di atasnya.
   const bidang = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), tembus(0xeaf4ff, 0.3)), bulat = new THREE.Mesh(new THREE.CircleGeometry(1, 32), tembus(0xeaf4ff, 0.3)), pinggir = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.1), tembus(0xffffff, 0.9)), hitung = Array.from({ length: 6 }, () => new THREE.Mesh(new THREE.OctahedronGeometry(0.55), tembus(0xffffff, 1, { side: THREE.FrontSide })));
   for (const o of [bidang, bulat, pinggir, ...hitung]) { o.renderOrder = 11; o.position.z = -3; adegan.add(o); }
@@ -74,6 +79,8 @@ const tambah: Rupa['tambah'] = (adegan) => {
     const lindung = ada.filter((s) => s.id === 'suar' || s.id === 'kilat'); bayang.forEach((o, i) => { const s = lindung[i], p = pilar[i]!; o.visible = p.visible = !!s; if (!s) return; const x = pada(s, ketuk).x; o.scale.x = s.def.r * 2; o.position.x = x; p.position.set(x, 4, -44); p.scale.x = s.def.r * 1.7; });
     const putaran = d ? ada.filter((s) => s.id === 'pusaran') : []; pusar.forEach((g, i) => { const s = putaran[i]; g.visible = !!s; if (!s) return; g.position.set(s.x, s.y, -Math.max(0, jarakBenda(s, ketuk, d!.spb)) * 0.6); g.rotation.z = -w * (berputar(d!, s) ? 5 : 1.5); });
     const gb = d ? gerbangKini(d) : null, pil = gb ? d!.serangan.find((s) => s.id === 'pilar' && s.t >= gb.awal) : undefined; celah.forEach((g, i) => { const c = gb && (i ? gb.pipit : gb.kala); g.visible = !!c && !!pil?.tampil && ketuk < pil.t + 0.4 && (!!i || !kalaPutus(d!)); if (c) g.position.set((c[0] + c[1]) / 2, 0, -Math.max(2, jarakBenda(pil ?? { t: ketuk } as never, ketuk, d!.spb) * 0.5)); for (const o of g.children) o.rotation.y = w * 3; });
+    const lt = d ? lentera(d) : null; lampu.g.visible = !!lt; if (lt) { lampu.g.position.set(lt.x, lt.y, 0); nyala.rotation.y = w * 3; nyala.scale.setScalar((lt.terbuka ? 1.3 + Math.sin(w * 8) * 0.15 : 0.55) * (0.5 + lt.sisa * 0.5)); lampu.isi.scale.setScalar(Math.max(0.01, lt.sisa)); (lampu.cincin.material as THREE.MeshBasicMaterial).opacity = lt.terbuka ? 0.95 : 0.3; (lampu.isi.material as THREE.MeshBasicMaterial).opacity = lt.terbuka ? 0.32 : 0.1; }
+    const kd = d ? duduk(d) : null; kursiEmas.g.visible = !!kd; if (kd) { const di = sedangDuduk(d!); kursiEmas.g.position.set(kd.x, kd.y, 0); kursiEmas.isi.scale.setScalar(Math.max(0.01, kd.sisa)); (kursiEmas.isi.material as THREE.MeshBasicMaterial).opacity = di ? 0.4 : 0.18; }
     const c = d ? contoh(d) : null, sisi = c?.o.sisi, tegak = sisi === 'kiri' || sisi === 'kanan', arah = sisi === 'kiri' || sisi === 'bawah' ? -1 : 1, batas = tegak ? Number(c?.o.x) : Number(c?.o.y);
     bidang.visible = pinggir.visible = !!sisi; bulat.visible = !!c && !sisi;
     if (c && sisi) { if (tegak) { bidang.scale.set(24, 34, 1); bidang.position.set(batas + arah * 12, 0, -3); pinggir.scale.set(0.35, 34, 1); pinggir.position.set(batas, 0, -3); } else { bidang.scale.set(56, 18, 1); bidang.position.set(0, batas + arah * 9, -3); pinggir.scale.set(56, 0.35, 1); pinggir.position.set(0, batas, -3); } (bidang.material as THREE.MeshBasicMaterial).opacity = 0.42 * c.terang; }

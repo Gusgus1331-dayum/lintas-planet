@@ -8,6 +8,7 @@ import { bantu, incarGema, jejak, kursi, lewatGerbang, pusaran, putusBaris, sari
 import { UJUNG } from './lagu.ts';
 import { RAGU, letakDulu, meterRagu, ragu, rekam, sedangRagu } from './ragu.ts';
 import { ingatan, rangkaian } from './triton.ts';
+import { DUDUK, duduk, jagaDuduk, jagaLentera, lentera, palu, sedangDuduk, tahanDuduk } from './tuntun.ts';
 
 /** Urutannya tetap: rasa ragu dulu, lalu mekanik babaknya, dan suara Kala paling akhir supaya semua ucapannya ikut terputus. */
 const khas = (tambah?: (d: Laga) => void): Babak['khas'] => (d) => { rekam(d); ragu(d); pusaran(d); tambah?.(d); suaraKala(d); };
@@ -16,10 +17,10 @@ const bawaan = (d: Laga) => { const u = sikap(jejak(d), 'uranus'); if (u === 'ka
 const dasar = { lagu: 'neptunus', khas: khas(), meter: meterRagu, siapkan: bawaan, incar: incarGema, rasa: (d: Laga) => ({ lapis: 2, marah: false, gelap: sedangRagu(d) }) } as const;
 
 const ujung: Babak = {
-  ...dasar, id: 'ujung', nama: 'Ujung Peta', tujuan: 'Jangan berhenti terlalu lama', aman: true, kuat: 1, urut: ['sunyi16', 'kenalPilar', 'kenalOmbak', 'kenalBintang', 'kenalKawanan', 'sunyi'],
+  ...dasar, id: 'ujung', nama: 'Ujung Peta', tujuan: 'Jangan berhenti terlalu lama', aman: true, kuat: 1, khas: khas(jagaLentera), urut: ['sunyi16', 'kenalPilar', 'kenalOmbak', 'kenalBintang', 'kenalKawanan', 'sunyi'],
   rasa: (d) => ({ lapis: d.ketuk < 20 ? 1 : 2, marah: false, gelap: sedangRagu(d) }),
   radio: [[1, ['Pipit', 'Bintangnya banyak banget. Petaku habis di sini.']], [7, ['Sena', 'Berarti lurus aja.']], [29, ['Pipit', 'Itu katedral? Di atas laut?']], [34, ['Sena', 'Dewan suka yang tinggi-tinggi.']]],
-  kabar: [[0, 'Terus berpindah membuatmu yakin'], [6, 'Yakin: nyawamu pulih pelan'], [12, 'Bertahan di satu tempat membuat ragu'], [44, 'Laron yang mendekat bisa ditembak']],
+  kabar: [[0, 'Terus berpindah membuatmu yakin'], [8, 'Yakin membuka lentera Kala. Terbang ke sana'], [20, 'Bertahan di satu tempat membuat ragu, dan lenteranya padam'], [44, 'Laron yang mendekat bisa ditembak']],
 };
 
 // ---------- Triton ----------
@@ -41,16 +42,16 @@ const triton: Babak = {
 
 // ---------- Stage ----------
 const laut: Babak = {
-  ...dasar, id: 'laut', nama: 'Laut Tanpa Dasar', tujuan: 'Pilih suara yang kamu ikuti', kuat: 1.2, saatMendarat: lewatGerbang,
+  ...dasar, id: 'laut', nama: 'Laut Tanpa Dasar', tujuan: 'Kejar lentera Kala selagi yakin', kuat: 1.5, khas: khas(jagaLentera), saatMendarat: lewatGerbang,
   urut: ['sunyi', 'kenalPusaran', 'suaraKanan', 'kawananSatu', 'pusaranOmbak', 'suaraKiri', 'bintangHujan', 'pusaranDua', 'kawananPusaran', 'suaraKanan', 'ombakGanda', 'sunyi', 'pusaranPilar', 'bintangHujan', 'suaraKiri', 'kawananSatu', 'pusaranDua', 'ombakBintang', 'suaraKanan', 'kawananPusaran', 'pusaranPilar', 'sunyi'],
   radio: [[1, ['Sena', 'Lautnya nggak ada pantainya.']], [5, ['Pipit', 'Nggak ada dasarnya juga. Aku sudah tanya ke bawah.']], [94, ['Sena', 'Kalian berdua selalu begini waktu terbang?']], [98, ['Pipit', 'Aku baru tahu ada dia tiga hari lalu.']]],
-  kabar: [[0, 'Laut Tanpa Dasar'], [9, 'Pinggir pusaran mengisi tenaga. Tengahnya menelan'], [19, 'Pipit dan Kala tidak sepakat. Dua-duanya benar']],
+  kabar: [[0, 'Laut Tanpa Dasar'], [4, 'Lentera Kala cuma terbuka buat yang yakin'], [9, 'Pinggir pusaran mengisi tenaga. Tengahnya menelan'], [19, 'Pipit dan Kala tidak sepakat. Dua-duanya benar']],
 };
 const dewan: Babak = {
-  ...dasar, id: 'dewan', nama: 'Kursi Dewan', tujuan: 'Delapan kursi, satu per planet', kuat: 1.1, khas: khas(kursi),
-  urut: ['sunyi', 'kenalLingkar', 'kursiBumi', 'kenalLaras', 'kursiMars', 'kenalTerkam', 'kursiMerkurius', 'kenalGema', 'kursiVenus', 'kenalSalip', 'kursiJupiter', 'kenalCincin', 'kursiSaturnus', 'kenalTambal', 'kursiUranus', 'kenalMundur', 'kursiNeptunus', 'larasGema', 'lingkarTerkam', 'sunyi'],
+  ...dasar, id: 'dewan', nama: 'Kursi Dewan', tujuan: 'Duduk itu aman, tapi jangan keenakan', kuat: 1.25, khas: khas((d) => { kursi(d); jagaDuduk(d); palu(d); }), tangkis: tahanDuduk,
+  urut: ['kenalPalu', 'kenalLingkar', 'kursiBumi', 'kenalLaras', 'kursiMars', 'kenalTerkam', 'kursiMerkurius', 'kenalGema', 'kursiVenus', 'kenalSalip', 'kursiJupiter', 'kenalCincin', 'kursiSaturnus', 'kenalTambal', 'kursiUranus', 'kenalMundur', 'kursiNeptunus', 'larasGema', 'lingkarTerkam', 'sunyi'],
   radio: [[1, ['Pipit', 'Delapan kursi. Buat penjaga, katanya. Bukan buat Dewan.']], [148, ['Sena', 'Ada satu lagi. Di tengah. Lebih tinggi.']], [153, ['Elang', 'Itu bukan untuk penjaga, Nak.']]],
-  kabar: [[0, 'Kursi Dewan'], [9, 'Tiap kursi menyimpan satu jurus'], [36, 'Yang pernah kamu tolong akan berdiri untukmu']],
+  kabar: [[0, 'Kursi Dewan'], [4, 'Palu Dewan jatuh di yang mulai ragu'], [14, 'Lingkaran emas menahan semua serangan. Tapi duduk membuat ragu'], [36, 'Yang pernah kamu tolong akan berdiri untukmu']],
 };
 
 // ---------- Elang ----------
@@ -82,10 +83,14 @@ const elang: Babak = {
     hampir: [['Pipit', 'Sena. Dia sudah nggak punya mesin. Itu cuma dia.']], kalah: [['Elang', 'Saya masih berdiri. ...Sebentar lagi.']],
   },
 };
-/** Bot tidak suka bibir pusaran karena tarikannya menyeret masuk, dan makin ragu makin ingin pergi dari tempat yang sama. */
+/** Bot tidak suka bibir pusaran karena tarikannya menyeret masuk, mengejar lentera, dan makin ragu makin ingin pergi dari tempat yang sama. */
 function nilai(d: Laga, x: number, y: number): number {
   let n = 0; for (const s of d.serangan) if (s.id === 'pusaran' && s.tampil && d.ketuk < s.t + s.def.lama) n += Math.max(0, s.def.r + 3.5 - Math.hypot(x - s.x, y - s.y)) * 6;
-  const maju = sedangRagu(d) ? RAGU.ragu : d.khas.maju ?? 0; if (maju > RAGU.yakin + 0.5) return n;
+  const l0 = lentera(d); if (l0) n += Math.hypot(x - l0.x, y - l0.y) * 1.6;
+  const maju = sedangRagu(d) ? RAGU.ragu : d.khas.maju ?? 0;
+  // Duduk sebentar saat ada yang mau mendarat, dan bangun sebelum palunya datang.
+  const k = duduk(d); if (k && Math.hypot(x - k.x, y - k.y) < DUDUK.r - 0.8) { if (maju > 1 && d.serangan.some((s) => s.tampil && s.id !== 'palu' && s.t - d.ketuk < 2 && d.ketuk < s.t + s.def.lama)) return n - 500; n += 30; }
+  if (maju > RAGU.yakin + 0.5) return n;
   const l = letakDulu(d, RAGU.ingat - 1); return n + Math.max(0, RAGU.jauh + 1 - Math.hypot(x - l.x, y - l.y)) * (maju < 0 ? 3 : 1.5);
 }
 
@@ -97,7 +102,7 @@ const ceritaKala = (baris: readonly Kata[]): Adegan[] => [
 ];
 
 export const NEPTUNUS: DefPlanet = {
-  id: 'neptunus', nama: 'Neptunus', rasa: 'Ujung peta, dan satu kursi yang masih kosong', lagu: { neptunus: UJUNG }, kapal: { laju: 1, perisai: 0 }, nilai,
+  id: 'neptunus', nama: 'Neptunus', rasa: 'Ujung peta, dan satu kursi yang masih kosong', lagu: { neptunus: UJUNG }, kapal: { laju: 1, perisai: 0 }, nilai, akal: (d, m) => sedangDuduk(d) ? { ...m, hindar: false } : m,
   tokoh: {
     Triton: { panggilan: 'Triton', warna: '#9ad0ff', tempo: 40, suara: suara(55, 1.08, 6) }, Gema: { panggilan: 'Gema', warna: '#ffdf9e', tempo: 34, suara: suara(57, 1.1, 5, 0.09, 0.5) },
     Fobos: { panggilan: 'Fobos', warna: '#d98a5a', tempo: 30, suara: suara(43, 0.9, 4) }, Io: { panggilan: 'Io', warna: '#ff8a3c', tempo: 28, suara: suara(48, 0.96, 3) },
@@ -111,6 +116,7 @@ export const NEPTUNUS: DefPlanet = {
     pusaran: { nama: 'Pusaran Laut', kiat: 'Terbang di pinggirnya. Kalau terseret, lawan arahnya.', bentuk: 'lingkaran', aba: 4.5, lama: 3, r: 3.8, rusak: 22 },
     balik: { nama: 'Rangkaian Triton', kiat: 'Yang terakhir dia tunjukkan datang paling dulu.', bentuk: 'sisi', aba: 1.5, lama: 0.4, r: 0, rusak: 20 },
     pusat: { nama: 'Pusat Orbit', kiat: 'Lingkaran di contohnya berarti tengah. Menjauh dari tengah.', bentuk: 'lingkaran', aba: 1.5, lama: 0.4, r: 6, rusak: 20 },
+    palu: { nama: 'Palu Dewan', kiat: 'Dia mencari yang berhenti. Terus berpindah, dan palunya diam.', bentuk: 'lingkaran', aba: 3, lama: 0.4, r: 4, rusak: 26, kunci: 1.2 },
     lingkar: { nama: 'Cincin Purnama', kiat: 'Masuk ke lingkaran hijau sebelum cincinnya menutup.', bentuk: 'cincin', aba: 4.5, lama: 0.5, r: 5, rusak: 24 },
     laras: { nama: 'Laras Penjaga Mars', kiat: 'Tunggu garisnya berhenti, lalu geser.', bentuk: 'jalur', aba: 4, lama: 0.6, r: 3, rusak: 26, kunci: 1.5 },
     terkam: { nama: 'Terkaman Laron', kiat: 'Tunggu bayangannya berhenti, lalu pindah.', bentuk: 'lingkaran', aba: 3, lama: 0.4, r: 4.2, rusak: 24, kunci: 1.2 },
@@ -158,6 +164,7 @@ export const NEPTUNUS: DefPlanet = {
     kenalTambal: { nama: 'Kursi Uranus', isi: [['tambal', 5, { x: 0, y: 0 }]] }, kursiUranus: { nama: 'Kursi Uranus', isi: [['tambal', 4, { x: -8, y: 2 }], ['tambal', 4, { x: 0, y: -4 }], ['tambal', 4, { x: 8, y: 2 }], ['bintang', 7, K]] },
     kenalMundur: { nama: 'Kursi Neptunus', isi: [['balik', 5, { sisi: 'atas', y: 0 }]] }, kursiNeptunus: { nama: 'Kursi Neptunus', isi: [['balik', 3, { sisi: 'kiri', x: -3 }], ['pusat', 5, { x: 0, y: 0 }], ['balik', 7, { sisi: 'bawah', y: 0 }]] },
     larasGema: { nama: 'Semua Kursi', isi: [['laras', 4.5, X], ['gema', 7, X]] }, lingkarTerkam: { nama: 'Semua Kursi', isi: [['lingkar', 5, { x: 5, y: 0 }], ['terkam', 7.5, K]] },
+    kenalPalu: { nama: 'Palu Dewan', isi: [['palu', 5, K]], ucap: [[1, ['Elang', 'Duduk yang tenang, Nak. Dewan tidak suka yang mondar-mandir.']]] },
     // Elang, sebagai kapten
     kenalTongkat: { nama: 'Tongkat Kapten', isi: [['tongkat', 5, X]] }, kenalSapu: { nama: 'Sapu Bersih', isi: [['sapu', 5, { sisi: 'kiri', x: 0 }]] }, kenalSalut: { nama: 'Salut', isi: [['salut', 4, { y: 0 }]] },
     tongkatSalut: { nama: 'Tata Tertib', isi: [['tongkat', 3, X], ['salut', 5, Y], ['tongkat', 7, X]] },
@@ -193,7 +200,7 @@ export const NEPTUNUS: DefPlanet = {
     { jenis: 'cerita', baris: [['', 'Sebuah bulan pucat melintas. Arahnya berlawanan dengan semua yang lain.'], ['Triton', 'Lewat. Boleh. Tidak. Sampai jumpa.'], ['Sena', 'Dia pamit?'], ['Pipit', 'Itu salam pembuka. Kayaknya.']] },
     { jenis: 'main', babak: triton },
     { jenis: 'cerita', syarat: { menang: 'triton' }, baris: [['Triton', 'Ingat. Kamu. Dari belakang. Bagus.'], ['Sena', 'Kamu kenapa muternya terbalik?'], ['Triton', 'Pulang. Mau. Aku. Semua orang pergi, jadi aku ke arah sebaliknya.'], ['Pipit', '...Itu masuk akal. Aku nggak suka.'], ['', 'Triton melepas sekeping kulit bulannya. Pipit dapat satu pelat saat melawan Elang.']] },
-    ...ceritaKala([['Kala', 'Di depan jembatan pilar. Aku hafal jalannya, tapi dari setahun lalu.'], ['Pipit', 'Aku nggak hafal, tapi mataku yang terbuka.'], ['Sena', 'Jadi aku dengerin siapa?'], ['Kala', 'Aku.'], ['Pipit', 'Aku.']]),
+    ...ceritaKala([['Kala', 'Di depan jembatan pilar. Aku hafal jalannya, tapi dari setahun lalu.'], ['Kala', 'Lenteraku masih terpasang di sana. Cuma terbuka buat yang jalan terus.'], ['Pipit', 'Aku nggak hafal, tapi mataku yang terbuka.'], ['Sena', 'Jadi aku dengerin siapa?'], ['Kala', 'Aku.'], ['Pipit', 'Aku.']]),
     { jenis: 'main', babak: laut },
     { jenis: 'cerita', baris: [['', 'Pintu katedral terbuka sebelum disentuh. Di dalamnya, delapan kursi batu menghadap ke satu kursi yang lebih tinggi.'], ['Elang', 'Masuklah, Nak. Jangan berdiri di pintu. Kamu pasti kedinginan.'], ['Sena', 'Siapa yang duduk di sini?'], ['Elang', 'Penjaga. Dulu. Sekarang tergantung siapa yang masih mau datang untukmu.']] },
     { jenis: 'main', babak: dewan },

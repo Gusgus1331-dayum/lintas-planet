@@ -14,6 +14,7 @@ import { BANTUAN, GERBANG, KURSI, PINJAM, PUSARAN, TUNDA_GEMA, isiKursi, saringF
 import { NEPTUNUS } from '../prototipe/neptunus/planet.ts';
 import { RAGU, letakDulu, samarkan, sedangRagu, sedangYakin } from '../prototipe/neptunus/ragu.ts';
 import { SEMPURNA, contoh } from '../prototipe/neptunus/triton.ts';
+import { DUDUK, LENTERA, PALU, duduk, lentera, sedangDuduk } from '../prototipe/neptunus/tuntun.ts';
 import type { Masukan } from '../src/aturan/simulasi.ts';
 import { BATAS, DT } from '../src/aturan/tetap.ts';
 
@@ -57,7 +58,6 @@ test('Neptunus: berpindah membuat yakin, goyang di tempat dan diam membuat ragu'
   const coba = (gerak: (d: Laga) => void) => { const d = kosong('laut'); maju(d, 9, TANPA, () => gerak(d)); return d; };
   const keliling = coba((d) => { d.x = Math.sin(d.ketuk * 0.8) * 10; }), goyang = coba((d) => { d.x = Math.sin(d.ketuk * 6) * 2; }), diam = coba(() => {});
   assert.ok(sedangYakin(keliling)); assert.equal(keliling.pengali.rusak, RAGU.rusak); assert.ok(sedangRagu(goyang), 'goyang di tempat tidak dihitung maju'); assert.ok(sedangRagu(diam)); assert.equal(diam.pengali.rusak, 1);
-  const pulih = (gerak: (d: Laga) => void) => { const d = kosong('laut'); d.nyawa = 50; maju(d, 12, TANPA, () => gerak(d)); return d.nyawa; }; assert.ok(pulih((d) => { d.x = Math.sin(d.ketuk * 0.8) * 10; }) > 53); assert.equal(pulih(() => {}), 50);
 });
 test('Neptunus: ragu hilang setelah berpindah, dihitung sejak ragunya muncul', () => {
   const d = kosong('laut'); d.khas.langkah = 99; maju(d, 6); assert.ok(sedangRagu(d)); assert.equal(d.khas.langkah, 0, 'gerakan sebelum ragu tidak ikut dihitung');
@@ -90,6 +90,35 @@ test('Neptunus: aba-aba yang samar masih selalu bisa dihindari', () => {
 test('Neptunus: ragu cuma memotong aba-aba yang belum terlihat', () => {
   const d = kosong('laut'); serang(d, 'ombak', { y: 0 }); d.serangan[0]!.tampil = true; d.no++; serang(d, 'pilar', { x: 0 }); d.serangan[1]!.t += 4; d.khas.ragu = 1; d.khas.langkah = 0; langkahLaga(d, TANPA);
   assert.equal(d.serangan[0]!.def.aba, NEPTUNUS.serangan.ombak!.aba); assert.ok(d.serangan[1]!.def.aba < NEPTUNUS.serangan.pilar!.aba);
+});
+
+// ---------- Bertahan atau pindah di stage ----------
+test('Neptunus: lentera selalu muncul di seberang, cuma terbuka saat yakin, dan padam oleh ragu', () => {
+  const muncul = (gerak: (d: Laga) => void) => { const d = kosong('laut'); d.nyawa = 50; d.tenaga = 20; while (!lentera(d) && d.ketuk < 40) maju(d, 0.05, TANPA, () => gerak(d)); return d; };
+  const keliling = (d: Laga) => { d.x = Math.sin(d.ketuk * 0.8) * 10; }, d = muncul(keliling), l = lentera(d)!; assert.ok(l.terbuka); assert.ok(Math.hypot(l.x - d.x, l.y - d.y) > LENTERA.jauh - 1.5);
+  const ragu = muncul(keliling); ragu.khas.maju = 0; ragu.x = l.x; ragu.y = l.y; const kotakLentera = lentera(ragu)!; maju(ragu, 0.05, TANPA, () => { ragu.x = kotakLentera.x; ragu.y = kotakLentera.y; }); assert.equal(ragu.khas.ambil, undefined, 'belum yakin, belum terbuka'); assert.ok(lentera(ragu)); ragu.khas.ragu = 1; ragu.khas.langkah = 0; maju(ragu, 0.05); assert.equal(lentera(ragu), null);
+  maju(d, 0.05, TANPA, () => { d.x = l.x; d.y = l.y; }); assert.equal(d.khas.ambil, 1); assert.equal(d.nyawa, 50 + LENTERA.nyawa); assert.ok(d.tenaga >= 20 + LENTERA.tenaga); assert.equal(lentera(d), null);
+  assert.ok((26 - LENTERA.r) / (HARGA.laju * 0.75) / d.spb < LENTERA.lama, 'lentera paling jauh harus masih terkejar');
+});
+test('Neptunus: duduk menahan serangan tapi membuat ragu, lalu dudukannya retak', () => {
+  const d = kosong('dewan'); while (!duduk(d) && d.ketuk < 40) maju(d, 0.05, TANPA, () => { d.khas.maju = 1; }); const k = duduk(d)!, awal = d.ketuk; d.khas.maju = RAGU.penuh; const diam = () => { d.x = k.x; d.y = k.y; };
+  serang(d, 'laras', { x: k.x }); d.serangan[0]!.t = d.ketuk + 1; maju(d, 1.5, TANPA, diam); assert.ok(sedangDuduk(d)); assert.equal(d.nyawa, 100); assert.equal(d.khas.terhalang, 1);
+  while (!sedangRagu(d) && d.ketuk < awal + 10) maju(d, 0.05, TANPA, diam); assert.ok(d.ketuk - awal > 2 && d.ketuk - awal < 5, `ragu setelah ${(d.ketuk - awal).toFixed(1)} ketukan`); maju(d, 0.05, TANPA, diam); assert.equal(duduk(d), null); assert.ok(!sedangDuduk(d));
+  assert.ok(d.serangan.some((s) => s.id === 'palu'), 'palunya sudah datang'); maju(d, 3.5, TANPA, diam); assert.ok(d.nyawa < 100, 'palu tidak ditahan dudukan'); assert.equal(d.sebab, 'palu'); assert.ok(DUDUK.lama < DUDUK.tiap);
+});
+test('Neptunus: palu cuma datang ke yang ragu, dan selalu masih bisa dihindari', () => {
+  const yakin = kosong('dewan'); maju(yakin, 30, TANPA, () => { yakin.x = Math.sin(yakin.ketuk * 0.8) * 10; yakin.y = 8; }); assert.equal(yakin.khas.kaliPalu, undefined);
+  let banyak = 0;
+  for (const benih of [1, 2, 3, 4]) { const d = buatLaga(NEPTUNUS, babak('dewan'), benih), bot = buatBot('santai', benih), lihat = new Set<number>(); // main sungguhan, nyawa diisi terus supaya semua bagian terlewati
+    while (d.hasil === 'jalan') { d.nyawa = 100; langkahLaga(d, benih % 2 ? bot(d) : TANPA); d.kejadian.length = 0;
+      for (const p of d.serangan) if (p.id === 'palu' && p.terkunci && !p.mendarat && !lihat.has(p.no) && d.ketuk > PALU.mulai) { lihat.add(p.no); banyak++;
+        const bareng = d.serangan.filter((s) => s.tampil && s.t + s.def.lama > d.ketuk), lain = bareng.filter((s) => s !== p); if (!lain.length || lolos(lain, d.x, d.y, d.ketuk, d.spb)) assert.ok(lolos(bareng, d.x, d.y, d.ketuk, d.spb), `palu menjebak di ketukan ${d.ketuk.toFixed(1)}`);
+        for (const s of lain) assert.ok(s.t > p.t + p.def.lama || s.t + s.def.lama < p.t, `${s.id} berbarengan dengan palu`); } } }
+  assert.ok(banyak >= 15, `cuma ${banyak} palu yang diperiksa`);
+});
+test('Neptunus: di kedua stage, yang memakai yakin menang jauh lebih sering daripada yang mengabaikannya', () => {
+  const persen = (id: string, planet: typeof NEPTUNUS) => { let n = 0; for (let i = 1; i <= 60; i++) { const d = buatLaga(planet, babak(id), i), bot = buatBot('santai', i); while (d.hasil === 'jalan') { langkahLaga(d, bot(d)); d.kejadian.length = 0; } n += +(d.hasil === 'menang'); } return n / 60 * 100; };
+  for (const id of ['laut', 'dewan']) { const pakai = persen(id, NEPTUNUS), abai = persen(id, { ...NEPTUNUS, nilai: undefined, akal: undefined }); assert.ok(pakai - abai >= 15, `${id}: memakai ${pakai.toFixed(0)}%, mengabaikan ${abai.toFixed(0)}%`); }
 });
 
 // ---------- Triton ----------

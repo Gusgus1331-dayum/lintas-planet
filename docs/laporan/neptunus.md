@@ -29,7 +29,7 @@ Jejak belas kasih: `mars: tolong`, `merkurius: lepas`, `venus: namai`, `jupiter:
 
 ## Angka
 
-- CEK_DI_SINI
+- `npm run cek` hijau di Chrome dan Firefox. Neptunus 60 fps di 1080p di keduanya.
 
 Bot santai 200 kali, bot jago 60 kali, jejak kosong.
 

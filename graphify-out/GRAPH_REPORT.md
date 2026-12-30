@@ -1,17 +1,17 @@
 # Graph Report - sleepy-driscoll-2b761a  (2026-12-31)
 
 ## Corpus Check
-- 148 files · ~216,626 words
+- 159 files · ~233,560 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .css 3)
 
 ## Summary
-- 1907 nodes · 5565 edges · 82 communities (79 shown, 3 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 187 edges (avg confidence: 0.86)
+- 2058 nodes · 6032 edges · 89 communities (86 shown, 3 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 200 edges (avg confidence: 0.86)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `70636114`
+- Built from commit: `e9b13425`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -32,14 +32,14 @@
 - Protokol kerja tanpa pengawasan
 - 1. Cerita
 - potret.ts
-- .constructor
+- Tampilan
 - tampilan/layar.ts
 - medan.ts
 - peta.ts
 - merkurius/planet.ts
 - suara.ts
 - tampilan/hud.ts
-- jalan.ts
+- neptunus/main.ts
 - musik.ts
 - Tampilan
 - model.ts
@@ -47,7 +47,7 @@
 - jupiter/planet.ts
 - jepit
 - partikel.ts
-- modul.ts
+- ucap
 - simulasi.test.ts
 - laga.ts
 - uranus/main.ts
@@ -61,20 +61,20 @@
 - Laporan Merkurius, versi 2.4.0
 - lipatan.ts
 - simulasi.ts
-- inti/simpanan.ts
+- jalan.ts
 - prototipe.test.ts
 - SPEC prototipe planet
 - Laporan Saturnus, versi 2.8.0
-- data/tipe.ts
+- inti/hud.ts
 - mulai
 - Project goals
 - venus/planet.ts
-- inti/tipe.ts
+- daftar.ts
 - Laporan malam 2026-12-30, versi 2.0.0
-- inti/hud.ts
-- inti/layar.ts
+- neptunus/planet.ts
+- akhir.ts
 - aturan/simpanan.ts
-- Laga
+- inti/tipe.ts
 - Catatan perubahan
 - Laporan Kerangka prototipe, versi 2.2.0
 - README.md
@@ -87,62 +87,68 @@
 - data/lagu.ts
 - uranus.test.ts
 - foto.ts
-- panggung.ts
-- ucap
-- bantu.ts
-- contoh
+- kotak
+- bumi-padam.test.ts
+- data/planet.ts
+- gema.ts
 - bumi-padam/planet.ts
 - Laporan Uranus, versi 2.9.0
 - scripts
 - aturan/bot.ts
-- musik.test.ts
-- buatDunia
+- kembali.ts
+- simulasi.test.ts
 - Boneka
+- ragu.ts
+- Laporan Neptunus dan tiga akhir, versi 2.10.0
+- Laporan Venus, versi 2.5.0
+- terlepas
+- kapal.ts
+- Ringkasan prototipe semua planet
 
 ## God Nodes (most connected - your core abstractions)
-1. `ucap()` - 65 edges
-2. `Laga` - 52 edges
-3. `mulai()` - 48 edges
-4. `catat()` - 39 edges
-5. `langkahLaga()` - 39 edges
-6. `hangar()` - 39 edges
-7. `Masukan` - 38 edges
-8. `serang()` - 36 edges
+1. `ucap()` - 79 edges
+2. `Laga` - 59 edges
+3. `mulai()` - 49 edges
+4. `langkahLaga()` - 43 edges
+5. `catat()` - 42 edges
+6. `serang()` - 40 edges
+7. `Masukan` - 39 edges
+8. `hangar()` - 39 edges
 9. `Tampilan` - 36 edges
-10. `jepit()` - 33 edges
+10. `jepit()` - 35 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Bumi dan kerangka yang berubah` --references--> `catatTitipan()`  [INFERRED]
   docs/laporan/uranus.md → prototipe/inti/simpanan.ts
+- `Serah terima` --references--> `sonar()`  [INFERRED]
+  docs/laporan/venus.md → prototipe/venus/sonar.ts
 - `Kapal, senjata, dan bekal` --references--> `rupaKapal()`  [INFERRED]
   docs/SPEC.md → src/aturan/kapal.ts
 - `Simpanan` --references--> `Simpanan`  [INFERRED]
   docs/SPEC.md → src/aturan/progres.ts
 - `T3: Latar per level dan rasa pukulan` --references--> `Tampilan`  [INFERRED]
   docs/arsip/IDE-lama.md → src/tampilan/dunia3d.ts
-- `Berkas` --references--> `Tampilan`  [INFERRED]
-  docs/SPEC.md → src/tampilan/dunia3d.ts
 
 ## Import Cycles
 - None detected.
 
-## Communities (82 total, 3 thin omitted)
+## Communities (89 total, 3 thin omitted)
 
 ### Community 0 - "progres.ts"
-Cohesion: 0.17
-Nodes (23): T6: Kota Dermaga dan Dara, ambilBekal(), beliModul(), bisaBeliModul(), hancur(), jalan(), korbankanProgres(), mulaiLevel() (+15 more)
+Cohesion: 0.22
+Nodes (20): ambilBekal(), antarSurat(), beliModul(), bisaBeliModul(), hancur(), jalan(), korbankanProgres(), mulaiLevel() (+12 more)
 
 ### Community 1 - "saturnus/main.ts"
 Cohesion: 0.05
-Nodes (99): kotak(), polos(), Rupa, badanIo(), kapalJali(), pasang(), deimos(), fobos() (+91 more)
+Nodes (90): gerakFobos(), gerakLaron(), gerakElang(), alur(), alurLadang(), alurTitan(), ARUS, arus() (+82 more)
 
 ### Community 2 - "dunia3d.ts"
 Cohesion: 0.06
-Nodes (49): T2: Kroco dan rintangan pertama, Kecepatan, three, BahanPbr, bersama, geserJalan(), KABUT_PARS, lengkungkan() (+41 more)
+Nodes (49): T2: Kroco dan rintangan pertama, Kecepatan, three, bersama, geserJalan(), KABUT_PARS, lengkungkan(), mulus() (+41 more)
 
 ### Community 3 - "src/main.ts"
-Cohesion: 0.10
-Nodes (45): rupaKapal(), antarSurat(), temukanSurat(), KUNCI, LAGU_TEMPAT, cariLevel(), Aksi, baru (+37 more)
+Cohesion: 0.15
+Nodes (34): temukanSurat(), LAGU_TEMPAT, cariLevel(), BUNYI, dengar(), KABAR, kanvas, keHangar() (+26 more)
 
 ### Community 4 - "SPEC game utama (Bumi)"
 Cohesion: 0.14
@@ -153,8 +159,8 @@ Cohesion: 0.11
 Nodes (24): dependencies, @fontsource/alegreya-sans@^6.0.1, @fontsource/grenze-gotisch@^6.0.1, @fontsource/im-fell-english@^6.0.0, three@^0.188.0, description, devDependencies, playwright-core@^1.66.1 (+16 more)
 
 ### Community 6 - "prototipe-layar.ts"
-Cohesion: 0.20
-Nodes (28): jalurKeyboard(), kecepatan(), KUAT, mendarat(), paketGrafik(), pilihanGagal(), simpanan(), simpananRusak() (+20 more)
+Cohesion: 0.19
+Nodes (30): KUNCI, SimpananPrototipe, jalurKeyboard(), kecepatan(), KUAT, mendarat(), paketGrafik(), pilihanGagal() (+22 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.12
@@ -188,13 +194,13 @@ Nodes (12): 1. Cerita, Adegan cerita (berisi bocoran), Bumi Padam, Cerita yang h
 Cohesion: 0.16
 Nodes (11): b(), GAMBAR, j(), jadi, LATAR, leher(), mata(), nganga() (+3 more)
 
-### Community 16 - ".constructor"
-Cohesion: 0.12
-Nodes (5): Awan, Langit, Pasca, Setelan, buatDerau3D()
+### Community 16 - "Tampilan"
+Cohesion: 0.08
+Nodes (10): Awan, Bos3D, jepit(), mulus(), Tampilan, Langit, Pasca, Setelan (+2 more)
 
 ### Community 17 - "tampilan/layar.ts"
-Cohesion: 0.09
-Nodes (40): jumlahLaras(), ikon(), aksi, AksiHangar, bawaan(), buka(), cerita(), daftarSenjata (+32 more)
+Cohesion: 0.11
+Nodes (34): ikon(), aksi, AksiHangar, bawaan(), buka(), cerita(), daftarSenjata, galat() (+26 more)
 
 ### Community 18 - "medan.ts"
 Cohesion: 0.07
@@ -206,94 +212,94 @@ Nodes (7): acak(), bukit(), derau(), fbm(), kertasPeta(), tinggi(), ufuk()
 
 ### Community 20 - "merkurius/planet.ts"
 Cohesion: 0.10
-Nodes (40): catat(), habiskan(), bahan(), bangkai, pasang(), sayap, sirip, suluh() (+32 more)
+Nodes (39): bahan(), bangkai, pasang(), sayap, sirip, suluh(), tambah(), bayangan() (+31 more)
 
 ### Community 21 - "suara.ts"
-Cohesion: 0.13
-Nodes (24): RasaLagu, rongga(), TUNDA_TEKAN, saatBerubah(), akor(), alat(), angin(), BAHAYA (+16 more)
+Cohesion: 0.11
+Nodes (28): selaras(), selaras(), RasaLagu, rongga(), TUNDA_TEKAN, saatBerubah(), akor(), alat() (+20 more)
 
 ### Community 22 - "tampilan/hud.ts"
 Cohesion: 0.09
 Nodes (27): IRAMA_PENUH, LAPIS, balon, bos, busur(), denyut, irama, isi() (+19 more)
 
-### Community 23 - "jalan.ts"
+### Community 23 - "neptunus/main.ts"
 Cohesion: 0.13
-Nodes (23): PROFIL, BUNYI, BUNYI_BENTUK, jalankanSerangan(), JenisKejadian, Bentuk, dalamSerangan(), kunciPada() (+15 more)
+Nodes (26): BANTUAN, KURSI, elang(), inti, kapten, pasang(), tambah(), tembus() (+18 more)
 
 ### Community 24 - "musik.ts"
-Cohesion: 0.12
-Nodes (20): AKOR, Akor, BIASA, bunyiKendang, campur(), Cara, derau(), Gelombang (+12 more)
+Cohesion: 0.09
+Nodes (28): IdAlat, AKOR, Akor, BIASA, bunyiKendang, campur(), Cara, contoh() (+20 more)
 
 ### Community 25 - "Tampilan"
 Cohesion: 0.13
-Nodes (10): Bahaya, Dunia, Kejadian, Bahaya3D, Bos3D, jepit(), mulus(), Tampilan (+2 more)
+Nodes (9): Bahaya, Bos, Dunia, Kejadian, Bahaya3D, Rasa, Partikel, mulus() (+1 more)
 
 ### Community 26 - "model.ts"
-Cohesion: 0.08
-Nodes (61): buatAcak(), bahanNyala(), Benda, BENTUK, dinding(), Ini, NOL, rangka() (+53 more)
+Cohesion: 0.07
+Nodes (66): bahanNyala(), BahanPbr, Benda, BENTUK, dinding(), Ini, NOL, rangka() (+58 more)
 
 ### Community 27 - "Pemandangan"
-Cohesion: 0.11
-Nodes (12): IdTempat, PabrikBahan, ombak(), samar(), bahanEnergi(), Pemandangan, rebah(), IdBenda (+4 more)
+Cohesion: 0.16
+Nodes (9): IdTempat, PabrikBahan, ombak(), samar(), Pemandangan, rebah(), JenisTekstur, Tekstur (+1 more)
 
 ### Community 28 - "jupiter/planet.ts"
 Cohesion: 0.07
 Nodes (72): bossHidup(), serang(), berat(), beratMaks(), bisaMeluncur(), GRAVITASI, gravitasi(), incar() (+64 more)
 
 ### Community 29 - "jepit"
-Cohesion: 0.26
-Nodes (20): gerakMiranda(), adalahRintangan(), aturIrama(), catat(), gerakBos(), gerakKapal(), gerakMusuh(), gerakNyamuk() (+12 more)
+Cohesion: 0.40
+Nodes (14): aturIrama(), catat(), gerakBos(), gerakKapal(), gerakPeluru(), gerakPungutan(), hadiahTepat(), hancurkan() (+6 more)
 
 ### Community 30 - "partikel.ts"
 Cohesion: 0.15
-Nodes (7): bahanSendiri(), Butir, Garis, Hembus, PETAK4(), Semburan, warna
+Nodes (8): bahanSendiri(), bahanEnergi(), Butir, Garis, Hembus, PETAK4(), Semburan, warna
 
-### Community 31 - "modul.ts"
-Cohesion: 0.15
-Nodes (28): acara(), adaLingkar(), akanPutar(), batasDiam(), beku(), benangTarik(), GUNA, guna() (+20 more)
+### Community 31 - "ucap"
+Cohesion: 0.13
+Nodes (31): ucap(), tembakSelo(), acara(), akanPutar(), bawah(), BEKU, benangTarik(), DefModul (+23 more)
 
 ### Community 32 - "simulasi.test.ts"
-Cohesion: 0.13
-Nodes (23): adalahBahaya(), ambilFrasa(), BATAS_PASANG, buatBahaya(), daftar(), dalamBidang(), jalurTinju(), lamaFrasa() (+15 more)
+Cohesion: 0.16
+Nodes (18): adalahBahaya(), ambilFrasa(), BATAS_PASANG, buatBahaya(), daftar(), dalamBidang(), jalurTinju(), lamaFrasa() (+10 more)
 
 ### Community 33 - "laga.ts"
-Cohesion: 0.16
-Nodes (24): buatBot(), bendaUtuh(), gantiFase(), gerak(), hargaHindar(), jadwalkan(), jalankanLawan(), jalankanPeluru() (+16 more)
+Cohesion: 0.10
+Nodes (49): LAMPU, buatBot(), PROFIL, Profil, TANPA, bendaUtuh(), catat(), gantiFase() (+41 more)
 
 ### Community 34 - "uranus/main.ts"
-Cohesion: 0.14
-Nodes (24): dalamLipatan(), BENTUK, bentuk(), daun, daunPintu(), jahitan, kapal(), kelopak (+16 more)
+Cohesion: 0.13
+Nodes (27): dalamLipatan(), BENTUK, bentuk(), daun, daunPintu(), jahitan, kapal(), kelopak (+19 more)
 
 ### Community 35 - "data/tipe.ts"
-Cohesion: 0.14
-Nodes (16): Bos, PANEN, PURNAMA, SIPIR, BUMI, SEBAB, DefBos, DefPlanet (+8 more)
+Cohesion: 0.18
+Nodes (12): PANEN, PURNAMA, SIPIR, SEBAB, DefBos, DefPlanet, FaseBos, IdSebab (+4 more)
 
 ### Community 36 - "hangar"
-Cohesion: 0.16
-Nodes (22): beliAsing(), beliToko(), berubah(), bisaBeliAsing(), bisaBeliSenjata(), bisaBeliToko(), bisaBerubah(), bisaUpgrade() (+14 more)
+Cohesion: 0.15
+Nodes (22): beliToko(), berubah(), bisaBeliSenjata(), bisaBeliToko(), bisaBerubah(), bisaUpgrade(), hargaToko(), pilihSenjata() (+14 more)
 
 ### Community 37 - "mars/planet.ts"
-Cohesion: 0.13
-Nodes (19): pada(), AMARAH, amarah(), meterAmarah(), pasir(), rasaAmarah(), Tingkat, tingkat() (+11 more)
+Cohesion: 0.14
+Nodes (20): habiskan(), AMARAH, amarah(), meterAmarah(), pasir(), rasaAmarah(), Tingkat, tingkat() (+12 more)
 
 ### Community 38 - "uranus/planet.ts"
-Cohesion: 0.14
-Nodes (19): jadikan(), nomorBarang(), pasangBarang(), robek(), siapkanModul(), sobek(), tameng(), tawaran() (+11 more)
+Cohesion: 0.17
+Nodes (18): adaLingkar(), batasDiam(), beku(), hindarTertahan(), jendela(), masihDiam(), meterModul(), terbangBeku() (+10 more)
 
 ### Community 39 - "Putaran"
-Cohesion: 0.17
-Nodes (7): IdLagu, bacaAkor(), bacaNada(), kelas(), naikTangga(), Putaran, susun()
+Cohesion: 0.13
+Nodes (13): IdLagu, Alat, ALAT, bacaAkor(), bacaNada(), kelas(), nadaBas(), naikTangga() (+5 more)
 
 ### Community 40 - "7. Tugas untuk Claude Code"
-Cohesion: 0.10
-Nodes (20): 2. Surat Telat, 3. Kroco dan rintangan, 4. Peta taktis, 5. Grafik, 6. Planet lain, ringkas, 7. Tugas untuk Claude Code, 8. Keputusan, Arti warna, sama di seluruh game (+12 more)
+Cohesion: 0.09
+Nodes (22): 2. Surat Telat, 3. Kroco dan rintangan, 4. Peta taktis, 5. Grafik, 6. Planet lain, ringkas, 7. Tugas untuk Claude Code, 8. Keputusan, Arti warna, sama di seluruh game (+14 more)
 
 ### Community 41 - "Laporan Bumi Padam, versi 2.7.0"
 Cohesion: 0.18
 Nodes (10): Angka, Belum dites, Bukti lampunya tidak bisa diabaikan, Bumi dan kerangka yang berubah, Keputusan yang diambil sendiri, Laporan Bumi Padam, versi 2.7.0, Mekanik khas: lampu (Q), Perlu dinilai pemilik (+2 more)
 
 ### Community 42 - "Laporan Merkurius, versi 2.4.0"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (9): Angka, Belum dites, Bumi yang berubah, Keputusan yang diambil sendiri, Laporan Merkurius, versi 2.4.0, Perlu dinilai pemilik, Serah terima, Yang bisa dimainkan (+1 more)
 
 ### Community 43 - "lipatan.ts"
@@ -301,71 +307,75 @@ Cohesion: 0.18
 Nodes (16): acara(), akanPindah(), di(), DIAM, gerakPintu(), gerakSelo(), KELUAR, LIPAT (+8 more)
 
 ### Community 44 - "simulasi.ts"
-Cohesion: 0.09
-Nodes (28): zLempar(), Antrean, bisaDitembak(), diam(), halus(), Jadwal, jadwalkan(), JARAK_DIAM (+20 more)
+Cohesion: 0.10
+Nodes (22): Antrean, gerakNyamuk(), halus(), Jadwal, JARAK_DIAM, JARAK_MUNCUL, JENDELA_PAS, JENIS (+14 more)
 
-### Community 45 - "inti/simpanan.ts"
-Cohesion: 0.24
-Nodes (10): s, bacaSimpanan(), daftar(), KUNCI, muat(), objek(), simpananBaru(), SimpananPrototipe (+2 more)
+### Community 45 - "jalan.ts"
+Cohesion: 0.12
+Nodes (22): BUNYI, BUNYI_BENTUK, jelaskanSebab(), JenisKejadian, Bentuk, bacaSimpanan(), bukaPlanet(), catatJejak() (+14 more)
 
 ### Community 46 - "prototipe.test.ts"
-Cohesion: 0.12
-Nodes (29): TANPA, Bekal, buatLaga(), HARGA, langkahLaga(), daftarBabak(), TERKAM_HANGAT, kosong() (+21 more)
+Cohesion: 0.09
+Nodes (30): buatLaga(), langkahLaga(), daftarBabak(), babak(), kosong(), maju(), kosong(), maju() (+22 more)
 
 ### Community 47 - "SPEC prototipe planet"
 Cohesion: 0.25
-Nodes (7): Bumi Padam, Jupiter, Mars, Merkurius, Saturnus, SPEC prototipe planet, Uranus
+Nodes (8): Bumi Padam, Jupiter, Mars, Merkurius, Neptunus, Saturnus, SPEC prototipe planet, Uranus
 
 ### Community 48 - "Laporan Saturnus, versi 2.8.0"
-Cohesion: 0.20
+Cohesion: 0.22
 Nodes (9): Angka, Belum dites, Bumi yang berubah, Keputusan yang diambil sendiri, Laporan Saturnus, versi 2.8.0, Perlu dinilai pemilik, Serah terima, Yang bisa dimainkan (+1 more)
 
-### Community 49 - "data/tipe.ts"
-Cohesion: 0.16
-Nodes (14): T9: Dialog Bumi versi baru, Baris, Pembicara, BISIK_KALAH, CELETUKAN, TOKOH, UCAP_BOS, layar (+6 more)
+### Community 49 - "inti/hud.ts"
+Cohesion: 0.07
+Nodes (32): T9: Dialog Bumi versi baru, balon, bos, celah, denyut, irama, isi(), jalur (+24 more)
 
 ### Community 50 - "mulai"
-Cohesion: 0.20
-Nodes (23): beriKabar(), seru(), tampilkanHud(), ucapkan(), mulai(), adegan(), keAwal(), main() (+15 more)
+Cohesion: 0.16
+Nodes (30): beriKabar(), seru(), tampilkanHud(), ucapkan(), mulai(), adegan(), keAwal(), main() (+22 more)
 
 ### Community 51 - "Project goals"
 Cohesion: 0.29
 Nodes (6): Changelog, G1 — Upgrade terasa mengubah nasib melawan boss, G2 — Lancar di laptop, G3 — Cepat dibuka, Project Goals, Project goals
 
 ### Community 52 - "venus/planet.ts"
-Cohesion: 0.05
-Nodes (83): Angka, Belum dites, Bumi yang berubah, Keputusan yang diambil sendiri, Laporan Venus, versi 2.5.0, Perlu dinilai pemilik, Serah terima, Yang bisa dimainkan (+75 more)
+Cohesion: 0.07
+Nodes (70): Venus, ALAMAT, alamatTahu(), antar(), LAJUR, Rumah, rumah(), rumahKini() (+62 more)
 
-### Community 53 - "inti/tipe.ts"
-Cohesion: 0.14
-Nodes (18): ARENA, boss, pembuka, DAFTAR, Profil, LawanKini, DefSerangan, Serangan (+10 more)
+### Community 53 - "daftar.ts"
+Cohesion: 0.15
+Nodes (9): ARENA, boss, pembuka, DAFTAR, s, MARS, NEPTUNUS, SATURNUS (+1 more)
 
 ### Community 54 - "Laporan malam 2026-12-30, versi 2.0.0"
 Cohesion: 0.33
 Nodes (5): Angka, Belum dites, Cek lama yang diubah, Keputusan yang diambil sendiri, Laporan malam 2026-12-30, versi 2.0.0
 
-### Community 55 - "inti/hud.ts"
-Cohesion: 0.12
-Nodes (16): balon, bos, celah, denyut, irama, isi(), jalur, kabar (+8 more)
+### Community 55 - "neptunus/planet.ts"
+Cohesion: 0.10
+Nodes (24): sikap(), bantu(), jejak(), kalaPutus(), putus(), putusBaris(), saringFase(), suaraKala() (+16 more)
 
-### Community 56 - "inti/layar.ts"
-Cohesion: 0.23
-Nodes (16): akhir(), aksi, awal(), buka(), cerita(), gagal(), galat(), jeda() (+8 more)
+### Community 56 - "akhir.ts"
+Cohesion: 0.19
+Nodes (13): Serah terima, Adegan, ADEGAN_AKHIR, Akhir, ANGKA, catatan(), cocok(), ISI (+5 more)
 
 ### Community 57 - "aturan/simpanan.ts"
-Cohesion: 0.16
-Nodes (27): BahanKapal, Kapal, Rupa, Bangkai, daftarStat, Perjalanan, Simpanan, SISA_KARGO (+19 more)
+Cohesion: 0.13
+Nodes (30): Bangkai, beliAsing(), bisaBeliAsing(), daftarStat, jumlahSlot(), modulLapak(), pasangModul(), Perjalanan (+22 more)
+
+### Community 58 - "inti/tipe.ts"
+Cohesion: 0.21
+Nodes (11): Laga, LawanKini, Panggung, Serangan, Babak, Kata, Lawan, Opsi (+3 more)
 
 ### Community 59 - "Catatan perubahan"
 Cohesion: 0.12
-Nodes (16): 0.1.0 (2026-12-30), 0.1.1 (2026-12-30), 0.1.2 (2026-12-30), 0.1.3 (2026-12-30), 2.0.0 (2026-12-30): Update Besar Bumi, 2.1.0 (2026-12-30): Bumi Berirama, 2.1.1 (2026-12-30): Rencana planet, 2.2.0 (2026-12-31): Kerangka prototipe (+8 more)
+Nodes (17): 0.1.0 (2026-12-30), 0.1.1 (2026-12-30), 0.1.2 (2026-12-30), 0.1.3 (2026-12-30), 2.0.0 (2026-12-30): Update Besar Bumi, 2.10.0 (2026-12-31): Prototipe Neptunus dan tiga akhir, 2.1.0 (2026-12-30): Bumi Berirama, 2.1.1 (2026-12-30): Rencana planet (+9 more)
 
 ### Community 60 - "Laporan Kerangka prototipe, versi 2.2.0"
 Cohesion: 0.22
 Nodes (8): Angka, Belum dites, Bumi yang berubah, Keputusan yang diambil sendiri, Laporan Kerangka prototipe, versi 2.2.0, Perlu dinilai pemilik, Serah terima, Yang bisa dimainkan
 
 ### Community 61 - "README.md"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (3): Lintas Planet, [▶ Main sekarang](https://gusgus1331-dayum.github.io/lintas-planet/), Mengembangkan
 
 ### Community 62 - "Cerita (berisi bocoran)"
@@ -385,44 +395,44 @@ Cohesion: 0.33
 Nodes (5): Harus ada, PRD: Lintas Planet, Selesai kalau, Sengaja belum, Versi 2.0
 
 ### Community 66 - "foto-prototipe.ts"
-Cohesion: 0.10
-Nodes (13): adaFirefox, arg, bot, [id, ...minta], keluar, p, polos, [w, h] (+5 more)
+Cohesion: 0.11
+Nodes (12): arg, bot, [id, ...minta], keluar, p, polos, [w, h], ambilGiliran() (+4 more)
 
 ### Community 67 - "Laporan Jupiter, versi 2.6.0"
-Cohesion: 0.17
+Cohesion: 0.18
 Nodes (11): Angka, Belum dites, Bumi yang berubah, Keputusan yang diambil sendiri, Laporan Jupiter, versi 2.6.0, Mekanik khas, Perlu dinilai pemilik, Perubahan di `prototipe/inti` (+3 more)
 
 ### Community 68 - "data/lagu.ts"
-Cohesion: 0.14
-Nodes (13): PULANG, PAWAI, SIANG, PADANG, KOTAK, HUJAN, Bagian, DefLagu (+5 more)
+Cohesion: 0.11
+Nodes (18): PULANG, DefTokoh, asli, daftarkan(), semua, SIANG, UJUNG, KOTAK (+10 more)
 
 ### Community 69 - "uranus.test.ts"
 Cohesion: 0.18
-Nodes (14): ACARA, IdModul, SOBEK, TARIK, TAWARAN, babak(), bekukan(), jebakan() (+6 more)
+Nodes (14): ACARA, ID_MODUL, IdModul, SOBEK, URANUS, babak(), bekukan(), jebakan() (+6 more)
 
 ### Community 70 - "foto.ts"
 Cohesion: 0.20
 Nodes (8): arg, keluar, kunci, paket, polos, setelah, ubah, [w, h]
 
-### Community 71 - "panggung.ts"
-Cohesion: 0.17
-Nodes (8): pipit(), HIJAU, IsiTanda, MERAH, RUPA, Tanda, Tiga, warna
+### Community 71 - "kotak"
+Cohesion: 0.27
+Nodes (15): kotak(), pipit(), polos(), deimos(), fobos(), kompor(), lambung, pasang() (+7 more)
 
-### Community 72 - "ucap"
-Cohesion: 0.22
-Nodes (13): ucap(), tembakSelo(), bawah(), BEKU, garisSinyal(), gravitasi(), menawar(), menyimpan() (+5 more)
+### Community 72 - "bumi-padam.test.ts"
+Cohesion: 0.10
+Nodes (22): TIDUR, BUMI_PADAM, BELOKAN, belokan(), DORONG, jadwalBelok, KANAN, KIRI (+14 more)
 
-### Community 73 - "bantu.ts"
-Cohesion: 0.23
-Nodes (9): rakitKapal(), simpananBaru(), PLANET, RUTE, DefLevel, kapalUji(), mainkan(), rata() (+1 more)
+### Community 73 - "data/planet.ts"
+Cohesion: 0.33
+Nodes (5): BUMI, PLANET, RUTE, DefLevel, RAKITAN
 
-### Community 74 - "contoh"
-Cohesion: 0.21
-Nodes (9): IdAlat, contoh(), contohAlat(), contohKendang(), hertz(), lunak(), Mesin, siapkan() (+1 more)
+### Community 74 - "gema.ts"
+Cohesion: 0.13
+Nodes (19): pukulLawan(), OpsiSerangan, Kalimat, ATAS, BAWAH, Contoh, contoh(), HAFAL (+11 more)
 
 ### Community 75 - "bumi-padam/planet.ts"
-Cohesion: 0.06
-Nodes (77): abaGelap(), dipancing(), hinggap(), jarakPandang(), kawananIngat(), kawananTidur(), kejar(), kotaNyala() (+69 more)
+Cohesion: 0.09
+Nodes (54): abaGelap(), dipancing(), hinggap(), jarakPandang(), kawananIngat(), kawananTidur(), kejar(), kotaNyala() (+46 more)
 
 ### Community 76 - "Laporan Uranus, versi 2.9.0"
 Cohesion: 0.20
@@ -433,16 +443,40 @@ Cohesion: 0.20
 Nodes (10): scripts, build, cek, dev, layar, peta, preview, seimbang (+2 more)
 
 ### Community 78 - "aturan/bot.ts"
+Cohesion: 0.23
+Nodes (15): buatAcak(), kenaBahaya(), ARAH, buatBot(), adalahRintangan(), bisaDitembak(), diam(), gerakMusuh() (+7 more)
+
+### Community 79 - "kembali.ts"
+Cohesion: 0.14
+Nodes (19): Fase, IdJejak, berputar(), Celah, dalam(), elang(), GERBANG, gerbangKini() (+11 more)
+
+### Community 80 - "simulasi.test.ts"
+Cohesion: 0.14
+Nodes (20): Sifat, SIFAT, PROFIL, simpananBaru(), buatDunia(), DIAM, jadwalkan(), laguStage() (+12 more)
+
+### Community 82 - "ragu.ts"
+Cohesion: 0.26
+Nodes (12): khas(), BISIK, letakDulu(), meterRagu(), pindah(), ragu(), rekam(), samarkan() (+4 more)
+
+### Community 83 - "Laporan Neptunus dan tiga akhir, versi 2.10.0"
+Cohesion: 0.20
+Nodes (9): Angka, Belum dites, Bumi yang berubah, Keputusan yang diambil sendiri, Laporan Neptunus dan tiga akhir, versi 2.10.0, Perlu dinilai pemilik, Tiga akhir, Yang bisa dimainkan (+1 more)
+
+### Community 84 - "Laporan Venus, versi 2.5.0"
+Cohesion: 0.22
+Nodes (9): Angka, Belum dites, Bumi yang berubah, Keputusan yang diambil sendiri, Laporan Venus, versi 2.5.0, Perlu dinilai pemilik, Serah terima, Yang bisa dimainkan (+1 more)
+
+### Community 85 - "terlepas"
+Cohesion: 0.31
+Nodes (9): jadikan(), nomorBarang(), pasangBarang(), robek(), sobek(), tameng(), terlepas(), titip() (+1 more)
+
+### Community 86 - "kapal.ts"
 Cohesion: 0.33
-Nodes (8): kenaBahaya(), ARAH, buatBot(), PROFIL, DIAM, laserMenyala(), mengancam(), nyarisKena()
+Nodes (8): BahanKapal, jumlahLaras(), Kapal, rakitKapal(), Rupa, rupaKapal(), Peluru, IdSenjata
 
-### Community 79 - "musik.test.ts"
-Cohesion: 0.25
-Nodes (8): Alat, ALAT, nadaBas(), iramaBicara(), jedaHuruf(), ids, LAGU, siapa
-
-### Community 80 - "buatDunia"
-Cohesion: 0.47
-Nodes (6): buatDunia(), laguStage(), pasKetukan(), susunJadwal(), urutkan(), satuKalimat()
+### Community 87 - "Ringkasan prototipe semua planet"
+Cohesion: 0.33
+Nodes (6): 10 hal yang paling perlu kamu nilai, Cara kerjanya, Kesulitan, Ringkasan prototipe semua planet, Semua planet, Yang belum
 
 ## Knowledge Gaps
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
@@ -450,17 +484,17 @@ Nodes (6): buatDunia(), laguStage(), pasKetukan(), susunJadwal(), urutkan(), sat
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `three` connect `dunia3d.ts` to `saturnus/main.ts`, `uranus/main.ts`, `package.json`, `panggung.ts`, `bumi-padam/planet.ts`, `medan.ts`, `merkurius/planet.ts`, `venus/planet.ts`, `model.ts`, `jupiter/planet.ts`, `partikel.ts`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
+- **Why does `three` connect `dunia3d.ts` to `laga.ts`, `saturnus/main.ts`, `uranus/main.ts`, `package.json`, `kotak`, `bumi-padam/planet.ts`, `medan.ts`, `merkurius/planet.ts`, `venus/planet.ts`, `neptunus/main.ts`, `model.ts`, `jupiter/planet.ts`, `partikel.ts`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `mulai()` (e.g. with `adegan()` and `putar()`) actually correct?**
   _`mulai()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `saturnus/main.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.050118926265715256 - nodes in this community are weakly interconnected._
-- **Why does `dalamSerangan()` connect `jalan.ts` to `laga.ts`, `saturnus/main.ts`, `uranus.test.ts`, `uranus/planet.ts`, `prototipe.test.ts`, `SPEC prototipe planet`, `venus/planet.ts`, `jupiter/planet.ts`, `modul.ts`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+  _Cohesion score 0.05393939393939394 - nodes in this community are weakly interconnected._
+- **Why does `dalamSerangan()` connect `laga.ts` to `saturnus/main.ts`, `uranus.test.ts`, `uranus/planet.ts`, `prototipe.test.ts`, `SPEC prototipe planet`, `venus/planet.ts`, `neptunus/main.ts`, `jupiter/planet.ts`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Should `dunia3d.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.05632360471070148 - nodes in this community are weakly interconnected._
-- **Why does `mulai()` connect `mulai` to `laga.ts`, `dunia3d.ts`, `src/main.ts`, `saturnus/main.ts`, `uranus/main.ts`, `bumi-padam/planet.ts`, `inti/simpanan.ts`, `prototipe.test.ts`, `tampilan/layar.ts`, `jalan.ts`, `inti/tipe.ts`, `suara.ts`, `inti/hud.ts`, `inti/layar.ts`, `merkurius/planet.ts`, `Laga`, `venus/planet.ts`, `jupiter/planet.ts`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+  _Cohesion score 0.05683563748079877 - nodes in this community are weakly interconnected._
+- **Why does `DT` connect `laga.ts` to `saturnus/main.ts`, `dunia3d.ts`, `src/main.ts`, `mars/planet.ts`, `uranus/planet.ts`, `bumi-padam.test.ts`, `gema.ts`, `bumi-padam/planet.ts`, `simulasi.ts`, `jalan.ts`, `aturan/bot.ts`, `prototipe.test.ts`, `merkurius/planet.ts`, `venus/planet.ts`, `neptunus/planet.ts`, `jupiter/planet.ts`, `ucap`?**
+  _High betweenness centrality (0.026) - this node is a cross-community bridge._
 - **Should `src/main.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.10195035460992907 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.14603174603174604 - nodes in this community are weakly interconnected._

@@ -20,10 +20,10 @@ export const MODUL: Record<IdModul, DefModul> = {
 export const BEKU = { /** Ketukan tanpa bergerak. */ diam: 2, /** Dengan kopi Mang Selo. */ kopi: 3, /** Ketukan. */ telat: 0.5 } as const;
 export const GUNA = { laras: 1.4, mesin: 1.15, pemanas: 1.35, pegas: 0.7 } as const;
 /** Tarikan ke bawah, satuan per detik. `aba` dan `lama` dalam ketukan. */
-export const BAWAH = { aba: 4, lama: 2, tarik: { landasan: 2, padang: 3, miranda: 2.4, nol: 2.6 } as Record<string, number> } as const;
+export const BAWAH = { aba: 4, lama: 2, tarik: { landasan: 2, padang: 4, miranda: 3, nol: 2.6 } as Record<string, number> } as const;
 export const NAMA_ARAH = ['bawah', 'kanan', 'atas', 'kiri'] as const;
 /** Nama kalimat yang punya aturan sendiri. */
-export const ACARA = { lepas: 'Lepas Satu Modul', putar: 'Dunia Berputar', tawaran: 'Tawaran Miranda' } as const;
+export const ACARA = { lepas: 'Lepas Satu Modul', putar: 'Dunia Berputar', tawaran: 'Tawaran Miranda', tarik: 'Benang Tarik' } as const;
 /** Kalau planetnya dibuka dari tengah dan belum ada catatan pilihan. */
 const URUT_BAWAAN: readonly IdModul[] = ['laras', 'pegas', 'mesin', 'pelat', 'pemanas'];
 const LAMA_PILIH = 8;
@@ -74,8 +74,10 @@ export function jadikan(p: DefPlanet, s: Serangan, id: IdModul) {
   s.terkunci = !s.ikutX && !s.ikutY;
 }
 /** Jahitan yang ditembaki sampai putus: modulnya diam dulu, dan serangannya batal. */
-export const SOBEK = { kena: 7, lama: 12, luka: 90 } as const;
+export const SOBEK = { kena: 7, lama: 12, luka: 90, /** Bagian tembakan yang sampai ke badan Miranda, menurut banyaknya modul yang masih terjahit. */ tembus: [1, 0.6, 0.25] } as const;
 export const sobek = (d: Laga, no: number) => d.ketuk < (d.khas[`sobek${no}`] ?? -99);
+/** Di fase pertama modulmu jadi tameng Miranda. Yang jahitannya putus tidak melindungi. */
+export const tameng = (d: Laga) => d.fase || d.celah ? 1 : SOBEK.tembus[Math.min(2, terlepas(d).filter((_, i) => i < 2 && !sobek(d, i + 1)).length)]!;
 export function robek(d: Laga, no: number) {
   const k = d.khas; if ((k[`jahit${no}`] = (k[`jahit${no}`] ?? 0) + 1) < SOBEK.kena) return;
   k[`jahit${no}`] = 0; k[`sobek${no}`] = d.ketuk + SOBEK.lama; const id = terlepas(d)[no - 1];
@@ -165,6 +167,18 @@ function menawar(d: Laga) {
   if (t) k.ditawar = 1;
 }
 
+// ---------- Benang tarik ----------
+/** Di fase kedua Miranda mengikat kapal dan menariknya. `kuat` satuan per detik, sisanya ketukan sejak benangnya terlihat. */
+export const TARIK = { kuat: 8, mulai: 2, usai: 8 } as const;
+/** 'aba' selama benangnya baru melayang, 'ikat' selama menarik, null kalau sudah putus. */
+export function benangTarik(d: Laga): 'aba' | 'ikat' | null { const a = acara(d, ACARA.tarik), q = a ? d.ketuk - a.awal : 99; return !a || d.khas.putusTarik === a.awal || q >= TARIK.usai ? null : q < TARIK.mulai ? 'aba' : 'ikat'; }
+/** Benangnya putus oleh hindaran pas ketukan, sama seperti es. */
+function menarik(d: Laga) {
+  const k = d.khas, b = benangTarik(d), pas = d.hitung.pas > (k.pas ?? 0); k.pas = d.hitung.pas; if (b !== 'ikat') return;
+  if (pas) { k.putusTarik = acara(d, ACARA.tarik)!.awal; k.lepasTarik = d.ketuk; catat(d, 'pecah', 'benang'); if (!k.pernahTarik) { k.pernahTarik = 1; ucap(d, ['Miranda', 'Kamu juga pandai pergi.']); } return; }
+  d.dorong.x += Math.max(-1, Math.min(1, (d.lawan[0]!.x - d.x) / 2)) * TARIK.kuat;
+}
+
 // ---------- Dipanggil tiap langkah ----------
 export function modul(d: Laga, m: Masukan) {
   const k = d.khas, dk = d.ketuk - (k.ketuk ?? d.ketuk); k.ketuk = d.ketuk;
@@ -172,7 +186,7 @@ export function modul(d: Laga, m: Masukan) {
   pilihModul(d, m); pasangBarang(d); guna(d); gravitasi(d); beku(d, m, dk);
   if (d.babak.id === 'landasan' && k.lepasPada && d.ketuk > k.lepasPada + 6) { const id = terlepas(d)[0]!; k.lepasPada = 0; pasangLagi(d, id); ucap(d, ['Pipit', 'Talinya masih nyambung. Aku tarik lagi. Nanti nggak ada tali.']); }
   if (d.babak.id !== 'miranda') return;
-  menawar(d);
+  menawar(d); menarik(d);
   if (d.celah && !k.dalamCelah && !k.putus) { d.nyawa = Math.min(HARGA.nyawa, d.nyawa + SINYAL.hangat); if (!k.pernahHangat) { k.pernahHangat = 1; ucap(d, ['Pipit', 'Tiap dia menjahit, sinyalnya jelas. Badanku ikut anget.']); } } k.dalamCelah = +!!d.celah;
 }
 const ES = 'linear-gradient(#c9f2fa, #5aa9bd)', UNGU = 'linear-gradient(#d3c2ff, #7a5fc4)';

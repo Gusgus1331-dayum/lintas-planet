@@ -7,7 +7,7 @@ import { mulai } from '../inti/jalan.ts';
 import { kotak, polos } from '../inti/panggung.ts';
 import type { Rupa } from '../inti/panggung.ts';
 import { LIPAT, akanPindah, dalamLipatan, pintuKini, seloNanti, tepi } from './lipatan.ts';
-import { BAWAH, ID_MODUL, MODUL, SINYAL, TAWARAN, akanPutar, batasDiam, bawah, garisSinyal, jendela, nomorBarang, sinyal, tawaran, tengahLajur, terlepas, terpasang } from './modul.ts';
+import { BAWAH, ID_MODUL, MODUL, SINYAL, TAWARAN, akanPutar, batasDiam, benangTarik, bawah, garisSinyal, jendela, nomorBarang, sinyal, tawaran, tengahLajur, terlepas, terpasang } from './modul.ts';
 import type { IdModul } from './modul.ts';
 import { URANUS } from './planet.ts';
 
@@ -88,6 +88,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
   const pinggir = [-1, 1].map((s) => { const x = ada(new THREE.Mesh(new THREE.PlaneGeometry(90, 40), terang(BUNGA, 0.3))); x.rotation.y = Math.PI / 2; x.position.set(s * 17.2, 0, -35); return x; }), lipat = ada(new THREE.Mesh(new THREE.BoxGeometry(0.16, 34, 0.16), terang(0xf0e8ff, 0.9)));
   const hantu = ada(new THREE.Group()); for (const [a, b, c, z] of [[0.9, 0.7, 2.6, 0], [3.6, 0.14, 1, 0.3]] as const) pasang(hantu, new THREE.Mesh(new THREE.BoxGeometry(a, b, c), terang(0xd9ccff, 0.7)), 0, 0, z);
   const benang = [0, 1].map(() => ada(new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, 0.12), terang(NAPAS, 0.8))));
+  const tali = ada(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1), terang(NAPAS, 0.95)));
   let sudut = 0, turun = 0, alasLangit = 14;
   const gambarLepas = (d: Laga, w: number) => {
     const j = jendela(d), t = tawaran(d), sejak = d.ketuk - (d.khas.lepasPada || -99), jatuh = sejak >= 0 && sejak < 3 ? ID_MODUL[d.khas.lepasNo ?? 0]! : null, b = bawah(d);
@@ -112,6 +113,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
   const gambarMiranda = (d: Laga | null, w: number) => {
     const main = d?.babak.id === 'miranda' ? d : null, punya = main ? terlepas(main) : [], bakal = (id: IdModul, no: number) => main!.serangan.some((s) => !s.mendarat && (s.id === MODUL[id].jadi || nomorBarang(s.id) === no));
     if (main) for (const id of ID_MODUL) { const no = punya.indexOf(id) + 1, o = lenganMiranda[id]; if (o) { o.visible = no > 0 && main.fase > 0; o.scale.setScalar(no && bakal(id, no) ? 1.15 + Math.sin(w * 12) * 0.15 : 1); } }
+    const t = main && main.hasil === 'jalan' ? benangTarik(main) : null; tali.visible = t === 'ikat' || t === 'aba' && Math.floor(w * 8) % 2 === 0; if (tali.visible) { const a = main!.lawan[0]!; tali.position.set((a.x + main!.x) / 2, (a.y + main!.y) / 2, -a.z / 2); tali.lookAt(a.x, a.y, -a.z); tali.scale.set(t === 'ikat' ? 1.6 : 0.6, t === 'ikat' ? 1.6 : 0.6, Math.hypot(a.x - main!.x, a.y - main!.y, a.z)); }
     benang.forEach((b, i) => { const l = main?.lawan[i + 1], a = main?.lawan[0], id = punya[i]; b.visible = !!l && l.x < 900 && main!.hasil === 'jalan'; if (id) for (const x of ID_MODUL) { const o = jahitan[i]?.[x]; if (o) { o.visible = x === id; o.rotation.y = w; o.scale.setScalar(bakal(id, i + 1) ? 1.2 + Math.sin(w * 12) * 0.2 : 1); } } if (!b.visible) return; const dx = l!.x - a!.x, dy = l!.y - a!.y; b.position.set((l!.x + a!.x) / 2, (l!.y + a!.y) / 2, -(l!.z + a!.z) / 2); b.scale.x = Math.hypot(dx, dy); b.rotation.z = Math.atan2(dy, dx); });
   };
   return (d, w, tempuh) => {

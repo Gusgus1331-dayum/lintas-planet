@@ -1,11 +1,12 @@
 // Uranus: melepaskan. Yang dibuang di sini tidak hilang, dia dipakai orang lain. Dan yang dicari ternyata tidak pernah jauh.
 import type { Masukan } from '../../src/aturan/simulasi.ts';
 import { DT, jepit } from '../../src/aturan/tetap.ts';
+import { HARGA, catat } from '../inti/laga.ts';
 import type { Laga, LawanKini } from '../inti/laga.ts';
 import type { Babak, DefPlanet } from '../inti/tipe.ts';
 import { KOTAK } from './lagu.ts';
 import { NAMA_LIPAT, gerakPintu, gerakSelo, lipatan, pintuKini, tembakSelo } from './lipatan.ts';
-import { ACARA, SINYAL, TAWARAN, garisSinyal, jendela, meterModul, modul, rasaModul, robek, siapkanModul, sobek, tawaran, tengahLajur, terlepas, titip } from './modul.ts';
+import { ACARA, TAWARAN, benangTarik, garisSinyal, jendela, meterModul, modul, rasaModul, robek, siapkanModul, sobek, tameng, tawaran, terlepas, titip } from './modul.ts';
 
 const dasar = { lagu: 'uranus', khas: modul, meter: meterModul, rasa: rasaModul } as const;
 
@@ -56,15 +57,19 @@ function gerakMiranda(d: Laga, l: LawanKini) {
 /** Fase satu: dua modulmu dijahit ke lengannya dan mengitari badannya. Fase dua sudah menyatu, jadi tidak bisa dilepas lagi. */
 const gerakBarang = (no: number) => (d: Laga, l: LawanKini) => { const m = d.lawan[0]!, a = d.ketuk * Math.PI / 9 + no * Math.PI, ada = !d.fase && !sobek(d, no) && terlepas(d).length >= no; l.x = ada ? m.x + Math.cos(a) * 7.5 : JAUH; l.y = m.y + Math.sin(a) * 2.5; };
 const miranda: Babak = {
-  ...dasar, id: 'miranda', nama: 'Miranda', tujuan: 'Putuskan jahitannya, atau tembak badannya', kuat: 1.6, santai: [10, 15], siapkan: (d) => siapkanModul(d, 2, 1), titip,
+  ...dasar, id: 'miranda', nama: 'Miranda', tujuan: 'Putuskan jahitan modulmu, lalu tembak badannya', kuat: 1.6, santai: [10, 15], siapkan: (d) => siapkanModul(d, 2, 1), titip,
   lawan: [{ nama: 'Miranda', gelar: 'Yang memungut', hp: 2400, r: 4.2, z: 56, gerak: gerakMiranda }, ...[1, 2].map((no) => ({ nama: 'Jahitan', gelar: '', hp: 1, r: 2.2, z: 48, alat: true, gerak: gerakBarang(no) }))],
-  saatTembakan: (d, l) => { if (!l?.def.alat) return true; d.hitung.kena++; robek(d, l.no); return false; },
+  saatTembakan: (d, l) => {
+    if (!l) return true; d.hitung.kena++; if (l.def.alat) { robek(d, l.no); return false; }
+    const t = tameng(d); l.hp -= HARGA.rusakTembak * d.pengali.rusak * t * (d.celah ? HARGA.celah : 1); catat(d, t < 0.5 ? 'macet' : 'kena', d.celah ? 'kritis' : ''); return false;
+  },
+  incar: (d, s) => s.id === 'peluk' ? d.lawan[0]!.x : d.x,
   fase: [
     { kenal: ['kenalPecahan', 'kenalBarang1', 'kenalBarang2', 'kenalBenang'], acak: ['barangPecahan', 'pecahanBarang', 'duaBarang', 'benangPecahan'], tutup: 'menjahit' },
-    { kenal: ['lepas', 'kenalBarang3', 'tawaran'], acak: ['tigaBarang', 'barangRapat', 'putarBarang', 'benangBarang'], tutup: 'merangkul' },
+    { kenal: ['lepas', 'kenalBarang3', 'tawaran', 'tarik'], acak: ['tigaBarang', 'putarBarang', 'benangBarang', 'tarikLagi'], tutup: 'merangkul' },
   ],
   ucap: {
-    datang: [['Miranda', 'Semua orang membuang sesuatu di sini. Kamu yang pertama menoleh.'], ['Pipit', 'Itu lengannya... itu modulku.']],
+    datang: [['Miranda', 'Semua orang membuang sesuatu di sini. Kamu yang pertama menoleh.'], ['Pipit', 'Itu modulku. Selama masih terjahit, badannya ketutup. Tembak jahitannya.']],
     marah: [['Miranda', 'Yang jatuh ke sini jadi punyaku. Kapalmu juga sudah hampir jatuh.'], ['Pipit', 'Sinyalnya kotor lagi. Lepas satu.']],
     hampir: [['Miranda', 'Aku tidak mencuri. Kalian yang tidak kembali.']], kalah: [['Miranda', 'Jahitanku lepas semua. Ternyata ringan.']],
   },
@@ -80,17 +85,20 @@ const nol: Babak = {
 function nilai(d: Laga, x: number, y: number): number {
   if (d.babak.id === 'nol') return Math.max(0, Math.abs(x - garisSinyal(d, d.ketuk + 1)) - 2) * 3;
   if (d.babak.id === 'selo') { const p = pintuKini(d), tuju = p.nanti?.masuk ?? (p.kedip ? p.keluar! : p.masuk); return Math.max(0, Math.abs(x - tuju) - 2) * 1.2; }
-  return tawaran(d) && Math.hypot(x - TAWARAN.x, y - TAWARAN.y) < TAWARAN.r + 1 ? 60 : 0;
+  if (tawaran(d) && Math.hypot(x - TAWARAN.x, y - TAWARAN.y) < TAWARAN.r + 1) return 60;
+  // Selama modulnya masih terjahit, lebih berguna searah dengan jahitannya daripada dengan badannya.
+  if (d.babak.id === 'miranda' && !d.fase && !d.celah) { const j = d.lawan.slice(1).filter((l) => l.x < JAUH); if (j.length) return Math.min(...j.map((l) => Math.max(0, Math.abs(x - l.x) - 1.5))) * 0.8; }
+  return 0;
 }
 /** Bot jago tidak pernah beku dan membaca papan pintunya. Bot santai sering lupa. */
 function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
   const jago = profil === 'jago', r = { ...m }, t = Math.floor(d.ketuk * 2);
   if (!m.x && !m.y && (d.khas.diam ?? 0) > (jago ? 0.9 : 1.6) && (jago || t % 5)) r.x = t % 2 ? 1 : -1;
   if (d.babak.id === 'selo') { const p = pintuKini(d); if (!p.buka || Math.abs(d.x - p.masuk) > 5.5 || (jago && p.kedip)) r.tembak = !jago && m.tembak && t % 7 === 0; }
-  const j = jendela(d); if (j && jago) r.kilat = j.sisa < 0.5;
+  const nanti = d.ketuk + (jago ? 0.2 : 0.32) / d.spb, j = jendela(d); if (j && jago) r.kilat = j.sisa < 0.5;
+  if (benangTarik(d) === 'ikat' && Math.abs(nanti - Math.round(nanti)) < 0.06 && (jago || Math.round(nanti) % 6 === 0)) { r.hindar = true; r.x = d.x > d.lawan[0]!.x ? 1 : -1; }
   return r;
 }
-export { ACARA, SINYAL, tengahLajur };
 
 const suara = (dasar: number, rongga: number, rentang: number, lama: number, kuat = 0.7) => ({ bunyi: 'mulut', rongga, dasar, rentang, lama, tiap: 2, kuat }) as const;
 const K = { x: 'kamu', y: 'kamu' } as const;
@@ -113,7 +121,8 @@ export const URANUS: DefPlanet = {
     pemanasmu: { nama: 'Pemanasmu', kiat: 'Naik atau turun dari uapnya.', bentuk: 'baris', aba: 3, lama: 0.6, r: 3.4, rusak: 22, kunci: 1.2 },
     pegasmu: { nama: 'Pegas Siripmu', kiat: 'Yang aman cuma di dalam lingkaran hijau.', bentuk: 'cincin', aba: 4.5, lama: 0.4, r: 5, rusak: 26 },
     pecahan: { nama: 'Lemparan Pecahan', kiat: 'Pindah setelah lingkarannya berhenti mengikutimu.', bentuk: 'lingkaran', aba: 2.5, lama: 0.3, r: 3.6, rusak: 18 },
-    benang: { nama: 'Benang Jahit', kiat: 'Berdiri di sela-sela benangnya.', bentuk: 'jalur', aba: 3.5, lama: 0.6, r: 2.4, rusak: 20 },
+    benang: { nama: 'Benang Jahit', kiat: 'Berdiri di sela-sela benangnya.', bentuk: 'jalur', aba: 3.5, lama: 0.6, r: 2.2, rusak: 20 },
+    peluk: { nama: 'Pelukan Miranda', kiat: 'Benangnya menarikmu ke dia. Menghindar pas ketukan memutusnya, lalu menjauh.', bentuk: 'jalur', aba: 4, lama: 0.6, r: 5, rusak: 28, kunci: 1.6 },
     sandal: { nama: 'Sandal Jepit', kiat: 'Pindah setelah lingkarannya berhenti mengikutimu.', bentuk: 'lingkaran', aba: 2.5, lama: 0.3, r: 3.6, rusak: 18 },
     senter: { nama: 'Sorot Senter', kiat: 'Tunggu garisnya berhenti, lalu geser.', bentuk: 'jalur', aba: 3.5, lama: 0.6, r: 3, rusak: 22, kunci: 1.2 },
     sarung: { nama: 'Kibasan Sarung', kiat: 'Pindah ke separuh yang kosong. Kalau tepinya dilipat, lewat pinggir lebih dekat.', bentuk: 'sisi', aba: 4, lama: 0.6, r: 0, rusak: 24 },
@@ -135,7 +144,8 @@ export const URANUS: DefPlanet = {
     kenalPecahan: { nama: 'Pecahan', isi: [['pecahan', 4, K]] }, kenalBenang: { nama: 'Benang', isi: [['benang', 5, { x: 0 }]] },
     barangPecahan: { nama: 'Tambal', isi: [['barang1', 4, K], ['pecahan', 6.5, K]] }, pecahanBarang: { nama: 'Sulam', isi: [['pecahan', 3, K], ['barang2', 6, K]] },
     benangPecahan: { nama: 'Jahit Rapat', isi: [['benang', 4, { x: -12 }], ['benang', 4, { x: -4 }], ['benang', 4, { x: 4 }], ['benang', 4, { x: 12 }], ['pecahan', 6.5, K]] },
-    tigaBarang: { nama: 'Semua Kenangan', panjang: 10, isi: [['barang3', 4, K], ['barang1', 6.5, K], ['barang2', 9, K]] }, barangRapat: { nama: 'Rangkap', isi: [['barang2', 4, K], ['barang3', 6.5, K]] },
+    tigaBarang: { nama: 'Semua Kenangan', panjang: 10, isi: [['barang3', 4, K], ['barang1', 6.5, K], ['barang2', 9, K]] },
+    tarik: { nama: ACARA.tarik, isi: [['peluk', 7, { x: 'kamu' }]], ucap: [[0.5, ['Miranda', 'Jangan pergi dulu.']]] }, tarikLagi: { nama: ACARA.tarik, isi: [['peluk', 7, { x: 'kamu' }]] },
     putarBarang: { nama: ACARA.putar, isi: [['pecahan', 3, K], ['barang1', 7, K]] }, benangBarang: { nama: 'Jahit Rapat', isi: [['benang', 4, { x: -8 }], ['benang', 4, { x: 0 }], ['benang', 4, { x: 8 }], ['barang3', 7, K]] },
     menjahit: { nama: 'Menjahit', celah: 'Dia sibuk menjahit!', isi: [] }, merangkul: { nama: 'Memeluk Barangnya', celah: 'Dia memeluk barangnya!', isi: [] },
     kenalSandal: { nama: 'Sandal', isi: [['sandal', 4, K]] }, kenalSenter: { nama: 'Senter', isi: [['senter', 5, { x: 'kamu' }]] }, kenalSarung: { nama: NAMA_LIPAT.tepi, isi: [['sarung', 6, { sisi: 'kiri', x: 0 }]] }, kenalKentongan: { nama: 'Kentongan', isi: [['kentongan', 5, { x: 0, y: 0 }]] }, kenalPindah: { nama: NAMA_LIPAT.pindah, isi: [] },

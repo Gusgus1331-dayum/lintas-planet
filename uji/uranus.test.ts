@@ -9,7 +9,7 @@ import type { Serangan } from '../prototipe/inti/serangan.ts';
 import { bacaSimpanan, catatTitipan, simpananBaru } from '../prototipe/inti/simpanan.ts';
 import { daftarBabak } from '../prototipe/inti/tipe.ts';
 import { LIPAT, NAMA_LIPAT, akanPindah, pintu, pintuKini, seloNanti, tepi } from '../prototipe/uranus/lipatan.ts';
-import { ACARA, BAWAH, BEKU, ID_MODUL, MODUL, SINYAL, SOBEK, TAWARAN, akanPutar, bawah, garisSinyal, jadikan, jendela, nomorBarang, sinyal, sobek, tawaran, terlepas, terpasang, titip } from '../prototipe/uranus/modul.ts';
+import { ACARA, BAWAH, BEKU, ID_MODUL, MODUL, SINYAL, SOBEK, TARIK, TAWARAN, akanPutar, bawah, benangTarik, garisSinyal, jadikan, jendela, nomorBarang, sinyal, sobek, tameng, tawaran, terlepas, terpasang, titip } from '../prototipe/uranus/modul.ts';
 import type { IdModul } from '../prototipe/uranus/modul.ts';
 import { URANUS } from '../prototipe/uranus/planet.ts';
 import type { Masukan } from '../src/aturan/simulasi.ts';
@@ -93,6 +93,16 @@ test('Uranus: jahitan yang ditembaki sampai putus membatalkan serangannya', () =
   const d = kosong('miranda'), hp = d.lawan[0]!.hp; serang(d, 'barang1', { x: 'kamu', y: 'kamu' }); d.serangan[0]!.t += 6;
   for (let i = 0; i < SOBEK.kena; i++) assert.equal(d.babak.saatTembakan!(d, d.lawan[1]!), false);
   assert.ok(sobek(d, 1)); assert.equal(hp - d.lawan[0]!.hp, SOBEK.luka); assert.equal(d.serangan.length, 0); maju(d, 0.2); assert.ok(d.lawan[1]!.x > 900); maju(d, SOBEK.lama); assert.ok(!sobek(d, 1)); assert.ok(d.lawan[1]!.x < 30);
+});
+test('Uranus: modul yang terjahit melindungi badan Miranda, dan perlindungannya hilang waktu celah atau fase kedua', () => {
+  const d = kosong('miranda'), luka = () => { const hp = d.lawan[0]!.hp; d.babak.saatTembakan!(d, d.lawan[0]!); return hp - d.lawan[0]!.hp; };
+  const utuh = luka(); d.khas.sobek1 = d.ketuk + 9; const satu = luka(); d.khas.sobek2 = d.ketuk + 9; const lepas = luka(); assert.ok(utuh < satu && satu < lepas && utuh <= lepas * 0.3); d.khas.sobek1 = d.khas.sobek2 = -99; d.celah = 'x'; assert.equal(luka(), lepas * 2); d.celah = null; d.fase = 1; assert.equal(tameng(d), 1);
+});
+test('Uranus: benang Miranda menarik setelah terlihat, bisa dilawan, dan putus oleh hindaran pas ketukan', () => {
+  const siap = () => { const d = kosong('miranda'); d.fase = 1; acara(d, ACARA.tarik); d.x = 14; return d; }, diam = () => { const d = siap(); maju(d, TARIK.mulai - 0.1); assert.equal(benangTarik(d), 'aba'); assert.ok(Math.abs(d.x - 14) < 2.2); maju(d, 3); return d; };
+  assert.ok(diam().x < 9, 'tertarik'); assert.ok(TARIK.kuat < HARGA.laju * HARGA.lambatTembak, 'masih bisa dilawan sambil menembak');
+  const d = siap(); maju(d, TARIK.mulai + 0.5, goyang(d)); maju(d, 1.02 - (d.ketuk % 1), goyang(d)); d.khas.beku = d.khas.diam = 0; langkahLaga(d, { ...TANPA, hindar: true, x: 1 }); langkahLaga(d, TANPA); assert.equal(benangTarik(d), null);
+  assert.ok(URANUS.serangan.peluk!.r / (HARGA.laju * 0.75 - TARIK.kuat) < (URANUS.serangan.peluk!.kunci! * 60) / 92, 'keluar dari pelukan harus sempat tanpa memutus benangnya');
 });
 test('Uranus: mengambil tawaran Miranda mengembalikan modul dan memutus sinyalnya', () => {
   const coba = (ambil: boolean) => { const d = kosong('miranda', { titipan: { pelat: 1, laras: 2 } }); d.fase = 1; d.khas.pegas = 3; acara(d, ACARA.tawaran); d.x = -8; langkahLaga(d, TANPA); assert.equal(tawaran(d)!.id, 'pelat'); if (ambil) { d.x = TAWARAN.x; d.y = TAWARAN.y; maju(d, 1); assert.equal(terlepas(d).length, 3, 'belum bisa disentuh sebelum waktunya'); } maju(d, 9, TANPA, () => { if (ambil) { d.x = TAWARAN.x; d.y = TAWARAN.y; } }); return d; };

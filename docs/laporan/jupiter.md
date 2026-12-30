@@ -1,7 +1,7 @@
 # Laporan Jupiter, versi 2.6.0
 
 **Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/jupiter/ (setelah digabung)
-**Status:** dikerjakan di cabang `proto/jupiter`
+**Status:** siap digabung dari cabang `proto/jupiter`. Lolos: 23 tes khas, tes bersama (Arena, Mars, Merkurius, Jupiter), tes khas Mars dan Merkurius, tes musik, `tamat-jupiter`, dan `kalah-jupiter`. `npm run cek` belum dijalankan, sesuai aturan kerja paralel.
 
 ## Yang bisa dimainkan
 
@@ -83,6 +83,7 @@ Tidak ada.
 ## Belum dites
 
 - Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan, dan kerasnya belum diukur seperti lagu Bumi.
+- Tes bersama Jupiter lama: sekitar dua setengah menit di laptop yang sedang dipakai agen lain. Itu ikut menambah lama `npm run cek`.
 - Kecepatan gambar belum diukur, sesuai aturan kerja paralel. Firefox juga belum dicoba.
 - Laptop tanpa kartu grafis terpisah.
 - Fase dua Jali sesudah sel pulihnya berhasil, dan dialog Io untuk menang di percobaan pertama, cuma diperiksa lewat aturan, tidak difoto.

@@ -27,7 +27,7 @@ export function sonar(d: Laga, m: Masukan): boolean {
   if (d.hitung.tembak > (k.tembak ?? 0)) terdengar(d); k.tembak = d.hitung.tembak;
   if (d.hindarAkhir > (k.hindar ?? -99)) { if (d.hitung.pas === (k.pas ?? 0)) terdengar(d); k.hindar = d.hindarAkhir; k.pas = d.hitung.pas; k.embun = k.diam = 0; }
   if (Math.hypot(d.vx, d.vy) < SONAR.embun.laju) k.diam = (k.diam ?? 0) + dk; else k.diam = Math.max(0, (k.diam ?? 0) - dk * 2);
-  if (k.diam >= SONAR.embun.mulai && !k.embun) { k.embun = 1; if (!k.pernah) { k.pernah = 1; ucap(d, ['Pipit', 'Kacaku berembun. Ngebut sebentar, biar kering.']); } }
+  if (k.diam >= SONAR.embun.mulai && !k.embun) { k.embun = 1; if (!k.pernah && !d.lawan.length) { k.pernah = 1; ucap(d, ['Pipit', 'Kacaku berembun. Ngebut sebentar, biar kering.']); } }
   let keras = false;
   if (m.kilat && d.ketuk >= (k.sonar ?? -99) + (k.sonar === undefined ? 0 : SONAR.jeda)) {
     k.sonar = d.ketuk + SONAR.lama; k.ping = d.ketuk; k.px = d.x; k.py = d.y; k.senyap = +tertutupLonceng(d);
@@ -43,8 +43,8 @@ export const incarBunyi = (d: Laga) => bekasBunyi(d).x;
 
 export const meterSonar = (d: Laga, depan = '') => {
   const nyala = sonarNyala(d), l = kapanLonceng(d.ketuk), ada = loncengAda(d), pas = ada && tertutupLonceng(d), sisa = Math.ceil(l < 0 ? l + SONAR.tiap : l);
-  const nama = nyala ? d.khas.senyap ? 'Sonar, senyap' : 'Sonar, terdengar' : !ada ? 'Lonceng tenggelam' : pas ? 'Lonceng! Tekan Q' : `Lonceng ${sisa} ketukan lagi`;
-  return { nama: `${depan}${nama}${d.khas.embun ? ', berembun' : ''}`, isi: nyala ? (d.khas.sonar! - d.ketuk) / SONAR.lama : ada ? 1 - (l < 0 ? l + SONAR.tiap : l) / SONAR.tiap : 0, warna: nyala ? 'linear-gradient(#fff6d8, #cfe6df)' : pas ? 'linear-gradient(#fff1b8, #ffc64a)' : 'linear-gradient(#c9a765, #8a6a35)' };
+  const nama = nyala ? d.khas.senyap ? 'Sonar senyap' : 'Sonar terdengar' : !ada ? 'Tanpa lonceng' : pas ? 'Tekan Q!' : `Lonceng ${sisa}`;
+  return { nama: `${depan}${nama}`, isi: nyala ? (d.khas.sonar! - d.ketuk) / SONAR.lama : ada ? 1 - (l < 0 ? l + SONAR.tiap : l) / SONAR.tiap : 0, warna: nyala ? 'linear-gradient(#4f8f88, #356660)' : pas ? 'linear-gradient(#c9781a, #9c5510)' : 'linear-gradient(#8a6a35, #6b4f24)' };
 };
 /** Gong lonceng ada di lapis dua. Setelah loncengnya tenggelam, bunyinya ikut hilang dari lagu. */
 export const rasaVenus = (d: Laga) => ({ lapis: !loncengAda(d) ? 1 : d.lawan.length || sonarNyala(d) ? 3 : 2, marah: d.fase > 0 || !loncengAda(d) });

@@ -10,6 +10,7 @@ import { GEMA, dulu, jumlahGema } from './gema.ts';
 import { asliTahu } from './penagih.ts';
 import { VENUS } from './planet.ts';
 import { bekasBunyi, kapanLonceng, loncengAda, sonarNyala } from './sonar.ts';
+import { ROMBONGAN, rombongan } from './pasar.ts';
 
 const LANGIT = 0xcfa955, ATAP = 0x8f5a26, LUMUT = 0x5a6b3c, LAMPION = 0xffb54a, KRIM = 0xfff6dc, GELAP = 0x3a2f2a;
 const pasang = <T extends THREE.Object3D>(g: THREE.Object3D, m: T, x: number, y: number, z: number): T => { m.position.set(x, y, z); g.add(m); return m; };
@@ -28,7 +29,8 @@ function seorangPenagih(no: number) {
 function tiruan(no: number) {
   const g = new THREE.Group(), w = no ? 0x7f9aa6 : 0xf4f8f4; pasang(g, kotak(1.4, 1.1, 4, w, 0.35), 0, 0, 0); pasang(g, kotak(5.6, 0.22, 1.5, w, 0.35), 0, 0, -0.4); pasang(g, kotak(0.22, 1.4, 1.1, 0x8f8a84, 0.2), 0, 0.9, -1.5);
   for (const s of [-1, 1]) pasang(g, kotak(0.35, 0.35, 0.2, GELAP), s * 0.4, 0.15, 2.05); pasang(g, kotak(0.6, 0.12, 0.2, GELAP), 0, -0.25, 2.05); pasang(g, kotak(6.2, 0.6, 1.2, 0x4a3d34), 0, 0, -1.2);
-  g.traverse((x) => { if (x instanceof THREE.Mesh) (x.material as THREE.Material as THREE.MeshLambertMaterial).fog = false; }); g.scale.setScalar(1.35); const luar = new THREE.Group(); luar.add(g); return luar;
+  g.traverse((x) => { if (!(x instanceof THREE.Mesh)) return; const b = x.material as THREE.MeshLambertMaterial; b.fog = false; b.transparent = true; x.renderOrder = 30; }); g.scale.setScalar(1.8); // digambar sesudah tanda merah, supaya tidak tertutup
+  const luar = new THREE.Group(); luar.add(g); return luar;
 }
 
 /** Dipanggil sekali. Semua benda dibuat di sini supaya ikut disiapkan di layar memuat. */
@@ -45,9 +47,12 @@ const tambah: Rupa['tambah'] = (adegan) => {
   // Permukaan awan asam, dan payung.
   const asam = pasang(adegan, new THREE.Mesh(new THREE.PlaneGeometry(400, 300, 1, 1), new THREE.MeshLambertMaterial({ color: LUMUT, emissive: 0x3d4a22, emissiveIntensity: 0.6, transparent: true, opacity: 0.9 })), 0, -20, -130); asam.rotation.x = -Math.PI / 2;
   const payung = pasang(adegan, new THREE.Mesh(new THREE.ConeGeometry(5.4, 2.6, 8, 1, true), polos(0xd8b27a, 0.25)), 0, 11, -4);
+  // Perahu rombongan warga: lampionnya redup sampai mereka mendengar sonarmu.
+  const perahu = new THREE.Group(); adegan.add(perahu); pasang(perahu, kotak(3.4, 1, 7, ATAP, 0.15), 0, 0, 0); for (const i of [0, 1, 2]) { pasang(perahu, kotak(1, 1.5, 1, [0xa8814a, 0xd8b27a, 0x8a6426][i]!, 0.2), (i - 1) * 0.7, 1.2, i * 2 - 2); pasang(perahu, new THREE.Mesh(new THREE.SphereGeometry(0.45, 7, 5), polos(0xd8b27a, 0.2)), (i - 1) * 0.7, 2.3, i * 2 - 2); }
+  pasang(perahu, kotak(0.2, 4.5, 0.2, ATAP), 0, 2.4, -3.2); const obor = pasang(perahu, new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 6), polos(LAMPION, 0.1)), 0, 5, -3.2); perahu.scale.setScalar(1.5);
   // Sonar: gelang yang melesat ke depan, dua detak di kapal, dan bekas bunyi terakhir.
   const gelang = (r: number, tebal: number) => { const x = new THREE.Mesh(new THREE.RingGeometry(r - tebal, r, 40), tembus(KRIM, 0.8)); x.renderOrder = 11; adegan.add(x); return x; };
-  const gema = [0, 1, 2].map(() => gelang(1, 0.05)), detak = [gelang(1, 0.09), gelang(1, 0.09)], bekas = gelang(1.3, 0.16), titik = banyak(new THREE.SphereGeometry(0.42, 6, 5), tembus(KRIM, 0.7), 16);
+  const gema = [0, 1, 2].map(() => gelang(1, 0.05)), detak = [gelang(1, 0.09), gelang(1, 0.09)], bekas = gelang(1.3, 0.16), titik = banyak(new THREE.SphereGeometry(0.7, 6, 5), tembus(KRIM, 0.85), 16); titik.renderOrder = 29;
   // Kaca berembun: menutup layar dari pinggir, tengahnya selalu bersih.
   const embun = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { u: { value: 0.01 } }, vertexShader: 'varying vec2 v; void main(){ v = position.xy; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: 'varying vec2 v; uniform float u; float h(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1)))*4375.5); } void main(){ vec2 q = v*vec2(32., 18.), p = floor(q); float d = length(v*vec2(.86, 1.)), t = smoothstep(.42, .3, length(fract(q) - .5)*(1. + h(p)))*step(.55, h(p + 3.)); float a = smoothstep(.55, 1.2, d)*u; gl_FragColor = vec4(vec3(.93, .87, .72) + t*.12, a*(.72 - t*.3)); }' })); embun.frustumCulled = false; embun.renderOrder = 30; adegan.add(embun);
@@ -58,7 +63,8 @@ const tambah: Rupa['tambah'] = (adegan) => {
     const l = d ? kapanLonceng(d.ketuk) : 4, ayun = l <= 0 ? Math.sin(-l * 5) * Math.exp(l * 0.8) : 0; for (const g of kota) { g.visible = !d || loncengAda(d); g.rotation.z = ayun * 0.6; pijar(g.children[0]!, 0.15 + (l <= 0 ? Math.exp(l * 1.5) : 0)); }
     const r = d && id === 'antar' ? rumahKini(d) : null, z = r && d ? -(r.t - d.ketuk) * d.spb * LAJU_MAJU : 0;
     rumah.forEach((o, i) => { o.g.visible = !!r && z > -SURAT.baca * 1.2 * 27; if (!o.g.visible) return; o.g.position.set(LAJUR[i]!, 0, z); const benar = i === r!.benar && alamatTahu(d!); pijar(o.p, benar ? 1.4 : 0.05); o.sorot.visible = benar; });
-    const a = d?.serangan.filter((s) => s.id === 'asam' && s.mendarat).at(-1), y = a ? a.y : id === 'pasar' ? -12 : -40; asam.visible = id === 'pasar' || !d; asam.position.y += (y + Math.sin(w * 1.3) * 0.2 - asam.position.y) * 0.05;
+    const a = d?.serangan.filter((s) => s.id === 'asam' && s.mendarat).at(-1), y = a ? a.y : id === 'pasar' ? -12 : -40; asam.visible = id === 'pasar' || !d; asam.position.y += (y + Math.sin(w * 1.3) * 0.2 - asam.position.y) * (a ? 0.2 : 0.05);
+    const rb = d && id === 'pasar' ? rombongan(d) : null; perahu.visible = !!rb; if (rb) { const q = (rb.sampai - d!.ketuk) / ROMBONGAN.lama; perahu.position.set((rb.no % 2 ? 1 : -1) * (rb.ikut ? 11 : 14), Math.max(asam.position.y, -8) + 0.8 + Math.sin(w * 2) * 0.3, -14 - q * 60); perahu.rotation.z = Math.sin(w * 1.6) * 0.07; pijar(obor, rb.ikut ? 1.8 : 0.1); }
     const p = d?.serangan.find((s) => s.id === 'payung' && s.tampil); payung.visible = !!p && d!.ketuk < p.t + p.def.lama; if (p) payung.position.x = p.x + p.geser * Math.max(0, Math.min(p.def.lama, d!.ketuk - p.t));
     const turun = d?.serangan.filter((s) => s.id === 'lonceng' && s.tampil) ?? []; jatuh.forEach((g, i) => { const s = turun[i]; g.visible = !!s; if (s) { const q = Math.max(0, s.t - d!.ketuk); g.position.set(s.x, q > 0 ? 9 + q * 1.2 - Math.max(0, 1 - q) ** 2 * 12 : -6 - (d!.ketuk - s.t) * 14, -40); g.rotation.z = Math.sin(w * 9) * 0.12; } });
     // Bayangan penagih yang asli, selama sonar masih menyala.

@@ -21,14 +21,14 @@ const kabut: Babak = {
 };
 const antarSurat: Babak = {
   ...dasar, id: 'antar', nama: 'Antar Surat', tujuan: 'Baca alamatnya, lewat di atas rumahnya', kuat: 0.65,
-  khas: (d, m) => { sonar(d, m); antar(d); }, meter: (d) => meterSonar(d, `Terkirim ${d.khas.surat ?? 0}, balik ${d.khas.balik ?? 0} dari ${SURAT.balik}. `),
+  khas: (d, m) => { sonar(d, m); antar(d); }, meter: (d) => meterSonar(d, `Balik ${d.khas.balik ?? 0}/${SURAT.balik}. `),
   urut: ['diam8', 'tetesSatu', 'tetesTiang', 'taliTetes', 'jemuranDua', 'tiangDua', 'tetesTiga', 'kenalPayung', 'payungTetes', 'taliTiang', 'jemuranTetes', 'payungDua', 'tiangKejar', 'tetesTiga', 'taliDua', 'payungTetes', 'jemuranDua', 'tiangDua'],
   radio: [[2, ['Wak Uap', 'Nak Roti! Hari ini delapan surat. Alamatnya di kabut semua.']], [9, ['Pipit', 'Sonar dulu, baru kelihatan rumah mana yang nunggu.']], [44, ['Pipit', 'Sonarnya rusak. Kita kebaca dua.']], [47, ['Sena', 'Dua apa?']], [50, ['Pipit', 'Dua kita. Di titik yang sama.']], [92, ['Sena', 'Enak, ya. Nggak ada yang nanya apa-apa.']], [96, ['Pipit', 'Kamu juga berhenti nanya.']]],
   kabar: [[0, 'Antar Surat'], [13, 'Sonar: rumah yang benar menyala kuning'], [58, 'Payung melindungimu dari hujan asam']],
 };
 const pasar: Babak = {
   ...dasar, id: 'pasar', nama: 'Pasar Tenggelam', tujuan: 'Panggil warga dengan sonar, jangan terendam', kuat: 0.28,
-  khas: pasarKhas, meter: (d) => { const r = rombongan(d); return meterSonar(d, r && !r.ikut ? 'Perahu lewat, panggil! ' : `Ikut ${d.khas.ikut ?? 0}, tertinggal ${d.khas.tinggal ?? 0} dari ${ROMBONGAN.batas}. `); },
+  khas: pasarKhas, meter: (d) => { const r = rombongan(d); return meterSonar(d, r && !r.ikut ? 'Perahu! ' : `Hilang ${d.khas.tinggal ?? 0}/${ROMBONGAN.batas}. `); },
   urut: ['diam', 'kenalWarung', 'kenalSembur', 'kenalGang', 'pasar1', 'pasar2', 'pasar3', 'pasar4', 'pasar5', 'pasar6', 'pasar7'],
   radio: [[1, ['Wak Uap', 'Asamnya naik. Biasanya cuma sampai tangga.']], [24, ['Warga', 'Warungku! ...Ya sudah. Yang penting pancinya.']], [50, ['Sena', 'Wak, naik! Tinggalkan kursinya!']], [53, ['Wak Uap', 'Itu kursimu, Nak Roti.']], [68, ['', 'Lonceng kota berbunyi sekali lagi, dari bawah asam.']], [72, ['Pipit', 'Loncengnya tenggelam. Mulai sekarang kita kedengaran.']], [104, ['Sena', 'Pipit, kiri!']], [107, ['Pipit', 'Aku nggak bilang apa-apa. Kamu juga nggak.']]],
   kabar: [[0, 'Pasar Tenggelam'], [28, 'Awan asam naik. Bunyi membuatnya beriak lebih tinggi'], [40, 'Perahu warga! Sonar di luar lonceng supaya mereka dengar'], [70, 'Lonceng hilang. Semua sonar terdengar, juga oleh asamnya']],
@@ -54,7 +54,8 @@ const tigaPenagih: Babak = {
 const lawanGema: Babak = {
   ...dasar, id: 'gema', nama: 'Gema', tujuan: 'Tulis gerakan yang menjebaknya', kuat: 0.445, santai: [20, 25],
   lawan: [{ nama: 'Gema', gelar: 'Kamu, empat ketukan yang lalu', hp: 2100, r: 2.8, z: 40, gerak: gerakGema }, { nama: 'Gema kedua', gelar: '', hp: 1, r: 2.8, z: 46, alat: true, gerak: gerakGema }],
-  meter: (d) => meterSonar(d, lapisGema(d) ? `Gema ${lapisGema(d) + 1} lapis. ` : ''), khas: (d, m) => { const dk = d.ketuk - (d.khas.ketuk ?? d.ketuk); sonar(d, m); gema(d, m, dk); }, saatMendarat: loncengJatuh,
+  meter: (d) => meterSonar(d, lapisGema(d) ? `${lapisGema(d) + 1} lapis. ` : ''), khas: (d, m) => { const dk = d.ketuk - (d.khas.ketuk ?? d.ketuk); sonar(d, m); gema(d, m, dk); }, saatMendarat: loncengJatuh,
+  kabar: [[3, 'Gema terbang di tempatmu empat ketukan tadi'], [33, 'Tuntun Gema ke bawah lonceng yang jatuh']],
   // Kalimat lama Sena, dari Mars dan Merkurius.
   radio: [[62, ['Gema', 'Aku nggak marah.']], [66, ['Pipit', 'Itu dari Mars. Dia menyimpan semuanya.']], [94, ['Gema', 'Kita nggak akan lama di sini.']], [118, ['Gema', 'Nanti. Suarnya sudah dekat.']], [122, ['Sena', 'Diam. Itu punyaku.']], [150, ['Gema', 'Sebentar lagi! Sebentar lagi!']]],
   incar: (d, s) => s.id === 'rekaman' ? tempatRekaman(d, s).x : incarBunyi(d),
@@ -158,7 +159,7 @@ export const VENUS: DefPlanet = {
     stempelBuku: { nama: 'Cap dan Catat', isi: [['stempel', 3, K], ['buku', 6, { y: 'kamu' }]] }, kuitansi: { nama: 'Kuitansi Tiga Lembar', isi: [['stempel', 3, { x: -9, y: 0 }], ['stempel', 4, { x: 0, y: 0 }], ['stempel', 5, { x: 9, y: 0 }], ['stempel', 7, K]] }, stempelTiga: { nama: 'Rangkap Tiga', isi: [['stempel', 3, K], ['stempel', 5, K], ['stempel', 7, K]] },
     apitStempel: { nama: 'Bicara Baik-baik', isi: [['apit', 5, { x: -5 }], ['stempel', 7.5, K]] }, bukuDua: { nama: 'Debit Kredit', isi: [['buku', 3, { y: -5 }], ['buku', 4.5, { y: 0 }], ['buku', 6, { y: 5 }]] }, kuitansiBalik: { nama: 'Bunga Berjalan', isi: [['stempel', 3, K], ['buku', 5, { y: 'kamu' }], ['stempel', 7, K]] }, stempelRapat: { nama: 'Jatuh Tempo', isi: [['stempel', 3, K], ['stempel', 4.5, K], ['stempel', 6, K], ['stempel', 7.5, K]] },
     hitungUtang: { nama: 'Menghitung Utang', celah: 'Mereka sedang menghitung!', isi: [], ucap: [[1, ['Penagih', 'Satu roti. Dua roti. Sebentar, diulang.']]] },
-    kenalUlangTembak: { nama: 'Mengulang', isi: [['ulangTembak', 4, { x: 0, y: 0 }]] }, kenalUlangHindar: { nama: 'Menirukan', isi: [['ulangHindar', 4, { x: 0, y: 0 }]], ucap: [[1, ['Pipit', 'Dia terbang di tempatmu tadi. Empat ketukan telat.']]] },
+    kenalUlangTembak: { nama: 'Mengulang', isi: [['ulangTembak', 4, { x: 0, y: 0 }]] }, kenalUlangHindar: { nama: 'Menirukan', isi: [['ulangHindar', 4, { x: 0, y: 0 }]], ucap: [[1, ['Pipit', 'Titik kecil itu jalurmu. Sebentar lagi dia lewat situ.']]] },
     kenalLonceng: { nama: 'Lonceng Jatuh', panjang: 16, isi: [['lonceng', 12, { x: 6 }]], ucap: [[1, ['Pipit', 'Lonceng tua di atas mau jatuh. Pakai sonar, biar kelihatan dari jauh.']], [6, ['Pipit', 'Lewat di bawahnya sekarang. Dia akan lewat situ juga, telat.']]] },
     kenalBohong: { nama: 'Arah Bohong', isi: [['bohong', 5, { sisi: 'kiri', x: 0 }]], ucap: [[1.5, ['Gema', 'Kiri, Sena! Kiri!']], [3, ['Pipit', 'Itu bukan aku.']]] },
     kenalBisik: { nama: 'Bisikan', isi: [['bisik', 4, K]] },

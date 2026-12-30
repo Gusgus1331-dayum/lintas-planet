@@ -44,6 +44,7 @@ Setelah versi pertama jalan, tiga bagian terasa datar dan diubah:
 
 ## Keputusan yang diambil sendiri
 
+- **Penyimpangan dari protokol lama:** satu sesi seharusnya mengerjakan satu planet saja. Atas permintaan pemilik, sesi ini meneruskan Merkurius dari sesi lain, lalu mengerjakan T3 sampai T8 dengan agen paralel. `docs/PROTOKOL.md` sudah disesuaikan.
 - Tembakan langsung ke Si Suluh cuma seperempat, kecuali saat dia mengusap mata. Tanpa itu bot menang 97% tanpa pernah memanaskan bangkai, jadi mekaniknya tidak terpakai.
 - Kalimat Si Suluh tentang yang jatuh setahun lalu dibuat lebih samar, supaya twist kotak hitam tidak terbaca terlalu awal.
 - Hadiah Si Suluh: sirip siap lagi dalam 4 ketukan, bukan 10.

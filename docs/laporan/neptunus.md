@@ -43,7 +43,7 @@ Bot santai 200 kali, bot jago 60 kali, jejak kosong.
 | Jejak yang dibawa | Laut, santai | Dewan, santai | Elang, santai | Elang, jago |
 |---|---|---|---|---|
 | Semua belas kasih, Triton dikalahkan | 43,5% | 54,5% | 30% | 95% |
-| Semua pilihan lain | 66,5%, diukur saat kuatnya 1,55 | 61,5% | 17,5% | 98% |
+| Semua pilihan lain | 70,5% | 61,5% | 17,5% | 98% |
 | Semua pilihan lain, tanpa pelat dari Uranus | tidak diukur | tidak diukur | 9% | 97% |
 
 Laut lebih berat dengan semua belas kasih karena `uranus: lepas` mengurangi satu sel pulih.

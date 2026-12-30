@@ -35,5 +35,5 @@ Tidak ada, ini versi pertama.
 ## Belum dites
 
 - Dimainkan manusia. Bot tidak bisa menilai enak atau serunya.
-- Laptop dengan kartu grafis bawaan, serta Firefox dan Safari.
+- Laptop dengan kartu grafis bawaan, serta Safari. Firefox sudah dites di 0.1.1.
 - Bot santai belum menamatkan seluruh Bumi secara berurutan; dia hanya diukur per stage.

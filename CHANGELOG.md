@@ -2,6 +2,12 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 0.1.1 (2026-12-30)
+
+- Game bisa dimainkan langsung dari tautan di README, tanpa memasang apa pun. Terbit otomatis setiap push ke `main`.
+- `npm run cek` ikut mencoba game di Firefox kalau terpasang.
+- Petunjuk menjalankan di komputer sendiri sekarang menyebut folder yang benar.
+
 ## 0.1.0 (2026-12-30)
 
 Base game pertama: planet Bumi bisa dimainkan dari prolog sampai tamat.

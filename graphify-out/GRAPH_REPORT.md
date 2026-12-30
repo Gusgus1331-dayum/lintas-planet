@@ -1,17 +1,22 @@
 # Graph Report - scratch-2026-12-30-32efa2  (2026-12-30)
 
 ## Corpus Check
-- 36 files · ~18,289 words
+- 38 files · ~18,622 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 3 file(s) not represented in the graph (top: (none) 2, .css 1)
 
 ## Summary
-- 341 nodes · 746 edges · 14 communities (13 shown, 1 thin omitted)
+- 371 nodes · 795 edges · 14 communities (13 shown, 1 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 18 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
+## Graph Freshness
+- Built from commit: `5b6fb4be`
+- Run `git rev-parse HEAD` and compare to check if the graph is stale.
+- Run `graphify update .` after code changes (no API cost).
+
 ## Community Hubs (Navigation)
-- tampilan/layar.ts
+- progres.ts
 - simulasi.ts
 - dunia3d.ts
 - main.ts
@@ -22,29 +27,29 @@
 - Design Principles
 - Project goals
 - Antrean
-- progres.ts
+- terbit.yml
 - PETA-FITUR.md
 - Laporan malam 2026-12-30
 
 ## God Nodes (most connected - your core abstractions)
-1. `hangar()` - 19 edges
+1. `hangar()` - 20 edges
 2. `Tampilan` - 15 edges
 3. `compilerOptions` - 14 edges
 4. `ubah()` - 13 edges
-5. `Dunia` - 12 edges
-6. `langkah()` - 12 edges
-7. `Simpanan` - 12 edges
+5. `masukStage()` - 13 edges
+6. `Simpanan` - 12 edges
+7. `Dunia` - 12 edges
 8. `cariLevel()` - 12 edges
-9. `buatAcak()` - 11 edges
-10. `Kumpulan` - 10 edges
+9. `mintaJeda()` - 12 edges
+10. `langkah()` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Simpanan` --references--> `Simpanan`  [INFERRED]
   docs/SPEC.md → src/aturan/progres.ts
-- `Batas antar bagian` --references--> `Dunia`  [INFERRED]
-  CLAUDE.md → src/aturan/simulasi.ts
 - `Batas antar bagian` --references--> `Simpanan`  [INFERRED]
   CLAUDE.md → src/aturan/progres.ts
+- `Batas antar bagian` --references--> `Dunia`  [INFERRED]
+  CLAUDE.md → src/aturan/simulasi.ts
 - `Yang gampang salah` --references--> `Kumpulan`  [INFERRED]
   CLAUDE.md → src/tampilan/instan.ts
 - `Kecepatan` --references--> `Kumpulan`  [INFERRED]
@@ -55,25 +60,25 @@
 
 ## Communities (14 total, 1 thin omitted)
 
-### Community 0 - "tampilan/layar.ts"
+### Community 0 - "progres.ts"
 Cohesion: 0.09
-Nodes (41): Yang gampang salah, daftarStat, Perjalanan, Simpanan, simpananBaru(), angka(), bacaSimpanan(), KUNCI (+33 more)
+Nodes (64): Yang gampang salah, Bangkai, beliModul(), beliToko(), berubah(), bisaBeliModul(), bisaBeliToko(), bisaBerubah() (+56 more)
 
 ### Community 1 - "simulasi.ts"
-Cohesion: 0.11
-Nodes (33): rakitKapal(), buatDunia(), catat(), DIAM, gerakBos(), gerakKapal(), gerakMusuh(), gerakPeluru() (+25 more)
+Cohesion: 0.08
+Nodes (46): ARAH, buatBot(), PROFIL, rakitKapal(), BATAS, Bos, buatDunia(), catat() (+38 more)
 
 ### Community 2 - "dunia3d.ts"
-Cohesion: 0.07
-Nodes (33): Kecepatan, three, buatAcak(), ARAH, buatBot(), PROFIL, Kapal, BATAS (+25 more)
+Cohesion: 0.08
+Nodes (27): Kecepatan, three, buatAcak(), Kapal, Dunia, LAJU_MAJU, DefPlanet, jepit() (+19 more)
 
 ### Community 3 - "main.ts"
-Cohesion: 0.12
-Nodes (33): Masukan, Aksi, bacaMasukan(), baru, ditekan, lepasSemua(), pasangKendali(), TOMBOL (+25 more)
+Cohesion: 0.10
+Nodes (36): siapTamat(), KUNCI, Masukan, Aksi, bacaMasukan(), baru, ditekan, lepasSemua() (+28 more)
 
 ### Community 4 - "SPEC 0.1.0"
 Cohesion: 0.06
-Nodes (28): 0.1.0 (2026-12-30), Catatan perubahan, Batas antar bagian, Lintas Planet, Mulai sesi, Perintah, Setiap ada perubahan, Bumi (+20 more)
+Nodes (29): 0.1.0 (2026-12-30), 0.1.1 (2026-12-30), Catatan perubahan, Batas antar bagian, Lintas Planet, Mulai sesi, Perintah, Setiap ada perubahan (+21 more)
 
 ### Community 5 - "package.json"
 Cohesion: 0.08
@@ -81,7 +86,7 @@ Nodes (28): dependencies, three@^0.188.0, description, devDependencies, playwrig
 
 ### Community 6 - "uji/layar.ts"
 Cohesion: 0.17
-Nodes (14): baca(), foto(), galat, halaman(), jalurKeyboard(), kecepatan(), klik(), KUAT (+6 more)
+Nodes (15): adaFirefox, baca(), foto(), galat, halaman(), jalurKeyboard(), kecepatan(), klik() (+7 more)
 
 ### Community 7 - "compilerOptions"
 Cohesion: 0.12
@@ -99,9 +104,9 @@ Nodes (6): Changelog, G1 — Upgrade terasa mengubah nasib melawan boss, G2 — 
 Cohesion: 0.40
 Nodes (4): Antrean, Menunggu keputusan pemilik proyek, T1 — Base game Bumi, Usulan berikutnya
 
-### Community 11 - "progres.ts"
-Cohesion: 0.18
-Nodes (31): Bangkai, beliModul(), beliToko(), berubah(), bisaBeliModul(), bisaBeliToko(), bisaBerubah(), bisaUpgrade() (+23 more)
+### Community 11 - "terbit.yml"
+Cohesion: 0.07
+Nodes (26): concurrency, cancel-in-progress, group, name, url, jobs, terbit, name (+18 more)
 
 ### Community 13 - "Laporan malam 2026-12-30"
 Cohesion: 0.29
@@ -114,16 +119,16 @@ Nodes (6): Angka, Belum dites, Butuh keputusan, Cek lama yang diubah, Coba sendi
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `dunia3d.ts` to `package.json`?**
-  _High betweenness centrality (0.118) - this node is a cross-community bridge._
-- **Should `tampilan/layar.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.09131205673758866 - nodes in this community are weakly interconnected._
-- **Why does `Lintas Planet` connect `SPEC 0.1.0` to `tampilan/layar.ts`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
+- **Should `progres.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.09054325955734406 - nodes in this community are weakly interconnected._
+- **Why does `Lintas Planet` connect `SPEC 0.1.0` to `progres.ts`?**
+  _High betweenness centrality (0.078) - this node is a cross-community bridge._
 - **Should `simulasi.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11201079622132254 - nodes in this community are weakly interconnected._
-- **Why does `Simpanan` connect `tampilan/layar.ts` to `main.ts`, `simulasi.ts`, `progres.ts`, `SPEC 0.1.0`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _Cohesion score 0.07744107744107744 - nodes in this community are weakly interconnected._
+- **Why does `Simpanan` connect `progres.ts` to `simulasi.ts`, `main.ts`, `SPEC 0.1.0`?**
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Should `dunia3d.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.07390648567119155 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08484848484848485 - nodes in this community are weakly interconnected._
 - **Should `main.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12091038406827881 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1024390243902439 - nodes in this community are weakly interconnected._

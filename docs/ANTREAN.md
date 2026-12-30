@@ -14,5 +14,4 @@
 
 1. Setel gerak dan kesulitan dari hasil coba pemilik proyek
 2. Suara dasar: tembak, kena, menghindar, aba-aba boss
-3. Terbitkan ke GitHub Pages supaya bisa dimainkan lewat tautan
-4. Mars dengan meteran amarah
+3. Mars dengan meteran amarah

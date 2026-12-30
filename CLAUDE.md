@@ -32,6 +32,8 @@ Game pesawat 3D berbahasa Indonesia untuk browser laptop. TypeScript, Three.js, 
 2. Perbarui SPEC kalau aturannya berubah.
 3. Jalankan `npm run cek`, lalu `npm run peta`, dan ikutkan `graphify-out` di commit.
 
+Push ke `main` langsung menerbitkan game ke https://gusgus1331-dayum.github.io/lintas-planet/ lewat `.github/workflows/terbit.yml`. Pemilik proyek bermain di Firefox, dari tautan itu.
+
 ## Yang gampang salah
 
 - Impor memakai akhiran `.ts`, karena Node menjalankan tes tanpa build.

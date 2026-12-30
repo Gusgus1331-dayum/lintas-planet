@@ -1,14 +1,17 @@
 // Uji lewat browser sungguhan, lewat jalan yang dipakai pemain. Butuh `npm run build` dulu.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { chromium } from 'playwright-core';
+import { chromium, firefox } from 'playwright-core';
 import type { Page } from 'playwright-core';
 import { preview } from 'vite';
 
+// `node uji/layar.ts firefox` memakai Firefox yang terpasang di komputer.
+const FIREFOX = process.argv[2] === 'firefox';
 mkdirSync('uji/hasil', { recursive: true });
-const server = await preview({ preview: { port: 4199 }, logLevel: 'error' });
+const server = await preview({ preview: { port: FIREFOX ? 4200 : 4199 }, logLevel: 'error' });
 const alamat = server.resolvedUrls!.local[0]!;
 const buka = async () => {
+  if (FIREFOX) return firefox.launch({ channel: 'moz-firefox' });
   for (const channel of ['chrome', 'msedge']) try { return await chromium.launch({ channel }); } catch { /* coba berikutnya */ }
   throw new Error('Chrome atau Edge tidak ditemukan. Pasang salah satunya untuk menjalankan uji layar.');
 };
@@ -19,17 +22,19 @@ async function halaman(jalur = '', simpanan?: string, ukuran = { width: 1366, he
   const p = await (await browser.newContext({ viewport: ukuran })).newPage();
   p.on('pageerror', (e) => galat.push(`${jalur}: ${e.message}`));
   p.on('console', (m) => { if (m.type() === 'error') galat.push(`${jalur}: ${m.text()}`); });
-  if (simpanan !== undefined) await p.addInitScript((t) => { if (!sessionStorage.sudah) { localStorage.setItem('lintas-planet', t); sessionStorage.sudah = '1'; } }, simpanan);
+  if (simpanan !== undefined) await p.addInitScript((t) => { if (location.protocol === 'http:' && !sessionStorage.sudah) { localStorage.setItem('lintas-planet', t); sessionStorage.sudah = '1'; } }, simpanan);
   await p.goto(alamat + jalur);
   await p.waitForSelector('#layar button, #layar h2');
   return p;
 }
-const foto = (p: Page, n: string) => p.screenshot({ path: `uji/hasil/${n}.png` });
+const foto = (p: Page, n: string) => p.screenshot({ path: `uji/hasil/${FIREFOX ? 'firefox-' : ''}${n}.png` });
 const baca = <T>(p: Page, f: string) => p.evaluate(f) as Promise<T>;
 const simpanan = (p: Page) => baca<{ bank: number; mati: number; prolog: boolean; tamat: boolean; bentuk: number; modul: string[]; selesai: string[]; stat: Record<string, number>; perjalanan: { stage: number; matiDi: number | null } | null }>(p, 'structuredClone(lintas.simpanan)');
 /** Tekan tombol utama layar seperti pemain: tunggu jeda anti salah tekan, lalu Enter. */
 async function klik(p: Page, pilih = '[data-utama]') { await p.waitForTimeout(400); await p.click(`#layar ${pilih}`); }
-const terbang = (p: Page) => p.waitForFunction('!!lintas.dunia', undefined, { timeout: 10000 });
+const terbang = (p: Page) => p.waitForFunction('!!lintas.dunia', undefined, { timeout: 10000 }).catch(async () => {
+  throw new Error(`Seharusnya terbang, tapi masih di layar: ${(await p.textContent('#layar'))?.replace(/\s+/g, ' ').slice(0, 160)} (fokus: ${await p.evaluate('document.hasFocus() + " " + (document.activeElement?.dataset?.a ?? document.activeElement?.tagName)')})`);
+});
 const mendarat = (p: Page, ms = 40000) => p.waitForFunction('!lintas.dunia', undefined, { timeout: ms });
 
 async function jalurKeyboard() {
@@ -163,14 +168,16 @@ async function kecepatan() {
   };
   const biasa = await ukur(4), info = await baca<{ perintah: number; segitiga: number; digambar: number; dibuang: number }>(p, 'lintas.info()');
   await foto(p, '10-statistik');
-  const cdp = await p.context().newCDPSession(p);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 });
-  const lambat = await ukur(4);
+  let lambat = 'tidak diukur di Firefox';
+  if (!FIREFOX) {
+    await (await p.context().newCDPSession(p)).send('Emulation.setCPUThrottlingRate', { rate: 6 });
+    lambat = `${(await ukur(4)).toFixed(1)} fps`;
+  }
   const gpu = await baca<string>(p, '(() => { const g = document.createElement("canvas").getContext("webgl2"); return g.getParameter(g.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL); })()');
   await p.context().close();
   assert.ok(biasa >= 55, `target 60 fps, terukur ${biasa.toFixed(1)}`);
   assert.ok(info.dibuang > 0, 'benda di luar pandangan harus dilewati');
-  return `1080p: ${biasa.toFixed(1)} fps, CPU 6x lebih lambat: ${lambat.toFixed(1)} fps, ${info.perintah} perintah gambar, ${info.digambar} benda terlihat, ${info.dibuang} dilewati (${gpu})`;
+  return `1080p: ${biasa.toFixed(1)} fps, CPU 6x lebih lambat: ${lambat}, ${info.perintah} perintah gambar, ${info.digambar} benda terlihat, ${info.dibuang} dilewati (${gpu})`;
 }
 
 let gagal = false;
@@ -178,7 +185,9 @@ const lapor = async (nama: string, f: () => Promise<string>) => {
   const awal = Date.now();
   try { const h = await f(); console.log(`OK    ${h} [${((Date.now() - awal) / 1000).toFixed(0)} dtk]`); } catch (e) { gagal = true; console.log(`GAGAL ${nama}: ${(e as Error).message.split('\n').slice(0, 6).join(' ')}`); }
 };
-await Promise.all([lapor('keyboard', jalurKeyboard), lapor('tamat', tamatkanBumi), lapor('rusak', simpananRusak), lapor('gagal', pilihanGagal)]);
+// Firefox hanya memberi fokus ke satu halaman, dan tombol tidak bereaksi tanpa fokus. Jadi di sana keyboard diuji sendirian.
+if (FIREFOX) await lapor('keyboard', jalurKeyboard);
+await Promise.all([...(FIREFOX ? [] : [lapor('keyboard', jalurKeyboard)]), ...(FIREFOX ? [] : [lapor('tamat', tamatkanBumi)]), lapor('rusak', simpananRusak), lapor('gagal', pilihanGagal)]);
 await lapor('kecepatan', kecepatan); // sendirian, supaya angkanya tidak terganggu
 if (galat.length) { gagal = true; console.log('GAGAL ada galat di konsol:', [...new Set(galat)].slice(0, 5).join(' | ')); }
 await browser.close();

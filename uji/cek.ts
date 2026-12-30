@@ -1,6 +1,6 @@
 // Satu perintah yang membuktikan game masih jalan: `npm run cek`.
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const jalankan = (nama: string, perintah: string, bantuan: string) => new Promise<boolean>((selesai) => {
   const mulai = Date.now(), p = spawn(perintah, { shell: true });
@@ -10,7 +10,7 @@ const jalankan = (nama: string, perintah: string, bantuan: string) => new Promis
   p.on('close', (kode) => {
     console.log(`${kode === 0 ? 'HIJAU' : 'MERAH'} ${nama} (${((Date.now() - mulai) / 1000).toFixed(1)} dtk)`);
     if (kode !== 0) console.log(`${teks.trim().split('\n').slice(-40).join('\n')}\n-> ${bantuan}`);
-    else if (nama === 'layar') console.log(teks.trim());
+    else if (nama.startsWith('layar')) console.log(teks.trim());
     selesai(kode === 0);
   });
 });
@@ -25,5 +25,10 @@ const dasar = await Promise.all([
   jalankan('aturan', 'node --test uji/*.test.ts', 'Baca nama tes yang gagal. Kalau soal keseimbangan, ubah angka di src/data lalu lihat `npm run seimbang`'),
   jalankan('build', 'npx vite build', 'Perbaiki galat build di atas'),
 ]);
-const layar = dasar[2] && await jalankan('layar', 'node uji/layar.ts', 'Lihat gambar di uji/hasil dan baris GAGAL di atas');
+const adaFirefox = ['C:/Program Files/Mozilla Firefox/firefox.exe', '/usr/bin/firefox', '/Applications/Firefox.app'].some(existsSync);
+if (!adaFirefox) console.log('LEWAT layar Firefox: Firefox tidak terpasang di sini');
+const layar = dasar[2] && (await Promise.all([
+  jalankan('layar', 'node uji/layar.ts', 'Lihat gambar di uji/hasil dan baris GAGAL di atas'),
+  ...(adaFirefox ? [jalankan('layar Firefox', 'node uji/layar.ts firefox', 'Lihat gambar firefox-* di uji/hasil dan baris GAGAL di atas')] : []),
+])).every(Boolean);
 process.exit(cocok && dasar.every(Boolean) && layar ? 0 : 1);

@@ -22,7 +22,7 @@ Bumi saja, bentuk polos, fokus ke sistem.
 
 ## Sengaja belum
 
-Grafik jadi, suara, planet lain, HP, akun, peringkat bersama, main bareng, penerbitan ke web.
+Grafik jadi, suara, planet lain, HP, akun, peringkat bersama, main bareng.
 
 ## Selesai kalau
 

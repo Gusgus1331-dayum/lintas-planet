@@ -23,10 +23,12 @@ export class Tanda {
     g.index = p.index; g.setAttribute('position', p.attributes.position!);
     ['aP', 'aU', 'aV', 'aW', 'aD'].forEach((n, i) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(this.#isi, 4, i * 4)));
     g.instanceCount = 0;
-    this.mesh = new THREE.Mesh(g, bahanSendiri({ uniforms: { uKetukan: { value: 0 } }, vertex: VERTEX, fragment: FRAGMENT,
+    this.mesh = new THREE.Mesh(g, bahanSendiri({ uniforms: { uKetukan: { value: 0 }, uTebal: { value: 0 } }, vertex: VERTEX, fragment: FRAGMENT,
       lain: { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor } }));
     this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = 12;
   }
+  /** 0 sampai 1: belang dan pinggir gelap lebih tebal, untuk tempat yang langitnya sudah merah. */
+  set tebal(v: number) { this.mesh.material.uniforms.uTebal!.value = v; }
   mulai(denyut: number) { this.#n = 0; this.mesh.material.uniforms.uKetukan!.value = denyut; }
   /** `u` dan `v` setengah lebar dan setengah tinggi bidangnya, z ke depan positif seperti di aturan game. */
   tambah(rupa: number, x: number, y: number, z: number, u: Tiga, v: Tiga, o: IsiTanda = {}) {
@@ -50,7 +52,7 @@ void main(){
   vec3 p = aP.xyz + aU.xyz*vS.x*l + aV.xyz*vS.y; gl_Position = layarkan(vec4(p, 1.));
   vec4 b = layarkan(vec4(p + normalize(p - cameraPosition)*aV.w, 1.)); if(gl_Position.w > .1 && b.w > .1) gl_Position.z = b.z/b.w*gl_Position.w;
 }`;
-const FRAGMENT = /* glsl */`varying vec2 vQ, vS; flat varying vec4 vW, vD; flat varying float vJ; uniform float uWaktu, uKetukan;
+const FRAGMENT = /* glsl */`varying vec2 vQ, vS; flat varying vec4 vW, vD; flat varying float vJ; uniform float uWaktu, uKetukan, uTebal;
 float garis(float d, float w){ float f = fwidth(d); w = max(w, f*.8); return 1. - smoothstep(w - f*.5, w + f*.7, abs(d)); }
 float belang(float s){ float f = fwidth(s)*2.; return mix(.5, smoothstep(.5 - f, .5 + f, abs(fract(s) - .5)*2.), smoothstep(1., .3, f)); }
 // Bidang lebar tidak boleh lebih terang dari ini: pendarnya menyilaukan satu layar.
@@ -67,7 +69,8 @@ void main(){
   if(j == 0){ // jalur terlarang: garis miring, isinya melebar dari tengah sampai menyentuh pinggir
     d = abs(q.x); float dalam = smoothstep(r + .03, r - .03, d), g = belang((q.x + q.y)/3.4 - uWaktu*.35), isi = smoothstep(maju*r + .06, maju*r - .06, d);
     a = dalam*(.16 + .14*maju + .1*g); k = c*dalam*(.13*g + isi*(.06 + .1*maju + .06*uKetukan)) + c*.9*dalam*garis(d - maju*r, .07);
-    a = max(a, .8*garis(d - r, .34)); k = k*(1. - garis(d - r, .34)*.8) + c*.6*exp(-abs(d - r)*2.) + PUTIH*garis(d - r, .1);
+    a += uTebal*dalam*(.55 - .4*g); k += c*dalam*g*uTebal*.3;
+    float pinggir = .34 + uTebal*.4; a = max(a, .8*garis(d - r, pinggir)); k = k*(1. - garis(d - r, pinggir)*.8) + c*.6*exp(-abs(d - r)*2.) + PUTIH*garis(d - r, .1);
     k += (c*.42 + PUTIH*.04)*dalam*nyala + PUTIH*kilat*(.12*dalam + garis(d - r, .3));
     float u = smoothstep(1., .72, abs(vS.y)); k *= u; a *= u;
   } else if(j == 1){ // lantai jalur: anak panah berlari ke arah kapal, isinya merambat dari jauh ke dekat
@@ -89,7 +92,7 @@ void main(){
     k += nyala*luar*(c*.32 + PUTIH*garis(d - r - (1. - nyala)*30., .7)); a *= smoothstep(1., .6, max(abs(vS.x), abs(vS.y))); k *= smoothstep(1., .6, max(abs(vS.x), abs(vS.y)));
   } else if(j == 6){ // titik jatuh: silang merah, lingkarannya mengecil sampai pas
     d = length(q); float dalam = smoothstep(r + .03, r - .03, d), x = min(abs(q.x + q.y), abs(q.x - q.y))*.7071, R = mix(r*3.4, r, maju);
-    a = max(dalam*(.22 + .2*maju), .75*garis(d - r, .42)); k = c*dalam*(.1 + .3*maju*maju) + c*1.1*garis(d - r, .17) + PUTIH*garis(d - r, .06) + (c*.8 + PUTIH*.5)*garis(x, .13)*step(d, r*.62)*step(r*.2, d);
+    a = max(dalam*(.22 + .2*maju + .25*uTebal), .75*garis(d - r, .42 + uTebal*.4)); k = c*dalam*(.1 + .3*maju*maju) + c*1.1*garis(d - r, .17) + PUTIH*garis(d - r, .06) + (c*.8 + PUTIH*.5)*garis(x, .13)*step(d, r*.62)*step(r*.2, d);
     k += (c + PUTIH*.45)*garis(d - R, .1 + .1*maju)*step(r, d)*smoothstep(0., .08, maju) + PUTIH*kilat*garis(d - r, .4) + nyala*dalam*(c*.6 + PUTIH*.2);
   } else if(j == 7){ // air pasang: y 0 adalah garis batasnya, r tinggi airnya sekarang
     float o = (sin(q.x*.55 + uWaktu*2.1)*.6 + sin(q.x*1.3 - uWaktu*3.3)*.4)*min(.9, .12 - r*.09), b = q.y - r - o, air = smoothstep(.06, -.06, b);

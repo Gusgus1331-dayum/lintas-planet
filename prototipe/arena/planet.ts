@@ -3,7 +3,7 @@ import type { Babak, DefPlanet } from '../inti/tipe.ts';
 
 /** Contoh mekanik khas: angin samping yang berganti arah tiap 8 ketukan, mulai fase dua. */
 const angin: Babak['khas'] = (d) => {
-  if (!d.lawan?.fase) return;
+  if (!d.fase) return;
   d.khas.angin = Math.sin(d.ketuk * Math.PI / 8); d.dorong.x = d.khas.angin * 5;
 };
 const pembuka: Babak = {
@@ -11,10 +11,10 @@ const pembuka: Babak = {
   kabar: [[0, 'W A S D: terbang'], [5, 'J: tembak. Kapal jadi pelan'], [10, 'Spasi: menghindar. Pas ketukan, separuh harga'], [18, 'Merah: serangan. Di sini belum sakit'], [36, 'Hijau: tempat aman']],
 };
 const boss: Babak = {
-  id: 'kubus', nama: 'Kubus Latihan', tujuan: 'Kalahkan Kubus', lagu: 'panen', kuat: 1, lawan: { nama: 'Kubus', gelar: 'Alat latihan', hp: 1500, r: 3 }, santai: [15, 80],
+  id: 'kubus', nama: 'Kubus Latihan', tujuan: 'Kalahkan Kubus', lagu: 'panen', kuat: 1, lawan: [{ nama: 'Kubus', gelar: 'Alat latihan', hp: 1500, r: 3 }], santai: [15, 80],
   fase: [{ acak: ['tiangGanda', 'bomBeruntun', 'lantaiNaik'], tutup: 'istirahat' }, { kenal: ['kenalSapu'], acak: ['tiangGanda', 'pagarTiang', 'sapuBom'], tutup: 'istirahat' }],
   ucap: { datang: [['Kubus', 'Halo. Saya kubus. Tolong ditembak.']], marah: [['Kubus', 'Mode sulit nyala. Ada angin juga.']], hampir: [['Kubus', 'Baut saya tinggal dua.']], kalah: [['Kubus', 'Latihan selesai. Terima kasih.']] },
-  khas: angin, meter: (d) => d.lawan?.fase ? { nama: `Angin ke ${(d.khas.angin ?? 0) < 0 ? 'kiri' : 'kanan'}`, isi: Math.abs(d.khas.angin ?? 0) } : null,
+  khas: angin, meter: (d) => d.fase ? { nama: `Angin ke ${(d.khas.angin ?? 0) < 0 ? 'kiri' : 'kanan'}`, isi: Math.abs(d.khas.angin ?? 0) } : null,
 };
 
 export const ARENA: DefPlanet = {

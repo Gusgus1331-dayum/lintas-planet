@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LAGU } from '../src/data/lagu.ts';
+import { DAFTAR } from '../prototipe/daftar.ts';
+import { LAGU as BUMI } from '../src/data/lagu.ts';
+import type { DefLagu } from '../src/data/lagu.ts';
 import { TOKOH } from '../src/data/tokoh.ts';
 import type { IdLagu, Pembicara } from '../src/data/tipe.ts';
 import { ALAT, bacaAkor, naikTangga, nadaBas, susun } from '../src/tampilan/musik.ts';
 import { iramaBicara, jedaHuruf, nadaBicara } from '../src/tampilan/suara.ts';
 
-const ids = Object.keys(LAGU) as IdLagu[], siapa = Object.keys(TOKOH) as Exclude<Pembicara, ''>[];
+/** Lagu planet prototipe ikut diperiksa. */
+const LAGU = Object.assign({ ...BUMI }, ...DAFTAR.map((p) => p.lagu)) as Record<IdLagu, DefLagu>, ids = Object.keys(LAGU) as IdLagu[], siapa = Object.keys(TOKOH) as Exclude<Pembicara, ''>[];
 test('tiap lagu lengkap: ada dasar yang enak sendirian, melodi, hiasan, dan bagian ramai', () => {
-  assert.equal(ids.length, 18);
+  assert.equal(Object.keys(BUMI).length, 18);
   for (const id of ids) {
     const L = LAGU[id], semua = [...L.drum, ...L.bas, ...L.iring, ...L.petik, ...L.nada];
     assert.ok(L.bas.some((b) => b[0] === 0) && [...L.iring, ...L.petik, ...L.nada].some((b) => b[0] === 0), `${id}: lapis dasarnya kosong`);

@@ -53,8 +53,8 @@ export function gagal(b: Babak, sebab: { nama: string; kiat: string } | undefine
   buka('mati', `<h2>Pipit jatuh</h2><div class="sebab"><h3>Kena ${sebab?.nama ?? 'serangan'}</h3><p>${sebab?.kiat ?? 'Coba lagi pelan-pelan.'}</p></div>
     <div class="aksi">${tombol('ulangi', 'Ulangi', { utama: true })}${b.bolehLewat ? tombol('lewati', 'Lewati dulu') : ''}${tombol('kembali', 'Kembali', { batal: true })}</div>`, a);
 }
-export function jeda(a: { lanjut: () => void; kembali: () => void }) {
-  buka('kotak', `<h2>Jeda</h2><p>Kemajuanmu di planet ini tersimpan per bagian.</p><div class="aksi">${tombol('lanjut', 'Lanjut', { utama: true, batal: true })}${tombol('kembali', 'Berhenti')}</div>`, a);
+export function jeda(b: Babak, a: { lanjut: () => void; lewati: () => void; kembali: () => void }) {
+  buka('kotak', `<h2>Jeda</h2><p>Kemajuanmu di planet ini tersimpan per bagian.</p><div class="aksi">${tombol('lanjut', 'Lanjut', { utama: true, batal: true })}${b.bolehLewat ? tombol('lewati', 'Lewati lawan ini') : ''}${tombol('kembali', 'Berhenti')}</div>`, a);
 }
 export function akhir(p: DefPlanet, jejak: string | undefined, a: { kembali: () => void }) {
   const o = p.alur.flatMap((x) => x.jenis === 'pilih' ? x.opsi : []).find((x) => x.id === jejak);

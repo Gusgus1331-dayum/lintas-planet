@@ -6,8 +6,8 @@ import { DAFTAR } from '../prototipe/daftar.ts';
 import { TANPA, buatBot } from '../prototipe/inti/bot.ts';
 import type { Profil } from '../prototipe/inti/bot.ts';
 import { HARGA, buatLaga, hargaHindar, langkahLaga, lukai, pasangKalimat, sedangOleng } from '../prototipe/inti/laga.ts';
-import type { Laga } from '../prototipe/inti/laga.ts';
-import { dalamSerangan, kunciPada } from '../prototipe/inti/serangan.ts';
+import type { Bekal, Laga } from '../prototipe/inti/laga.ts';
+import { dalamSerangan, kunciPada, pada } from '../prototipe/inti/serangan.ts';
 import type { Serangan } from '../prototipe/inti/serangan.ts';
 import { bacaSimpanan, bukaPlanet, catatJejak, catatKemajuan, simpananBaru } from '../prototipe/inti/simpanan.ts';
 import { daftarBabak } from '../prototipe/inti/tipe.ts';
@@ -18,22 +18,22 @@ import { LAGU } from '../src/data/lagu.ts';
 import { TOKOH } from '../src/data/tokoh.ts';
 
 const MAKS = 60 * 60 * 6;
-function mainkan(p: DefPlanet, b: Babak, gerak: (d: Laga) => Masukan, benih = 1): Laga {
-  const d = buatLaga(p, b, benih); let n = 0;
+function mainkan(p: DefPlanet, b: Babak, gerak: (d: Laga) => Masukan, benih = 1, bekal?: Bekal): Laga {
+  const d = buatLaga(p, b, benih, bekal); let n = 0;
   while (d.hasil === 'jalan' && n++ < MAKS) { langkahLaga(d, gerak(d)); d.kejadian.length = 0; }
   return d;
 }
-const persen = (p: DefPlanet, b: Babak, profil: Profil, kali: number) => { let n = 0; for (let i = 1; i <= kali; i++) n += +(mainkan(p, b, buatBot(profil, i), i).hasil === 'menang'); return n / kali * 100; };
+const persen = (p: DefPlanet, b: Babak, profil: Profil, kali: number, bekal?: Bekal) => { let n = 0; for (let i = 1; i <= kali; i++) n += +(mainkan(p, b, buatBot(profil, i), i, bekal).hasil === 'menang'); return n / kali * 100; };
 
 // ---------- Tempat aman ----------
 // Dihitung mundur di petak 1 x 1: dari petak mana saja pemain masih bisa selamat, dengan laju tiga perempat dan tanpa menghindar.
 const NX = BATAS.x * 2 + 1, NY = BATAS.y * 2 + 1, semuaPetak = Array.from({ length: NX * NY }, (_, i) => [i % NX - BATAS.x, Math.floor(i / NX) - BATAS.y] as const);
-function selamat(serangan: readonly Serangan[], dari: number, spb: number): Uint8Array {
-  let kini = new Uint8Array(NX * NY).fill(1); const langkah = 1 / (HARGA.laju * 0.75) / spb, sampai = Math.max(dari, ...serangan.map((s) => s.t + s.def.lama));
+function selamat(serangan: readonly Serangan[], dari: number, spb: number, laju: number): Uint8Array {
+  let kini = new Uint8Array(NX * NY).fill(1); const langkah = 1 / (HARGA.laju * laju * 0.75) / spb, sampai = Math.max(dari, ...serangan.map((s) => s.t + s.def.lama));
   for (let k = Math.ceil((sampai - dari) / langkah); k >= 0; k--) {
-    const t = dari + k * langkah, nyala = serangan.filter((s) => t + langkah > s.t && t < s.t + s.def.lama), lalu = new Uint8Array(NX * NY);
+    const t = dari + k * langkah, nyala = serangan.filter((s) => t + langkah > s.t && t < s.t + s.def.lama), lalu = new Uint8Array(NX * NY), geser = nyala.map((s) => pada(s, t));
     for (let i = 0; i < lalu.length; i++) {
-      const [x, y] = semuaPetak[i]!; if (nyala.some((s) => dalamSerangan(s, x, y))) continue;
+      const [x, y] = semuaPetak[i]!; if (geser.some((s) => dalamSerangan(s, x, y))) continue;
       lalu[i] = kini[i]! | (x > -BATAS.x ? kini[i - 1]! : 0) | (x < BATAS.x ? kini[i + 1]! : 0) | (y > -BATAS.y ? kini[i - NX]! : 0) | (y < BATAS.y ? kini[i + NX]! : 0);
     }
     kini = lalu;
@@ -44,18 +44,18 @@ function selamat(serangan: readonly Serangan[], dari: number, spb: number): Uint
 function jebakan(p: DefPlanet, urutan: readonly string[], spb: number): string | null {
   const w = { planet: p, serangan: [] as Serangan[], no: 0 }; let awal = 0;
   for (const id of urutan) { const k = p.kalimat[id]!; pasangKalimat(w, k, awal); awal += k.panjang ?? 8; }
-  const tetap = w.serangan.filter((s) => s.terkunci), ikut = w.serangan.filter((s) => !s.terkunci), lihat = (s: Serangan) => s.t - s.def.aba;
+  const tetap = w.serangan.filter((s) => s.terkunci), laju = p.kapal?.laju ?? 1, ikut = w.serangan.filter((s) => !s.terkunci), lihat = (s: Serangan) => s.t - s.def.aba;
   const sebut = (s: Serangan, i: number) => `${s.id} di ketukan ${s.t} (${urutan.join(' > ')}) menjebak pemain di ${semuaPetak[i]}`;
   for (const t of new Set(tetap.map(lihat))) {
-    const masih = (s: Serangan) => s.t + s.def.lama > t, dulu = selamat(tetap.filter((s) => lihat(s) < t && masih(s)), t, spb), kini = selamat(tetap.filter((s) => lihat(s) <= t && masih(s)), t, spb);
+    const masih = (s: Serangan) => s.t + s.def.lama > t, dulu = selamat(tetap.filter((s) => lihat(s) < t && masih(s)), t, spb, laju), kini = selamat(tetap.filter((s) => lihat(s) <= t && masih(s)), t, spb, laju);
     const i = dulu.findIndex((v, j) => !!v && !kini[j]); if (i >= 0) return sebut(tetap.find((s) => lihat(s) === t)!, i);
   }
   // Yang mengincar pemain: dari tempat dia terkunci, pemain harus masih sempat keluar.
   for (const t of new Set(ikut.map(kunciPada))) {
-    const lain = tetap.filter((s) => lihat(s) <= t && s.t + s.def.lama > t), dulu = selamat(lain, t, spb), bareng = ikut.filter((s) => kunciPada(s) <= t && s.t + s.def.lama > t);
+    const lain = tetap.filter((s) => lihat(s) <= t && s.t + s.def.lama > t), dulu = selamat(lain, t, spb, laju), bareng = ikut.filter((s) => kunciPada(s) <= t && s.t + s.def.lama > t);
     for (let i = 0; i < semuaPetak.length; i++) {
       const [x, y] = semuaPetak[i]!; if (!dulu[i] || x % 2 || y % 3) continue;
-      if (!selamat([...lain, ...bareng.map((s) => ({ ...s, x: s.ikutX ? x : s.x, y: s.ikutY ? y : s.y }))], t, spb)[i]) return sebut(bareng[0]!, i);
+      if (!selamat([...lain, ...bareng.map((s) => ({ ...s, x: s.ikutX ? x : s.x, y: s.ikutY ? y : s.y }))], t, spb, laju)[i]) return sebut(bareng[0]!, i);
     }
   }
   return null;
@@ -88,7 +88,8 @@ for (const p of DAFTAR) {
     for (const [id, s] of [...Object.entries(p.serangan), ...Object.entries(p.sebab ?? {})]) assert.ok(s.nama && s.kiat, `${id}: butuh nama dan kiat untuk layar gagal`);
     for (const [id, s] of Object.entries(p.serangan)) assert.ok(s.aba >= 1.5 && s.aba <= 5, `${id}: aba-aba harus 1,5 sampai 5 ketukan`);
     for (const [id, k] of Object.entries(p.kalimat)) for (const [s, t] of k.isi) { assert.ok(p.serangan[s], `${id}: serangan ${s} tidak ada`); assert.ok(t >= 0 && t + p.serangan[s]!.lama <= (k.panjang ?? 8), `${id}: ${s} lewat dari panjang kalimat`); }
-    const kenal = new Set([...Object.keys(TOKOH), ...Object.keys(p.tokoh), '']), kata = p.alur.flatMap((a) => a.jenis === 'cerita' ? a.baris : a.jenis === 'pilih' ? a.opsi.flatMap((o) => o.akibat) : Object.values(a.babak.ucap ?? {}).flat());
+    const kenal = new Set([...Object.keys(TOKOH), ...Object.keys(p.tokoh), '']), kata = p.alur.flatMap((a) => a.jenis === 'cerita' ? a.baris : a.jenis === 'pilih' ? a.opsi.flatMap((o) => o.akibat) : [...Object.values(a.babak.ucap ?? {}).flat(), ...(a.babak.radio ?? []).map((r) => r[1])]).concat(Object.values(p.kalimat).flatMap((k) => (k.ucap ?? []).map((u) => u[1])));
+    for (const a of p.alur) if (a.jenis === 'cerita' && a.syarat) { assert.ok(!a.syarat.menang || babak.some((b) => b.id === a.syarat!.menang && b.lawan), 'syarat menang harus menyebut boss'); assert.ok(!a.syarat.pilih || p.alur.some((x) => x.jenis === 'pilih' && x.opsi.some((o) => o.id === a.syarat!.pilih)), 'syarat pilih harus menyebut pilihan'); }
     for (const [siapa] of kata) assert.ok(kenal.has(siapa), `tokoh ${siapa} tidak dikenal`);
   });
 
@@ -111,6 +112,9 @@ for (const p of DAFTAR) {
       if (!b.aman) assert.equal(mainkan(p, b, () => TANPA).hasil, 'kalah', `${b.id}: pemain yang diam harus kalah`);
       const jago = persen(p, b, 'jago', 20); assert.ok(jago >= 90, `${b.id}: bot jago cuma menang ${jago}%`);
     }
+    // Pilihan tidak boleh membuat babak sesudahnya mustahil.
+    const i = p.alur.findIndex((a) => a.jenis === 'pilih'), pilih = p.alur[i];
+    if (pilih?.jenis === 'pilih') for (const o of pilih.opsi) for (const a of p.alur.slice(i)) if (a.jenis === 'main') { const n = persen(p, a.babak, 'jago', 20, { jejak: o.id }); assert.ok(n >= 80, `${a.babak.id} setelah ${o.id}: bot jago cuma menang ${n}%`); }
   });
 
   test(`${p.nama}: kesulitannya pas`, () => {
@@ -159,15 +163,15 @@ test('mekanik khas dipanggil tiap langkah dan pengalinya berlaku', () => {
   sampai(d, 8.5); assert.ok(d.khas.n! > 100); assert.ok(d.x > 10); assert.equal(hargaHindar(d), HARGA.hindar * 2);
 });
 test('tembakan yang luput dilaporkan', () => {
-  const d = polos({ urut: undefined, lawan: { nama: '', gelar: '', hp: 100, r: 1 }, fase: [{ acak: [], tutup: 'kosong' }] }); d.x = -16; let luput = 0;
+  const d = polos({ urut: undefined, lawan: [{ nama: '', gelar: '', hp: 100, r: 1 }], fase: [{ acak: [], tutup: 'kosong' }] }); d.x = -16; let luput = 0;
   for (let i = 0; i < 120; i++) { langkahLaga(d, { ...TANPA, tembak: true, x: -1 }); luput += d.kejadian.filter((k) => k.jenis === 'meleset').length; d.kejadian.length = 0; }
-  assert.ok(luput > 0); assert.equal(d.lawan!.hp, 100);
+  assert.ok(luput > 0); assert.equal(d.lawan[0]!.hp, 100);
 });
 
 test('simpanan: pulang pergi, menolak yang rusak, dan jejaknya tersimpan', () => {
   const s = catatKemajuan(catatJejak(bukaPlanet(simpananBaru(), 'arena'), 'arena', 'bawa'), 'arena', 3);
   assert.deepEqual(bacaSimpanan(JSON.stringify(s)), s); assert.equal(catatKemajuan(s, 'arena', 1).kemajuan.arena, 3, 'kemajuan tidak pernah mundur');
   for (const t of ['', '{', 'null', '[]', '{"versi":99}']) assert.equal(bacaSimpanan(t), null);
-  assert.deepEqual(bacaSimpanan('{"versi":1,"jejak":{"a":1,"b":"c"},"dibuka":["a",3,"a"],"kemajuan":{"a":-1,"b":2}}'), { versi: 1, jejak: { b: 'c' }, dibuka: ['a'], kemajuan: { b: 2 } });
+  assert.deepEqual(bacaSimpanan('{"versi":1,"jejak":{"a":1,"b":"c"},"dibuka":["a",3,"a"],"kemajuan":{"a":-1,"b":2}}'), { versi: 1, jejak: { b: 'c' }, dibuka: ['a'], kemajuan: { b: 2 }, menang: [] });
 });
 test('ketukan pertama jatuh setelah jeda awal lagu', () => { const d = polos(); assert.ok(Math.abs(d.ketuk * d.spb + MULAI_LAGU) < 1e-9); });

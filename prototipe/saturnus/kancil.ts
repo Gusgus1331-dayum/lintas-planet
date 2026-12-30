@@ -6,7 +6,7 @@ import { kalahkan, lepas, lintasKancil, menangkan, meterArus, terbang } from './
 
 /** Jarak per ketukan. Fase kedua menuntut cara lain: menempel tidak cukup lagi, jalurnya harus dipotong. */
 export const LOMBA = {
-  jarak: 1500, garis: 128, /** Mengalah cuma berarti di sini. */ tikungan: 112, ngalah: 4, jauh: 5,
+  jarak: 1500, garis: 128, /** Mengalah cuma berarti di sini. */ tikungan: 112, ngalah: 6, jauh: 5,
   tempel: { x: 3, y: 4 }, /** [fase awal, fase asap]. */ kejar: [8, 3], /** Pengali kalau menempel sambil lepas tangan. */ luncur: 2.4, potong: [45, 105], jedaPotong: 3, celah: 2,
   putar: [Math.PI * 2 / 17, Math.PI * 2 / 12], /** Waktu ngambek atau pamer dia lupa berbelok, jadi gampang ditempel. */ lengah: 0.4, ngambek: 2.5, curang: [[36, 60], [68, 60], [96, 50]],
 } as const;

@@ -7,7 +7,7 @@ import { alur, lepas, menangkan, meterArus, tepat, terbang } from './arus.ts';
 import type { Letak } from './arus.ts';
 
 /** Waktu dalam ketukan. */
-export const TITAN = { /** Jumlah tanda, dan yang disentuh sebelum dia membiarkan kapal yang diam lewat. */ tanda: 7, diam: 4, nyawa: 100, r: 2.7, /** Saat celah. */ rCelah: 4, /** Lepas tangan di atas tanda selama ini. */ tahan: 0.7, muncul: 1.5, lama: 14, jawab: 5, dekat: 2, jauh: 7, awal: 10, /** Tanda di dalam genggaman terbuka sekian ketukan sebelum dan sesudah menutup. */ genggam: 1.2 } as const;
+export const TITAN = { /** Jumlah tanda, dan yang disentuh sebelum dia membiarkan kapal yang diam lewat. */ tanda: 7, diam: 4, nyawa: 100, r: 3, /** Saat celah. */ rCelah: 4, /** Lepas tangan di atas tanda selama ini. */ tahan: 0.7, muncul: 1.5, lama: 14, jawab: 5, dekat: 2, jauh: 7, awal: 10, /** Tanda di dalam genggaman terbuka sekian ketukan sebelum dan sesudah menutup. */ genggam: 1.2 } as const;
 const TEMPAT: readonly (readonly [number, number])[] = [[-6, 2], [6, -2], [-3, -5], [5, 4], [-7, -1], [2, 5], [7, 1]];
 /** `dekat`: jawaban nomor berapa yang membuat Titan mendekat. Yang lain membuatnya menjauh dan mengirim ombak. */
 export const TANYA: readonly { tanya: string; jawab: readonly [string, string]; dekat: 0 | 1 }[] = [

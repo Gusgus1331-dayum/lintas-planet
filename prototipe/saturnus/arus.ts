@@ -9,10 +9,10 @@ export interface Letak { x: number; y: number }
 /** Waktu dalam ketukan, kecuali disebut lain. */
 export const ARUS = {
   /** Sisa kendali saat lepas tangan, dan setelah diajari Kancil. */ kendali: 0.17, kendaliKancil: 0.3,
-  /** Pengali pulihnya tenaga saat meluncur, dan saat tidak menekan arah. Selama mengemudi tenaganya tidak pulih. */ pulihLepas: 1.7, pulihDiam: 0.5, /** Tenaga per ketukan saat melawan arus. */ lawan: 13, /** Di bawah `sisa` layarnya kendur. */ sisa: 8, kendur: 0.68, /** Melawan kalau arahnya lebih kecil dari ini terhadap arus. */ tegak: -0.35, /** Laju saat searah. */ searah: 1.12,
+  /** Pengali pulihnya tenaga saat meluncur, dan saat tidak menekan arah. Selama mengemudi tenaganya tidak pulih. */ pulihLepas: 1.7, pulihDiam: 0, /** Tenaga per ketukan saat melawan arus. */ lawan: 13, /** Di bawah `sisa` layarnya kendur. */ sisa: 8, kendur: 0.68, /** Melawan kalau arahnya lebih kecil dari ini terhadap arus. */ tegak: -0.35, /** Laju saat searah. */ searah: 1.12,
   gesa: { penuh: 100, /** Tiap ganti arah. */ ubah: 20, reda: 13, /** Satuan per detik, melawan arah kemudi. */ dorong: 9, /** Meluncur selama ini supaya hilang. */ hilang: 4 },
   tepat: { r: 1.6, nyawa: 3, tenaga: 15, gesa: 30 },
-  nisan: { /** Sejauh ini dari jejaknya masih dianggap mengikuti. */ dekat: 3.4, /** Di luar jejak selama ini, kabutnya mencari. */ tersesat: 4, pintas: 2.8 },
+  nisan: { /** Sejauh ini dari jejaknya masih dianggap mengikuti. */ dekat: 3.4, /** Di luar jejak selama ini, kabutnya mencari. */ tersesat: 4, /** Mengemudi dengan layar kendur selama ini juga memanggilnya. */ derak: 3, pintas: 2.8 },
 } as const;
 
 // ---------- Letak arus ----------
@@ -106,9 +106,11 @@ export function lewat(d: Laga, m: Masukan) {
   const dk = terbang(d, m), k = d.khas, N = ARUS.nisan;
   const no = Math.floor(d.ketuk); if (no > (k.nisanKe ?? 0)) { k.nisanKe = no; const j = jejak(d, d.ketuk), jauh = Math.hypot(d.x - j.x, d.y - j.y); if (d.ketuk > 4 && jauh < N.dekat) { k.nyala = (k.nyala ?? 0) + 1; k.nyalaPada = d.ketuk; if (lepas(d) && jauh < ARUS.tepat.r) tepat(d); } }
   k.sesat = diJejak(d) || d.ketuk < 4 ? 0 : (k.sesat ?? 0) + dk;
+  // Layar yang kendur berderak. Cuma lepas tangan yang membuatnya diam lagi.
+  k.derak = k.lepas ? 0 : (k.derak ?? 0) + (k.kendur ? dk : 0);
   const def = d.planet.serangan.sergap!, jatuh = d.ketuk + def.aba;
   // Kabutnya tidak pernah menerkam bersamaan dengan bahaya lain, jadi selalu ada tempat lari.
-  if (k.sesat > N.tersesat && !d.serangan.some((s) => s.id === 'sergap' || (s.t < jatuh + 1.5 && s.t + s.def.lama > jatuh - 1.5))) { k.sesat = 0; serang(d, 'sergap', { x: 'kamu', y: 'kamu' }); }
+  if ((k.sesat > N.tersesat || k.derak > N.derak) && !d.serangan.some((s) => s.id === 'sergap' || (s.t < jatuh + 1.5 && s.t + s.def.lama > jatuh - 1.5))) { k.sesat = k.derak = 0; serang(d, 'sergap', { x: 'kamu', y: 'kamu' }); }
   const p = pintas(d); if (p && Math.abs(d.ketuk - p.t) < 0.15 && Math.hypot(d.x - p.x, d.y - p.y) < N.pintas) { k.pintas = kalimatPada(d, d.ketuk)!.awal; k.kaliPintas = (k.kaliPintas ?? 0) + 1; d.langkahUrut++; }
 }
 /** Menang tanpa ledakan: tidak ada yang dihancurkan di planet ini. */

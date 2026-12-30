@@ -16,7 +16,7 @@ const belajar: Babak = {
   kabar: [[0, 'Tahan J atau klik untuk lepas tangan'], [6, 'Lepas tangan mengisi tenaga'], [12, 'Mengemudi melawan arus menguras tenaga'], [18, 'Lepas tangan, dan gerbangnya melebar'], [30, 'Lewat tepat di tengah sambil lepas tangan: tepat'], [44, 'Terlalu sering ganti arah bikin arusnya melawan']],
 };
 const kancil: Babak = {
-  ...dasar, id: 'kancil', nama: 'Kancil', tujuan: 'Tempel dia dan lepas tangan', kuat: 1.3, bolehLewat: true, santai: [20, 60], khas: balapan, meter: meterKancil,
+  ...dasar, id: 'kancil', nama: 'Kancil', tujuan: 'Tempel dia dan lepas tangan', kuat: 2.2, bolehLewat: true, santai: [20, 60], khas: balapan, meter: meterKancil,
   lawan: [{ nama: 'Kancil', gelar: 'Komet yang bikin aturan sendiri', hp: LOMBA.jarak, r: 2.6, z: 26, gerak: () => undefined }],
   fase: [
     { kenal: ['kenalEs', 'kenalEkor'], acak: ['esDua', 'ekorEs', 'ekorDua'], tutup: 'menoleh' },
@@ -28,7 +28,7 @@ const kancil: Babak = {
   },
 };
 const ladang: Babak = {
-  ...dasar, id: 'ladang', nama: 'Ladang Cincin', tujuan: 'Lewati gerbangnya', kuat: 1,
+  ...dasar, id: 'ladang', nama: 'Ladang Cincin', tujuan: 'Lewati gerbangnya', kuat: 0.9,
   urut: ['hening', 'gerbangArus', 'kenalRebah', 'kenalBongkah', 'rebahOmbak', 'bongkahSerong', 'gerbangOmbak', 'ombakDua', 'rebahKejar', 'gerbangRebah', 'hening8', 'rebahOmbak', 'gerbangArus', 'sunyi'],
   radio: [[1, ['Sena', 'Kayak ladang gandum.']], [5, ['Pipit', 'Es. Jangan digigit.']], [44, ['Sena', 'Gerbang ini buat apa? Nggak ada pagarnya.']], [48, ['Pipit', 'Buat dilewati. Kayaknya cukup itu.']], [113, ['Sena', 'Aku nggak tahu cara mintanya.']], [117, ['Pipit', 'Minta apa?']], [119, ['Sena', 'Maaf.']]],
   kabar: [[0, 'Ladang Cincin'], [8, 'Arusnya lewat tepat di tengah gerbang']],
@@ -37,10 +37,10 @@ const lewatDulu: Babak = {
   ...dasar, id: 'lewat', nama: 'Yang Pernah Lewat', tujuan: 'Ikuti nisan yang menyala', kuat: 1.2, khas: lewat,
   urut: ['kiri', 'kenalSergap', 'kanan', 'naik', 'turun', 'ular', 'celah', 'pulang', 'kiri', 'kanan', 'ular', 'pulang', 'sunyi'],
   radio: [[1, ['Pipit', 'Tiap nisan itu kapal yang nggak sampai. Nyala kalau ditengok.']], [22, ['Sena', 'Yang lain sudah pudar. Yang satu ini masih terang.']], [27, ['Pipit', 'Berarti lewatnya belum lama.']], [60, ['Sena', 'Belokannya rapi. Orangnya pasti nggak gampang panik.']], [92, ['Pipit', 'Aneh. Aku sudah belok sebelum kamu pegang kemudinya.']], [97, ['Sena', 'Arusnya, kali.']], [101, ['Pipit', 'Iya. Kali.']]], // (*)
-  kabar: [[0, 'Yang Pernah Lewat'], [7, 'Jejak nisan selalu aman. Lepas tangan supaya terbawa'], [30, 'Lingkaran emas memotong jalan, tapi jauh dari jejak'], [44, 'Terlalu lama di luar jejak, kabutnya mencarimu']],
+  kabar: [[0, 'Yang Pernah Lewat'], [7, 'Jejak nisan selalu aman. Lepas tangan supaya terbawa'], [16, 'Kalau tenagamu habis, layarnya berderak dan kabut mendengar'], [30, 'Lingkaran emas memotong jalan, tapi jauh dari jejak'], [44, 'Terlalu lama di luar jejak, kabutnya mencarimu']],
 };
 const titan: Babak = {
-  ...dasar, id: 'titan', nama: 'Titan', tujuan: 'Sentuh tujuh tandanya', kuat: 1.5, santai: [20, 25], khas: menghadap, meter: meterTitan,
+  ...dasar, id: 'titan', nama: 'Titan', tujuan: 'Sentuh tujuh tandanya', kuat: 1, santai: [20, 25], khas: menghadap, meter: meterTitan,
   lawan: [{ nama: 'Titan', gelar: 'Yang sudah mendengar semua alasan', hp: 700, r: 12, z: 104, gerak: () => undefined }],
   fase: [
     { kenal: ['kenalTelapak', 'kenalLengan'], acak: ['telapakDua', 'ombakDua', 'lenganTelapak', 'ombakTelapak'], tutup: 'mendengar' },
@@ -61,9 +61,9 @@ function nilai(d: Laga, x: number, y: number): number {
 }
 /** Bot jago tahu kapan melepas kemudi. Bot santai sering telat melepas, seperti orang yang terbiasa menggenggam. */
 function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
-  const jago = profil === 'jago', k = d.khas, dekat = (jago ? 1.1 : 0.7), ada = d.serangan.filter((s) => s.tampil && d.ketuk < s.t + s.def.lama && s.t - d.ketuk < dekat);
-  const muat = ada.find((s) => LONGGAR[s.id]), dalam = !!muat && Math.hypot(d.x - muat.x, d.y - muat.y) < LONGGAR[muat.id]! - 1, bahaya = ada.some((s) => s !== muat && dalamSerangan(pada(s, d.ketuk), d.x, d.y, 0.6)), lupa = !jago && Math.floor(d.ketuk / 3) % 3 === 0;
-  let mau = !!k.tergesa || d.tenaga < (lepas(d) ? 80 : jago ? 50 : 25), { x, y, hindar } = m;
+  const jago = profil === 'jago', k = d.khas, dekat = jago ? 1.7 : 1.2, ada = d.serangan.filter((s) => s.tampil && d.ketuk < s.t + s.def.lama && s.t - d.ketuk < dekat);
+  const muat = ada.find((s) => LONGGAR[s.id]), dalam = !!muat && Math.hypot(d.x - muat.x, d.y - muat.y) < LONGGAR[muat.id]! - 1, bahaya = ada.some((s) => s !== muat && dalamSerangan(pada(s, d.ketuk), d.x, d.y, 0.6)), lupa = !jago && Math.floor(d.ketuk / 3) % 4 === 0;
+  let mau = !!k.tergesa || d.tenaga < (lepas(d) ? 80 : jago ? 50 : 38), { x, y, hindar } = m;
   if (d.babak.id === 'kancil') {
     const l = d.lawan[0]!, jarak = Math.abs(d.x - l.x);
     mau ||= diTikungan(d) && l.hp > 120 ? jarak > LOMBA.jauh + 1 : jarak < 2.4 && Math.abs(d.y - l.y) < 3.2;
@@ -89,7 +89,7 @@ export const SATURNUS: DefPlanet = {
   sebab: { garis: { nama: 'Akal Kancil', kiat: 'Dia sampai duluan. Tempel ekornya sambil lepas tangan, atau mengalah saja di tikungan terakhir.' } },
   serangan: {
     gerbang: { nama: 'Gerbang Batu', kiat: 'Lepas tangan saat melewatinya. Gerbangnya melebar.', bentuk: 'cincin', aba: 5, lama: 0.4, r: 2.3, rusak: 22 },
-    ombak: { nama: 'Ombak Cincin', kiat: 'Naik atau turun dari ombaknya.', bentuk: 'baris', aba: 3, lama: 0.6, r: 3, rusak: 20 },
+    ombak: { nama: 'Ombak Cincin', kiat: 'Naik atau turun dari ombaknya.', bentuk: 'baris', aba: 3.5, lama: 0.5, r: 2.8, rusak: 20 },
     rebah: { nama: 'Ladang Rebah', kiat: 'Geser ke samping sebelum esnya rebah.', bentuk: 'jalur', aba: 3, lama: 0.6, r: 3.2, rusak: 20 },
     bongkah: { nama: 'Bongkah Es', kiat: 'Lewat di sela-selanya.', bentuk: 'lingkaran', aba: 4, lama: 0.5, r: 3.4, rusak: 20 },
     kabut: { nama: 'Kabut Rebah', kiat: 'Separuh padang tertutup. Jejak nisannya ada di sisi yang aman.', bentuk: 'sisi', aba: 3.5, lama: 1.5, r: 0, rusak: 22 },

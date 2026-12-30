@@ -79,9 +79,9 @@ test('Saturnus: Kancil dikejar dengan menempel sambil lepas tangan, lalu dengan 
   assert.ok(potong(1).jarak >= LOMBA.potong[1]); assert.ok(potong(1).jarak > potong(0).jarak); assert.ok(potong(0).es, 'yang dipotong melempar es');
 });
 test('Saturnus: Kancil kalah juga kalau kamu mengalah di tikungan terakhir, dan cuma di sana', () => {
-  const ngalah = (ketuk: number) => { const d = kosong('kancil'); d.waktu = ketuk * d.spb + 0.25; maju(d, 5, LEPAS, () => { d.x = d.lawan[0]!.x > 0 ? -12 : 12; d.serangan = []; }); return d; };
+  const ngalah = (ketuk: number) => { const d = kosong('kancil'); d.waktu = ketuk * d.spb + 0.25; d.ketuk = d.khas.ketuk = ketuk; maju(d, 5, LEPAS, () => { d.x = d.lawan[0]!.x > 0 ? -12 : 12; d.serangan = []; }); return d; };
   assert.equal(ngalah(60).hasil, 'jalan'); const d = ngalah(LOMBA.tikungan); assert.equal(d.hasil, 'menang'); assert.equal(d.khas.cara, 2);
-  const g = kosong('kancil'); g.waktu = LOMBA.garis * g.spb; maju(g, 2, TANPA, () => { g.serangan = []; }); assert.equal(g.hasil, 'kalah'); assert.equal(g.sebab, 'garis');
+  const g = kosong('kancil'); g.waktu = (LOMBA.garis - 1) * g.spb; g.ketuk = g.khas.ketuk = LOMBA.garis - 1; maju(g, 2, TANPA, () => { g.serangan = []; }); assert.equal(g.hasil, 'kalah'); assert.equal(g.sebab, 'garis');
 });
 test('Saturnus: hadiah Kancil menambah kendali saat lepas tangan', () => { const jauh = (b: Bekal) => { const d = kosong('titan', b), y = d.y; maju(d, 2, { ...LEPAS, y: 1 }); return d.y - y; }; assert.ok(jauh({ menang: ['kancil'] }) > jauh({}) + 2); });
 

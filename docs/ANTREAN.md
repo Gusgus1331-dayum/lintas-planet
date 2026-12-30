@@ -8,7 +8,7 @@ Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Kerjakan dari atas. Satu sesi satu
 |---|---|---|---|---|
 | T0 | Kerangka prototipe | SELESAI | - | 2.2.0 |
 | T1 | Mars | SELESAI | T0 | 2.3.0 |
-| T2 | Merkurius | ANTRE | T0 | 2.4.0 |
+| T2 | Merkurius | JALAN | T0 | 2.4.0 |
 | T3 | Venus | ANTRE | T0 | 2.5.0 |
 | T4 | Jupiter | ANTRE | T0 | 2.6.0 |
 | T5 | Bumi Padam | ANTRE | T0 | 2.7.0 |

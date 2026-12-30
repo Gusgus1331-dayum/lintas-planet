@@ -17,7 +17,7 @@ export const MODUL: Record<IdModul, DefModul> = {
   pemanas: { nama: 'Pemanas', guna: 'Tenaga cepat pulih', jadi: 'pemanasmu', ancam: 'Uap mendatar', lepas: ['Pipit', 'Pemanasnya lepas. Aneh, badanku tetap anget.'], pamit: ['Pipit', 'Dilepas pun masih anget. Dari mana, ya.'] },
   pegas: { nama: 'Pegas Sirip', guna: 'Menghindar lebih murah', jadi: 'pegasmu', ancam: 'Cuma lingkaran yang aman', lepas: ['Pipit', 'Pegasnya loncat sendiri. Dasar pegas.'], pamit: ['Sena', 'Mbok Obeng bakal ngomel.'] },
 };
-export const BEKU = { /** Ketukan tanpa bergerak. */ diam: 2, /** Dengan kopi Mang Selo. */ kopi: 3, /** Ketukan. */ telat: 0.5 } as const;
+export const BEKU = { /** Ketukan tanpa bergerak. */ diam: 2, /** Dengan kopi Mang Selo. */ kopi: 3, /** Ketukan. */ telat: 0.5, /** Di Padang Rebah dan Miranda: selama kapal masih di dalam lingkaran sebesar ini, dia dianggap diam. */ r: 3, /** Nyawa yang pulih selama diam di dalamnya, per ketukan, dikali lamanya diam. Berhenti begitu beku. */ istirahat: 1, /** Kopi Mang Selo juga membuat istirahatnya lebih hangat. */ hangat: 2, /** Ketukan terbang sampai esnya meleleh sendiri. */ leleh: 6 } as const;
 /** `mesin` bagian tarikan ke bawah yang masih terasa. */
 export const GUNA = { laras: 1.25, mesin: 0.4, pemanas: 1.35, pegas: 0.7 } as const;
 /** Tarikan ke bawah, satuan per detik. `aba` dan `lama` dalam ketukan. */
@@ -93,21 +93,48 @@ function pasangBarang(d: Laga) {
 
 // ---------- Beku ----------
 export const batasDiam = (d: Laga) => d.bekal.menang?.includes('selo') ? BEKU.kopi : BEKU.diam;
+/** Babak yang bekunya jadi pilihan: diam memulihkan nyawa, tapi esnya naik. */
+export const adaLingkar = (d: Laga) => d.babak.id === 'padang' || d.babak.id === 'miranda';
+/** Seberapa dekat ke beku, 0 sampai 1. */
+export const naikBeku = (d: Laga) => d.khas.beku ? 1 : Math.min(1, (d.khas.diam ?? 0) / batasDiam(d));
+/** Lingkaran es di tempat kapal berdiam. Ikut terseret ke bawah bersama kapal, jadi cuma terbang sendiri yang dihitung pindah. */
+export function lingkarBeku(d: Laga): { x: number; y: number } | null { return adaLingkar(d) && d.khas.jx !== undefined ? { x: d.khas.jx, y: d.khas.jy! } : null; }
+function masihDiam(d: Laga, gerak: boolean): boolean {
+  if (!adaLingkar(d)) return !gerak; const k = d.khas;
+  k.jx = Math.max(-BATAS.x, Math.min(BATAS.x, (k.jx ?? d.x) + d.dorong.x * DT)); k.jy = Math.max(-BATAS.y, Math.min(BATAS.y, (k.jy ?? d.y) + d.dorong.y * DT));
+  if (Math.hypot(d.x - k.jx, d.y - k.jy) <= BEKU.r) return true; k.jx = d.x; k.jy = d.y; return false;
+}
+/** Hindaran yang tertahan es, dijalankan ke arah yang tadi ditekan. */
+function hindarTertahan(d: Laga, x: number, y: number) { const p = Math.hypot(x, y), harga = hargaHindar(d); d.hx = p ? x / p : 1; d.hy = p ? y / p : 0; d.hindar = HARGA.lamaHindar; d.jedaHindar = HARGA.lamaHindar + HARGA.jeda; d.hindarAkhir = d.ketuk; catat(d, 'hindar'); habiskan(d, harga); }
+const INGAT = 32;
+/** Padang Rebah dan Miranda: selama beku semua tombol telat, sampai esnya dipecah pas ketukan atau meleleh karena kapal terus terbang. */
+function terbangBeku(d: Laga, m: Masukan, dk: number, cair: () => void) {
+  const k = d.khas, n = (k.langkahBeku ?? 0) + 1, telat = Math.min(INGAT - 1, Math.round(BEKU.telat * d.spb / DT)); if (!k.leleh) { for (let i = 0; i < INGAT; i++) k[`ingat${i}`] = 4; k.sx = k.sy = 0; }
+  k.langkahBeku = n; k[`ingat${n % INGAT}`] = (m.x + 1) * 3 + m.y + 1 + (m.tembak ? 9 : 0);
+  const lama = k[`ingat${(n - telat + INGAT) % INGAT}`]!, arah = lama % 9, x = Math.floor(arah / 3) - 1, y = arah % 3 - 1, p = Math.hypot(x, y) || 1, laju = HARGA.laju * (lama > 8 ? HARGA.lambatTembak : 1), a = 1 - Math.exp(-14 * DT);
+  if (m.hindar && !k.cair && d.jedaHindar <= DT * 2) { k.cair = d.ketuk + BEKU.telat; k.bx = m.x; k.by = m.y; }
+  if (k.cair && d.ketuk >= k.cair) { k.cair = 0; if (d.ketuk >= d.olengSampai) hindarTertahan(d, k.bx ?? 0, k.by ?? 0); }
+  else if (d.hindar <= 0) d.jedaHindar = Math.max(d.jedaHindar, DT * 1.5);
+  d.pengali.laju = 0; d.kunciTembak = lama <= 8; k.leleh = Math.max(DT, (k.leleh ?? 0) + (x || y ? dk : 0)); if (d.hindar > 0) return;
+  k.sx = (k.sx ?? 0) + (x / p * laju - (k.sx ?? 0)) * a; k.sy = (k.sy ?? 0) + (y / p * laju - (k.sy ?? 0)) * a; d.dorong.x += k.sx; d.dorong.y += k.sy;
+  if (k.leleh >= BEKU.leleh) { cair(); d.vx = k.sx; d.vy = k.sy; }
+}
 /** Diam terlalu lama membekukan kapal. Tombol pertama sesudahnya telat, kecuali menghindar pas ketukan. */
 function beku(d: Laga, m: Masukan, dk: number) {
   const k = d.khas, gerak = !!(m.x || m.y);
   if (!k.beku) {
-    k.diam = gerak || d.hindar > 0 || jendela(d) ? 0 : (k.diam ?? 0) + dk; if (k.diam < batasDiam(d)) return;
+    const diam = masihDiam(d, gerak); k.diam = !diam || d.hindar > 0 || jendela(d) ? 0 : (k.diam ?? 0) + dk; if (k.diam < batasDiam(d)) { if (adaLingkar(d)) d.nyawa = Math.min(HARGA.nyawa, d.nyawa + BEKU.istirahat * (batasDiam(d) > BEKU.diam ? BEKU.hangat : 1) * k.diam * dk); return; }
     k.beku = 1; k.cair = k.tunda = 0; if (!k.pernahBeku) { k.pernahBeku = 1; ucap(d, ['Pipit', 'Aku beku. Hindar pas ketukan, biar esnya pecah.']); }
   }
-  const cair = () => { k.beku = k.diam = k.cair = 0; k.pecahEs = d.ketuk; };
-  if (m.hindar) { if (Math.abs(d.ketuk - Math.round(d.ketuk)) * d.spb <= HARGA.jendelaPas) { cair(); return; } k.tunda = 1; }
+  const cair = () => { k.beku = k.cair = k.diam = k.leleh = 0; k.jx = d.x; k.jy = d.y; k.pecahEs = d.ketuk; };
+  if (m.hindar) { if (Math.abs(d.ketuk - Math.round(d.ketuk)) * d.spb <= HARGA.jendelaPas) { cair(); if (adaLingkar(d)) d.pengali.hindar = 0; return; } k.tunda = 1; }
+  if (adaLingkar(d)) { terbangBeku(d, m, dk, cair); return; }
   if (gerak) { k.bx = m.x; k.by = m.y; }
   if (!k.cair && (gerak || m.tembak || m.hindar)) k.cair = d.ketuk + BEKU.telat;
   if (k.cair && d.ketuk >= k.cair) {
     cair();
     if (k.tunda && d.jedaHindar <= DT * 2 && d.ketuk >= d.olengSampai) { // hindaran yang tadi tertahan es, sekarang baru jalan
-      const p = Math.hypot(k.bx ?? 0, k.by ?? 0), harga = hargaHindar(d); d.hx = p ? k.bx! / p : 1; d.hy = p ? k.by! / p : 0; d.hindar = HARGA.lamaHindar; d.jedaHindar = HARGA.lamaHindar + HARGA.jeda; d.hindarAkhir = d.ketuk; catat(d, 'hindar'); habiskan(d, harga);
+      hindarTertahan(d, k.bx ?? 0, k.by ?? 0);
     }
     k.tunda = k.bx = k.by = 0; return;
   }
@@ -194,9 +221,9 @@ const ES = 'linear-gradient(#c9f2fa, #5aa9bd)', UNGU = 'linear-gradient(#d3c2ff,
 export const meterModul = (d: Laga) => {
   const j = jendela(d), p = akanPutar(d), k = d.khas, s = sinyal(d);
   if (j) return { nama: `Q: lepas ${MODUL[j.pilih].nama}`, isi: j.sisa, warna: UNGU };
-  if (k.beku) return { nama: k.cair ? 'Es retak' : 'Beku', isi: k.cair ? (k.cair - d.ketuk) / BEKU.telat : 1, warna: ES };
+  if (k.beku) return { nama: adaLingkar(d) ? 'Beku: hindar pas ketukan' : k.cair ? 'Es retak' : 'Beku', isi: adaLingkar(d) ? 1 - (k.leleh ?? 0) / BEKU.leleh : k.cair ? (k.cair - d.ketuk) / BEKU.telat : 1, warna: ES };
   if (p) return { nama: `Bawah pindah ke ${NAMA_ARAH[p.ke]}`, isi: p.sisa / BAWAH.aba, warna: UNGU };
-  if ((k.diam ?? 0) > batasDiam(d) * 0.5) return { nama: 'Mulai beku', isi: k.diam! / batasDiam(d), warna: ES };
+  if ((k.diam ?? 0) > batasDiam(d) * 0.5) return { nama: adaLingkar(d) ? 'Mulai beku: pindah' : 'Mulai beku', isi: k.diam! / batasDiam(d), warna: ES };
   return { nama: `Sinyal ${s === null ? 'putus' : `${s} m`}, ${terpasang(d).length} modul`, isi: terpasang(d).length / ID_MODUL.length, warna: UNGU };
 };
 /** Kotak musiknya makin sederhana tiap modul lepas. Tanpa modul tinggal detak. */

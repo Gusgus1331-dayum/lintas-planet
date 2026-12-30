@@ -9,7 +9,7 @@ import type { Serangan } from '../prototipe/inti/serangan.ts';
 import { bacaSimpanan, catatTitipan, simpananBaru } from '../prototipe/inti/simpanan.ts';
 import { daftarBabak } from '../prototipe/inti/tipe.ts';
 import { LIPAT, NAMA_LIPAT, akanPindah, pintu, pintuKini, seloNanti, tepi } from '../prototipe/uranus/lipatan.ts';
-import { ACARA, BAWAH, BEKU, ID_MODUL, MODUL, SINYAL, SOBEK, TARIK, TAWARAN, akanPutar, bawah, benangTarik, garisSinyal, jadikan, jendela, nomorBarang, sinyal, sobek, tameng, tawaran, terlepas, terpasang, titip } from '../prototipe/uranus/modul.ts';
+import { ACARA, BAWAH, BEKU, ID_MODUL, MODUL, SINYAL, SOBEK, TARIK, TAWARAN, akanPutar, bawah, benangTarik, garisSinyal, jadikan, jendela, lingkarBeku, naikBeku, nomorBarang, sinyal, sobek, tameng, tawaran, terlepas, terpasang, titip } from '../prototipe/uranus/modul.ts';
 import type { IdModul } from '../prototipe/uranus/modul.ts';
 import { URANUS } from '../prototipe/uranus/planet.ts';
 import type { Masukan } from '../src/aturan/simulasi.ts';
@@ -49,15 +49,38 @@ test('Uranus: di pembuka modulnya kembali, karena talinya masih nyambung', () =>
 
 // ---------- Beku ----------
 test('Uranus: diam dua ketukan membekukan, dan tombol berikutnya telat sedikit', () => {
-  const d = kosong('padang'); maju(d, BEKU.diam - 0.3); assert.ok(!d.khas.beku); maju(d, 0.4); assert.ok(d.khas.beku);
+  const d = kosong('selo'); maju(d, BEKU.diam - 0.3); assert.ok(!d.khas.beku); maju(d, 0.4); assert.ok(d.khas.beku);
   const y = d.y; d.x = 0; d.vx = 0; maju(d, BEKU.telat - 0.1, { ...TANPA, y: -1 }); assert.ok(Math.abs(d.y - y) < 0.3, 'masih tertahan es'); maju(d, 1, { ...TANPA, y: -1 }); assert.ok(d.y < y - 3); assert.ok(!d.khas.beku);
 });
 test('Uranus: menghindar pas ketukan memecahkan es seketika, yang tidak pas cuma telat', () => {
-  const siap = (f: number) => { const d = kosong('padang'); maju(d, 3); maju(d, 1 - (d.ketuk % 1) + f); d.kejadian = []; assert.ok(d.khas.beku); langkahLaga(d, { ...TANPA, hindar: true, x: 1 }); return d; };
+  const siap = (f: number) => { const d = kosong('selo'); maju(d, 3); maju(d, 1 - (d.ketuk % 1) + f); d.kejadian = []; assert.ok(d.khas.beku); langkahLaga(d, { ...TANPA, hindar: true, x: 1 }); return d; };
   const pas = siap(0.02); assert.ok(!pas.khas.beku && pas.hindar > 0);
   const telat = siap(0.4); assert.ok(telat.khas.beku && telat.hindar === 0); maju(telat, BEKU.telat + 0.03); assert.ok(!telat.khas.beku && telat.hindar > 0, 'hindaran yang tertahan tetap jalan setelah esnya pecah');
 });
 test('Uranus: kopi Mang Selo memperlambat beku', () => { const d = kosong('padang', { menang: ['selo'] }); maju(d, 2.4); assert.ok(!d.khas.beku); maju(d, 1); assert.ok(d.khas.beku); });
+const bekukan = (id = 'padang') => { const d = kosong(id); maju(d, BEKU.diam + 0.1); assert.ok(d.khas.beku); d.khas.arah = 0; return d; };
+test('Uranus: diam di lingkaran es memulihkan nyawa sampai beku, dan pulihnya makin cepat', () => {
+  for (const id of ['padang', 'miranda']) {
+    const pulih = (dari: number, sampai: number, menang: string[] = []) => { const d = kosong(id, { menang }); maju(d, dari); d.nyawa = 50; maju(d, sampai - dari); return d.nyawa - 50; };
+    assert.ok(pulih(1, 1.8) > pulih(0.1, 0.9) && pulih(0.1, 0.9) > 0); assert.ok(pulih(2.2, 4) < 0.01, 'yang sudah beku tidak pulih'); assert.ok(pulih(0, 3.3, ['selo']) > pulih(0, 3.3) * 1.8, 'dengan kopi istirahatnya lebih berguna');
+  }
+  const d = kosong('selo'); d.nyawa = 50; maju(d, 1.5); assert.equal(d.nyawa, 50);
+});
+test('Uranus: gerak kecil di tempat tetap dihitung diam, dan keluar dari lingkarannya membatalkan beku', () => {
+  const kecil = kosong('padang'); let n = 0; maju(kecil, BEKU.diam + 0.4, TANPA, () => { if (++n % 20 === 0) kecil.x += n % 40 ? 1 : -1; }); assert.ok(kecil.khas.beku);
+  const d = kosong('padang'); maju(d, 1.4); assert.ok(naikBeku(d) > 0.5 && lingkarBeku(d)); maju(d, 0.4, { ...TANPA, x: 1 }); assert.ok(!d.khas.beku && naikBeku(d) < 0.3); assert.equal(lingkarBeku(kosong('selo')), null);
+});
+test('Uranus: selama beku semua tombol telat, sampai pecah pas ketukan atau meleleh karena terus terbang', () => {
+  const d = bekukan(); d.x = d.y = 0; maju(d, BEKU.telat - 0.1, { ...TANPA, y: -1 }); assert.ok(Math.abs(d.y) < 1.5, 'masih tertahan es'); maju(d, 0.7, { ...TANPA, y: -1 }); assert.ok(d.y < -4, 'telat, tapi tetap jalan'); assert.ok(d.khas.beku);
+  const cair = bekukan(); let k = 0; maju(cair, BEKU.telat + BEKU.leleh + 0.2, { ...TANPA, x: 1 }, () => { if (++k % 30 === 0) cair.x = 0; }); assert.ok(!cair.khas.beku, 'meleleh sendiri');
+  const pas = bekukan(); maju(pas, 1.02 - (pas.ketuk % 1)); const t = pas.tenaga; langkahLaga(pas, { ...TANPA, hindar: true, x: 1 }); assert.ok(!pas.khas.beku && pas.hindar > 0); assert.ok(pas.tenaga >= t - 0.01, 'memecahkan es tidak memakai tenaga');
+  const telat = bekukan(); maju(telat, 1.4 - (telat.ketuk % 1)); langkahLaga(telat, { ...TANPA, hindar: true, x: 1 }); assert.equal(telat.hindar, 0); maju(telat, BEKU.telat + 0.03); assert.ok(telat.hindar > 0 && telat.khas.beku, 'hindarannya telat, dan esnya belum pecah');
+});
+test('Uranus: kapal yang beku masih sempat keluar dari semua serangan yang mengejar, tanpa memecahkan esnya', () => {
+  const arah = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+  for (const [id, def] of Object.entries(URANUS.serangan)) { if (!['lingkaran', 'jalur', 'baris'].includes(def.bentuk) || ['sandal', 'senter', 'nyasar'].includes(id) || nomorBarang(id)) continue;
+    const kejar = arah.some(([x, y]) => { const d = bekukan('padang'); d.x = d.y = 0; serang(d, id, { x: 'kamu', y: 'kamu' }); const s = d.serangan[0]!; maju(d, kunciPada(s) - d.ketuk + 0.03); d.x = d.y = 0; s.x = s.y = 0; assert.ok(d.khas.beku); maju(d, s.t + s.def.lama - d.ketuk + 0.1, { ...TANPA, x, y }); return d.kena === 0; }); assert.ok(kejar, id); }
+});
 
 // ---------- Arah bawah ----------
 test('Uranus: arah bawah diberi tanda empat ketukan, lalu tarikannya pindah tanpa mengubah kendali', () => {

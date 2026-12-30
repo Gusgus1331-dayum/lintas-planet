@@ -1,13 +1,13 @@
 // Uranus: melepaskan. Yang dibuang di sini tidak hilang, dia dipakai orang lain. Dan yang dicari ternyata tidak pernah jauh.
 import type { Masukan } from '../../src/aturan/simulasi.ts';
-import { DT, jepit } from '../../src/aturan/tetap.ts';
+import { BATAS, DT, jepit } from '../../src/aturan/tetap.ts';
 import { HARGA, catat } from '../inti/laga.ts';
 import type { Laga, LawanKini } from '../inti/laga.ts';
 import { dalamSerangan, pada } from '../inti/serangan.ts';
 import type { Babak, DefPlanet } from '../inti/tipe.ts';
 import { KOTAK } from './lagu.ts';
 import { NAMA_LIPAT, gerakPintu, gerakSelo, lipatan, pintuKini, tembakSelo } from './lipatan.ts';
-import { ACARA, TAWARAN, benangTarik, garisSinyal, jendela, meterModul, modul, rasaModul, robek, siapkanModul, sobek, tameng, tawaran, terlepas, titip } from './modul.ts';
+import { ACARA, BEKU, TAWARAN, adaLingkar, batasDiam, benangTarik, garisSinyal, jendela, meterModul, modul, rasaModul, robek, siapkanModul, sobek, tameng, tawaran, terlepas, titip } from './modul.ts';
 
 const dasar = { lagu: 'uranus', khas: modul, meter: meterModul, rasa: rasaModul } as const;
 
@@ -38,13 +38,13 @@ const selo: Babak = {
 
 // ---------- Padang Rebah ----------
 const padang: Babak = {
-  ...dasar, id: 'padang', nama: 'Padang Rebah', tujuan: 'Dekati sinyalnya, lepas dua modul', kuat: 1.05, siapkan: (d) => siapkanModul(d, 0, 1), titip,
+  ...dasar, id: 'padang', nama: 'Padang Rebah', tujuan: 'Dekati sinyalnya, lepas dua modul', kuat: 2.2, siapkan: (d) => siapkanModul(d, 0, 1), titip,
   urut: ['diam', 'bungaKejar', 'esSampingDua', 'kenalBongkah', 'esBunga', 'lepas', 'kenalBarang1', 'bongkahPagar', 'putar', 'kenalEsTegak', 'barangBunga', 'kenalLongsor', 'esTegakTiga', 'lepas', 'kenalBarang2', 'duaBarang', 'putar', 'longsorKiri', 'esBongkah', 'barangBalik', 'putarEs', 'barangBongkah', 'diam'],
   radio: [
     [1, ['Sena', 'Bunganya nyala sendiri.']], [4, ['Pipit', 'Itu es. Tapi iya, cantik.']], [38, ['Pipit', 'Sinyalnya kotor. Kebanyakan alat yang nyala. Lepas satu.']], [55, ['Sena', 'Itu punya kita! Siapa yang ngelempar?']], [80, ['Pipit', 'Sekarang bawahnya di atas. Jangan tanya.']],
     [104, ['Pipit', 'Masih kotor. Satu lagi.']], [119, ['', 'Di balik salju ada tangan. Dia memungut, lalu melempar balik.']], [152, ['Sena', 'Tiga ratus. Kala, tunggu.']], [184, ['Pipit', 'Pelan-pelan. Dia sudah nunggu lama.']],
   ],
-  kabar: [[0, 'Padang Rebah'], [6, 'Arah jatuhnya ke kanan. Lawan tarikannya'], [43, 'Yang kamu lepas akan dipakai melawanmu'], [69, 'Panah putih: ke situ arah jatuhnya nanti']],
+  kabar: [[0, 'Padang Rebah'], [1.2, 'Diam memulihkan nyawa, sampai esnya merapat'], [6, 'Arah jatuhnya ke kanan. Lawan tarikannya'], [9, 'Beku? Menghindar pas ketukan memecahkan esnya'], [43, 'Yang kamu lepas akan dipakai melawanmu'], [69, 'Panah putih: ke situ arah jatuhnya nanti']],
 };
 
 // ---------- Miranda ----------
@@ -58,7 +58,7 @@ function gerakMiranda(d: Laga, l: LawanKini) {
 /** Fase satu: dua modulmu dijahit ke lengannya dan mengitari badannya. Fase dua sudah menyatu, jadi tidak bisa dilepas lagi. */
 const gerakBarang = (no: number) => (d: Laga, l: LawanKini) => { const m = d.lawan[0]!, a = d.ketuk * Math.PI / 9 + no * Math.PI, ada = !d.fase && !sobek(d, no) && terlepas(d).length >= no; l.x = ada ? m.x + Math.cos(a) * 7.5 : JAUH; l.y = m.y + Math.sin(a) * 2.5; };
 const miranda: Babak = {
-  ...dasar, id: 'miranda', nama: 'Miranda', tujuan: 'Putuskan jahitan modulmu, lalu tembak badannya', kuat: 2.25, santai: [10, 15], siapkan: (d) => siapkanModul(d, 2, 1), titip,
+  ...dasar, id: 'miranda', nama: 'Miranda', tujuan: 'Putuskan jahitan modulmu, lalu tembak badannya', kuat: 2.45, santai: [10, 15], siapkan: (d) => siapkanModul(d, 2, 1), titip,
   lawan: [{ nama: 'Miranda', gelar: 'Yang memungut', hp: 2400, r: 4.2, z: 56, gerak: gerakMiranda }, ...[1, 2].map((no) => ({ nama: 'Jahitan', gelar: '', hp: 1, r: 2.2, z: 48, alat: true, gerak: gerakBarang(no) }))],
   saatTembakan: (d, l) => {
     if (!l) return true; d.hitung.kena++; if (l.def.alat) { robek(d, l.no); return false; }
@@ -91,17 +91,30 @@ function nilai(d: Laga, x: number, y: number): number {
   if (d.babak.id === 'miranda' && !d.fase && !d.celah) { const j = d.lawan.slice(1).filter((l) => l.x < JAUH); if (j.length) return Math.min(...j.map((l) => Math.max(0, Math.abs(x - l.x) - 1.5))) * 0.8; }
   return 0;
 }
+/** Memecahkan es pas ketukan, ke arah yang kosong. Bot jago pergi sebelum beku. Bot santai menunggu sampai beku, dan kadang lupa. */
+export function urusBeku(d: Laga, r: Masukan, profil: 'santai' | 'jago'): Masukan {
+  const jago = profil === 'jago'; if (!adaLingkar(d) || (!jago && Math.floor(d.ketuk / 2) % 5 === 4)) return r;
+  const aman = (jauh: number) => ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).map(([x, y]) => ({ x, y, ke: [jepit(d.x + x * jauh, BATAS.x), jepit(d.y + y * jauh, BATAS.y)] as const }))
+    .filter(({ ke: [x, y] }) => Math.hypot(x - d.x, y - d.y) > BEKU.r && !d.serangan.some((s) => s.tampil && d.ketuk < s.t + s.def.lama && dalamSerangan(pada(s, d.ketuk), x, y, 0.5))).sort((a, b) => Math.hypot(...a.ke) - Math.hypot(...b.ke))[0];
+  const nanti = d.ketuk + (jago ? 0.2 : 0.32) / d.spb, pas = Math.abs(nanti - Math.round(nanti)) < 0.06;
+  if (d.khas.beku) { const ke = pas ? aman(13) : undefined; return ke ? { ...r, x: ke.x, y: ke.y, hindar: true } : { ...r, hindar: false }; }
+  const ke = jago && !r.hindar && batasDiam(d) - (d.khas.diam ?? 0) < 0.85 ? aman(4) : undefined; return ke ? { ...r, x: ke.x, y: ke.y } : r;
+}
 /** Bot jago tidak pernah beku dan membaca papan pintunya. Bot santai sering lupa. */
-function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
+export function akalDasar(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
   const jago = profil === 'jago', r = { ...m }, t = Math.floor(d.ketuk * 2);
-  if (!m.x && !m.y && (d.khas.diam ?? 0) > (jago ? 0.9 : 1.6) && (jago || t % 5)) r.x = t % 2 ? 1 : -1;
+  if (!adaLingkar(d) && !m.x && !m.y && (d.khas.diam ?? 0) > (jago ? 0.9 : 1.6) && (jago || t % 5)) r.x = t % 2 ? 1 : -1;
   if (d.babak.id === 'selo') { const p = pintuKini(d); if (!p.buka || Math.abs(d.x - p.masuk) > 5.5 || (jago && p.kedip)) r.tembak = !jago && m.tembak && t % 7 === 0; }
   const nanti = d.ketuk + (jago ? 0.2 : 0.32) / d.spb, j = jendela(d); if (j && jago) r.kilat = j.sisa < 0.5;
   // Tangan yang tenang: tanpa ini reaksi yang tertunda membuatnya bolak-balik lima satuan di sekitar tujuannya.
   if (jago && !r.hindar && Math.floor(d.waktu / DT) % 3 && !d.serangan.some((s) => s.tampil && s.t - d.ketuk < 3 && d.ketuk < s.t + s.def.lama && dalamSerangan(pada(s, d.ketuk), d.x + d.vx * 0.2, d.y + d.vy * 0.2, 1))) r.x = r.y = 0;
+  // Orang yang santai tidak mondar-mandir kalau tidak ada yang mengancam. Di sinilah esnya naik.
+  if (!jago && d.babak.id === 'padang' && !jendela(d) && !r.tembak && !r.hindar && !d.serangan.some((s) => s.tampil && d.ketuk < s.t + s.def.lama && dalamSerangan(pada(s, d.ketuk), d.x, d.y, 0.8))) r.x = r.y = 0;
   if (benangTarik(d) === 'ikat' && Math.abs(nanti - Math.round(nanti)) < 0.06 && (jago || Math.round(nanti) % 6 === 0)) { r.hindar = true; r.x = d.x > d.lawan[0]!.x ? 1 : -1; }
   return r;
 }
+
+const akal = (d: Laga, m: Masukan, profil: 'santai' | 'jago') => urusBeku(d, akalDasar(d, m, profil), profil);
 
 const suara = (dasar: number, rongga: number, rentang: number, lama: number, kuat = 0.7) => ({ bunyi: 'mulut', rongga, dasar, rentang, lama, tiap: 2, kuat }) as const;
 const K = { x: 'kamu', y: 'kamu' } as const;
@@ -163,7 +176,7 @@ export const URANUS: DefPlanet = {
     { jenis: 'main', babak: landasan },
     { jenis: 'cerita', baris: [['', 'Seorang tukang ronda berdiri di tengah salju. Sarungnya diikat di leher, sandalnya beda sebelah.'], ['Selo', 'Malam. Eh, siang. Pokoknya permisi, jalannya ditutup.'], ['Sena', 'Sebentar aja. Kakakku di depan sana.'], ['Selo', 'Aku disuruh ngelipat jalannya buat kamu. Baik-baik kok yang nyuruh.']] },
     { jenis: 'main', babak: selo },
-    { jenis: 'cerita', syarat: { menang: 'selo' }, baris: [['Selo', 'Yang nyuruh itu suaranya bisik-bisik. Lewat radio, tiap malam.'], ['Sena', 'Dari mana?'], ['Selo', 'Nah, itu. Kedengarannya deket. Kayak orang ngomong dari sebelahmu.'], ['', 'Termosnya ternyata masih ada isinya. Dia memberikannya ke Sena, lalu tidur sambil berdiri.'], ['Pipit', 'Kopi. Aku nggak minum, tapi bekunya jadi lebih lama.']] },
+    { jenis: 'cerita', syarat: { menang: 'selo' }, baris: [['Selo', 'Yang nyuruh itu suaranya bisik-bisik. Lewat radio, tiap malam.'], ['Sena', 'Dari mana?'], ['Selo', 'Nah, itu. Kedengarannya deket. Kayak orang ngomong dari sebelahmu.'], ['', 'Termosnya ternyata masih ada isinya. Dia memberikannya ke Sena, lalu tidur sambil berdiri.'], ['Pipit', 'Kopi. Aku nggak minum, tapi sekarang aku lebih susah beku.']] },
     { jenis: 'cerita', baris: [['', 'Di belakangnya terbentang padang bunga es. Bangunan-bangunannya miring semua, seperti orang tidur.'], ['Pipit', 'Sinyalnya ketutup bunyi badanku sendiri.'], ['Sena', 'Maksudnya?'], ['Pipit', 'Makin banyak yang aku bawa, makin nggak kedengeran.']] },
     { jenis: 'main', babak: padang },
     { jenis: 'cerita', baris: [['', 'Sosok itu tersusun dari pecahan. Sebelah wajahnya pintu kapal. Di lengannya, dua modul Pipit sudah dijahit rapi.'], ['Miranda', 'Ini masih bagus. Kenapa dibuang?'], ['Sena', 'Bukan dibuang. Terpaksa.'], ['Miranda', 'Semua bilang begitu. Tidak ada yang kembali mengambil.'], ['Pipit', 'Dua ratus empat puluh meter, Sena. Dia berdiri di tengah jalannya.']] },

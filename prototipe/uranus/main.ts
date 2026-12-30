@@ -7,7 +7,7 @@ import { mulai } from '../inti/jalan.ts';
 import { kotak, polos } from '../inti/panggung.ts';
 import type { Rupa } from '../inti/panggung.ts';
 import { LIPAT, akanPindah, dalamLipatan, pintuKini, seloNanti, tepi } from './lipatan.ts';
-import { BAWAH, ID_MODUL, MODUL, SINYAL, TAWARAN, akanPutar, batasDiam, benangTarik, bawah, garisSinyal, jendela, nomorBarang, sinyal, tawaran, tengahLajur, terlepas, terpasang } from './modul.ts';
+import { BAWAH, ID_MODUL, MODUL, BEKU, SINYAL, TAWARAN, akanPutar, benangTarik, bawah, garisSinyal, jendela, lingkarBeku, naikBeku, nomorBarang, sinyal, tawaran, tengahLajur, terlepas, terpasang } from './modul.ts';
 import type { IdModul } from './modul.ts';
 import { URANUS } from './planet.ts';
 
@@ -89,6 +89,8 @@ const tambah: Rupa['tambah'] = (adegan) => {
   const hantu = ada(new THREE.Group()); for (const [a, b, c, z] of [[0.9, 0.7, 2.6, 0], [3.6, 0.14, 1, 0.3]] as const) pasang(hantu, new THREE.Mesh(new THREE.BoxGeometry(a, b, c), terang(0xd9ccff, 0.7)), 0, 0, z);
   const benang = [0, 1].map(() => ada(new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, 0.12), terang(NAPAS, 0.8))));
   const tali = ada(new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 1), terang(NAPAS, 0.95)));
+  // Tempat kapal berdiam. Segi enam, supaya tidak tertukar dengan lingkaran serangan. Segi enam luarnya merapat sampai kapal beku.
+  const lingkar = ada(new THREE.Mesh(new THREE.TorusGeometry(BEKU.r, 0.08, 4, 6), terang(ES, 0.5))), jarum = ada(new THREE.Mesh(new THREE.TorusGeometry(BEKU.r, 0.14, 4, 6), terang(ES, 0.9)));
   let sudut = 0, turun = 0, alasLangit = 14;
   const gambarLepas = (d: Laga, w: number) => {
     const j = jendela(d), t = tawaran(d), sejak = d.ketuk - (d.khas.lepasPada || -99), jatuh = sejak >= 0 && sejak < 3 ? ID_MODUL[d.khas.lepasNo ?? 0]! : null, b = bawah(d);
@@ -134,7 +136,9 @@ const tambah: Rupa['tambah'] = (adegan) => {
     garis.count = nol && s! > 0 ? 56 : 0; for (let i = 0; i < garis.count; i++) { const z = (i >> 1) * 6 - 6 - (tempuh % 6), x = garisSinyal(d!, d!.ketuk + Math.max(0, z) / 40 / d!.spb); m.makeTranslation(x + (i % 2 ? 1 : -1) * SINYAL.r, -3.5, -z); garis.setMatrixAt(i, m); } garis.instanceMatrix.needsUpdate = true;
     // Modul di kapal. Tanpa modul, sayapnya pun tinggal pendek: badan dan wajahnya saja.
     const punya = d ? terpasang(d) : ID_MODUL; for (const id of ID_MODUL) { const o = modulKapal[id]; if (o) o.visible = punya.includes(id); } if (sayapKapal) sayapKapal.scale.x += ((punya.length ? 1 : 0.42) - sayapKapal.scale.x) * 0.05;
-    if (es) { const k = d?.khas, f = k?.beku ? 1 : Math.max(0, (k?.diam ?? 0) / (d ? batasDiam(d) : 1) - 0.4), pecah = d ? d.ketuk - (k!.pecahEs ?? -99) : 99; es.visible = f > 0.02 || pecah < 0.5; es.material.opacity = pecah < 0.5 ? 0.6 * (1 - pecah * 2) : f * 0.62; es.scale.setScalar(pecah < 0.5 ? 1 + pecah * 1.6 : 1); es.rotation.z = k?.cair ? Math.sin(w * 60) * 0.06 : 0; }
+    const tempat = d && d.hasil === 'jalan' && !jendela(d) && !d.khas.beku ? lingkarBeku(d) : null, naik = d ? naikBeku(d) : 0; lingkar.visible = !!tempat && naik > 0.15; jarum.visible = !!tempat && naik > 0.15;
+    if (tempat) { lingkar.position.set(tempat.x, tempat.y, 0); jarum.position.copy(lingkar.position); lingkar.material.opacity = 0.25 + naik * 0.5; jarum.scale.setScalar(1.7 - naik * 0.7); jarum.material.opacity = naik * 0.9; }
+    if (es) { const k = d?.khas, f = k?.beku ? 1 : Math.max(0, naik - 0.4), pecah = d ? d.ketuk - (k!.pecahEs ?? -99) : 99; es.visible = f > 0.02 || pecah < 0.5; es.material.opacity = pecah < 0.5 ? 0.6 * (1 - pecah * 2) : f * 0.62; es.scale.setScalar(pecah < 0.5 ? 1 + pecah * 1.6 : 1); es.rotation.z = k?.cair ? Math.sin(w * 60) * 0.06 : 0; }
   };
 };
 const rebah = new THREE.BoxGeometry(1, 1, 1).applyMatrix4(new THREE.Matrix4().makeShear(0, 0, 0.6, 0, 0, 0));

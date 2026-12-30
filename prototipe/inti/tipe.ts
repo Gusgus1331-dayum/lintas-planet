@@ -26,6 +26,7 @@ export interface Babak {
   /** Obrolan pada ketukan tertentu. */ radio?: readonly (readonly [number, Kata])[];
   /** Kabar pendek pada ketukan tertentu. */ kabar?: readonly (readonly [number, string])[];
   siapkan?: (d: Laga) => void;
+  /** Yang dibawa ke babak lain di planet ini. Dicatat saat menang, dan dibaca lagi lewat `d.bekal.titipan`. */ titip?: (d: Laga) => Record<string, number>;
   /** Mekanik khas, dipanggil tiap langkah sebelum kapal bergerak. Mengubah `d.pengali`, `d.dorong`, `d.khas`, atau memanggil `lukai`. */ khas?: (d: Laga, m: Masukan) => void;
   /** Tembakan sampai di lawan, atau luput dari semuanya (`l` null). Kembalikan false supaya tidak melukai. */ saatTembakan?: (d: Laga, l: LawanKini | null) => boolean | void;
   /** Serangan mendarat, atau benda terbang pecah ditembak. */ saatMendarat?: (d: Laga, s: Serangan) => void; saatPecah?: (d: Laga, s: Serangan) => void;

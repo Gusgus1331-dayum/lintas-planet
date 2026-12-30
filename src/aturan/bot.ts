@@ -1,5 +1,6 @@
 // Pemain otomatis untuk uji keseimbangan dan uji layar. Reaksinya sengaja ditunda seperti manusia.
-import { BATAS, DIAM, DT, JARI_BATU, adalahRintangan, laserMenyala, sasaran, selaRintangan } from './simulasi.ts';
+import { kenaBahaya } from './bahaya.ts';
+import { BATAS, DIAM, DT, adalahRintangan, laserMenyala, mengancam, sasaran, selaRintangan } from './simulasi.ts';
 import type { Dunia, Masukan } from './simulasi.ts';
 import { buatAcak } from './acak.ts';
 
@@ -14,7 +15,7 @@ export const PROFIL = {
 export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Dunia) => Masukan {
   const { reaksi, sigap, pikir } = PROFIL[profil];
   const acak = buatAcak(benih), antre: Masukan[] = [], tunda = Math.round(reaksi / DT);
-  let tahan = 0, arah: readonly [number, number] = ARAH[0], aman = true, incar = [0, 0];
+  let tahan = 0, arah: readonly [number, number] = ARAH[0], aman = true, incar = [0, 0], turun = 1;
 
   const bahaya = (d: Dunia, x: number, y: number, ax: number, ay: number): number => {
     let n = 0;
@@ -25,19 +26,35 @@ export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Du
     };
     for (const p of d.peluru) if (!p.kawan && p.z > 0) { const t = -p.z / p.vz; if (t < 1.3) nilai(p.x + p.vx * t, p.y + p.vy * t, t, p.r); }
     const jepit = (v: number, b: number) => Math.max(-b, Math.min(b, v));
-    for (const t of d.tanda) nilai(t.x, t.y, t.t, JARI_BATU);
     for (const m of d.musuh) {
       if (adalahRintangan(m.jenis)) {
         const t = m.z / 40, gerak = Math.min(t, 1.2) * d.kapal.laju;
-        if (m.z < -1 || t > 1.8 || (m.jenis === 'laser' && laserMenyala(m, d.waktu + t) === 'mati')) continue;
+        if (m.z < -1 || t > 1.8 || (m.jenis === 'laser' && laserMenyala(m, d.ketuk + t / d.spb) === 'mati')) continue;
         const sela = selaRintangan(m, jepit(x + ax * gerak, BATAS.x), jepit(y + ay * gerak, BATAS.y)) - 0.9;
         if (sela < 1.2) n += (1.2 - Math.max(-6, sela)) * (2 - t);
       } else if (m.jenis === 'penyergap' && m.aba <= 0.1 && m.t > 1) nilai(m.tx, m.ty, m.z / 95, m.r);
       else if (m.z > 0 && m.z < 45 && m.jenis !== 'drone' && m.jenis !== 'maling') nilai(m.x, m.y, m.z / (m.jenis === 'nyamuk' ? 66 : 40), m.jenis === 'ranjau' ? 4 : m.r);
     }
-    const b = d.bos;
-    if (b?.serangan === 'terjang' && (b.keadaan === 'aba' || b.keadaan === 'serang')) nilai(b.tx, b.ty, b.keadaan === 'aba' ? b.t + 0.36 : b.t, b.def.radius);
     return n;
+  };
+
+  /** Bahaya berketukan yang sudah kelihatan dan letaknya sudah pasti. Yang masih mengincar atau masih pindah belum bisa dihindari siapa pun. */
+  const terlihat = (d: Dunia) => d.bahaya.filter((b) => {
+    const sisa = b.t - d.ketuk;
+    return mengancam(b) && sisa < b.aba && sisa > -b.lama && sisa < 4 && (b.terkunci || !(b.kejarX.some(Boolean) || b.kejarY.some(Boolean))) && (sisa < 2 || (b.jenis !== 'pintuIrama' && b.jenis !== 'lengan'));
+  });
+  /** Titik aman terdekat dari semua yang akan mendarat. */
+  const cariAman = (d: Dunia, tx: number, ty: number): [number, number] => {
+    const dekat = terlihat(d); if (!dekat.length) return [tx, ty];
+    const batu = d.musuh.filter((m) => adalahRintangan(m.jenis) && m.z > 0 && m.z < 55 && m.jenis !== 'laser');
+    let x0 = tx, y0 = ty, terbaik = Infinity;
+    for (let x = -15; x <= 15; x += 1.5) for (let y = -8; y <= 8; y += 1.6) {
+      let n = Math.hypot(x - d.x, y - d.y) + Math.hypot(x - tx, y - ty) * 0.15;
+      for (const b of dekat) if (kenaBahaya(b, x, y, 0.9)) n += 90 / (1 + Math.max(0, b.t - d.ketuk));
+      for (const m of batu) if (selaRintangan(m, x, y) < 1.6) n += 25;
+      if (n < terbaik) { terbaik = n; x0 = x; y0 = y; }
+    }
+    return [x0, y0];
   };
 
   return (d) => {
@@ -45,8 +62,7 @@ export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Du
       tahan = pikir * (1 + acak() * 0.6);
       const b = d.bos;
       let tx = 0, ty = 0;
-      if (b?.serangan === 'cincin' && b.keadaan === 'aba') { tx = b.tx; ty = b.ty; }
-      else if (b) { tx = b.x; ty = b.y; }
+      if (b) { tx = b.x; ty = b.y; }
       else {
         const diam = (q: Dunia['musuh'][number]) => q.jenis === 'puing' || q.jenis === 'ranjau' ? 200 : 0;
         const pintu = d.musuh.find((q) => q.jenis === 'pintu' && q.z > 0 && q.z < 75);
@@ -55,27 +71,32 @@ export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Du
         const o = pintu ?? p ?? m;
         if (o) { tx = o.x; ty = o.y; }
       }
+      const genting = terlihat(d).length > 0;
+      [tx, ty] = cariAman(d, tx, ty);
       incar = [tx, ty];
       aman = ARAH.every((a) => bahaya(d, d.x, d.y, a[0], a[1]) === 0);
       let terbaik = Infinity;
       for (const a of ARAH) {
-        const nilai = bahaya(d, d.x, d.y, a[0], a[1]) * 30 + Math.hypot(tx - d.x - a[0] * 3, ty - d.y - a[1] * 3) + acak() * 1.5;
+        const nilai = bahaya(d, d.x, d.y, a[0], a[1]) * 30 + Math.hypot(tx - d.x - a[0] * 3, ty - d.y - a[1] * 3) * (genting ? 6 : 1) + acak() * 1.5;
         if (nilai < terbaik) { terbaik = nilai; arah = a; }
       }
     }
     const gawat = d.kebal <= 0 && (
       d.peluru.some((p) => !p.kawan && p.z > 0 && -p.z / p.vz < 0.3 + reaksi * 0.4 && Math.hypot(p.x + p.vx * 0.3 - d.x, p.y + p.vy * 0.3 - d.y) < p.r + 1.6) ||
       d.musuh.some((m) => m.z > 0 && m.z < 14 && Math.hypot(m.x - d.x, m.y - d.y) < m.r + 1.4) ||
-      d.tanda.some((t) => t.t < 0.25 && Math.hypot(t.x - d.x, t.y - d.y) < JARI_BATU + 0.6) ||
-      (d.bos?.serangan === 'sapu' && d.bos.keadaan === 'serang' && Math.abs(d.bos.tx - (d.bos.datar ? d.y : d.x)) < 2.2 + reaksi * 8) ||
-      (d.bos?.serangan === 'terjang' && d.bos.keadaan === 'serang' && Math.hypot(d.bos.tx - d.x, d.bos.ty - d.y) < d.bos.def.radius + 1));
+      d.bahaya.some((q) => mengancam(q) && q.t - d.ketuk > -q.lama && (q.t - d.ketuk) * d.spb < 0.12 + reaksi && kenaBahaya(q, d.x, d.y)));
     // Kalau aman, setir halus ke sasaran seperti orang membidik.
-    const setir = (v: number) => Math.max(-1, Math.min(1, v / 5));
+    const setir = (v: number, dorong: number) => Math.max(-1, Math.min(1, v / 4 - dorong / d.kapal.laju));
+    let x = aman ? setir(incar[0]! - d.x, d.dorong[0]) : arah[0], y = aman ? setir(incar[1]! - d.y, d.dorong[1]) : arah[1];
+    // Perintah Sipir dihitung mundur, jadi bisa ditaati tepat waktu walau reaksinya lambat.
+    const p = d.perintah, taat = p !== null && (p.sisa * d.spb < reaksi + 0.12);
+    if (taat && p.jenis === 'diam') x = y = 0;
+    if (taat && p.jenis === 'jalan') { if (Math.abs(d.y) > 5) turun = -Math.sign(d.y); y = 0.8 * turun; }
     antre.push({
-      x: aman ? setir(incar[0]! - d.x) : arah[0], y: aman ? setir(incar[1]! - d.y) : arah[1], hindar: gawat && acak() < sigap,
+      x, y, hindar: gawat && !(taat && p.jenis === 'diam') && acak() < sigap,
       tembak: sasaran(d) !== null && d.tenaga > d.kapal.biayaHindar + 12,
       pulih: d.nyawa < d.kapal.nyawaMaks * 0.45 && !gawat,
-      kilat: d.kilat >= 100 && (d.bos ? d.bos.keadaan === 'pulih' : d.musuh.filter((m) => m.z > 10 && !adalahRintangan(m.jenis) && m.jenis !== 'puing').length > 2),
+      kilat: d.kilat >= 100 && (d.bos ? d.bos.keadaan === 'rehat' : d.musuh.filter((m) => m.z > 10 && !adalahRintangan(m.jenis) && m.jenis !== 'puing').length > 2),
     });
     return antre.length > tunda ? antre.shift()! : DIAM;
   };

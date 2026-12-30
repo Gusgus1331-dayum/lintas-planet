@@ -5,19 +5,40 @@ export type Baris = readonly [Pembicara, string];
 /** Rintangan tidak bisa dihancurkan. Bentuk 3D-nya mengikuti tempat: tiang jadi karang, pohon, pipa, atau menara. */
 export type JenisRintangan = 'tiang' | 'palang' | 'pintu' | 'laser';
 export type JenisMusuh = 'puing' | 'drone' | 'turet' | 'penyergap' | 'nyamuk' | 'maling' | 'ranjau' | JenisRintangan;
-export type JenisSerangan = 'kipas' | 'cincin' | 'terjang' | 'sapu' | 'hujan';
+/** Serangan dan kejadian yang mendarat pas ketukan. Bentuk dan ukurannya di src/aturan/bahaya.ts. */
+export type JenisBahaya = 'tinju' | 'lempar' | 'laser' | 'diam' | 'jalan' | 'cincin' | 'pasang' | 'pintuIrama' | 'kereta' | 'lengan' | 'ombak' | 'tikung' | 'dorong' | 'rehat' | 'gelap';
+/** Yang melukai pemain. Nama dan kiatnya di src/data/sebab.ts, tampil saat kapal hancur. */
+export type IdSebab = JenisMusuh | JenisBahaya | 'peluru' | 'pohon';
+export type IdLagu = 'menu' | 'dermaga' | 'laut' | 'awan' | 'orbit' | 'stasiun' | 'hutan' | 'ngarai' | 'kawah' | 'bulan' | 'gelap' | 'kota' | 'laron' | 'sendu' | 'jatuh' | 'panen' | 'sipir' | 'purnama';
+export type Titik = number | 'kamu';
+/** x, y: letak di bidang terbang (32 x 18). 'kamu' mengincar pemain sampai serangannya terkunci. aba dan lama dalam ketukan. */
+export interface OpsiPola {
+  x?: Titik | readonly Titik[]; y?: Titik | readonly Titik[]; aba?: number; lama?: number;
+  /** Pasang: air naik dari sisi mana. */ sisi?: 'kiri' | 'kanan' | 'atas' | 'bawah';
+  /** Dorong: arah tarikan. Tikung: arah belokan jalan. */ f?: readonly [number, number];
+  /** Lengan: sudut akhir dalam derajat. */ sudut?: number; teks?: string;
+}
+export interface Frasa {
+  nama: string; /** Dalam ketukan. Bawaan 8. */ panjang?: number;
+  /** [apa, ketukan mendarat, pilihan]. Nama musuh memunculkan musuh itu. */ isi: readonly (readonly [JenisBahaya | JenisMusuh, number, OpsiPola?])[];
+}
 export type IdTempat = 'dermaga' | 'laut' | 'awan' | 'orbit' | 'stasiun' | 'hutan' | 'ngarai' | 'kawah' | 'bulan' | 'kota';
 
+export interface FaseBos { acak: readonly string[]; tutup: string }
 export interface DefBos {
   id: string; nama: string; gelar: string; hp: number; radius: number;
   /** Pengali kerusakan semua serangannya. */ kuat: number;
-  serangan: readonly JenisSerangan[]; /** Jurus tambahan saat nyawanya tinggal separuh. */ tambahMarah?: readonly JenisSerangan[]; serpih: number;
+  lagu: IdLagu; serpih: number;
+  /** Fase kedua mulai saat nyawanya separuh. `acak` dikocok tanpa berulang, `tutup` selalu jadi celah menyerang. */ fase: readonly [FaseBos, FaseBos];
 }
 export interface DefStage {
   nama: string; tujuan: string; panjang: number; tempat: IdTempat;
   /** Tata letak selalu sama untuk benih yang sama, supaya kekalahan mengajari sesuatu. */ benih: number;
   /** Untuk nyamuk, angkanya jumlah barisan, bukan jumlah ekor. */ isi: Partial<Record<JenisMusuh, number>>;
   /** Pengali kerusakan musuh biasa. */ kuat: number;
+  /** Kalau kosong, lagunya mengikuti tempat. */ lagu?: IdLagu;
+  /** Urutan frasa di src/data/pola.ts. Diputar berurutan sampai stage habis. */ pola?: readonly string[];
+  /** Saran jumlah upgrade, tampil di peta dan pos. */ saran?: number;
   /** Dorongan angin ke samping, satuan per detik. */ angin?: number;
   /** Stage cerita: pemain yang diam tidak harus kalah. */ tenang?: boolean;
   /** Nyamuk tampil sebagai laron. */ laron?: boolean;

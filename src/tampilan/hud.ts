@@ -37,7 +37,8 @@ export function putarRadio([siapa, teks]: Baris) {
 }
 export function tampilkanHud(ya: boolean, petunjuk = false) { el.hidden = !ya; tombol!.hidden = !petunjuk; radio!.hidden = true; if (ya) { lama.clear(); kabar!.textContent = ''; } }
 
-export function perbaruiHud(d: Dunia, palkaAwal: number) {
+/** `kapal`: letak kapal di layar, 0 sampai 1 dari kiri atas. */
+export function perbaruiHud(d: Dunia, palkaAwal: number, _kapal: { x: number; y: number }) {
   const k = d.kapal, b = d.bos;
   isi('nyawa', nyawa!, d.nyawa / k.nyawaMaks);
   tulis('nyawaT', `${Math.ceil(d.nyawa)} nyawa`, (v) => { nyawa!.lastElementChild!.textContent = v; });

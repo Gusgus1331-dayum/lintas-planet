@@ -25,3 +25,9 @@ export const ARAH_LANGIT = /* glsl */`
 vec2 titikLangit(vec3 d){ return vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1., 1.)) * 0.31830989 + 0.5); }`;
 
 export const LAYAR_PENUH = /* glsl */`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1., 1.); }`;
+
+/** Jalan membelok: yang jauh digeser, yang dekat kapal tetap lurus, jadi letak yang terlihat di dekat kapal sama dengan letak yang kena. */
+export const BELOK = /* glsl */`uniform vec2 uBelok;
+vec3 belokkan(vec3 mata){ float d = max(0., -mata.z - 24.); mata.xy += uBelok * d * d * .0016; return mata; }
+/** Titik dunia ke layar, sudah ikut belokan. Pakai ini di semua shader benda, bukan projectionMatrix * viewMatrix langsung. */
+vec4 layarkan(vec4 dunia){ return projectionMatrix * vec4(belokkan((viewMatrix * dunia).xyz), 1.); }`;

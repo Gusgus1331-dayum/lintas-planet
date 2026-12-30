@@ -2,7 +2,7 @@
 import { BENTUK, MODUL, STAT, STAT_MAKS, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
 import type { IdModul, IdStat, IdToko } from '../data/barang.ts';
 import { PLANET, RUTE, cariLevel } from '../data/planet.ts';
-import type { Baris, DefLevel } from '../data/tipe.ts';
+import type { Baris, DefLevel, IdSebab } from '../data/tipe.ts';
 import { CELETUKAN, TOKOH } from '../data/tokoh.ts';
 import * as P from '../aturan/progres.ts';
 import type { Simpanan } from '../aturan/progres.ts';
@@ -179,7 +179,8 @@ export function pos(s: Simpanan, a: { ubah: (s: Simpanan) => void; lanjut: () =>
 }
 
 const NASIHAT = ['Lihat tandanya dulu, baru bergerak.', 'Menghindar pas sebelum kena mengisi tenaga dan Paket Kilat.', 'Mata boss menyipit? Itu waktunya menyerang.', 'Pulang bukan berarti kalah. Kapal yang lebih kuat menunggu di Meja Mbok Obeng.', 'Karang tidak bisa ditembak. Karangnya menang.'];
-export function mati(s: Simpanan, a: { ulang: () => void; korbankan: () => void; asuransi: () => void; pulang: () => void }) {
+/** `sebab`: yang terakhir melukai. Kosong kalau game dimuat ulang di layar ini. */
+export function mati(s: Simpanan, _sebab: IdSebab | null, a: { ulang: () => void; korbankan: () => void; asuransi: () => void; pulang: () => void }) {
   const jl = s.perjalanan!, l = cariLevel(jl.level), nilai = P.nilaiPalka(jl), sisa = P.sisaPalka(jl);
   const ulang = nilai > sisa ? `Palka tinggal ${sisa} dari ${nilai} serpih. Sisanya mengapung di tempatmu hancur dan bisa diambil sekali.` : 'Mulai lagi dari awal stage ini.';
   const pilihan = [

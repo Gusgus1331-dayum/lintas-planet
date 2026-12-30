@@ -1,0 +1,30 @@
+// Apa yang mengenai pemain, dan cara menghindarinya. Tampil saat kapal hancur, dan sekali saat serangannya pertama kali muncul.
+import type { IdSebab } from './tipe.ts';
+
+export const SEBAB: Record<IdSebab, { nama: string; kiat: string }> = {
+  peluru: { nama: 'Peluru', kiat: 'Pelurunya ngejar arah gerakmu. Belok mendadak, dia lewat.' },
+  puing: { nama: 'Rongsokan', kiat: 'Tembak dari jauh, atau geser sedikit.' },
+  drone: { nama: 'Drone', kiat: 'Jangan ditabrak. Dia maunya jaga jarak.' },
+  turet: { nama: 'Turet', kiat: 'Dia nembak beruntun waktu dekat. Hancurkan sebelum lewat.' },
+  penyergap: { nama: 'Penyergap', kiat: 'Dia ngunci dulu, baru nerjang. Geser pas dia gerak.' },
+  nyamuk: { nama: 'Nyamuk', kiat: 'Sapu barisannya sebelum mereka nukik bareng.' },
+  maling: { nama: 'Maling', kiat: 'Tembak sebelum dia nempel.' },
+  ranjau: { nama: 'Ranjau', kiat: 'Tembak dari jauh. Tetangganya ikut meledak.' },
+  tiang: { nama: 'Tiang', kiat: 'Lewat samping. Ini nggak bisa ditembak.' },
+  palang: { nama: 'Palang', kiat: 'Lewat atas atau bawah, jangan lurus.' },
+  pintu: { nama: 'Dinding pintu', kiat: 'Masuk lewat lubangnya.' },
+  laser: { nama: 'Laser', kiat: 'Garis tipisnya muncul dua ketukan lebih awal. Cari sela di antaranya.' },
+  tinju: { nama: 'Kepalan', kiat: 'Keluar dari jalur merah sebelum tangannya turun.' },
+  lempar: { nama: 'Rongsokan lemparan', kiat: 'Tembak sebelum sampai, nanti balik ke yang melempar.' },
+  diam: { nama: 'Melanggar DIAM', kiat: 'Lepas semua tombol gerak waktu musiknya berhenti.' },
+  jalan: { nama: 'Melanggar JALAN', kiat: 'Bolak-balik juga boleh, asal jangan berhenti.' },
+  cincin: { nama: 'Cincin', kiat: 'Masuk ke lingkaran hijau sebelum cincinnya sampai.' },
+  pasang: { nama: 'Pasang', kiat: 'Lewati garis putihnya sebelum airnya naik.' },
+  pintuIrama: { nama: 'Pintu irama', kiat: 'Tunggu lubangnya berhenti. Dua ketukan terakhir dia nggak pindah lagi.' },
+  kereta: { nama: 'Kereta', kiat: 'Jauhi jalur yang nyala merah.' },
+  pohon: { nama: 'Pohon tumbang', kiat: 'Pilih cabang kiri atau kanan dari jauh.' },
+  lengan: { nama: 'Baling satelit', kiat: 'Lihat ujungnya. Dua ketukan terakhir dia berhenti muter.' },
+  ombak: { nama: 'Ombak', kiat: 'Ikuti sinar mercusuar. Di situ ombaknya rendah.' },
+  tikung: { nama: 'Tikungan', kiat: 'Lawan dorongannya.' }, dorong: { nama: 'Tarikan', kiat: 'Lawan arahnya.' },
+  rehat: { nama: 'Istirahat', kiat: 'Serang sekarang!' }, gelap: { nama: 'Gelap', kiat: 'Ikuti ketukannya.' },
+};

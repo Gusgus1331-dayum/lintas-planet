@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buatAcak } from '../aturan/acak.ts';
+import type { Rupa } from '../aturan/kapal.ts';
 
 export const WARNA = { kapal: 0xf0ab2a, krem: 0xf3e6cb, asing: 0x5dffb4, bahaya: 0xff5a36, serpih: 0xffc95a, gelap: 0x1c2529, pos: 0xc8332b };
 type Tiga = readonly [number, number, number];
@@ -24,17 +25,17 @@ export function bagian(g: THREE.BufferGeometry, k: Kulit, p: Tiga = NOL, r: Tiga
 }
 export const gabung = (...g: THREE.BufferGeometry[]) => mergeGeometries(g)!;
 
-const kotak = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
-const tabung = (a: number, b: number, t: number, n = 12) => new THREE.CylinderGeometry(a, b, t, n);
-const bola = (r: number, n = 12) => new THREE.SphereGeometry(r, n, Math.max(6, n - 4));
-const kerucut = (r: number, t: number, n = 8) => new THREE.ConeGeometry(r, t, n);
-const cincin = (r: number, t: number, n = 24, m = 8, busur = PI * 2) => new THREE.TorusGeometry(r, t, m, n, busur);
+export const kotak = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
+export const tabung = (a: number, b: number, t: number, n = 12) => new THREE.CylinderGeometry(a, b, t, n);
+export const bola = (r: number, n = 12) => new THREE.SphereGeometry(r, n, Math.max(6, n - 4));
+export const kerucut = (r: number, t: number, n = 8) => new THREE.ConeGeometry(r, t, n);
+export const cincin = (r: number, t: number, n = 24, m = 8, busur = PI * 2) => new THREE.TorusGeometry(r, t, m, n, busur);
 /** Benda putar sepanjang z. Titik: [z, jari-jari]. */
-const bubut = (t: readonly (readonly [number, number])[], n = 18) => new THREE.LatheGeometry(t.map(([z, r]) => new THREE.Vector2(r, z)), n).rotateX(PI / 2);
-const papan = (titik: readonly (readonly [number, number])[], tebal: number) => new THREE.ExtrudeGeometry(new THREE.Shape(titik.map(([x, y]) => new THREE.Vector2(x, y))), { depth: tebal, bevelEnabled: true, bevelSize: tebal * 0.35, bevelThickness: tebal * 0.35, bevelSegments: 1 }).rotateX(PI / 2);
+export const bubut = (t: readonly (readonly [number, number])[], n = 18) => new THREE.LatheGeometry(t.map(([z, r]) => new THREE.Vector2(r, z)), n).rotateX(PI / 2);
+export const papan = (titik: readonly (readonly [number, number])[], tebal: number) => new THREE.ExtrudeGeometry(new THREE.Shape(titik.map(([x, y]) => new THREE.Vector2(x, y))), { depth: tebal, bevelEnabled: true, bevelSize: tebal * 0.35, bevelThickness: tebal * 0.35, bevelSegments: 1 }).rotateX(PI / 2);
 
 /** Batu: bola yang ditarik-tarik derau. */
-function batu(r: number, benih: number, kasar = 0.35, detail = 2, sk: Tiga = [1, 1, 1]): THREE.BufferGeometry {
+export function batu(r: number, benih: number, kasar = 0.35, detail = 2, sk: Tiga = [1, 1, 1]): THREE.BufferGeometry {
   const g = mergeVertices(new THREE.IcosahedronGeometry(r, detail).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position!, a = buatAcak(benih), v = new THREE.Vector3();
   const arah = Array.from({ length: 14 }, () => ({ d: new THREE.Vector3(a() - 0.5, a() - 0.5, a() - 0.5).normalize(), t: 0.55 + a() * 0.35 }));
   for (let i = 0; i < p.count; i++) {
@@ -58,11 +59,13 @@ function tiang(r: number, bawah: number, atas: number, benih: number, kasar: num
   return g;
 }
 
-const LOGAM: Kulit = { w: 0x8d979c, k: 0.7, l: 1 }, BESI: Kulit = { w: 0x3a4348, k: 0.75, l: 0.9 }, KULIT_MUSUH: Kulit = { w: 0x4a2a2c, k: 0.6, l: 0.8 }, KARAT: Kulit = { w: 0x8a4a2a, k: 0.95, l: 0.5 };
-const nyala = (w: number, n = 4): Kulit => ({ w, k: 0.4, n });
+export const LOGAM: Kulit = { w: 0x8d979c, k: 0.7, l: 1 }, BESI: Kulit = { w: 0x3a4348, k: 0.75, l: 0.9 }, KULIT_MUSUH: Kulit = { w: 0x4a2a2c, k: 0.6, l: 0.8 }, KARAT: Kulit = { w: 0x8a4a2a, k: 0.95, l: 0.5 };
+export const nyala = (w: number, n = 4): Kulit => ({ w, k: 0.4, n });
 
 // ---------- Pipit ----------
-export function kapal(bentuk: number): THREE.BufferGeometry {
+/** Wujud Pipit menurut upgrade, senjata, dan modul yang terpasang. */
+export function kapal(rupa: Rupa): THREE.BufferGeometry {
+  const { bentuk } = rupa;
   const kuning: Kulit = { w: WARNA.kapal, k: 0.55, l: 0.25 }, krem: Kulit = { w: WARNA.krem, k: 0.6, l: 0.15 }, merah: Kulit = { w: WARNA.pos, k: 0.55, l: 0.2 };
   const g: THREE.BufferGeometry[] = [
     bagian(bubut([[-2.5, 0], [-2.46, 0.16], [-2.3, 0.3]]), LOGAM, NOL, NOL, 1, true),
@@ -229,56 +232,4 @@ export function lorong(): THREE.BufferGeometry {
   for (const z of [-20, 0]) g.push(bagian(kotak(44, 1.6, 1.8), gelap, [0, 14.8, z]), bagian(kotak(44, 1, 1.8), gelap, [0, -15.4, z]), ...[-1, 1].map((s) => bagian(kotak(1.8, 30, 1.8), gelap, [s * 23, 0, z])));
   for (const z of [-12, 9]) g.push(bagian(kotak(7, 0.3, 1.4), nyala(0xd8fff0, z < 0 ? 0.25 : 2.2), [z < 0 ? -6 : 5, 15.3, z], [0, 0, z < 0 ? 0.12 : 0]));
   return gabung(...g);
-}
-
-// ---------- Boss ----------
-export function buatBos(id: string, r: number, bahan: (tekstur: 'batu' | 'logam' | 'karat') => THREE.Material): THREE.Group {
-  const g = new THREE.Group(), pasang = (geo: THREE.BufferGeometry, t: 'batu' | 'logam' | 'karat', induk: THREE.Object3D = g) => { const m = new THREE.Mesh(geo, bahan(t)); m.castShadow = m.receiveShadow = true; induk.add(m); return m; };
-  const putar = (nama: string) => { const p = new THREE.Group(); p.name = nama; g.add(p); return p; };
-  const mata = new THREE.Group(); mata.name = 'mata';
-  const iris = new THREE.Mesh(new THREE.CircleGeometry(r * 0.2, 32), new THREE.MeshBasicMaterial()); iris.name = 'iris'; iris.position.z = r * 0.1;
-  if (id === 'purnama') {
-    // Bulan kecil berkawah dengan mata mesin dan pecahan batu yang mengelilinginya.
-    const b = mergeVertices(new THREE.IcosahedronGeometry(r, 24).deleteAttribute('uv').deleteAttribute('normal')), p = b.attributes.position!, a = buatAcak(7), v = new THREE.Vector3();
-    const kawah = Array.from({ length: 46 }, () => ({ d: new THREE.Vector3(a() * 2 - 1, a() * 2 - 1, a() * 2 - 1).normalize(), r: 0.08 + a() ** 3 * 0.34 }));
-    for (let i = 0; i < p.count; i++) {
-      v.fromBufferAttribute(p, i).normalize(); let t = 0;
-      for (const k of kawah) { const x = Math.acos(Math.min(1, v.dot(k.d))) / k.r; if (x < 1.35) t += (x < 1 ? (x * x - 1) * 0.55 + 0.18 : 0.18 * (1 - (x - 1) / 0.35)) * k.r; }
-      const m = Math.acos(Math.min(1, v.z)); if (m < 0.62) t = Math.min(t, 0) - 0.09 * (1 - m / 0.62);
-      v.multiplyScalar(r * (1 + t * 0.34)); p.setXYZ(i, v.x, v.y, v.z);
-    }
-    b.computeVertexNormals(); pasang(bagian(b, { w: 0xd9cdb2, k: 0.95 }, NOL, NOL, 1, true), 'batu');
-    pasang(gabung(bagian(cincin(r * 0.5, r * 0.07, 40, 10), LOGAM, [0, 0, r * 0.86], NOL, 1, true), bagian(cincin(r * 0.56, r * 0.025, 40, 6), nyala(0xffd890, 2.4), [0, 0, r * 0.84], NOL, 1, true), ...Array.from({ length: 8 }, (_, i) => bagian(kotak(r * 0.09, r * 0.2, r * 0.1), BESI, [Math.cos(i * PI / 4) * r * 0.6, Math.sin(i * PI / 4) * r * 0.6, r * 0.78], [0, 0, i * PI / 4 + PI / 2]))), 'logam');
-    for (const [nama, jari, n, miring] of [['cincin1', 1.5, 22, 0.3], ['cincin2', 1.85, 15, -0.5]] as const) {
-      const c = putar(nama); c.rotation.x = PI / 2 - miring;
-      pasang(gabung(...Array.from({ length: n }, (_, i) => { const u = i / n * PI * 2; return bagian(batu(r * (0.07 + a() * 0.09), 100 + i, 0.5, 1, [1.5, 1, 0.8]), { w: 0xb8aa8c, k: 0.95 }, [Math.cos(u) * r * jari, Math.sin(u) * r * jari, (a() - 0.5) * r * 0.16], [a() * 6, a() * 6, u]); })), 'batu', c);
-      pasang(bagian(cincin(r * jari, r * 0.012, 80, 5), nyala(0xffe2a8, 1.4), NOL, NOL, 1, true), 'logam', c);
-    }
-    mata.position.z = r * 0.84;
-  } else if (id === 'sipir') {
-    // Gembok raksasa. Lubang kuncinya adalah matanya, dan anak kunci berputar di sekelilingnya.
-    const kuningan: Kulit = { w: 0xa8803a, k: 0.5, l: 0.9 };
-    pasang(gabung(bagian(kotak(r * 1.9, r * 1.55, r * 0.9), kuningan, [0, -r * 0.22, 0]), bagian(kotak(r * 2.02, r * 0.2, r), BESI, [0, r * 0.42, 0]), bagian(kotak(r * 2.02, r * 0.2, r), BESI, [0, -r * 0.88, 0]), bagian(tabung(r * 0.62, r * 0.66, r * 0.2, 28), BESI, [0, -r * 0.2, r * 0.5], [PI / 2, 0, 0], 1, true),
-      ...[-1, 1].flatMap((x) => [-0.72, 0.28].map((y) => bagian(tabung(r * 0.1, r * 0.1, r * 0.1, 10), LOGAM, [x * r * 0.8, r * y, r * 0.48], [PI / 2, 0, 0])))), 'logam');
-    pasang(gabung(bagian(cincin(r * 0.66, r * 0.17, 24, 12, PI), LOGAM, [0, r * 0.9, 0], NOL, 1, true), ...[-1, 1].map((s) => bagian(tabung(r * 0.17, r * 0.17, r * 0.5, 12), LOGAM, [s * r * 0.66, r * 0.68, 0], NOL, 1, true)), ...[-1, 1].map((s) => bagian(cincin(r * 0.18, r * 0.05, 12, 6), KARAT, [s * r * 1.12, -r * 0.2, 0], [0, PI / 2, 0]))), 'karat');
-    const c = putar('cincin1');
-    for (let i = 0; i < 4; i++) { const k = new THREE.Group(), u = i * PI / 2; k.position.set(Math.cos(u) * r * 1.9, Math.sin(u) * r * 1.9, 0); k.rotation.z = u + PI / 2; c.add(k);
-      pasang(gabung(bagian(cincin(r * 0.24, r * 0.07, 18, 8), kuningan, [0, r * 0.5, 0], NOL, 1, true), bagian(tabung(r * 0.07, r * 0.07, r * 0.9, 8), kuningan, [0, -r * 0.15, 0], NOL, 1, true), bagian(kotak(r * 0.26, r * 0.1, r * 0.08), nyala(0xffa040, 2), [r * 0.12, -r * 0.42, 0]), bagian(kotak(r * 0.2, r * 0.1, r * 0.08), nyala(0xffa040, 2), [r * 0.1, -r * 0.6, 0])), 'logam', k); }
-    mata.add(new THREE.Mesh(new THREE.CircleGeometry(r * 0.36, 28), new THREE.MeshBasicMaterial({ color: 0x050607 })));
-    mata.position.set(0, -r * 0.2, r * 0.62);
-  } else {
-    // Mesin panen: kepala bulat bergaris kuning, empat lengan pencapit, dan tabung hijau di punggung.
-    const cat: Kulit = { w: 0xc48a24, k: 0.8, l: 0.5 };
-    pasang(gabung(bagian(bubut([[-r * 0.8, r * 0.3], [-r * 0.6, r * 0.75], [r * 0.2, r * 0.85], [r * 0.5, r * 0.62], [r * 0.6, r * 0.5]], 20), cat, NOL, NOL, 1, true), bagian(cincin(r * 0.87, r * 0.09, 30, 8), BESI, [0, 0, r * 0.05], NOL, 1, true), bagian(cincin(r * 0.55, r * 0.08, 28, 8), LOGAM, [0, 0, r * 0.58], NOL, 1, true), bagian(kotak(r * 0.5, r * 0.4, r * 0.8), BESI, [0, r * 0.95, -r * 0.2])), 'karat');
-    pasang(gabung(...[-1, 0, 1].map((i) => bagian(tabung(r * 0.13, r * 0.13, r * 0.8, 12), { w: 0x3affa0, k: 0.15, n: 1.1 }, [i * r * 0.36, r * 1.3 - Math.abs(i) * r * 0.12, -r * 0.35], NOL, 1, true)), ...[-1, 0, 1].map((i) => bagian(tabung(r * 0.16, r * 0.16, r * 0.1, 12), BESI, [i * r * 0.36, r * 1.72 - Math.abs(i) * r * 0.12, -r * 0.35]))), 'logam');
-    const c = putar('cincin1');
-    for (let i = 0; i < 4; i++) { const k = new THREE.Group(), u = PI / 4 + i * PI / 2; k.rotation.z = u; c.add(k);
-      pasang(gabung(bagian(tabung(r * 0.11, r * 0.15, r * 0.9, 8), BESI, [r * 1.2, 0, 0], [0, 0, PI / 2], 1, true), bagian(bola(r * 0.2, 12), LOGAM, [r * 1.62, 0, 0], NOL, 1, true), bagian(tabung(r * 0.08, r * 0.12, r * 0.9, 8), BESI, [r * 1.72, 0, r * 0.42], [PI / 2, 0, 0], 1, true), ...[-1, 1].map((s) => bagian(papan([[0, 0], [r * 0.16, r * 0.1], [r * 0.2, r * 0.5], [0, r * 0.75], [r * 0.06, r * 0.4]], r * 0.08), cat, [r * 1.72, s * r * 0.05, r * 0.85], [0, 0, s * PI / 2], [1, 1, 1])), bagian(cincin(r * 0.13, r * 0.03, 12, 5), nyala(0x58ffb0, 3), [r * 1.72, 0, r * 0.86])), 'karat', k); }
-    mata.add(new THREE.Mesh(new THREE.CircleGeometry(r * 0.46, 28), new THREE.MeshBasicMaterial({ color: 0x050607 })));
-    mata.position.z = r * 0.62;
-  }
-  if (id === 'purnama') mata.add(new THREE.Mesh(new THREE.CircleGeometry(r * 0.46, 40), new THREE.MeshBasicMaterial({ color: 0x0a0d12 })));
-  const lingkar = new THREE.Mesh(new THREE.RingGeometry(r * 0.27, r * 0.31, 40), iris.material); lingkar.position.z = r * 0.06;
-  mata.add(iris, lingkar); g.add(mata);
-  return g;
 }

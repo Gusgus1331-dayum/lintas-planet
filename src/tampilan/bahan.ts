@@ -1,6 +1,6 @@
 // Satu pabrik bahan untuk semua benda: PBR bawaan Three.js + tekstur tiga sisi + kabut yang warnanya diambil dari langit.
 import * as THREE from 'three';
-import { ARAH_LANGIT, DERAU } from './glsl.ts';
+import { ARAH_LANGIT, BELOK, DERAU } from './glsl.ts';
 import type { JenisTekstur, Tekstur } from './tekstur.ts';
 
 /** Nilai yang sama untuk semua shader. Diubah sekali per frame. */
@@ -10,6 +10,7 @@ export const bersama = {
   uKabutWarna: { value: new THREE.Color(1, 1, 1) },
   uSurya: { value: new THREE.Vector3(0, 1, 0) }, uSuryaWarna: { value: new THREE.Color(1, 1, 1) },
   uWaktu: { value: 0 }, uTempuh: { value: 0 },
+  /** Arah belokan jalan yang sedang terlihat, sudah dihaluskan. */ uBelok: { value: new THREE.Vector2() },
 };
 
 export const KABUT_PARS = /* glsl */`
@@ -31,6 +32,7 @@ export interface OpsiBahan {
   /** Warna tiap benda mengalikan seluruh permukaan, bukan hanya bagian yang menyala. */ kalikan?: boolean;
   /** Jendela menyala di sisi gedung. */ jendela?: boolean;
   /** Bagian di bawah tinggi ini larut ke awan. */ larut?: number; dua?: boolean; /** Bagian bawah menyala seperti bara. */ bara?: boolean;
+  /** Muncul samar dari jauh: belum ada di z 255, utuh di z 190. Untuk benda yang datang bersama jalan. */ samar?: boolean;
 }
 export type BahanPbr = THREE.MeshStandardMaterial & { userData: { kilat: { value: THREE.Color } } };
 
@@ -53,12 +55,14 @@ export class PabrikBahan {
     this.#isi(o, u); this.#semua.push({ o, u });
     const m = new THREE.MeshStandardMaterial({ color: o.warna ?? 0xffffff, roughness: o.kasar ?? 1, metalness: o.logam ?? 1, vertexColors: true, side: o.dua ? THREE.DoubleSide : THREE.FrontSide }) as BahanPbr;
     m.userData = { kilat };
-    m.defines = { ...m.defines, ...(o.dunia ? { DUNIA: 1 } : {}), ...(o.landai ? { LANDAI: 1 } : {}), ...(o.kalikan ? { KALIKAN: 1 } : {}), ...(o.jendela ? { JENDELA: 1 } : {}), ...(o.bara ? { BARA: 1 } : {}), ...(o.larut === undefined ? {} : { LARUT: o.larut.toFixed(1) }) };
+    m.defines = { ...m.defines, ...(o.dunia ? { DUNIA: 1 } : {}), ...(o.landai ? { LANDAI: 1 } : {}), ...(o.kalikan ? { KALIKAN: 1 } : {}), ...(o.jendela ? { JENDELA: 1 } : {}), ...(o.bara ? { BARA: 1 } : {}), ...(o.samar ? { SAMAR: 1 } : {}), ...(o.larut === undefined ? {} : { LARUT: o.larut.toFixed(1) }) };
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader
         .replace('#include <common>', `#include <common>
-          attribute vec3 aMat; varying vec3 vMat, vNyala, vTex, vNo, vPosDunia; flat varying mat3 vPutar; flat varying float vBenih; uniform float uTempuh;`)
+          attribute vec3 aMat; varying vec3 vMat, vNyala, vTex, vNo, vPosDunia; flat varying mat3 vPutar; flat varying float vBenih; uniform float uTempuh; ${BELOK}`)
+        .replace('#include <project_vertex>', `#include <project_vertex>
+          mvPosition.xyz = belokkan(mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;`)
         .replace('#include <color_vertex>', `vColor = vec4(1.); vNyala = vec3(1.);
           #ifdef USE_COLOR
             vColor.rgb *= color;
@@ -88,6 +92,9 @@ export class PabrikBahan {
         .replace('#include <map_fragment>', `
           #ifdef LARUT
             if (smoothstep(LARUT - 12., LARUT + 12., vPosDunia.y + (texture2D(tWarna, vTex.xz * .02).r - .5) * 16.) < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))) discard;
+          #endif
+          #ifdef SAMAR
+            if (smoothstep(255., 190., -vPosDunia.z) < fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))) discard;
           #endif
           vec3 no = normalize(vNo), bT = pow(abs(no), vec3(5.)); bT /= bT.x + bT.y + bT.z;
           vec3 pT = vTex * uSkala;
@@ -134,7 +141,7 @@ export class PabrikBahan {
 /** Shader tanpa pencahayaan bawaan, tetap kena kabut yang sama. */
 export function bahanSendiri(o: { vertex: string; fragment: string; uniforms?: Record<string, THREE.IUniform>; lain?: THREE.ShaderMaterialParameters }): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { ...bersama, ...o.uniforms }, vertexShader: o.vertex,
+    uniforms: { ...bersama, ...o.uniforms }, vertexShader: `${BELOK} ${o.vertex}`,
     fragmentShader: `${KABUT_PARS} ${DERAU} ${o.fragment}`.replace('/*akhir*/', '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n'),
     ...o.lain,
   });

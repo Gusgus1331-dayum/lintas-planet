@@ -2,6 +2,8 @@
 import { BENTUK, MODUL, STAT, STAT_MAKS, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
 import type { IdModul, IdStat, IdToko } from '../data/barang.ts';
 import { PLANET, cariLevel } from '../data/planet.ts';
+import { BEKAL, SENJATA } from '../data/senjata.ts';
+import type { IdBekal, IdSenjata } from '../data/senjata.ts';
 
 /** Bagian kargo yang selamat saat gagal. Sisanya (75%) hilang. */
 export const SISA_KARGO = 0.25;
@@ -13,11 +15,13 @@ export interface Perjalanan {
   level: string; stage: number;
   /** Belum aman sampai level tamat. */ palka: { serpih: number; modul: IdModul[] };
   bangkai: Bangkai | null;
+  /** Bekal yang dibawa sampai perhentian ini selesai, dan tiga tawaran yang belum dipilih. */ bekal: IdBekal[]; tawaran: IdBekal[];
   /** Terisi saat kapal hancur dan pemain belum memilih. */ matiDi: number | null;
 }
 export interface Simpanan {
   versi: 1; bank: number; inti: number; stat: Record<IdStat, number>; bentuk: number;
   modul: IdModul[]; dipasang: IdModul[]; toko: Record<IdToko, number>;
+  /** Senjata yang dipakai, dan semua yang dimiliki. */ senjata: IdSenjata; gudang: IdSenjata[];
   selesai: string[]; prolog: boolean;
   /** Akhir cerita penuh sudah ditonton. */ tamat: boolean;
   /** Id level yang Surat Telat-nya sudah ditemukan dan sudah diantar. */ surat: string[]; diantar: string[]; mati: number; perjalanan: Perjalanan | null;
@@ -25,7 +29,7 @@ export interface Simpanan {
 
 export const simpananBaru = (): Simpanan => ({
   versi: 1, bank: 0, inti: 0, stat: { lambung: 0, reaktor: 0, meriam: 0, sirip: 0 }, bentuk: 0,
-  modul: [], dipasang: [], toko: { sel: 0, asuransi: 0, kacamata: 0, slot: 0 },
+  modul: [], dipasang: [], toko: { sel: 0, asuransi: 0, kacamata: 0, slot: 0 }, senjata: 'stempel', gudang: ['stempel'],
   selesai: [], prolog: false, tamat: false, surat: [], diantar: [], mati: 0, perjalanan: null,
 });
 
@@ -77,6 +81,23 @@ export const beliAsing = (s: Simpanan, id: IdModul) => !bisaBeliAsing(s, id) ? s
   if (b.dipasang.length < jumlahSlot(b)) b.dipasang.push(id);
 });
 
+export const bisaBeliSenjata = (s: Simpanan, id: IdSenjata) => !s.gudang.includes(id) && s.bank >= SENJATA[id].harga;
+/** Senjata baru langsung dipakai. Yang sudah dimiliki tinggal ditukar. */
+export const pilihSenjata = (s: Simpanan, id: IdSenjata) => s.gudang.includes(id) ? ubah(s, (b) => { b.senjata = id; }) : !bisaBeliSenjata(s, id) ? s : ubah(s, (b) => {
+  b.bank -= SENJATA[id].harga;
+  b.gudang.push(id); b.senjata = id;
+});
+
+/** Tiga bekal yang belum dibawa. */
+export function tawarkanBekal(punya: readonly IdBekal[], acak: () => number = Math.random): IdBekal[] {
+  const sisa = (Object.keys(BEKAL) as IdBekal[]).filter((b) => !punya.includes(b)), pilih: IdBekal[] = [];
+  while (pilih.length < 3 && sisa.length) pilih.push(...sisa.splice(Math.floor(acak() * sisa.length), 1));
+  return pilih;
+}
+export const ambilBekal = (s: Simpanan, id: IdBekal) => !s.perjalanan?.tawaran.includes(id) ? s : ubah(s, (b) => {
+  const p = jalan(b); p.bekal.push(id); p.tawaran = [];
+});
+
 export const temukanSurat = (s: Simpanan, level: string) => s.surat.includes(level) || !cariLevel(level).surat ? s : ubah(s, (b) => { b.surat.push(level); });
 export const antarSurat = (s: Simpanan, level: string) => !s.surat.includes(level) || s.diantar.includes(level) ? s : ubah(s, (b) => {
   b.diantar.push(level);
@@ -100,7 +121,7 @@ export function terbuka(s: Simpanan, id: string): boolean {
 }
 
 export const mulaiLevel = (s: Simpanan, id: string) => !terbuka(s, id) ? s : ubah(s, (b) => {
-  b.perjalanan = { level: id, stage: 0, palka: { serpih: 0, modul: [] }, bangkai: null, matiDi: null };
+  b.perjalanan = { level: id, stage: 0, palka: { serpih: 0, modul: [] }, bangkai: null, bekal: [], tawaran: [], matiDi: null };
 });
 
 export const bisaBeliModul = (s: Simpanan, id: IdModul) => {
@@ -113,11 +134,11 @@ export const beliModul = (s: Simpanan, id: IdModul) => !bisaBeliModul(s, id) ? s
 });
 
 /** Stage beres. Kalau itu stage terakhir, semua isi palka jadi aman. */
-export const selesaiStage = (s: Simpanan, dapat: number) => ubah(s, (b) => {
+export const selesaiStage = (s: Simpanan, dapat: number, acak?: () => number) => ubah(s, (b) => {
   const p = jalan(b), lv = cariLevel(p.level);
   p.palka.serpih += dapat;
   p.bangkai = null;
-  if (p.stage < lv.stage.length - 1) { p.stage++; return; }
+  if (p.stage < lv.stage.length - 1) { p.stage++; p.tawaran = tawarkanBekal(p.bekal, acak); return; }
   const pertama = !b.selesai.includes(lv.id);
   b.bank += p.palka.serpih + Math.round(lv.bonus * (pertama ? 1 : BONUS_ULANG));
   b.modul.push(...p.palka.modul);
@@ -146,10 +167,9 @@ export const ulangStage = (s: Simpanan) => ubah(s, (b) => {
   p.matiDi = null;
 });
 
-/** Korbankan kemajuan stage: kargo utuh, tapi level diulang dari stage pertama. */
+/** Korbankan kemajuan stage: kargo utuh, tapi level diulang dari stage pertama. Bekalnya dipilih lagi di jalan. */
 export const korbankanProgres = (s: Simpanan) => ubah(s, (b) => {
-  jalan(b).stage = 0;
-  jalan(b).matiDi = null;
+  Object.assign(jalan(b), { stage: 0, matiDi: null, bekal: [], tawaran: [] });
 });
 
 export const pakaiAsuransi = (s: Simpanan) => s.toko.asuransi < 1 ? s : ubah(s, (b) => {

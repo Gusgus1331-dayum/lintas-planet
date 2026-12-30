@@ -1,5 +1,6 @@
 // Semua suara dibuat dari osilator dan derau, tidak ada berkas rekaman. Baru menyala setelah ketukan pertama pemain.
-import type { IdTempat, Pembicara } from '../data/tipe.ts';
+import type { IdLagu, IdTempat, Pembicara } from '../data/tipe.ts';
+import type { IdSenjata } from '../data/senjata.ts';
 import { TOKOH } from '../data/tokoh.ts';
 import { saatBerubah, setelan } from './setelan.ts';
 
@@ -45,18 +46,20 @@ const EFEK = {
   pungut: () => { const k = ctx!.currentTime; untai = k - (terakhir.get('untai') ?? 0) < 1 ? Math.min(untai + 1, 9) : 0; terakhir.set('untai', k); bilah(990 * 1.07 ** untai, 0.09, 0.2); },
   hadiah: () => [523, 659, 784, 1046].forEach((f, i) => bilah(f, 0.17, 0.9, i * 0.09)), pulih: () => { nada(300, 620, 0.5, 0.16); nada(450, 930, 0.6, 0.1, 'sine', 0.08); },
   lelah: () => nada(150, 90, 0.35, 0.22, 'square'), marah: () => { nada(70, 190, 0.9, 0.5, 'sawtooth'); angin(200, 1600, 1, 0.4); }, aba: () => { nada(330, 660, 0.18, 0.16, 'square'); nada(330, 660, 0.18, 0.13, 'square', 0.2); },
+  pas: () => bilah(1174, 0.1, 0.3), lapis: () => bilah(784, 0.14, 0.9), kunci: () => nada(1200, 1200, 0.05, 0.08, 'square'), mendarat: () => { angin(1400, 60, 0.3, 0.4); nada(130, 40, 0.3, 0.4); }, balik: () => bilah(660, 0.12, 0.4), pantul: () => { angin(1400, 60, 0.5, 0.5); }, senyap: () => {},
   maling: () => nada(900, 1700, 0.28, 0.16, 'triangle'), datang: () => { nada(55, 40, 2.4, 0.6, 'sawtooth'); angin(120, 700, 2, 0.35); },
   tekan: () => nada(420, 300, 0.05, 0.12, 'triangle'), beli: () => { bilah(1320, 0.12, 0.25); bilah(1760, 0.14, 0.4, 0.08); }, kalah: () => { nada(220, 55, 1.6, 0.35, 'triangle'); bilah(110, 0.35, 2.6, 0.1); },
 } as const;
 export type IdEfek = keyof typeof EFEK;
 const JARAK: Partial<Record<IdEfek, number>> = { tembak: 0.07, kena: 0.05, mental: 0.08, hancur: 0.05, pungut: 0.03, ledak: 0.09 };
-export function bunyi(id: IdEfek) {
+/** `jenis` membedakan bunyi aba, kunci, dan mendarat tiap bahaya. */
+export function bunyi(id: IdEfek, _jenis = '') {
   if (!ctx || ctx.state !== 'running' || !setelan.suara) return;
   const t = ctx.currentTime; if (t - (terakhir.get(id) ?? -1) < (JARAK[id] ?? 0.04)) return;
   terakhir.set(id, t); EFEK[id]();
 }
 /** Gumam pendek saat huruf dialog muncul. Tiap tokoh punya nadanya sendiri. */
-export function gumam(siapa: Pembicara) {
+export function gumam(siapa: Pembicara, _huruf = '', _ke = 0) {
   if (!siapa || !ctx || ctx.state !== 'running' || !setelan.suara) return;
   const f = TOKOH[siapa].nada * (0.9 + Math.random() * 0.24); nada(f, f * 0.88, 0.06, 0.1, siapa === 'Pipit' || siapa === 'Panen' || siapa === 'Sipir' ? 'square' : 'triangle');
 }
@@ -72,7 +75,19 @@ const LAGU: Record<IdTempat | 'menu', Lagu> = {
   bulan: { dasar: 103.8, ketuk: 0.56, ramai: 0.3, dengung: 'sine', naik: 2 }, kota: { dasar: 174.6, ketuk: 0.3, ramai: 0.72, dengung: 'triangle', naik: 1 },
 };
 let lagu: Lagu = LAGU.menu, tegang = false, ketukan = 0, berikut = 0, letak = 3;
-export function aturMusik(tempat: IdTempat | 'menu', bos: boolean) { if (lagu !== LAGU[tempat] || tegang !== bos) { lagu = LAGU[tempat]; tegang = bos; ketukan = 0; } }
+/** Keadaan yang mengubah lagu. Dikirim tiap frame selama terbang. */
+export interface RasaLagu { /** 0 sampai 3: lapis yang terbuka. */ lapis: number; /** Musik berhenti, tinggal detak. */ diam: boolean; gelap: boolean; rehat: boolean; marah: boolean; /** Nyawa hampir habis. */ genting: boolean }
+/** Lagu untuk menu dan dialog. Kalau lagunya sama, dibiarkan jalan terus. */
+export function aturMusik(_lagu: IdLagu) { aturTempatLama('dermaga', false); }
+/** Lagu stage. `detik` adalah letak lagu SEKARANG, boleh minus kalau ketukan 0 belum sampai. */
+export function mulaiLagu(_lagu: IdLagu, _detik: number) {}
+export function hentiLagu(_pudar = 0.6) {}
+/** Detik lagu stage yang sedang TERDENGAR, sudah dihaluskan dan dikurangi jeda perangkat suara. null kalau tidak ada lagu stage yang bunyi. */
+export function jamLagu(): number | null { return null; }
+export function rasaLagu(_r: RasaLagu) {}
+/** Tembakan jadi nada dari akor yang sedang bunyi. */
+export function bunyiTembak(_slot: number, _senjata: IdSenjata, _laras: number) { bunyi('tembak'); }
+function aturTempatLama(tempat: IdTempat | 'menu', bos: boolean) { if (lagu !== LAGU[tempat] || tegang !== bos) { lagu = LAGU[tempat]; tegang = bos; ketukan = 0; } }
 const sen = (i: number) => lagu.dasar * 2 ** (Math.floor(i / 7) + PELOG[((i % 7) + 7) % 7]! / 1200);
 function putarMusik() {
   if (!ctx || ctx.state !== 'running' || !setelan.musik) return;

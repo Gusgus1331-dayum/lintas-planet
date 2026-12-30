@@ -65,7 +65,7 @@ button[aria-disabled=true] { cursor: not-allowed; }
 #layar .menu button.utama { background: none; color: var(--redup); }
 #layar .menu button:is(:hover, :focus-visible) { color: var(--emas); outline: 0; translate: 1.6rem 0; }
 .menu button:is(:hover, :focus-visible)::before { content: ''; position: absolute; left: -1.5rem; top: 50%; width: 0.7rem; height: 0.7rem; margin-top: -0.3rem; rotate: 45deg; background: var(--emas); }
-.versi { position: absolute; right: 2rem; bottom: 1.4rem; font: italic 1.1rem var(--peta); text-shadow: 0 1px 6px #000; }
+.versi a { color: var(--emas); } .versi { position: absolute; right: 2rem; bottom: 1.4rem; text-align: right; font: italic 1.1rem var(--peta); text-shadow: 0 1px 6px #000; }
 
 /* ---------- Kotak, dialog, kalah ---------- */
 #layar.kotak { inset: 50% auto auto 50%; translate: -50% -50%; display: grid; gap: 1.1rem; width: min(39rem, 92vw); padding: 2.3rem 2.4rem 2rem; background: linear-gradient(#36200fef, #1f110bf5); box-shadow: 0 0 0 100vmax #0c050499, 0 24px 60px #000a; }

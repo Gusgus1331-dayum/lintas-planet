@@ -70,7 +70,7 @@ export function judul(adaSimpanan: boolean, kabar: string, a: { main: () => void
   buka('judul', `<h1>Lintas<br>Planet</h1><p class="semboyan">Delapan Suar padam dalam satu malam. Satu tukang pos masih menunggu orang yang tidak pulang.</p>
     ${kabar ? `<p class="kabar-simpan">${kabar}</p>` : ''}
     <div class="menu">${tombol('main', adaSimpanan ? 'Lanjutkan' : 'Mulai terbang', { utama: true })}${adaSimpanan ? tombol('baru', 'Mulai dari awal') : ''}${tombol('setelan', 'Pengaturan')}${tombol('tokoh', 'Orang-orang dermaga')}</div>
-    <p class="versi">Versi ${version}, Bumi Berirama</p>`,
+    <p class="versi"><a class="prototipe" href="./prototipe/">Prototipe planet</a> (kasar, berisi bocoran)<br>Versi ${version}, Bumi Berirama</p>`,
   { main: a.main, setelan: () => pengaturan(lagi), tokoh: () => tokoh(lagi), baru: () => tanya('Mulai dari awal?', 'Semua upgrade, modul, surat, dan cerita yang sudah kamu buka akan terhapus.', 'Hapus dan mulai baru', a.baru, lagi) });
 }
 export function tanya(j: string, isi: string, ya: string, lanjut: () => void, batal: () => void) {

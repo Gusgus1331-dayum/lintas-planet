@@ -6,5 +6,5 @@
     "noEmit": true, "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true, "verbatimModuleSyntax": true, "skipLibCheck": true
   },
-  "include": ["src", "uji"]
+  "include": ["src", "uji", "prototipe"]
 }

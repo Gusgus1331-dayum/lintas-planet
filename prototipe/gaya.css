@@ -1,0 +1,9 @@
+/* Tambahan kecil untuk halaman prototipe. Sisanya dari src/gaya.css. */
+a { color: var(--emas); } a:focus-visible { outline: 3px solid var(--asing); outline-offset: 3px; }
+#daftar { height: 100dvh; overflow-y: auto; display: grid; align-content: start; gap: 1.4rem; padding: 6vh 6vw; }
+#daftar h1 { font-size: 4.5rem; line-height: 0.9; } #daftar ul { display: grid; gap: 0.6rem; max-width: 44rem; }
+#daftar li a { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: 0.8rem 1.1rem 0.9rem; background: #2b1810; border-left: 4px solid var(--emas-tua); color: var(--krem); text-decoration: none; }
+#daftar li a:is(:hover, :focus-visible) { background: #4a2414; border-color: var(--emas); } #daftar li b { font: 600 1.7rem/1.1 var(--judul); } #daftar li span { grid-row: 2; color: var(--redup); } #daftar li i { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; color: var(--emas); }
+.planet h1::after { display: none; } .kasar { max-width: 40ch; color: var(--redup); }
+.sebab { display: grid; gap: 0.3rem; width: min(38rem, 100%); padding: 0.9rem 1.3rem 1rem; background: linear-gradient(160deg, #f6e6bf, #ddbd80); color: var(--tinta); } .sebab h3 { font: 600 1.7rem/1.1 var(--judul); color: #8f1f14; } .sebab p { font-size: 1.2rem; }
+.khas { width: 68%; } .khas .isi { background: linear-gradient(#7d8fb8, #4a5a85); }

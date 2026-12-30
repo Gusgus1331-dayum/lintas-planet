@@ -1,0 +1,28 @@
+{
+  "name": "lintas-planet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Game pesawat 3D antar planet dengan cerita, boss, dan upgrade. Jalan di browser laptop.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "tipe": "tsc --noEmit",
+    "tes": "node --test uji/*.test.ts",
+    "seimbang": "node uji/seimbang.ts",
+    "layar": "node uji/layar.ts",
+    "peta": "graphify update .",
+    "cek": "node uji/cek.ts"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

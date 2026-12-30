@@ -25,7 +25,7 @@
 
 ## Angka
 
-- CEK_DI_SINI
+- `npm run cek` hijau di Chrome dan Firefox. Jupiter 60 fps di 1080p di keduanya.
 
 200 kali main untuk bot santai, 60 kali untuk bot jago. Kolom terakhir: bot yang sama, tapi tidak tahu sumur itu ada dan tidak pernah sengaja meluncur (200 kali, Mata Badai 100 kali).
 

@@ -43,4 +43,10 @@
 | Dunia berputar | Prototipe, Uranus, Padang Rebah | Panah putih muncul, lalu tanahnya pindah ke sisi itu |
 | Menembak lewat lipatan | Prototipe, Uranus, Mang Selo | Peluru masuk pintu MASUK dan keluar di belakangnya |
 | Jahitan dan benang tarik | Prototipe, Uranus, Miranda | Modulmu mengitari badannya. Di fase dua kapal ditarik |
+| Rangkaian terbalik | Prototipe, Neptunus, Triton | Contoh putih muncul berurutan, lalu serangannya datang dari yang terakhir |
+| Yakin dan ragu | Neptunus, semua babak | Batang di bawah sel pulih, dan layar yang memudar saat ragu |
+| Lentera Kala | Neptunus, Laut Tanpa Dasar | Lingkaran ungu di seberang, terang saat kamu yakin dan redup saat tidak |
+| Tempat duduk Dewan | Neptunus, Kursi Dewan | Lingkaran emas yang menahan serangan, lalu retak kalau kamu ragu |
+| Kursi penjaga | Neptunus, Kursi Dewan | Kursinya terisi, kosong, atau ditutup kain sesuai pilihanmu |
+| Tiga akhir | Neptunus, setelah Elang | Akhir berbeda sesuai jawabanmu dan jejak di tujuh planet |
 | Statistik | F3 saat terbang | fps, segitiga, benda terlihat, benda dilewati |

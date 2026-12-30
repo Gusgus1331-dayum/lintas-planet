@@ -1,6 +1,7 @@
-# Laporan Neptunus dan tiga akhir
+# Laporan Neptunus dan tiga akhir, versi 2.10.0
 
-**Status:** selesai sebagai prototipe di cabang `proto/neptunus`, belum digabung dan belum terbit.
+**Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/neptunus/
+**Status:** SELESAI
 
 ## Yang bisa dimainkan
 
@@ -24,9 +25,11 @@ Sekali jalan tanpa kalah sekitar 6 menit ditambah cerita. Dengan beberapa percob
 | Pulang | Menolak, dan paling sedikit 4 dari 7 jejak belas kasih |
 | Mengantar | Menolak, dan jejaknya kurang dari 4 |
 
-Jejak belas kasih: `mars: tolong`, `merkurius: lepas`, `venus: namai`, `jupiter: tahan`, `bumi-padam: nyalakan`, `saturnus: mengaku`, `uranus: lepas`. Kodenya sudah dicocokkan dengan cabang Venus, Jupiter, Bumi Padam, Saturnus, dan Uranus.
+Jejak belas kasih: `mars: tolong`, `merkurius: lepas`, `venus: namai`, `jupiter: tahan`, `bumi-padam: nyalakan`, `saturnus: mengaku`, `uranus: lepas`. Kodenya sudah dicocokkan dengan ketujuh planet yang sudah terbit.
 
 ## Angka
+
+- CEK_DI_SINI
 
 Bot santai 200 kali, bot jago 60 kali, jejak kosong.
 
@@ -77,11 +80,12 @@ Apakah mekaniknya berarti, diuji dengan bot yang mengabaikannya:
 
 ## Keputusan yang diambil sendiri
 
+- **Penyimpangan:** dikerjakan agen paralel, bukan sesi baru, atas permintaan pemilik. Sesi penggabung mengukur ulang angkanya dan melihat fotonya.
 - "Tidak bergerak maju" ditafsirkan sebagai "tidak berpindah tempat", karena kapalnya selalu maju sendiri.
 - Yakin, lentera, tempat duduk, dan palu adalah tambahan. `PLANET.md` cuma menyebut Ragu.
 - Palu tidak pernah jatuh berbarengan dengan serangan lain: selalu ada jeda 1,2 ketukan di kedua sisinya.
 - Bot memakai lentera dan tempat duduk lewat `nilai` dan `akal` milik planet, jadi `prototipe/inti` tidak berubah.
-- Jurus planet lain ditulis ulang dalam bentuk sederhana, karena planetnya dikerjakan bersamaan di cabang lain.
+- Jurus planet lain ditulis ulang dalam bentuk sederhana, karena planetnya dikerjakan bersamaan oleh agen lain.
 - Elang meminjam paling banyak tiga jurus dari yang tidak ditolong, dan satu putarannya paling banyak empat kalimat.
 - Jali cuma datang kalau ditolong di Mars dan tidak dijatuhkan di Jupiter.
 - Planet yang belum dimainkan kursinya ditutup kain, bukan kosong. Untuk akhir cerita dia tetap dihitung kurang.
@@ -107,7 +111,6 @@ Tidak ada. `src` dan `prototipe/inti` tidak disentuh.
 
 - Belum dimainkan manusia. Semua angka dari bot.
 - Lagunya lolos tes nada dan pola, tapi belum didengarkan, dan kerasnya belum diukur.
-- Kecepatan di 1080p, Firefox, dan ukuran unduhan belum diukur di cabang ini. `npm run cek` juga belum dijalankan.
 - Jejak baru dicoba dengan simpanan buatan. Belum ada yang memainkan delapan planet berurutan sampai ke sini.
 - Akhir Pulang dan Mengantar diperiksa lewat tes aturan. Uji browser cuma menempuh satu jalan dengan simpanan kosong.
 - Surat Telat belum ada, jadi belum ikut dihitung. Layar akhirnya menyebutkan itu.
@@ -119,43 +122,3 @@ Tidak ada. `src` dan `prototipe/inti` tidak disentuh.
 - `ragu.ts` harga khas, `tuntun.ts` lentera, tempat duduk, dan palu, `triton.ts` rangkaian terbalik, `kembali.ts` potongan mekanik planet lama dan yang datang sesuai jejak.
 - Rangkaian Triton ditulis sesuai contoh yang diperlihatkan, misalnya `'<>o'`. Urutan mendaratnya dibalik otomatis, jadi keduanya tidak bisa berbeda.
 - Dengan semua pilihan lain, Elang tidak lebih sulit daripada dengan jejak kosong (17,5% lawan 8%). Penyebabnya pelat dari `uranus: simpan`: tanpa pelat itu angkanya 9%. Jurus pinjaman mengubah isi laga, tapi tidak menambah kesulitan. Dibiarkan begitu.
-
-## Untuk penggabung
-
-**CHANGELOG:** Neptunus bisa dimainkan sampai habis: Triton yang bermain dari belakang, laut dengan dua suara, delapan kursi penjaga, dan Nakhoda Elang dalam tiga fase. Pilihanmu di tujuh planet sebelumnya menentukan siapa yang datang dan mana dari tiga akhir yang terbuka.
-
-**`docs/SPEC-PROTOTIPE.md`, bagian Neptunus:**
-
-| Keadaan | Yakin (-4 sampai 4, per ketukan) |
-|---|---|
-| Berpindah lebih dari 4,5 satuan dari letak 3 ketukan lalu | +1, atau +2 selama masih di bawah nol |
-| Bertahan di tempat yang sama | -1 |
-| Menghindar pas ketukan | +2 sekali |
-
-| Tingkat | Mulai | Akibat |
-|---|---|---|
-| Yakin | 2 | Tembakan 1,5 kali lawan boss. Di Laut, lentera terbuka |
-| Ragu | -4 | Aba-aba serangan yang belum terlihat jadi 0,8 kali, tidak pernah di bawah 2 ketukan. Hilang setelah 2 ketukan berpindah |
-
-| Aturan lain | Angka |
-|---|---|
-| Rangkaian Triton tanpa kena | Triton terluka 160 |
-| Pusaran | Menarik sampai 5 satuan per detik. Pinggirnya mengisi tenaga 3 kali lebih cepat |
-| Lentera di Laut | Tiap 12 ketukan, menyala 7 ketukan. Nyawa +12, tenaga +40 |
-| Tempat duduk di Dewan | Menahan semua serangan kecuali palu. Yakin turun 3 tiap ketukan. Retak saat ragu |
-| Palu Dewan | Jatuh di pemain saat yakin di bawah nol, paling cepat tiap 5 ketukan, aba-aba 3 ketukan |
-| Celah Kala | Tenaga penuh dan nyawa +8 |
-| Celah Pipit | Langsung yakin penuh |
-| Kursi yang terisi | Menahan serangan terakhir di bagiannya, nyawa +6 |
-| Akhir Pulang | Menolak, dan 4 dari 7 jejak belas kasih |
-
-**`docs/PETA-FITUR.md`:**
-
-| Fitur | Di mana | Yang terlihat |
-|---|---|---|
-| Rangkaian terbalik | Prototipe, Neptunus, Triton | Contoh putih muncul berurutan, lalu serangannya datang dari yang terakhir |
-| Yakin dan ragu | Neptunus, semua babak | Batang di bawah sel pulih, dan layar yang memudar saat ragu |
-| Lentera Kala | Neptunus, Laut Tanpa Dasar | Lingkaran ungu di seberang, terang saat kamu yakin dan redup saat tidak |
-| Tempat duduk Dewan | Neptunus, Kursi Dewan | Lingkaran emas yang menahan serangan, lalu retak kalau kamu ragu |
-| Kursi penjaga | Neptunus, Kursi Dewan | Kursinya terisi, kosong, atau ditutup kain sesuai pilihanmu |
-| Tiga akhir | Neptunus, setelah Elang | Akhir berbeda sesuai jawabanmu dan jejak di tujuh planet |

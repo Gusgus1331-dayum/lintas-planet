@@ -113,7 +113,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
     const t = id === 'titan' && d!.hasil === 'jalan' ? tandaKini(d!) : null, g = ada.find((s) => s.id === 'genggam'); tanda.visible = !!t; kepal.visible = !!t || !!g;
     if (t) { const f = Math.min(1, (k.sentuh ?? 0) / TITAN.tahan), denyut = 1 + Math.sin(w * 5) * 0.04; tanda.position.set(t.x, t.y, -0.6); pinggir.scale.setScalar(t.r * denyut); (pinggir.material as THREE.MeshBasicMaterial).color.setHex(t.siap ? AMAN : 0x8c8372); isi.scale.setScalar(Math.max(0.12, f) * t.r); dasar.scale.setScalar(t.r); }
     if (g) { kepal.position.set(g.x, g.y, -Math.max(4, jarakBenda(g, d!.ketuk, d!.spb) * 0.6)); kepal.scale.setScalar((lepas(d!) ? LONGGAR.genggam! : g.def.r) / 3); } else if (t) { kepal.position.set(t.x, t.y - 0.4, -4); kepal.scale.setScalar(t.r / 2.7); }
-    if (titan && id === 'titan') { titan.rotation.set(d!.fase ? 0.22 : 0, titan.rotation.y * 0.4, 0); const buka = memilihDiam(d!) || d!.hasil === 'menang' ? 0.15 : d!.celah ? 0.6 : 1; for (const o of mata) o.scale.y += (buka - o.scale.y) * 0.05; }
+    if (titan && id === 'titan') { titan.rotation.set(d!.fase ? 0.22 : 0, titan.rotation.y * 0.4, 0); const buka = ada.some((s) => s.id === 'tatap') ? 1.9 : memilihDiam(d!) || d!.hasil === 'menang' ? 0.15 : d!.celah ? 0.6 : 1; for (const o of mata) o.scale.y += (buka - o.scale.y) * 0.05; }
     const tanya = d?.hasil === 'jalan' && id === 'titan' ? tanyaKini(d) : null; if (kotakJawab.hidden === !!tanya) kotakJawab.hidden = !tanya;
     if (tanya) jawaban.forEach((j, i) => { if (j.t.textContent !== tanya.jawab[i]) j.t.textContent = tanya.jawab[i]!; j.x.classList.toggle('pilih', tanya.pilih === i); j.i.style.transform = `scaleX(${Math.max(0, tanya.sisa).toFixed(3)})`; });
   };

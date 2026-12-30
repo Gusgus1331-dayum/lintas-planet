@@ -6,7 +6,7 @@ import type { Babak, DefPlanet } from '../inti/tipe.ts';
 import { LONGGAR, alurLadang, gerbangLewat, jejak, jejakKalimat, lepas, lewat, meterArus, rasaArus, terbang } from './arus.ts';
 import { LOMBA, balapan, diTikungan, meterKancil } from './kancil.ts';
 import { PADANG } from './lagu.ts';
-import { menghadap, meterTitan, tandaKini } from './titan.ts';
+import { menghadap, meterTitan, tandaKini, tanyaKini } from './titan.ts';
 
 const dasar = { lagu: 'saturnus', khas: terbang, meter: meterArus, rasa: rasaArus, saatMendarat: (d, s) => gerbangLewat(d, s.id, s.x, s.y) } as const satisfies Partial<Babak>;
 
@@ -28,7 +28,7 @@ const kancil: Babak = {
   },
 };
 const ladang: Babak = {
-  ...dasar, id: 'ladang', nama: 'Ladang Cincin', tujuan: 'Lewati gerbangnya', kuat: 0.9,
+  ...dasar, id: 'ladang', nama: 'Ladang Cincin', tujuan: 'Lewati gerbangnya', kuat: 1,
   urut: ['hening', 'gerbangArus', 'kenalRebah', 'kenalBongkah', 'rebahOmbak', 'bongkahSerong', 'gerbangOmbak', 'ombakDua', 'rebahKejar', 'gerbangRebah', 'hening8', 'rebahOmbak', 'gerbangArus', 'sunyi'],
   radio: [[1, ['Sena', 'Kayak ladang gandum.']], [5, ['Pipit', 'Es. Jangan digigit.']], [44, ['Sena', 'Gerbang ini buat apa? Nggak ada pagarnya.']], [48, ['Pipit', 'Buat dilewati. Kayaknya cukup itu.']], [113, ['Sena', 'Aku nggak tahu cara mintanya.']], [117, ['Pipit', 'Minta apa?']], [119, ['Sena', 'Maaf.']]],
   kabar: [[0, 'Ladang Cincin'], [8, 'Arusnya lewat tepat di tengah gerbang']],
@@ -40,11 +40,11 @@ const lewatDulu: Babak = {
   kabar: [[0, 'Yang Pernah Lewat'], [7, 'Jejak nisan selalu aman. Lepas tangan supaya terbawa'], [16, 'Kalau tenagamu habis, layarnya berderak dan kabut mendengar'], [30, 'Lingkaran emas memotong jalan, tapi jauh dari jejak'], [44, 'Terlalu lama di luar jejak, kabutnya mencarimu']],
 };
 const titan: Babak = {
-  ...dasar, id: 'titan', nama: 'Titan', tujuan: 'Sentuh tujuh tandanya', kuat: 1, santai: [20, 25], khas: menghadap, meter: meterTitan,
+  ...dasar, id: 'titan', nama: 'Titan', tujuan: 'Sentuh tujuh tandanya', kuat: 1.1, santai: [20, 25], khas: menghadap, meter: meterTitan,
   lawan: [{ nama: 'Titan', gelar: 'Yang sudah mendengar semua alasan', hp: 700, r: 12, z: 104, gerak: () => undefined }],
   fase: [
     { kenal: ['kenalTelapak', 'kenalLengan'], acak: ['telapakDua', 'ombakDua', 'lenganTelapak', 'ombakTelapak'], tutup: 'mendengar' },
-    { kenal: ['kenalGenggam'], acak: ['genggamDua', 'ombakTiga', 'genggamLengan', 'telapakGenggam'], tutup: 'telapakBuka' },
+    { kenal: ['kenalGenggam', 'kenalTatap'], acak: ['genggamDua', 'ombakTiga', 'genggamLengan', 'telapakGenggam', 'tatapGenggam', 'lenganTatap'], tutup: 'telapakBuka' },
   ],
   ucap: { marah: [['', 'Titan membungkuk. Padangnya ikut miring.'], ['Pipit', 'Tandanya di dalam genggamannya. Jangan lari. Lepas tangan.']], hampir: [['Titan', 'Satu lagi.']] },
 };
@@ -69,7 +69,7 @@ function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
     mau ||= diTikungan(d) && l.hp > 120 ? jarak > LOMBA.jauh + 1 : jarak < 2.4 && Math.abs(d.y - l.y) < 3.2;
     const pas = Math.abs(((d.ketuk + 0.2 / d.spb + 0.5) % 1) - 0.5) < 0.1;
     if (d.fase > 0 && !diTikungan(d) && d.tenaga > 45 && jarak < 6 && jarak > 0.5 && d.ketuk > (k.potongLagi ?? 0) && (jago ? pas : Math.floor(d.ketuk) % 6 === 0 && pas)) { x = Math.sign(l.x - d.x); y = 0; hindar = true; }
-  } else if (d.babak.id === 'titan') { const t = tandaKini(d); mau ||= !!t?.siap && Math.hypot(d.x - t.x, d.y - t.y) < t.r * 0.75; } else if (d.babak.id === 'lewat') { const j = jejak(d, d.ketuk); mau ||= Math.hypot(d.x - j.x, d.y - j.y) < 1.6; }
+  } else if (d.babak.id === 'titan') { const t = tandaKini(d), q = tanyaKini(d); if (q && q.sisa < (jago ? 0.25 : 0.12)) mau = false; mau ||= !!t?.siap && Math.hypot(d.x - t.x, d.y - t.y) < t.r * 0.75; } else if (d.babak.id === 'lewat') { const j = jejak(d, d.ketuk); mau ||= Math.hypot(d.x - j.x, d.y - j.y) < 1.6; }
   if (hindar) return { ...m, x, y, hindar, tembak: false };
   return { ...m, x, y, tembak: muat && !bahaya ? dalam && !lupa : mau && !bahaya };
 }
@@ -99,6 +99,7 @@ export const SATURNUS: DefPlanet = {
     rambu: { nama: 'Rambu Palsu', kiat: 'Kancil memindahkan jalannya. Geser dari jalurnya.', bentuk: 'jalur', aba: 2.5, lama: 0.5, r: 3, rusak: 18 },
     telapak: { nama: 'Telapak Titan', kiat: 'Tunggu bayangannya berhenti, lalu pindah.', bentuk: 'lingkaran', aba: 3, lama: 0.5, r: 4.6, rusak: 24, kunci: 1.2 },
     lengan: { nama: 'Lengan Titan', kiat: 'Lengannya menyapu ke samping. Menyeberang sebelum turun, atau menjauh.', bentuk: 'jalur', aba: 3.5, lama: 2, r: 3, rusak: 24 },
+    tatap: { nama: 'Tatapan Titan', kiat: 'Dia cuma melihat yang mengemudi. Lepas tangan sampai matanya beralih.', bentuk: 'cincin', aba: 4, lama: 1.5, r: 1.8, rusak: 22 },
     genggam: { nama: 'Genggaman Titan', kiat: 'Makin dilawan makin sempit. Masuk ke tengah, lalu lepas tangan.', bentuk: 'cincin', aba: 4.5, lama: 0.8, r: 3, rusak: 26 },
   },
   kalimat: {
@@ -106,8 +107,8 @@ export const SATURNUS: DefPlanet = {
     kenalGerbang: { nama: 'Gerbang', panjang: 14, isi: [['gerbang', 8, { x: 0, y: 0 }]] }, kenalOmbak: { nama: 'Ombak', isi: [['ombak', 5, { y: 0 }]] }, kenalRebah: { nama: 'Ladang Rebah', isi: [['rebah', 5, { x: 0 }]] }, kenalBongkah: { nama: 'Bongkah', isi: [['bongkah', 5, { x: 0, y: 0 }]] },
     gerbangArus: { nama: 'Gerbang di Arus', panjang: 16, isi: [['gerbang', 6, diArus(6)], ['gerbang', 10, diArus(10)], ['gerbang', 14, diArus(14)]] },
     gerbangOmbak: { nama: 'Gerbang dan Ombak', panjang: 16, isi: [['gerbang', 5, diArus(5)], ['ombak', 8, { y: 'kamu' }], ['gerbang', 11, diArus(11)], ['ombak', 14, { y: 'kamu' }]] },
-    gerbangRebah: { nama: 'Gerbang dan Ladang Rebah', panjang: 16, isi: [['gerbang', 5, diArus(5)], ['rebah', 8, { x: 'kamu' }], ['gerbang', 11, diArus(11)], ['rebah', 14, { x: 'kamu' }]] },
-    rebahOmbak: { nama: 'Ladang Bergelombang', isi: [['rebah', 3, { x: 'kamu' }], ['ombak', 5, { y: 'kamu' }], ['rebah', 7, { x: 'kamu' }]] }, rebahKejar: { nama: 'Rebah Beruntun', isi: [['rebah', 3, { x: -7 }], ['rebah', 4, { x: 0 }], ['rebah', 5, { x: 7 }], ['rebah', 7, { x: 'kamu' }]] },
+    gerbangRebah: { nama: 'Gerbang dan Ladang Rebah', panjang: 16, isi: [['gerbang', 5, diArus(5)], ['rebah', 8, { x: diArus(8).x }], ['gerbang', 11, diArus(11)], ['rebah', 14, { x: diArus(14).x }]] },
+    rebahOmbak: { nama: 'Ladang Bergelombang', isi: [['rebah', 3, { x: 'kamu' }], ['ombak', 5, { y: 'kamu' }], ['rebah', 7, { x: 0 }]] }, rebahKejar: { nama: 'Rebah Beruntun', isi: [['rebah', 3, { x: -7 }], ['rebah', 4, { x: 0 }], ['rebah', 5, { x: 7 }], ['rebah', 7, { x: 'kamu' }]] },
     bongkahSerong: { nama: 'Bongkah Serong', isi: [['bongkah', 5, { x: -10, y: 4 }], ['bongkah', 5, { x: -3, y: -3 }], ['bongkah', 5, { x: 4, y: 4 }], ['bongkah', 5, { x: 11, y: -3 }], ['ombak', 7, { y: 'kamu' }]] },
     // Yang Pernah Lewat: serangannya selalu di luar jejak dengan nama yang sama di arus.ts.
     kiri: { nama: 'kiri', panjang: 10, isi: [['kabut', 5, { sisi: 'kanan', x: -3 }]] }, kenalSergap: { nama: 'sergap', isi: [['sergap', 5, { x: 9, y: 3 }]] },
@@ -124,6 +125,7 @@ export const SATURNUS: DefPlanet = {
     telapakDua: { nama: 'Mendekat', isi: [['telapak', 4, K], ['telapak', 7, K]] }, ombakDua: { nama: 'Menghela Napas', isi: [['ombak', 4, { y: 5 }], ['ombak', 4, { y: -6 }], ['ombak', 7, { y: 0 }]] },
     lenganTelapak: { nama: 'Menyapu Padang', panjang: 10, isi: [['lengan', 4, { x: 8, geser: -3 }], ['telapak', 8, K]] }, ombakTelapak: { nama: 'Menimbang', isi: [['ombak', 3, { y: 'kamu' }], ['telapak', 6, K]] },
     ombakTiga: { nama: 'Menghela Napas Panjang', isi: [['ombak', 3, { y: 'kamu' }], ['ombak', 5, { y: 'kamu' }], ['ombak', 7, { y: 'kamu' }]] },
+    kenalTatap: { nama: 'Menatap', panjang: 10, isi: [['tatap', 6, K]] }, tatapGenggam: { nama: 'Menatap, Lalu Menggenggam', panjang: 14, isi: [['tatap', 5, K], ['genggam', 12, { x: 3, y: 2 }]] }, lenganTatap: { nama: 'Menyapu dan Menatap', panjang: 12, isi: [['lengan', 4, { x: 6, geser: -3 }], ['tatap', 9.5, K]] },
     genggamDua: { nama: 'Menggenggam', panjang: 12, isi: [['genggam', 5, { x: -5, y: 2 }], ['genggam', 10, { x: 5, y: -2 }]] }, genggamLengan: { nama: 'Menggapai', panjang: 12, isi: [['lengan', 4, { x: -8, geser: 3 }], ['genggam', 10, { x: -4, y: -2 }]] }, telapakGenggam: { nama: 'Dua Tangan', panjang: 12, isi: [['telapak', 4, K], ['genggam', 9, { x: 4, y: 2 }]] },
     mendengar: { nama: 'Mendengarkan', celah: 'Dia mendengarkan!', isi: [] }, telapakBuka: { nama: 'Membuka Telapak', celah: 'Telapaknya terbuka!', isi: [] },
   },

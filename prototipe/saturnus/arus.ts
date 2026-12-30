@@ -65,7 +65,7 @@ export const lepas = (d: Laga) => d.khas.lepas === 1;
 
 // ---------- Yang melonggar kalau tidak dilawan ----------
 /** Gerbang dan genggaman melebar selama kapal lepas tangan. Daerah yang digambar ikut berubah karena `def`-nya yang diganti. */
-export const LONGGAR: Readonly<Record<string, number>> = { gerbang: 5.6, genggam: 5.6 };
+export const LONGGAR: Readonly<Record<string, number>> = { gerbang: 5.6, genggam: 5.6, tatap: 8 };
 const lebar = new Map<DefSerangan, DefSerangan>();
 function longgarkan(d: Laga) {
   for (const s of d.serangan) {

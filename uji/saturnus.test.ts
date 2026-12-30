@@ -39,7 +39,7 @@ test('Saturnus: tergesa karena sering ganti arah, dan baru hilang setelah melunc
   maju(d, 5); assert.equal(d.khas.tergesa, 1, 'diam saja tidak cukup'); maju(d, 3.8, LEPAS); assert.equal(d.khas.tergesa, 1); maju(d, 0.4, LEPAS); assert.equal(d.khas.tergesa, 0);
 });
 test('Saturnus: gerbang dan genggaman melebar selama lepas tangan, dan daerah yang digambar ikut', () => {
-  for (const id of ['gerbang', 'genggam']) {
+  for (const id of ['gerbang', 'genggam', 'tatap']) {
     const kena = (m: Masukan) => { const d = kosong('ladang'); serang(d, id, { x: 0, y: 0 }); maju(d, SATURNUS.serangan[id]!.aba + 0.2, m, () => { d.x = 4; d.y = 0; }); return { nyawa: d.nyawa, r: d.serangan[0]!.def.r }; };
     assert.ok(kena(TANPA).nyawa < 100); assert.deepEqual(kena(LEPAS), { nyawa: 100, r: LONGGAR[id] });
   }
@@ -79,7 +79,7 @@ test('Saturnus: Kancil dikejar dengan menempel sambil lepas tangan, lalu dengan 
   assert.ok(potong(1).jarak >= LOMBA.potong[1]); assert.ok(potong(1).jarak > potong(0).jarak); assert.ok(potong(0).es, 'yang dipotong melempar es');
 });
 test('Saturnus: Kancil kalah juga kalau kamu mengalah di tikungan terakhir, dan cuma di sana', () => {
-  const ngalah = (ketuk: number) => { const d = kosong('kancil'); d.waktu = ketuk * d.spb + 0.25; d.ketuk = d.khas.ketuk = ketuk; maju(d, 5, LEPAS, () => { d.x = d.lawan[0]!.x > 0 ? -12 : 12; d.serangan = []; }); return d; };
+  const ngalah = (ketuk: number) => { const d = kosong('kancil'); d.waktu = ketuk * d.spb + 0.25; d.ketuk = d.khas.ketuk = ketuk; maju(d, LOMBA.ngalah + 1, LEPAS, () => { d.x = d.lawan[0]!.x > 0 ? -12 : 12; d.serangan = []; }); return d; };
   assert.equal(ngalah(60).hasil, 'jalan'); const d = ngalah(LOMBA.tikungan); assert.equal(d.hasil, 'menang'); assert.equal(d.khas.cara, 2);
   const g = kosong('kancil'); g.waktu = (LOMBA.garis - 1) * g.spb; g.ketuk = g.khas.ketuk = LOMBA.garis - 1; maju(g, 2, TANPA, () => { g.serangan = []; }); assert.equal(g.hasil, 'kalah'); assert.equal(g.sebab, 'garis');
 });
@@ -94,6 +94,9 @@ test('Saturnus: tanda Titan cuma tersentuh sambil lepas tangan', () => {
 test('Saturnus: jawaban dipilih dengan letak kapal, dan mengubah gerakan Titan berikutnya', () => {
   const jawab = (x: number) => { const d = sampaiTanda(); diTanda(d, 1, LEPAS); d.serangan = []; maju(d, TITAN.jawab, TANPA, () => { d.x = x; }); return d; };
   const kiri = jawab(-9), kanan = jawab(9); assert.equal(kiri.khas.sikap, 1); assert.equal(kanan.khas.sikap, -1); assert.equal(kiri.kocok[0], 'telapakDua'); assert.equal(kanan.kocok[0], 'ombakDua'); assert.ok(kiri.khas.nanti! < kanan.khas.nanti!, 'yang mendekat memberi tanda lebih cepat');
+});
+test('Saturnus: jawaban sambil lepas tangan tidak dihitung, dan Titan bertanya lagi', () => {
+  const d = sampaiTanda(); diTanda(d, 1, LEPAS); d.serangan = []; maju(d, TITAN.jawab, LEPAS); assert.equal(d.khas.sikap, undefined); assert.equal(tanyaKini(d)!.tanya, TANYA[0]!.tanya); maju(d, TITAN.jawab + 0.2, TANPA, () => { d.serangan = []; }); assert.ok(d.khas.sikap);
 });
 test('Saturnus: di fase kedua tandanya ada di dalam genggaman', () => {
   const d = kosong('titan'); d.fase = 1; d.khas.ada = 0; maju(d, 14); assert.equal(tandaKini(d), null); serang(d, 'genggam', { x: 4, y: 2 }); maju(d, 0.1); assert.deepEqual([tandaKini(d)!.x, tandaKini(d)!.y, tandaKini(d)!.siap], [4, 2, false]);

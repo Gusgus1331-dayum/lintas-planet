@@ -40,6 +40,8 @@ function munculkan(d: Laga, lama: number) {
 }
 function jawab(d: Laga) {
   const k = d.khas, t = tanyaKini(d); if (!t) return;
+  // Jawaban yang terbawa arus bukan jawaban. Dia bertanya lagi, dan padangnya bergelombang.
+  if (lepas(d)) { k.tanyaSampai = d.ketuk + TITAN.jawab; k.ulang = (k.ulang ?? 0) + 1; ucap(d, ['Titan', k.ulang === 1 ? 'Itu arusnya yang menjawab. Saya bertanya padamu.' : t.tanya]); d.kocok = ['ombakDua', ...d.kocok.filter((x) => x !== 'ombakDua')]; return; }
   const dekat = t.pilih === t.dekat; ucap(d, ['Sena', t.jawab[t.pilih]!]); k.tanya = 0; k[dekat ? 'mendekat' : 'menjauh'] = (k[dekat ? 'mendekat' : 'menjauh'] ?? 0) + 1; k.sikap = dekat ? 1 : -1; k.nanti = d.ketuk + (dekat ? TITAN.dekat : TITAN.jauh);
   const b = BALASAN[Math.min(1, d.fase)]![dekat ? 0 : 1]; d.kocok = [b, ...d.kocok.filter((x) => x !== b)];
 }

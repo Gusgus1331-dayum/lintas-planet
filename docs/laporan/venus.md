@@ -34,7 +34,7 @@ Bagian mainnya sekitar 6,5 menit untuk bot jago, ditambah cerita. Dengan beberap
 - `uji/venus.test.ts` dan `uji/musik.test.ts`: 24 lulus, 0 gagal.
 - `uji/prototipe.test.ts` untuk semua planet di cabang ini: hijau semua.
 - Browser: `tamat-venus` dan `kalah-venus` hijau.
-- CEK_DI_SINI
+- `npm run cek` hijau di Chrome dan Firefox. Venus 60 fps di 1080p di keduanya.
 
 ## Keputusan yang diambil sendiri
 
@@ -78,6 +78,7 @@ Panel layar sekarang disiapkan di balik layar memuat (`src/main.ts`). Tanpa itu 
 
 - Belum dimainkan manusia. Lagu dan bunyi sonar belum didengarkan, cuma lolos tes nada dan pola.
 - Laptop tanpa kartu grafis terpisah.
+- Dua adegan setelah pilihan belum dilihat di foto, cuma teksnya yang dibaca.
 - Bot santai cuma patokan. Bot itu diberi tahu cara memakai sonar, jadi pemain baru bisa lebih sering kalah di awal.
 
 ## Serah terima

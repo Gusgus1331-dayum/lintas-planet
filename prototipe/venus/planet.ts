@@ -1,10 +1,11 @@
 // Venus: bertanya. Kota berkabut tempat orang boleh memakai nama lain, dan sesuatu yang mulai memakai suaranya.
 import type { Masukan } from '../../src/aturan/simulasi.ts';
+import { HARGA, catat } from '../inti/laga.ts';
 import type { Laga } from '../inti/laga.ts';
 import type { OpsiSerangan } from '../inti/serangan.ts';
 import type { Babak, DefPlanet, Kalimat } from '../inti/tipe.ts';
 import { LAJUR, SURAT, alamatTahu, antar, rumahKini } from './antar.ts';
-import { GEMA, gema, gerakGema, loncengJatuh, tempatRekaman } from './gema.ts';
+import { GEMA, gema, gerakGema, lapisGema, loncengJatuh, tempatRekaman } from './gema.ts';
 import { HUJAN } from './lagu.ts';
 import { asliTahu, gerakPenagih, jumlahPenagih, penagih, sasaranTagih, tembakPenagih } from './penagih.ts';
 import { incarBunyi, kapanLonceng, loncengAda, meterSonar, rasaVenus, sonar, sonarNyala } from './sonar.ts';
@@ -18,22 +19,26 @@ const kabut: Babak = {
 };
 const antarSurat: Babak = {
   ...dasar, id: 'antar', nama: 'Antar Surat', tujuan: 'Baca alamatnya, lewat di atas rumahnya', kuat: 0.65,
-  khas: (d, m) => { sonar(d, m); antar(d); }, meter: (d) => meterSonar(d, `Surat ${d.khas.surat ?? 0} dari ${SURAT.jumlah}. `),
+  khas: (d, m) => { sonar(d, m); antar(d); }, meter: (d) => meterSonar(d, `Terkirim ${d.khas.surat ?? 0}, balik ${d.khas.balik ?? 0} dari ${SURAT.balik}. `),
   urut: ['diam8', 'tetesSatu', 'tetesTiang', 'taliTetes', 'jemuranDua', 'tiangDua', 'tetesTiga', 'kenalPayung', 'payungTetes', 'taliTiang', 'jemuranTetes', 'payungDua', 'tiangKejar', 'tetesTiga', 'taliDua', 'payungTetes', 'jemuranDua', 'tiangDua'],
   radio: [[2, ['Wak Uap', 'Nak Roti! Hari ini delapan surat. Alamatnya di kabut semua.']], [9, ['Pipit', 'Sonar dulu, baru kelihatan rumah mana yang nunggu.']], [44, ['Pipit', 'Sonarnya rusak. Kita kebaca dua.']], [47, ['Sena', 'Dua apa?']], [50, ['Pipit', 'Dua kita. Di titik yang sama.']], [92, ['Sena', 'Enak, ya. Nggak ada yang nanya apa-apa.']], [96, ['Pipit', 'Kamu juga berhenti nanya.']]],
   kabar: [[0, 'Antar Surat'], [13, 'Sonar: rumah yang benar menyala kuning'], [58, 'Payung melindungimu dari hujan asam']],
 };
 /** Awan asam melukai lagi kalau kamu tetap di dalamnya. Ketukan. */
 const ASAM_LAGI = 3;
+/** Bunyi membuat asamnya beriak naik. Satuan tiap bunyi, dan surutnya tiap ketukan. Sonar yang terdengar dihitung empat bunyi. */
+export const RIAK = { maks: 2.5, naik: 0.4, reda: 0.35 } as const;
 const pasar: Babak = {
   ...dasar, id: 'pasar', nama: 'Pasar Tenggelam', tujuan: 'Naik terus, asamnya ikut naik', kuat: 0.4,
   khas: (d, m) => {
-    sonar(d, m); const a = d.serangan.find((s) => s.id === 'asam' && s.mendarat && d.ketuk < s.t + s.def.lama); if (!a) return;
+    const k = d.khas, dk = d.ketuk - (k.ketuk ?? d.ketuk); sonar(d, m); k.riak = Math.max(0, Math.min(RIAK.maks, (k.riak ?? 0) + (k.bising ?? 0) * RIAK.naik) - RIAK.reda * dk);
+    const a = d.serangan.find((s) => s.id === 'asam' && s.mendarat && d.ketuk < s.t + s.def.lama); if (!a) return;
+    if (k.asamNo !== a.no) { k.asamNo = a.no; k.asamY = a.y; } a.y = k.asamY! + k.riak; // yang digambar dan yang melukai sama
     if (!a.kena) d.khas.asam = d.ketuk + ASAM_LAGI; else if (d.ketuk >= d.khas.asam!) a.kena = false;
   },
-  urut: ['diam', 'kenalWarung', 'kenalSembur', 'pasar1', 'pasar2', 'pasar3', 'pasar4', 'pasar5', 'pasar6', 'pasar7'],
+  urut: ['diam', 'kenalWarung', 'kenalSembur', 'kenalGang', 'pasar1', 'pasar2', 'pasar3', 'pasar4', 'pasar5', 'pasar6', 'pasar7'],
   radio: [[1, ['Wak Uap', 'Asamnya naik. Biasanya cuma sampai tangga.']], [24, ['Warga', 'Warungku! ...Ya sudah. Yang penting pancinya.']], [48, ['Sena', 'Wak, naik! Tinggalkan kursinya!']], [52, ['Wak Uap', 'Itu kursimu, Nak Roti.']], [68, ['', 'Lonceng kota berbunyi sekali lagi, dari bawah asam.']], [72, ['Pipit', 'Loncengnya tenggelam. Mulai sekarang kita kedengaran.']], [104, ['Sena', 'Pipit, kiri!']], [107, ['Pipit', 'Aku nggak bilang apa-apa. Kamu juga nggak.']]],
-  kabar: [[0, 'Pasar Tenggelam'], [18, 'Awan asam naik. Jangan sampai terendam'], [70, 'Lonceng hilang. Semua sonar terdengar']],
+  kabar: [[0, 'Pasar Tenggelam'], [26, 'Awan asam naik. Bunyi membuatnya beriak lebih tinggi'], [70, 'Lonceng hilang. Semua sonar terdengar']],
 };
 
 // ---------- Tiga Penagih ----------
@@ -56,8 +61,12 @@ const tigaPenagih: Babak = {
 const lawanGema: Babak = {
   ...dasar, id: 'gema', nama: 'Gema', tujuan: 'Tulis gerakan yang menjebaknya', kuat: 0.6, santai: [20, 25],
   lawan: [{ nama: 'Gema', gelar: 'Kamu, empat ketukan yang lalu', hp: 2100, r: 2.8, z: 40, gerak: gerakGema }, { nama: 'Gema kedua', gelar: '', hp: 1, r: 2.8, z: 46, alat: true, gerak: gerakGema }],
-  khas: (d, m) => { const dk = d.ketuk - (d.khas.ketuk ?? d.ketuk); sonar(d, m); gema(d, m, dk); }, saatMendarat: loncengJatuh, incar: (d, s) => s.id === 'rekaman' ? tempatRekaman(d, s).x : incarBunyi(d),
-  saatTembakan: (d, l) => { if (l?.no !== 1) return true; const asli = d.lawan[0]!; asli.hp -= 10 * (d.celah ? 2 : 1); d.hitung.kena++; return false; },
+  meter: (d) => meterSonar(d, lapisGema(d) ? `Gema ${lapisGema(d) + 1} lapis. ` : ''), khas: (d, m) => { const dk = d.ketuk - (d.khas.ketuk ?? d.ketuk); sonar(d, m); gema(d, m, dk); }, saatMendarat: loncengJatuh,
+  // Kalimat lama Sena, dari Mars dan Merkurius.
+  radio: [[62, ['Gema', 'Aku nggak marah.']], [66, ['Pipit', 'Itu dari Mars. Dia menyimpan semuanya.']], [94, ['Gema', 'Kita nggak akan lama di sini.']], [118, ['Gema', 'Nanti. Suarnya sudah dekat.']], [122, ['Sena', 'Diam. Itu punyaku.']], [150, ['Gema', 'Sebentar lagi! Sebentar lagi!']]],
+  incar: (d, s) => s.id === 'rekaman' ? tempatRekaman(d, s).x : incarBunyi(d),
+  // Dua gema berbagi satu nyawa. Selama masih melayang, sebagian besar tembakan menembusnya.
+  saatTembakan: (d, l) => { if (l) { d.lawan[0]!.hp -= HARGA.rusakTembak * (d.celah ? HARGA.celah : GEMA.tembus); d.hitung.kena++; catat(d, 'kena', d.celah ? 'kritis' : ''); } return false; },
   fase: [
     { kenal: ['kenalUlangTembak', 'kenalUlangHindar', 'kenalBisik', 'kenalLonceng', 'kenalBohong'], acak: ['loncengKiri', 'loncengKanan', 'bohongLonceng', 'bisikLonceng'], tutup: 'habisSuara' },
     { kenal: ['kenalLorong', 'kenalRekaman', 'kenalGaung'], acak: ['lorongKiri', 'lorongKanan', 'rekamanEmpat', 'gaungBohong', 'bisikTiga'], tutup: 'habisSuara' },
@@ -71,8 +80,8 @@ const lawanGema: Babak = {
 
 // ---------- Bot ----------
 function nilai(d: Laga, x: number): number {
-  if (d.babak.id === 'antar') { const r = rumahKini(d); return r && alamatTahu(d) && r.t - d.ketuk < 5 ? Math.max(0, Math.abs(x - LAJUR[r.benar]!) - 2) * 25 : 0; }
-  if (d.babak.id === 'penagih' && asliTahu(d)) return Math.max(0, Math.abs(x - d.lawan[0]!.x) - 2) * 1.5;
+  if (d.babak.id === 'antar') { const r = rumahKini(d); return r && alamatTahu(d) && r.t - d.ketuk < 4 ? Math.min(36, Math.max(0, Math.abs(x - LAJUR[r.benar]!) - 2) * 12) : 0; }
+  if (d.babak.id === 'penagih' && asliTahu(d)) return Math.min(20, Math.max(0, Math.abs(x - d.lawan[0]!.x) - 2) * 1.5);
   return 0;
 }
 /** Bot jago menekan sonar bersama lonceng, cuma menembak penagih yang asli, dan sengaja menuntun Gema ke bawah lonceng. Bot santai menekan sonar kapan saja. */
@@ -106,6 +115,7 @@ export const VENUS: DefPlanet = {
     Penagih: { panggilan: 'Tiga Penagih', warna: '#c4c9d6', tempo: 38, suara: { bunyi: 'cap', dasar: 46, rentang: 1, lama: 0.07, tiap: 3, kuat: 0.6 } },
     Gema: { panggilan: 'Gema', warna: '#dfe9e2', tempo: 40, suara: { bunyi: 'mulut', rongga: 1.12, dasar: 57, rentang: 5, lama: 0.12, tiap: 2, kuat: 0.5, gema: 0.8 } },
   },
+  sebab: { suratBalik: { nama: 'Kantong Penuh', kiat: 'Lima surat balik. Bunyikan sonar dulu, lalu lewat di atas rumah yang menyala.' } },
   serangan: {
     tetes: { nama: 'Tetes Asam', kiat: 'Jatuhnya di tempat bunyi terakhirmu. Pindah, lalu jangan berisik.', bentuk: 'lingkaran', aba: 2, lama: 0.3, r: 3.4, rusak: 16 },
     tiang: { nama: 'Tiang Lampion', kiat: 'Geser ke samping. Sonar memperlihatkannya lebih awal.', bentuk: 'jalur', aba: 2, lama: 0.4, r: 3, rusak: 20 },
@@ -116,6 +126,7 @@ export const VENUS: DefPlanet = {
     asam: { nama: 'Awan Asam', kiat: 'Naik. Batasnya terlihat sebelum asamnya sampai.', bentuk: 'sisi', aba: 5, lama: 16, r: 0, rusak: 14 },
     warung: { nama: 'Warung Hanyut', kiat: 'Cari selanya. Menembaknya berisik.', bentuk: 'lingkaran', aba: 3, lama: 0.3, r: 3.6, rusak: 20, hp: 30 },
     sembur: { nama: 'Semburan Asam', kiat: 'Geser dari jalurnya. Dia menyembur ke arah bunyi.', bentuk: 'jalur', aba: 2, lama: 0.5, r: 2.8, rusak: 20 },
+    gang: { nama: 'Celah Antar Atap', kiat: 'Celahnya sempit. Dengan sonar kelihatan jauh lebih awal.', bentuk: 'lindung', aba: 2.5, lama: 0.6, r: 3.6, rusak: 24 },
     stempel: { nama: 'Stempel Utang', kiat: 'Dicap di tempat bunyi terakhirmu. Bunyi, lalu pergi.', bentuk: 'lingkaran', aba: 2, lama: 0.3, r: 3.6, rusak: 20 },
     buku: { nama: 'Buku Besar', kiat: 'Naik atau turun, keluar dari barisnya.', bentuk: 'baris', aba: 2.5, lama: 0.5, r: 3, rusak: 20 },
     apit: { nama: 'Diapit Dua Penagih', kiat: 'Tetap di lajur hijau, di antara mereka.', bentuk: 'lindung', aba: 4, lama: 1.5, r: 4.4, rusak: 22 },
@@ -137,13 +148,13 @@ export const VENUS: DefPlanet = {
     jemuranDua: { nama: 'Hari Cuci', isi: [...jajar('jemuran', 5, [-11, -4, 3, 10], -3), ...jajar('jemuran', 7, [-7, 0, 7], 3)] }, tiangDua: { nama: 'Lampion Berjajar', isi: [['tiang', 3, { x: -10 }], ['tiang', 4, { x: -3 }], ['tiang', 5, { x: 4 }], ['tiang', 6, { x: 11 }]] },
     tetesTiga: { nama: 'Bocor', isi: [['tetes', 3, K], ['tetes', 4.5, K], ['tetes', 6, K]] }, payungTetes: { nama: 'Payung Bocor', isi: [['payung', 5, { x: -6 }], ['tetes', 6.5, K]] }, taliTiang: { nama: 'Persimpangan', isi: [['tali', 3, { y: 'kamu' }], ['tiang', 5, { x: 'kamu' }], ['tali', 7, { y: 0 }]] },
     jemuranTetes: { nama: 'Angkat Jemuran', isi: [...jajar('jemuran', 4, [-8, 0, 8], 0), ['tetes', 6, K]] }, payungDua: { nama: 'Pinjam Payung', panjang: 8, isi: [['payung', 5, { x: 7, geser: -2 }]] }, tiangKejar: { nama: 'Tiang Roboh', isi: [['tiang', 3, { x: 'kamu' }], ['tiang', 5, { x: 'kamu' }], ['tiang', 7, { x: 'kamu' }]] }, taliDua: { nama: 'Dua Jembatan', isi: [['tali', 3, { y: -6 }], ['tali', 3, { y: 5 }], ['tali', 6, { y: 0 }]] },
-    kenalWarung: { nama: 'Warung Hanyut', isi: [['warung', 5, { x: 0, y: 0 }]] }, kenalSembur: { nama: 'Semburan', isi: [['sembur', 4, { x: 'kamu' }]] },
+    kenalWarung: { nama: 'Warung Hanyut', isi: [['warung', 5, { x: 0, y: 0 }]] }, kenalGang: { nama: 'Celah Atap', isi: [['gang', 5, { x: 7 }]] }, kenalSembur: { nama: 'Semburan', isi: [['sembur', 4, { x: 'kamu' }]] },
     pasar1: rendam(-7, 'Sampai Tangga', []), pasar2: rendam(-6, 'Sampai Meja', [['sembur', 4, { x: 'kamu' }], ...jajar('warung', 8, [-9, 0, 9], 0), ['tetes', 11, K], ['sembur', 14, { x: 'kamu' }]]),
     pasar3: rendam(-5, 'Sampai Jendela', [['tali', 4, { y: 0 }], ['sembur', 7, { x: 'kamu' }], ['tiang', 10, { x: -6 }], ['tiang', 10, { x: 6 }], ['tetes', 13, K]]),
     pasar4: rendam(-4, 'Sampai Lampion', [...jajar('warung', 4, [-12, -5, 2], 2), ['sembur', 7, { x: 'kamu' }], ['sembur', 9, { x: 'kamu' }], ...jajar('warung', 13, [-2, 5, 12], 2)]),
-    pasar5: rendam(-3, 'Sampai Lonceng', [['tetes', 4, K], ['tetes', 6, K], ['payung', 10, { x: 4 }], ['sembur', 14, { x: 'kamu' }]]),
-    pasar6: rendam(-2, 'Sampai Atap', [['tiang', 4, { x: -9 }], ['tiang', 5, { x: 0 }], ['tiang', 6, { x: 9 }], ['sembur', 9, { x: 'kamu' }], ['tali', 12, { y: 7 }], ['tetes', 14, K]]),
-    pasar7: rendam(-1, 'Tinggal Tiang', [['sembur', 4, { x: 'kamu' }], ['sembur', 6, { x: 'kamu' }], ...jajar('warung', 10, [-10, -3, 4, 11], 4), ['tetes', 13, K]]),
+    pasar5: rendam(-3, 'Sampai Lonceng', [['tetes', 4, K], ['tetes', 6, K], ['gang', 10, { x: 9 }], ['sembur', 14, { x: 'kamu' }]]),
+    pasar6: rendam(-2, 'Sampai Atap', [['tiang', 4, { x: -9 }], ['tiang', 5, { x: 0 }], ['tiang', 6, { x: 9 }], ['gang', 9, { x: -10 }], ['tali', 12, { y: 7 }], ['tetes', 14, K]]),
+    pasar7: rendam(-1, 'Tinggal Tiang', [['sembur', 4, { x: 'kamu' }], ['gang', 7, { x: 10 }], ['gang', 10, { x: -8 }], ...jajar('warung', 14, [-10, -3, 4], 4)]),
     kenalStempel: { nama: 'Cap Pertama', isi: [['stempel', 4, K]] }, kenalBuku: { nama: 'Buka Buku', isi: [['buku', 4, { y: 0 }]] }, kenalApit: { nama: 'Diapit', isi: [['apit', 5, { x: 0 }]] },
     kenalTagih: { nama: 'Tagihan', isi: [['tagih', 6, { x: 'kamu' }]] }, tagihan: { nama: 'Tagihan Palsu', isi: [['tagih', 6, { x: 'kamu' }], ['tagih', 6, { x: 'kamu' }]] },
     stempelBuku: { nama: 'Cap dan Catat', isi: [['stempel', 3, K], ['buku', 6, { y: 'kamu' }]] }, kuitansi: { nama: 'Kuitansi Tiga Lembar', isi: [['stempel', 3, { x: -9, y: 0 }], ['stempel', 4, { x: 0, y: 0 }], ['stempel', 5, { x: 9, y: 0 }], ['stempel', 7, K]] }, stempelTiga: { nama: 'Rangkap Tiga', isi: [['stempel', 3, K], ['stempel', 5, K], ['stempel', 7, K]] },

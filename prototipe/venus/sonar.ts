@@ -18,11 +18,11 @@ export function kapanLonceng(ketuk: number): number { const f = ((ketuk % SONAR.
 export const tertutupLonceng = (d: Laga) => loncengAda(d) && Math.abs(kapanLonceng(d.ketuk)) <= (d.bekal.menang?.includes('penagih') ? SONAR.lebarSaku : SONAR.lebar);
 /** Tempat bunyi terakhirmu. Ke sinilah semua yang mengincar 'kamu'. */
 export const bekasBunyi = (d: Laga) => ({ x: d.khas.bx ?? d.x, y: d.khas.by ?? d.y });
-export function terdengar(d: Laga) { d.khas.bx = d.x; d.khas.by = d.y; }
+export function terdengar(d: Laga, keras = 1) { d.khas.bx = d.x; d.khas.by = d.y; d.khas.bising = (d.khas.bising ?? 0) + keras; }
 
 /** Mengembalikan true di langkah sonar ditekan dan terdengar. */
 export function sonar(d: Laga, m: Masukan): boolean {
-  const k = d.khas, dk = d.ketuk - (k.ketuk ?? d.ketuk); k.ketuk = d.ketuk; if (k.bx === undefined) terdengar(d);
+  const k = d.khas, dk = d.ketuk - (k.ketuk ?? d.ketuk); k.ketuk = d.ketuk; k.bising = 0; if (k.bx === undefined) terdengar(d, 0);
   // Menembak dan menghindar di luar ketukan itu berisik. Hindaran pas ketukan tertutup musik kota.
   if (d.hitung.tembak > (k.tembak ?? 0)) terdengar(d); k.tembak = d.hitung.tembak;
   if (d.hindarAkhir > (k.hindar ?? -99)) { if (d.hitung.pas === (k.pas ?? 0)) terdengar(d); k.hindar = d.hindarAkhir; k.pas = d.hitung.pas; k.embun = k.diam = 0; }
@@ -31,7 +31,7 @@ export function sonar(d: Laga, m: Masukan): boolean {
   let keras = false;
   if (m.kilat && d.ketuk >= (k.sonar ?? -99) + (k.sonar === undefined ? 0 : SONAR.jeda)) {
     k.sonar = d.ketuk + SONAR.lama; k.ping = d.ketuk; k.px = d.x; k.py = d.y; k.senyap = +tertutupLonceng(d);
-    if (k.senyap) k.hantu = (k.hantu ?? 0) + 1; else { keras = true; terdengar(d); serang(d, 'sahut', { x: d.x, y: d.y }); }
+    if (k.senyap) k.hantu = (k.hantu ?? 0) + 1; else { keras = true; terdengar(d, 4); serang(d, 'sahut', { x: d.x, y: d.y }); }
   }
   for (const s of d.serangan) {
     if (!s.tampil && sonarNyala(d) && s.t - d.ketuk <= s.def.aba + SONAR.jauh) { s.tampil = true; catat(d, 'aba', s.id); }

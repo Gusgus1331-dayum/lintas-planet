@@ -18,6 +18,7 @@ Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka ter
 - Pilihan menyalakan lampu kota atau lewat dalam gelap tersimpan, dan mengubah Jalan Festival serta adegan sesudahnya.
 - Kawanan lebih ganas kalau induk laron di Merkurius dibunuh.
 - Lagu tema baru: lagu festival setengah kecepatan dengan nada yang hilang.
+- Tulisan di batang mekanik khas semua prototipe diberi tepi gelap, supaya terbaca di batang yang terang.
 
 ## 2.6.0 (2026-12-31): Prototipe Jupiter
 

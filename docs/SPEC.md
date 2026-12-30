@@ -13,7 +13,7 @@ Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk 
 | `src/data/senjata.ts` | Empat senjata dan dua belas bekal |
 | `src/data/sebab.ts` | Nama dan kiat tiap hal yang bisa melukai pemain |
 | `src/data/barang.ts` | Upgrade, wujud kapal, modul, toko, harga, kalimat rahasia |
-| `src/data/tokoh.ts` | Nama panggung, suara, celetukan, dan ucapan boss saat bertarung |
+| `src/data/tokoh.ts` | Nama panggung, suara, celetukan, ucapan boss saat bertarung, dan bisikan Pipit saat gagal |
 | `src/data/planet.ts` | Daftar planet dan urutan rute |
 | `src/aturan/simulasi.ts` | Satu stage: gerak, musuh, rintangan, boss, peluru, menang, kalah |
 | `src/aturan/bahaya.ts` | Serangan berketukan: kapan mendarat, letaknya, dan siapa yang kena |

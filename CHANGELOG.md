@@ -2,6 +2,15 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.8.0 (2026-12-31): Prototipe Saturnus
+
+- Planet tanpa tembakan. Tahan J untuk lepas tangan: kapal terbawa arus cincin dan tenaganya pulih, tapi kendalinya berkurang.
+- Kancil mengajak balapan dan curang terang-terangan. Bisa dimenangkan dengan ngebut, atau dengan mengalah di tikungan terakhir.
+- Ladang Cincin dan Yang Pernah Lewat: ikuti arus dan jejak nisan yang menyala di kabut.
+- Titan mengajukan pertanyaan, dan letak kapalmu adalah jawabannya. Kalah darinya berarti diturunkan pelan ke padang, bukan hancur.
+- Pilihan mengaku atau diam mengubah lawan terakhirnya, dan tersimpan untuk planet berikutnya.
+- Lagu tema baru dengan satu alat musik saja.
+
 ## 2.7.0 (2026-12-31): Prototipe Bumi Padam
 
 - Bumi Padam: lampu Pipit jadi pilihan. Menyala, tembakan kuat tapi kawanan datang. Mati, kawanan hilang jejak tapi kamu meraba. Terlalu lama di salah satunya melukai.

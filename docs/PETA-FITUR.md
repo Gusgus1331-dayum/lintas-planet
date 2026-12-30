@@ -37,4 +37,5 @@
 | Musik berhenti | Jupiter, Mata Badai | Sunyi di dalam lingkaran, musik kembali di luar |
 | Lampu di Bumi Padam | Prototipe, Bumi Padam, Tanpa Lampu, tombol Q | Dunia menggelap, dan batang di bawah sel pulih menunjukkan jarak kawanan |
 | Lampu kota | Bumi Padam, pilih "Nyalakan lampu kota" | Jendela di Jalan Festival menyala |
+| Lepas tangan di Saturnus | Prototipe, Saturnus, tahan J atau klik | Layar mengembang, kapal terbawa arus, dan gerbang melebar |
 | Statistik | F3 saat terbang | fps, segitiga, benda terlihat, benda dilewati |

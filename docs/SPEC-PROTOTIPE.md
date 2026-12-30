@@ -132,3 +132,16 @@ Angkanya di `GRAVITASI` dalam `prototipe/jupiter/gravitasi.ts`, lalu `BALAP`, `T
 | Tiang lampu ditembak | Kawanan terpancing 10 ketukan |
 | Regu Upacara | Tembakan 0,25 kali selama rapi. Bubar 5 ketukan dan -90 nyawa saat kawanan sampai |
 | Purnama | 1.500 nyawa. Kelompok laron buyar setelah 170, kembali 6 ketukan kemudian. Tertipu: lepas 6 ketukan, tembakan 1,6 kali |
+
+## Saturnus
+
+| Aturan | Angka |
+|---|---|
+| Kendali saat lepas tangan | 17%, atau 30% setelah mengalahkan Kancil. Tidak bisa menghindar |
+| Tenaga | Pulih 1,7 kali saat lepas tangan, tidak pulih saat tidak. Melawan arus memakan 13 per ketukan |
+| Layar kendur | Di bawah 8 tenaga, laju 68% saat mengemudi |
+| Tergesa | Ganti arah menambah 20, reda 13 per ketukan, penuh di 100. Hilang setelah 4 ketukan lepas tangan |
+| Lebar gerbang dan genggaman | Jari-jari 5,6 saat lepas tangan. Tatapan 8 |
+| Tepat | Lepas tangan di tengah: +3 nyawa, +15 tenaga, tergesa turun 30 |
+| Kancil | Jarak 1500, garis di ketukan 128, mengalah 6 ketukan mulai ketukan 112 |
+| Titan | 7 tanda kalau mengaku, 4 kalau diam. Menjawab dalam 5 ketukan dengan tangan di kemudi |

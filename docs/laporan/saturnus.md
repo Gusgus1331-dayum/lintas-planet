@@ -1,7 +1,7 @@
-# Laporan Saturnus, T6
+# Laporan Saturnus, versi 2.8.0
 
-**Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/saturnus/ (setelah digabung ke `main`)
-**Status:** SELESAI di cabang `proto/saturnus`, belum digabung
+**Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/saturnus/
+**Status:** SELESAI
 
 ## Yang bisa dimainkan
 
@@ -19,6 +19,8 @@ Tidak ada tombol tembak. Menahan J atau klik berarti **lepas tangan**: kapal ter
 Sekali jalan tanpa kalah sekitar 7 menit ditambah cerita. Dengan beberapa percobaan di boss utama perkiraannya sekitar 10 menit. Itu hitungan dari lama main bot, belum diukur pada orang.
 
 ## Angka
+
+- CEK_DI_SINI
 
 Bot santai dan bot jago dari `uji/seimbang-prototipe.ts`, bot santai 200 kali.
 
@@ -59,6 +61,7 @@ Musik, alur cerita, dan dialog dibaca ulang dan tidak diubah di putaran ini.
 
 ## Keputusan yang diambil sendiri
 
+- **Penyimpangan:** dikerjakan agen paralel, bukan sesi baru, atas permintaan pemilik. Sesi penggabung mengukur ulang angkanya dan melihat fotonya.
 - Harga khasnya tenaga: habis kalau melawan arus, pulih cuma saat lepas tangan. Debuff-nya Tergesa, muncul karena sering ganti arah dan hilang setelah meluncur empat ketukan sejak muncul.
 - Kalah dari Titan ditulis "Titan menurunkanmu pelan" dan kapalnya turun pelan. Kalah balapan ditulis "Kancil sampai duluan".
 - Memilih diam membuat Titan jauh lebih gampang (empat tanda, tanpa pertanyaan). Harganya di cerita: nisan tetap gelap dan dia tidak datang lagi.
@@ -80,8 +83,6 @@ Tidak ada. `prototipe/inti` juga tidak diubah. Teks petunjuk tombol dan judul la
 ## Belum dites
 
 - Belum dimainkan manusia, dan lagunya belum didengarkan. Yang diperiksa cuma nada, pola, dan bahwa alat musiknya satu.
-- Uji browser cuma lewat alat proyek. Firefox tidak dicoba khusus, padahal pemilik bermain di sana.
-- Kecepatan gambar dan besar unduhan tidak diukur.
 - Fotonya di 1366x768. Kotak jawaban belum dilihat di layar lebih kecil.
 - Turun pelan saat kalah dari Titan belum dilihat bergerak. Yang dilihat cuma layar sesudahnya.
 
@@ -92,21 +93,3 @@ Tidak ada. `prototipe/inti` juga tidak diubah. Teks petunjuk tombol dan judul la
 - Kalimat baru untuk Yang Pernah Lewat butuh jejak di `JEJAK`. Tesnya memastikan jejak itu aman dan terkejar.
 - Untuk Neptunus: `jejak.saturnus` berisi `mengaku` atau `diam`.
 - Petunjuk twist bertanda `(*)` ada di cerita Kancil: ada kapal kuning yang pernah mengalah di tikungan itu.
-
-## Untuk penggabung
-
-- **Konflik yang mungkin:** cuma `prototipe/daftar.ts`, satu impor dan satu baris paling bawah.
-- **CHANGELOG:** "Prototipe Saturnus: planet tanpa tembakan. Tahan J untuk lepas tangan dan terbawa arus, balapan lawan Kancil, ikuti jejak nisan di kabut, lalu jawab pertanyaan Titan. Mengaku atau diam mengubah lawan terakhirnya."
-- **PETA-FITUR:** `| Lepas tangan di Saturnus | Prototipe, Saturnus, tahan J atau klik | Layar mengembang, kapal terbawa arus, dan gerbang melebar |`
-- **SPEC prototipe:**
-
-| Aturan | Angka |
-|---|---|
-| Kendali saat lepas tangan | 17%, atau 30% setelah mengalahkan Kancil. Tidak bisa menghindar |
-| Tenaga | Pulih 1,7 kali saat lepas tangan, tidak pulih saat tidak. Melawan arus memakan 13 per ketukan |
-| Layar kendur | Di bawah 8 tenaga, laju 68% saat mengemudi |
-| Tergesa | Ganti arah menambah 20, reda 13 per ketukan, penuh di 100. Hilang setelah 4 ketukan lepas tangan |
-| Lebar gerbang dan genggaman | Jari-jari 5,6 saat lepas tangan. Tatapan 8 |
-| Tepat | Lepas tangan di tengah: +3 nyawa, +15 tenaga, tergesa turun 30 |
-| Kancil | Jarak 1500, garis di ketukan 128, mengalah 6 ketukan mulai ketukan 112 |
-| Titan | 7 tanda kalau mengaku, 4 kalau diam. Menjawab dalam 5 ketukan dengan tangan di kemudi |

@@ -19,7 +19,7 @@ const ujung: Babak = {
   ...dasar, id: 'ujung', nama: 'Ujung Peta', tujuan: 'Jangan berhenti terlalu lama', aman: true, kuat: 1, urut: ['sunyi16', 'kenalPilar', 'kenalOmbak', 'kenalBintang', 'kenalKawanan', 'sunyi'],
   rasa: (d) => ({ lapis: d.ketuk < 20 ? 1 : 2, marah: false, gelap: sedangRagu(d) }),
   radio: [[1, ['Pipit', 'Bintangnya banyak banget. Petaku habis di sini.']], [7, ['Sena', 'Berarti lurus aja.']], [29, ['Pipit', 'Itu katedral? Di atas laut?']], [34, ['Sena', 'Dewan suka yang tinggi-tinggi.']]],
-  kabar: [[0, 'Terus berpindah membuatmu yakin'], [6, 'Yakin: tembakanmu lebih sakit'], [12, 'Bertahan di satu tempat membuat ragu'], [44, 'Laron yang mendekat bisa ditembak']],
+  kabar: [[0, 'Terus berpindah membuatmu yakin'], [6, 'Yakin: nyawamu pulih pelan'], [12, 'Bertahan di satu tempat membuat ragu'], [44, 'Laron yang mendekat bisa ditembak']],
 };
 
 // ---------- Triton ----------
@@ -41,13 +41,13 @@ const triton: Babak = {
 
 // ---------- Stage ----------
 const laut: Babak = {
-  ...dasar, id: 'laut', nama: 'Laut Tanpa Dasar', tujuan: 'Pilih suara yang kamu ikuti', kuat: 0.9, saatMendarat: lewatGerbang,
+  ...dasar, id: 'laut', nama: 'Laut Tanpa Dasar', tujuan: 'Pilih suara yang kamu ikuti', kuat: 1.2, saatMendarat: lewatGerbang,
   urut: ['sunyi', 'kenalPusaran', 'suaraKanan', 'kawananSatu', 'pusaranOmbak', 'suaraKiri', 'bintangHujan', 'pusaranDua', 'kawananPusaran', 'suaraKanan', 'ombakGanda', 'sunyi', 'pusaranPilar', 'bintangHujan', 'suaraKiri', 'kawananSatu', 'pusaranDua', 'ombakBintang', 'suaraKanan', 'kawananPusaran', 'pusaranPilar', 'sunyi'],
   radio: [[1, ['Sena', 'Lautnya nggak ada pantainya.']], [5, ['Pipit', 'Nggak ada dasarnya juga. Aku sudah tanya ke bawah.']], [94, ['Sena', 'Kalian berdua selalu begini waktu terbang?']], [98, ['Pipit', 'Aku baru tahu ada dia tiga hari lalu.']]],
   kabar: [[0, 'Laut Tanpa Dasar'], [9, 'Pinggir pusaran mengisi tenaga. Tengahnya menelan'], [19, 'Pipit dan Kala tidak sepakat. Dua-duanya benar']],
 };
 const dewan: Babak = {
-  ...dasar, id: 'dewan', nama: 'Kursi Dewan', tujuan: 'Delapan kursi, satu per planet', kuat: 0.85, khas: khas(kursi),
+  ...dasar, id: 'dewan', nama: 'Kursi Dewan', tujuan: 'Delapan kursi, satu per planet', kuat: 1.1, khas: khas(kursi),
   urut: ['sunyi', 'kenalLingkar', 'kursiBumi', 'kenalLaras', 'kursiMars', 'kenalTerkam', 'kursiMerkurius', 'kenalGema', 'kursiVenus', 'kenalSalip', 'kursiJupiter', 'kenalCincin', 'kursiSaturnus', 'kenalTambal', 'kursiUranus', 'kenalMundur', 'kursiNeptunus', 'larasGema', 'lingkarTerkam', 'sunyi'],
   radio: [[1, ['Pipit', 'Delapan kursi. Buat penjaga, katanya. Bukan buat Dewan.']], [148, ['Sena', 'Ada satu lagi. Di tengah. Lebih tinggi.']], [153, ['Elang', 'Itu bukan untuk penjaga, Nak.']]],
   kabar: [[0, 'Kursi Dewan'], [9, 'Tiap kursi menyimpan satu jurus'], [36, 'Yang pernah kamu tolong akan berdiri untukmu']],
@@ -66,14 +66,14 @@ const TAWARAN: readonly Kata[] = [['Elang', 'Kursinya masih kosong, Nak. Saya ti
 const pesanFase = (d: Laga) => { if (d.khas.pesan === d.fase) return; d.khas.pesan = d.fase; for (const k of PESAN_FASE[d.fase]!) ucap(d, k); };
 const tawaran = (d: Laga) => { const k = d.khas; if (d.fase === 2 && d.celah && !k.tawar) ucap(d, TAWARAN[Math.min(TAWARAN.length - 1, k.tawaran = (k.tawaran ?? -1) + 1)]!); k.tawar = d.fase === 2 && d.celah ? 1 : 0; };
 const elang: Babak = {
-  ...dasar, id: 'elang', nama: 'Nakhoda Elang', tujuan: 'Lawan sampai dia berhenti berdiri', kuat: 1.2, santai: [6, 11], khas: khas((d) => { pesanFase(d); tawaran(d); bantu(d); }),
-  lawan: [{ nama: 'Elang', gelar: 'Nakhoda Suar', hp: 2700, r: 3.8, z: 50, gerak: gerakElang }],
+  ...dasar, id: 'elang', nama: 'Nakhoda Elang', tujuan: 'Lawan sampai dia berhenti berdiri', kuat: 1.15, santai: [6, 11], khas: khas((d) => { pesanFase(d); tawaran(d); bantu(d); }),
+  lawan: [{ nama: 'Elang', gelar: 'Nakhoda Suar', hp: 3100, r: 3.8, z: 50, gerak: gerakElang }],
   siapkan: (d) => { bawaan(d); if (d.bekal.menang?.includes('triton')) d.perisai++; d.babak = { ...d.babak, fase: saringFase(d.babak.fase!, jejak(d)) }; },
   // Ayunan orang tua jatuh di depannya sendiri, bukan di kamu.
   incar: (d, s) => s.id === 'ayunan' ? d.lawan[0]!.x : incarGema(d, s),
   rasa: (d) => ({ lapis: d.fase === 2 ? 1 : 2 + d.fase, marah: d.fase === 1, gelap: sedangRagu(d) }),
   fase: [
-    { kenal: ['kenalTongkat', 'kenalSapu', 'kenalSalut', 'kenalSiaga'], acak: ['tongkatSalut', 'siagaSalut', 'baris', 'sapuBersih', 'pinjamGema', 'pinjamJali', 'pinjamMars', 'pinjamLaron', 'pinjamPurnama', 'pinjamTitan', 'pinjamMiranda'], tutup: 'rapikanTopi' },
+    { kenal: ['kenalTongkat', 'kenalSapu', 'kenalSalut', 'kenalSiaga'], acak: ['siagaSalut', 'tongkatSalut', 'baris', 'sapuBersih', 'pinjamGema', 'pinjamJali', 'pinjamMars', 'pinjamLaron', 'pinjamPurnama', 'pinjamTitan', 'pinjamMiranda'], tutup: 'rapikanTopi' },
     { kenal: ['kenalSuar', 'kenalPercik', 'kenalKilat'], acak: ['suarKiri', 'suarKilat', 'suarKanan', 'panen', 'kawananMarah'], tutup: 'berkedip' },
     { kenal: ['kenalAyunan', 'kenalLangkah'], acak: ['ayunLangkah', 'ayunDua', 'langkahDua', 'sisaPerintah'], tutup: 'bersandar' },
   ],
@@ -121,9 +121,9 @@ export const NEPTUNUS: DefPlanet = {
     tongkat: { nama: 'Tongkat Kapten', kiat: 'Lurus dan cepat. Geser setelah garisnya berhenti.', bentuk: 'jalur', aba: 3, lama: 0.4, r: 3, rusak: 24 },
     sapu: { nama: 'Perintah Sapu Bersih', kiat: 'Separuh layar kena. Pindah ke separuh yang lain.', bentuk: 'sisi', aba: 3.5, lama: 0.5, r: 0, rusak: 26 },
     salut: { nama: 'Salut Meriam', kiat: 'Naik atau turun dari garisnya.', bentuk: 'baris', aba: 3, lama: 0.4, r: 2.8, rusak: 22 },
-    suar: { nama: 'Cahaya Suar', kiat: 'Berdiri di dalam bayangan pilar, dan ikut geraknya.', bentuk: 'lindung', aba: 4.5, lama: 5, r: 5, rusak: 26 },
+    suar: { nama: 'Cahaya Suar', kiat: 'Berdiri di dalam bayangan pilar, dan ikut geraknya.', bentuk: 'lindung', aba: 4.5, lama: 5, r: 5.6, rusak: 26 },
     kilat: { nama: 'Kilatan Suar', kiat: 'Bayangannya cuma sekejap. Pindah ke yang berikutnya sebelum menyala lagi.', bentuk: 'lindung', aba: 3.5, lama: 0.6, r: 5, rusak: 22 },
-    siaga: { nama: 'Siap di Tempat', kiat: 'Kali ini jangan pindah kolom. Naik turun saja di dalamnya.', bentuk: 'lindung', aba: 3, lama: 2.5, r: 4.4, rusak: 22, kunci: 1.5 },
+    siaga: { nama: 'Siap di Tempat', kiat: 'Kali ini jangan pindah kolom. Naik turun saja di dalamnya.', bentuk: 'lindung', aba: 3, lama: 2.5, r: 4.4, rusak: 18, kunci: 1.5 },
     percik: { nama: 'Percikan Suar', kiat: 'Di dalam bayangan pun pindah: naik atau turun.', bentuk: 'lingkaran', aba: 2.5, lama: 0.3, r: 3.2, rusak: 22 },
     ayunan: { nama: 'Ayunan Tongkat', kiat: 'Jatuhnya di depan dia. Menjauh dulu, baru kembali menembak.', bentuk: 'jalur', aba: 4, lama: 0.4, r: 4.2, rusak: 26, kunci: 1.8 },
     langkah: { nama: 'Langkah Berat', kiat: 'Lebar tapi lambat. Naik atau turun sejak awal.', bentuk: 'baris', aba: 4, lama: 0.6, r: 4, rusak: 26, kunci: 1.5 },

@@ -9,7 +9,8 @@ import { daftarBabak } from '../prototipe/inti/tipe.ts';
 import { LAJUR, SURAT, alamatTahu, rumah, rumahKini } from '../prototipe/venus/antar.ts';
 import { GEMA, dulu, lapisGema, tertegun } from '../prototipe/venus/gema.ts';
 import { jumlahPenagih } from '../prototipe/venus/penagih.ts';
-import { RIAK, VENUS } from '../prototipe/venus/planet.ts';
+import { RIAK, ROMBONGAN } from '../prototipe/venus/pasar.ts';
+import { VENUS } from '../prototipe/venus/planet.ts';
 import { SONAR, bekasBunyi, kapanLonceng, loncengAda, sonarNyala } from '../prototipe/venus/sonar.ts';
 import type { Masukan } from '../src/aturan/simulasi.ts';
 import { BATAS } from '../src/aturan/tetap.ts';
@@ -30,9 +31,9 @@ test('Venus: sonar menyala empat ketukan, lalu perlu jeda', () => {
   const d = kosong('kabut'); sampai(d, 8); langkahLaga(d, SONARKAN); const sampaiKe = d.khas.sonar!; maju(d, 2); langkahLaga(d, SONARKAN); assert.equal(d.khas.sonar, sampaiKe);
   maju(d, SONAR.lama); assert.ok(!sonarNyala(d)); langkahLaga(d, SONARKAN); assert.ok(sonarNyala(d));
 });
-test('Venus: sonar memperlihatkan tanda bahaya tiga ketukan lebih awal', () => {
+test('Venus: sonar memperlihatkan tanda bahaya empat ketukan lebih awal', () => {
   const lihat = (pakai: boolean) => { const d = kosong('antar'); sampai(d, 8); serang(d, 'tiang', { x: 9 }); const s = d.serangan.at(-1)!; s.t = d.ketuk + 9; if (pakai) { maju(d, 3); langkahLaga(d, SONARKAN); } while (!s.tampil) maju(d, 0.05); return s.t - d.ketuk; };
-  assert.ok(Math.abs(lihat(false) - 2) < 0.1); assert.ok(Math.abs(lihat(true) - 5) < 0.1);
+  assert.ok(Math.abs(lihat(false) - 2) < 0.1); assert.ok(Math.abs(lihat(true) - 6) < 0.1);
 });
 test('Venus: serangan mencari tempat bunyi terakhir, bukan tempat kapal', () => {
   const d = kosong('antar'); d.x = -8; d.y = 3; maju(d, 0.6, TEMBAK, () => { d.x = -8; d.y = 3; }); const b = bekasBunyi(d); assert.ok(Math.abs(b.x + 8) < 0.5 && Math.abs(b.y - 3) < 0.5);
@@ -92,11 +93,16 @@ test('Venus: dua gema bertabrakan kalau pemain lari jauh lalu berhenti mendadak'
   maju(d, 5, TANPA, () => { d.x = 12; d.khas.sunyi = 0; d.nyawa = 100; }); assert.equal(d.lawan[0]!.hp, hp); maju(d, 2, TANPA, () => { d.x = 12; d.khas.sunyi = 0; }); assert.equal(hp - d.lawan[0]!.hp, GEMA.tabrak);
 });
 test('Venus: rekaman Gema bertambah lapis kalau tidak pernah dijebak, dan terhapus setelah terjebak', () => {
-  const d = kosong('gema'); d.khas.jebak = 10; sampai(d, 10 + GEMA.tumpuk + 1); assert.equal(lapisGema(d), 1); d.serangan = []; langkahLaga(d, TEMBAK); langkahLaga(d, TANPA); assert.equal(ada(d, 'ulangTembak').length, 2); d.khas.jebak = d.ketuk; assert.equal(lapisGema(d), 0);
+  const d = kosong('gema'); d.khas.jebak = 10; sampai(d, 10 + GEMA.tumpuk + 1, TANPA, () => { d.khas.sunyi = 0; }); assert.equal(lapisGema(d), 1); d.serangan = []; langkahLaga(d, TEMBAK); langkahLaga(d, TANPA); assert.equal(ada(d, 'ulangTembak').length, 2); d.khas.jebak = d.ketuk; assert.equal(lapisGema(d), 0);
 });
-test('Venus: bot yang mengabaikan sonar, bunyi, dan rekaman kalah di sebagian besar babak', () => {
+test('Venus: bot yang mengabaikan sonar, bunyi, dan rekaman tidak bisa lewat', () => {
   // Bot yang sama jagonya, tapi tidak tahu apa-apa soal mekanik khas planet ini.
   const buta = { ...VENUS, akal: undefined, nilai: undefined }, menang = (id: string) => { let n = 0; for (let i = 1; i <= 20; i++) { const d = buatLaga(buta, babak(id), i), bot = buatBot('jago', i); while (d.hasil === 'jalan' && d.waktu < 360) { langkahLaga(d, bot(d)); d.kejadian.length = 0; } n += +(d.hasil === 'menang'); } return n / 20 * 100; };
-  for (const id of ['penagih', 'antar', 'gema']) { const n = menang(id); assert.ok(n <= 25, `${id}: masih menang ${n}%`); }
+  for (const id of ['penagih', 'antar', 'pasar', 'gema']) { const n = menang(id); assert.ok(n <= 25, `${id}: masih menang ${n}%`); }
+});
+test('Venus: rombongan cuma ikut kalau sonarnya terdengar, dan tiga yang tertinggal berarti gagal', () => {
+  const coba = (ketuk: number) => { const d = kosong('pasar'); sampai(d, ketuk); langkahLaga(d, SONARKAN); return d.khas.ikut ?? 0; };
+  assert.equal(coba(ROMBONGAN.awal + 3), 1); assert.equal(coba(ROMBONGAN.awal + 8 - 0.2), 0, 'tertutup lonceng, jadi tidak terdengar'); assert.equal(coba(ROMBONGAN.awal - 3), 0);
+  const d = kosong('pasar'); sampai(d, 200); assert.equal(d.sebab, 'wargaTertinggal'); assert.ok(d.ketuk < ROMBONGAN.awal + ROMBONGAN.tiap * 2 + ROMBONGAN.lama + 1);
 });
 test('Venus: lonceng dihitung dari dua arah', () => { assert.equal(kapanLonceng(16), -0); assert.equal(kapanLonceng(15), 1); assert.equal(kapanLonceng(17), -1); assert.equal(kapanLonceng(12), 4); assert.equal(HARGA.nyawa, 100); });

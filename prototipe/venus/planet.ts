@@ -2,11 +2,13 @@
 import type { Masukan } from '../../src/aturan/simulasi.ts';
 import { HARGA, catat } from '../inti/laga.ts';
 import type { Laga } from '../inti/laga.ts';
+import { dalamSerangan } from '../inti/serangan.ts';
 import type { OpsiSerangan } from '../inti/serangan.ts';
 import type { Babak, DefPlanet, Kalimat } from '../inti/tipe.ts';
 import { LAJUR, SURAT, alamatTahu, antar, rumahKini } from './antar.ts';
 import { GEMA, gema, gerakGema, lapisGema, loncengJatuh, tempatRekaman } from './gema.ts';
 import { HUJAN } from './lagu.ts';
+import { ROMBONGAN, pasarKhas, rombongan } from './pasar.ts';
 import { asliTahu, gerakPenagih, jumlahPenagih, penagih, sasaranTagih, tembakPenagih } from './penagih.ts';
 import { incarBunyi, kapanLonceng, loncengAda, meterSonar, rasaVenus, sonar, sonarNyala } from './sonar.ts';
 
@@ -24,21 +26,12 @@ const antarSurat: Babak = {
   radio: [[2, ['Wak Uap', 'Nak Roti! Hari ini delapan surat. Alamatnya di kabut semua.']], [9, ['Pipit', 'Sonar dulu, baru kelihatan rumah mana yang nunggu.']], [44, ['Pipit', 'Sonarnya rusak. Kita kebaca dua.']], [47, ['Sena', 'Dua apa?']], [50, ['Pipit', 'Dua kita. Di titik yang sama.']], [92, ['Sena', 'Enak, ya. Nggak ada yang nanya apa-apa.']], [96, ['Pipit', 'Kamu juga berhenti nanya.']]],
   kabar: [[0, 'Antar Surat'], [13, 'Sonar: rumah yang benar menyala kuning'], [58, 'Payung melindungimu dari hujan asam']],
 };
-/** Awan asam melukai lagi kalau kamu tetap di dalamnya. Ketukan. */
-const ASAM_LAGI = 3;
-/** Bunyi membuat asamnya beriak naik. Satuan tiap bunyi, dan surutnya tiap ketukan. Sonar yang terdengar dihitung empat bunyi. */
-export const RIAK = { maks: 2.5, naik: 0.4, reda: 0.35 } as const;
 const pasar: Babak = {
-  ...dasar, id: 'pasar', nama: 'Pasar Tenggelam', tujuan: 'Naik terus, asamnya ikut naik', kuat: 0.4,
-  khas: (d, m) => {
-    const k = d.khas, dk = d.ketuk - (k.ketuk ?? d.ketuk); sonar(d, m); k.riak = Math.max(0, Math.min(RIAK.maks, (k.riak ?? 0) + (k.bising ?? 0) * RIAK.naik) - RIAK.reda * dk);
-    const a = d.serangan.find((s) => s.id === 'asam' && s.mendarat && d.ketuk < s.t + s.def.lama); if (!a) return;
-    if (k.asamNo !== a.no) { k.asamNo = a.no; k.asamY = a.y; } a.y = k.asamY! + k.riak; // yang digambar dan yang melukai sama
-    if (!a.kena) d.khas.asam = d.ketuk + ASAM_LAGI; else if (d.ketuk >= d.khas.asam!) a.kena = false;
-  },
+  ...dasar, id: 'pasar', nama: 'Pasar Tenggelam', tujuan: 'Panggil warga dengan sonar, jangan terendam', kuat: 0.4,
+  khas: pasarKhas, meter: (d) => { const r = rombongan(d); return meterSonar(d, r && !r.ikut ? 'Perahu lewat, panggil! ' : `Ikut ${d.khas.ikut ?? 0}, tertinggal ${d.khas.tinggal ?? 0} dari ${ROMBONGAN.batas}. `); },
   urut: ['diam', 'kenalWarung', 'kenalSembur', 'kenalGang', 'pasar1', 'pasar2', 'pasar3', 'pasar4', 'pasar5', 'pasar6', 'pasar7'],
-  radio: [[1, ['Wak Uap', 'Asamnya naik. Biasanya cuma sampai tangga.']], [24, ['Warga', 'Warungku! ...Ya sudah. Yang penting pancinya.']], [48, ['Sena', 'Wak, naik! Tinggalkan kursinya!']], [52, ['Wak Uap', 'Itu kursimu, Nak Roti.']], [68, ['', 'Lonceng kota berbunyi sekali lagi, dari bawah asam.']], [72, ['Pipit', 'Loncengnya tenggelam. Mulai sekarang kita kedengaran.']], [104, ['Sena', 'Pipit, kiri!']], [107, ['Pipit', 'Aku nggak bilang apa-apa. Kamu juga nggak.']]],
-  kabar: [[0, 'Pasar Tenggelam'], [26, 'Awan asam naik. Bunyi membuatnya beriak lebih tinggi'], [70, 'Lonceng hilang. Semua sonar terdengar']],
+  radio: [[1, ['Wak Uap', 'Asamnya naik. Biasanya cuma sampai tangga.']], [24, ['Warga', 'Warungku! ...Ya sudah. Yang penting pancinya.']], [50, ['Sena', 'Wak, naik! Tinggalkan kursinya!']], [53, ['Wak Uap', 'Itu kursimu, Nak Roti.']], [68, ['', 'Lonceng kota berbunyi sekali lagi, dari bawah asam.']], [72, ['Pipit', 'Loncengnya tenggelam. Mulai sekarang kita kedengaran.']], [104, ['Sena', 'Pipit, kiri!']], [107, ['Pipit', 'Aku nggak bilang apa-apa. Kamu juga nggak.']]],
+  kabar: [[0, 'Pasar Tenggelam'], [28, 'Awan asam naik. Bunyi membuatnya beriak lebih tinggi'], [40, 'Perahu warga! Sonar di luar lonceng supaya mereka dengar'], [70, 'Lonceng hilang. Semua sonar terdengar, juga oleh asamnya']],
 };
 
 // ---------- Tiga Penagih ----------
@@ -84,18 +77,23 @@ function nilai(d: Laga, x: number): number {
   if (d.babak.id === 'penagih' && asliTahu(d)) return Math.min(20, Math.max(0, Math.abs(x - d.lawan[0]!.x) - 2) * 1.5);
   return 0;
 }
-/** Bot jago menekan sonar bersama lonceng, cuma menembak penagih yang asli, dan sengaja menuntun Gema ke bawah lonceng. Bot santai menekan sonar kapan saja. */
+/** Bot jago menekan sonar bersama lonceng, cuma menembak penagih yang asli, dan sengaja menuntun Gema ke bawah lonceng. Bot santai sering telat menekan sonar, dan cuma menjebak sesekali. */
 function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
   const jago = profil === 'jago', tunda = (jago ? 0.2 : 0.32) / d.spb, h = { ...m };
-  if (!sonarNyala(d)) h.kilat = jago ? loncengAda(d) && Math.abs(kapanLonceng(d.ketuk + tunda)) < 0.15 : Math.floor(d.ketuk) % 13 === 5;
+  if (!sonarNyala(d)) h.kilat = jago ? loncengAda(d) && Math.abs(kapanLonceng(d.ketuk + tunda)) < 0.15 : loncengAda(d) && Math.abs(kapanLonceng(d.ketuk + tunda) + (Math.floor(d.ketuk / 8) % 3 ? 0.1 : 0.7)) < 0.1;
   if (d.babak.id === 'penagih') {
     const dekat = d.lawan.slice(0, jumlahPenagih(d)).sort((a, b) => Math.abs(a.x - d.x) - Math.abs(b.x - d.x))[0]!, tahu = asliTahu(d) && (jago || sonarNyala(d) || Math.floor(d.ketuk / 4) % 3 > 0);
     if (dekat.no && (jago || tahu || Math.floor(d.ketuk / 2) % 5)) h.tembak = false;
     if (jago && !tahu) h.tembak = false;
   }
-  if (d.babak.id === 'gema' && jago && !d.fase) {
-    const l = d.serangan.find((s) => s.id === 'lonceng' && s.tampil && s.t - d.ketuk > GEMA.tunda[0] - 0.4), bahaya = d.serangan.some((s) => s.tampil && s.t - d.ketuk < 1 && s.t + s.def.lama > d.ketuk && s.id !== 'lonceng');
-    if (l && !bahaya && Math.abs(l.x - d.x) > 1.5) h.x = Math.sign(l.x - d.x);
+  if (d.babak.id === 'pasar') { const r = rombongan(d); h.kilat = !!r && !r.ikut && !sonarNyala(d) && Math.abs(kapanLonceng(d.ketuk + tunda)) > 1 && (jago || r.no % 4 !== 1); }
+  if (d.babak.id === 'gema' && d.fase && !d.celah && (jago || Math.floor((d.ketuk + 2) / 8) % 3 === 0)) { // merapat ke satu sisi, lari ke seberang, lalu berhenti
+    const f = (d.ketuk + 2) % 8, sisi = Math.floor((d.ketuk + 2) / 8) % 2 ? 1 : -1, tuju = f < 2 ? sisi * 13 : -sisi * 13, bahaya = d.serangan.some((s) => s.tampil && s.t - d.ketuk < 0.8 && s.t + s.def.lama > d.ketuk && dalamSerangan(s, d.x, d.y, 1));
+    if (f < 6 && !bahaya) { h.x = Math.abs(tuju - d.x) > 2 ? Math.sign(tuju - d.x) : 0; if (h.x) h.tembak = false; }
+  }
+  if (d.babak.id === 'gema' && !d.fase && (jago || Math.floor(d.ketuk / 8) % 2)) {
+    const l = d.serangan.find((s) => s.id === 'lonceng' && s.tampil && s.t - d.ketuk > GEMA.tunda[0] - 0.1), bahaya = d.serangan.some((s) => s.tampil && s.t - d.ketuk < 0.8 && s.t + s.def.lama > d.ketuk && dalamSerangan(s, d.x, d.y, 1));
+    if (l && !bahaya) { h.x = Math.abs(l.x - d.x) > 1.5 ? Math.sign(l.x - d.x) : 0; if (h.x) h.tembak = false; }
   }
   return h;
 }
@@ -115,7 +113,7 @@ export const VENUS: DefPlanet = {
     Penagih: { panggilan: 'Tiga Penagih', warna: '#c4c9d6', tempo: 38, suara: { bunyi: 'cap', dasar: 46, rentang: 1, lama: 0.07, tiap: 3, kuat: 0.6 } },
     Gema: { panggilan: 'Gema', warna: '#dfe9e2', tempo: 40, suara: { bunyi: 'mulut', rongga: 1.12, dasar: 57, rentang: 5, lama: 0.12, tiap: 2, kuat: 0.5, gema: 0.8 } },
   },
-  sebab: { suratBalik: { nama: 'Kantong Penuh', kiat: 'Lima surat balik. Bunyikan sonar dulu, lalu lewat di atas rumah yang menyala.' } },
+  sebab: { wargaTertinggal: { nama: 'Perahu yang Hilang', kiat: 'Tiga rombongan tertinggal. Waktu perahunya lewat, bunyikan sonar di luar lonceng supaya mereka dengar.' }, suratBalik: { nama: 'Kantong Penuh', kiat: 'Lima surat balik. Bunyikan sonar dulu, lalu lewat di atas rumah yang menyala.' } },
   serangan: {
     tetes: { nama: 'Tetes Asam', kiat: 'Jatuhnya di tempat bunyi terakhirmu. Pindah, lalu jangan berisik.', bentuk: 'lingkaran', aba: 2, lama: 0.3, r: 3.4, rusak: 16 },
     tiang: { nama: 'Tiang Lampion', kiat: 'Geser ke samping. Sonar memperlihatkannya lebih awal.', bentuk: 'jalur', aba: 2, lama: 0.4, r: 3, rusak: 20 },
@@ -166,9 +164,9 @@ export const VENUS: DefPlanet = {
     kenalBisik: { nama: 'Bisikan', isi: [['bisik', 4, K]] },
     loncengKiri: { nama: 'Lonceng Barat', isi: [['lonceng', 4, { x: -8 }], ['bisik', 6.5, K]] }, loncengKanan: { nama: 'Lonceng Timur', isi: [['lonceng', 3, { x: 0 }], ['lonceng', 4.5, { x: 9 }], ['bisik', 7, K]] },
     bohongLonceng: { nama: 'Salah Arah', isi: [['lonceng', 3.5, { x: -4 }], ['bohong', 7, { sisi: 'kanan', x: 1 }]], ucap: [[4, ['Gema', 'Kanan! Aman, percaya aku!']]] }, bisikLonceng: { nama: 'Suara di Belakang', isi: [['bisik', 2, K], ['lonceng', 4, { x: 5 }], ['bisik', 5.5, K], ['bisik', 7, K]] },
-    kenalGaung: { nama: 'Gaung', isi: [['gaung', 5, { x: 0, y: 0 }]] }, kenalLorong: { nama: 'Lorong Suara', isi: [['lorong', 4.5, { x: -7, geser: 4 }]], ucap: [[1, ['Pipit', 'Lari sama lorongnya, terus berhenti mendadak.']]] },
+    kenalGaung: { nama: 'Gaung', isi: [['gaung', 5, { x: 0, y: 0 }]] }, kenalLorong: { nama: 'Lorong Suara', isi: [['lorong', 4.5, { x: -10, geser: 6 }]], ucap: [[1, ['Pipit', 'Lari sama lorongnya, terus berhenti mendadak.']]] },
     kenalRekaman: { nama: 'Rekaman', isi: [['rekaman', 5, K]] }, rekamanEmpat: { nama: 'Rekaman Lama', isi: [['rekaman', 5, K], ['rekaman', 5, K], ['rekaman', 5, K], ['rekaman', 5, K]], ucap: [[1, ['Gema', 'Kamu di sini. Lalu di sini. Lalu di sini.']]] },
-    lorongKiri: { nama: 'Lorong Suara', isi: [['lorong', 4.5, { x: 8, geser: -5 }]] }, lorongKanan: { nama: 'Lorong Suara', isi: [['lorong', 4.5, { x: -8, geser: 5 }]] },
+    lorongKiri: { nama: 'Lorong Suara', isi: [['lorong', 4.5, { x: 10, geser: -7 }]] }, lorongKanan: { nama: 'Lorong Suara', isi: [['lorong', 4.5, { x: -10, geser: 7 }]] },
     gaungBohong: { nama: 'Semua Bicara', panjang: 10, isi: [['gaung', 5, { x: -6, y: 0 }], ['bohong', 9, { sisi: 'kiri', x: -1 }]], ucap: [[6, ['Gema', 'Tetap di kiri. Aku tidak apa-apa di sini.']]] }, bisikTiga: { nama: 'Bersahutan', isi: [['bisik', 3, K], ['bisik', 5, K], ['bisik', 7, K]] },
     habisSuara: { nama: 'Kehabisan Suara', celah: 'Dia kehabisan suara!', isi: [], ucap: [[1, ['Gema', '...']]] },
   },

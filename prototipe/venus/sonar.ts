@@ -5,7 +5,7 @@ import type { Laga } from '../inti/laga.ts';
 
 /** Semua dalam ketukan, kecuali disebut lain. */
 export const SONAR = {
-  lama: 4, jeda: 1, /** Tanda bahaya terlihat sekian ketukan lebih awal selama sonar menyala. */ jauh: 3,
+  lama: 4, jeda: 1, /** Tanda bahaya terlihat sekian ketukan lebih awal selama sonar menyala. */ jauh: 4,
   /** Lonceng kota berbunyi tiap `tiap` ketukan. Sonar yang ditekan paling jauh `lebar` ketukan darinya tidak terdengar. */ tiap: 8, lebar: 0.35, /** Dengan lonceng saku dari Tiga Penagih. */ lebarSaku: 0.7,
   /** Hampir tidak bergerak selama `mulai` ketukan membuat kaca berembun. `laju` satuan per detik. */ embun: { mulai: 6, laju: 6 },
   /** Lonceng pasar tenggelam di ketukan ini. */ tenggelam: 68,

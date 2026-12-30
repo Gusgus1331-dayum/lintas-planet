@@ -10,8 +10,8 @@ import type { Serangan } from '../inti/serangan.ts';
 export const GEMA = {
   /** Gema pertama, lalu gema kedua yang baru ada di fase dua. */ tunda: [4, 6], /** Tembakan beruntun direkam paling cepat tiap sekian ketukan. */ jarang: 1.5, /** Mulai mengulang setelah dua contoh. */ mulai: 20,
   /** Nyawa yang hilang saat lonceng menimpanya, dan saat dua gema bertabrakan. */ jebak: 150, tabrak: 170,
-  /** Terpaku selama ini sesudah terjebak. */ tertegun: 4, /** Selama ini tidak terjebak, rekamannya bertambah satu lapis: tiap tembakan diulang sekali lagi. */ tumpuk: 32, lapis: [[7, 10], [9, 12]], /** Bagian tembakan yang mengenai Gema yang masih melayang. */ tembus: 0.4, /** Satuan per detik. */ susul: 70,
-  /** Satuan. */ lebarJebak: 1.4, pisah: 9, temu: 2.4,
+  /** Terpaku selama ini sesudah terjebak. */ tertegun: 4, /** Selama ini tidak terjebak, rekamannya bertambah satu lapis: tiap tembakan diulang sekali lagi. */ tumpuk: 24, lapis: [[6, 8, 10], [8, 10, 12]], /** Nyawa yang kembali tiap ketukan untuk tiap lapis: dia mengumpulkan suaranya lagi. */ pulih: 3, /** Bagian tembakan yang mengenai Gema yang masih melayang. */ tembus: 0.25, /** Satuan per detik. */ susul: 70,
+  /** Satuan. */ lebarJebak: 0.6, pisah: 20, temu: 2.4,
   /** Pemain yang diam selama ini membuat Gema bergerak dan menyerang sendiri. */ sunyi: 4, tiapDetak: 3,
 } as const;
 const rekaman = new WeakMap<Laga, { x: number[]; y: number[] }>();
@@ -24,15 +24,16 @@ export function dulu(d: Laga, ketukan: number): { x: number; y: number } {
 export const mandiri = (d: Laga) => Math.max(0, Math.min(1, ((d.khas.sunyi ?? 0) - GEMA.sunyi) / 2));
 export const jumlahGema = (d: Laga) => d.fase ? 2 : 1;
 
-/** Lapis rekaman tambahan, 0 sampai 2. */
-export const lapisGema = (d: Laga) => Math.max(0, Math.min(2, Math.floor((d.ketuk - (d.khas.jebak ?? 44)) / GEMA.tumpuk)));
+/** Lapis rekaman tambahan, 0 sampai 3. */
+export const lapisGema = (d: Laga) => Math.max(0, Math.min(3, Math.floor((d.ketuk - (d.khas.jebak ?? 44)) / GEMA.tumpuk)));
 const tundaKini = (d: Laga) => { const f = d.fase ? 1 : 0; return [...GEMA.tunda.slice(0, f + 1), ...GEMA.lapis[f]!.slice(0, lapisGema(d))]; };
 export const tertegun = (d: Laga) => d.ketuk < (d.khas.tertegun ?? -99);
 
 export function gema(d: Laga, m: Masukan, dk: number) {
   if (tertegun(d)) d.celah ??= d.fase ? 'Dua gema bertabrakan!' : 'Dia terjebak gerakanmu!';
   let r = rekaman.get(d); if (!r) rekaman.set(d, r = { x: [], y: [] }); r.x.push(d.x); r.y.push(d.y);
-  const k = d.khas; if (k.faseLalu !== d.fase) { if (d.fase) k.jebak = d.ketuk; k.faseLalu = d.fase; } const l = lapisGema(d); if (l > (k.lapis ?? 0)) ucap(d, ['Pipit', l === 1 ? 'Rekamannya makin panjang. Jebak dia, biar lupa.' : 'Sekarang semuanya diulang tiga kali. Jebak dia!']); k.lapis = l;
+  const k = d.khas; if (k.faseLalu !== d.fase) { if (d.fase) k.jebak = d.ketuk; k.faseLalu = d.fase; } const l = lapisGema(d); if (l > (k.lapis ?? 0)) ucap(d, ['Pipit', l === 1 ? 'Rekamannya makin panjang, dan dia pulih dari situ. Jebak dia, biar lupa.' : 'Dia hafal semuanya sekarang. Jebak dia!']); k.lapis = l;
+  if (l && !d.celah) { const g = d.lawan[0]!; g.hp = Math.min(g.def.hp * (d.fase ? 0.5 : 1), g.hp + GEMA.pulih * l * dk); }
   k.sunyi = m.x || m.y || m.tembak || m.hindar ? 0 : (k.sunyi ?? 0) + dk;
   // Tembakan dan hindaran direkam. Di celah dia kehabisan suara, jadi tidak ada yang diulang.
   const ulang = (id: string) => { if (d.ketuk < GEMA.mulai || d.celah) return; for (const t of tundaKini(d)) d.serangan.push(buatSerangan(d.no++, id, d.planet.serangan[id]!, d.ketuk + t, { x: d.x, y: d.y })); };

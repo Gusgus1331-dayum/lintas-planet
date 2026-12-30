@@ -6,7 +6,7 @@ import type { Serangan } from '../inti/serangan.ts';
 import { sonarNyala } from './sonar.ts';
 
 /** `tukar` dalam ketukan, satu angka tiap fase. */
-export const PENAGIH = { maks: 5, tukar: [16, 8], /** Lama bersembunyi atau bergeser. */ lama: 2, lebar: 12, laju: 16, /** Paling cepat tiap sekian ketukan, yang palsu membalas dan mengajak satu lagi. */ balas: 1.5 } as const;
+export const PENAGIH = { maks: 5, tukar: [16, 8], /** Lama bersembunyi atau bergeser. */ lama: 2, lebar: 12, laju: 16, /** Paling cepat tiap sekian ketukan, yang palsu membalas dan mengajak satu lagi. */ balas: 1.5, /** Bunga: nyawa yang kembali ke yang asli tiap tembakan salah. */ bunga: 6 } as const;
 export const jumlahPenagih = (d: Laga) => d.khas.jumlah ?? 3;
 /** Yang asli sudah ketahuan, dan belum bertukar di balik kabut sejak itu. */
 export const asliTahu = (d: Laga) => !!d.khas.tahu;
@@ -45,7 +45,8 @@ export function gerakPenagih(d: Laga, l: LawanKini) {
 /** Menembak yang palsu tidak melukai siapa pun, dan memunculkan satu lagi. */
 export function tembakPenagih(d: Laga, l: LawanKini | null): boolean {
   if (!l || l.no === 0) return true;
-  const k = d.khas; d.hitung.luput++; k.salah = (k.salah ?? 0) + 1; if (d.ketuk - (k.tambah ?? -99) < PENAGIH.balas) return false;
+  const k = d.khas, asli = d.lawan[0]!; d.hitung.luput++; k.salah = (k.salah ?? 0) + 1;
+  asli.hp = Math.min(asli.def.hp * (d.fase ? 0.5 : 1), asli.hp + PENAGIH.bunga); if (d.ketuk - (k.tambah ?? -99) < PENAGIH.balas) return false;
   if (d.ketuk > 20) serang(d, 'stempel', { x: 'kamu', y: 'kamu' }); // salah orang: yang ditembak membalas
   if (jumlahPenagih(d) >= PENAGIH.maks) { k.tambah = d.ketuk; return false; }
   k.tambah = d.ketuk; k[`t${jumlahPenagih(d)}`] = jumlahPenagih(d); k.jumlah = jumlahPenagih(d) + 1;

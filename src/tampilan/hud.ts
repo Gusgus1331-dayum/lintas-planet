@@ -51,13 +51,15 @@ export function beriKabar(teks: string, detik = 2.2) { kabar.textContent = teks;
 export function seru(teks: string) { const b = document.createElement('b'); b.textContent = teks; tulisanSeru.replaceChildren(b); }
 
 // ---------- Balon dialog ----------
-let antre: Baris[] = [], ucap: Ucapan | null = null, tahan = 0;
+/** Kalimat yang menunggu, dan sisa potongan dari kalimat yang sedang diucapkan. */
+let antre: Baris[] = [], sisa: Baris[] = [], ucap: Ucapan | null = null, tahan = 0;
+const ANTRE_MAKS = 3;
 /** Letak balon di layar (pojok kiri atas), kecepatannya, dan sisi kapal yang dipakai: -1 kiri, 1 kanan. */
 const letak = { x: 0, y: 0, vx: 0, vy: 0, w: 0, h: 0, skala: 1, sisi: 0 };
 export function putarRadio([siapa, teks]: Baris) {
   if (!siapa) return;
-  for (const t of potong(teks)) antre.push([siapa, t]);
-  dibacakan.textContent = `${TOKOH[siapa].panggilan}: ${teks}`; // utuh, sekali, untuk pembaca layar
+  antre.push([siapa, teks]);
+  if (antre.length > ANTRE_MAKS) antre.shift(); // yang paling lama menunggu sudah basi
 }
 function bukaBalon([siapa, teks]: Baris) {
   const baru = balon.hidden, orang = TOKOH[siapa as keyof typeof TOKOH];
@@ -67,7 +69,11 @@ function bukaBalon([siapa, teks]: Baris) {
     ucapan.style.animation = 'none'; void ucapan.offsetWidth; ucapan.style.animation = ''; // orang lain bicara: balonnya muncul lagi
   }
   balon.hidden = false;
-  ucap = ucapkan(ucapan.querySelector<HTMLElement>('.ketik')!, wajah, siapa, teks); tahan = 1000 + teks.length * (tenang.matches ? 60 : 28);
+  const ketik = ucapan.querySelector<HTMLElement>('.ketik')!; ketik.style.width = '';
+  ucap = ucapkan(ketik, wajah, siapa, teks);
+  // Kotaknya dirapatkan ke baris terpanjang. Browser tidak melakukannya sendiri kalau teksnya melipat.
+  ketik.style.width = `${((Math.max(...[...ketik.children].map((h) => (h as HTMLElement).offsetLeft + (h as HTMLElement).offsetWidth)) - ketik.offsetLeft + 2) / rem).toFixed(2)}rem`;
+  tahan = 1000 + teks.length * (tenang.matches ? 60 : 28);
   letak.w = balon.offsetWidth; letak.h = balon.offsetHeight;
   if (baru) letak.sisi = 0;
 }
@@ -136,7 +142,7 @@ function perbaruiIrama(d: Dunia, kx: number, ky: number) {
 }
 
 export function tampilkanHud(ya: boolean, petunjuk = false) {
-  el.hidden = !ya; tombol.hidden = !petunjuk; antre = []; ucap = null; balon.hidden = true; tulisanSeru.replaceChildren(); dibacakan.textContent = '';
+  el.hidden = !ya; tombol.hidden = !petunjuk; antre = []; sisa = []; ucap = null; balon.hidden = true; tulisanSeru.replaceChildren(); dibacakan.textContent = '';
   if (ya) { lama.clear(); kabar.textContent = ''; ukur(); }
 }
 
@@ -168,7 +174,11 @@ export function perbaruiHud(d: Dunia, palkaAwal: number, kapal: { x: number; y: 
   tulis('panah', s ? `rotate(${Math.round(Math.atan2(s.x - d.x, s.y - d.y) * 57.3)}deg)` : '', (v) => { panah.hidden = !v; if (v) (panah.firstElementChild as SVGElement).style.transform = v; });
   if (kabarSampai && jam > kabarSampai) { kabar.textContent = ''; kabarSampai = 0; }
 
-  if (ucap?.usai && (tahan -= ms * (antre.length ? 1.5 : 1)) <= 0) { ucap = null; balon.hidden = !antre.length; }
-  if (!ucap && antre.length) bukaBalon(antre.shift()!);
+  if (ucap?.usai && (tahan -= ms * (antre.length || sisa.length ? 1.5 : 1)) <= 0) { ucap = null; balon.hidden = !antre.length && !sisa.length; }
+  if (!ucap && !sisa.length && antre.length) {
+    const [siapa, teks] = antre.shift()!; sisa = potong(teks).map((p) => [siapa, p]);
+    dibacakan.textContent = `${TOKOH[siapa as keyof typeof TOKOH].panggilan}: ${teks}`; // utuh, sekali, untuk pembaca layar
+  }
+  if (!ucap && sisa.length) bukaBalon(sisa.shift()!);
   if (ucap) { ucap.maju(ms); letakkanBalon(kx, ky, ms / 1000, !!d.perintah || d.nyawa < k.nyawaMaks * 0.3); }
 }

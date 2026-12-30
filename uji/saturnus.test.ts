@@ -108,10 +108,9 @@ test('Saturnus: tujuh tanda kalau mengaku, dan yang diam dibiarkan lewat setelah
 });
 
 // ---------- Mekanik khasnya tidak bisa diabaikan ----------
-test('Saturnus: bot jago yang tidak pernah lepas tangan kalah dari kedua boss', () => { for (const id of ['kancil', 'titan']) assert.equal(rata(id, TANPA_LEPAS).menang, 0, id); });
+test('Saturnus: bot jago yang tidak pernah lepas tangan kalah di semua bagian', () => { for (const id of ['kancil', 'ladang', 'lewat', 'titan']) assert.equal(rata(id, TANPA_LEPAS).menang, 0, id); });
 test('Saturnus: menahan lepas tangan terus jauh lebih buruk daripada memilih waktunya', () => {
-  for (const id of ['ladang', 'lewat', 'titan']) { const biasa = rata(id, (m) => m), terus = rata(id, LEPAS_TERUS); assert.ok(terus.menang <= 0.5 || terus.kena > biasa.kena * 1.6, `${id}: ${JSON.stringify({ biasa, terus })}`); }
-  assert.ok(rata('ladang', TANPA_LEPAS).kena > rata('ladang', (m) => m).kena * 1.6);
+  for (const id of ['kancil', 'ladang', 'lewat', 'titan']) { const biasa = rata(id, (m) => m), terus = rata(id, LEPAS_TERUS); assert.ok(biasa.menang >= 0.9 && terus.menang <= 0.3, `${id}: ${JSON.stringify({ biasa, terus })}`); }
 });
 test('Saturnus: menahan tombol tanpa mengemudi tidak pernah cukup', () => { for (const b of daftarBabak(SATURNUS)) if (!b.aman) { const d = buatLaga(SATURNUS, b); while (d.hasil === 'jalan') { langkahLaga(d, LEPAS); d.kejadian.length = 0; } assert.equal(d.hasil, 'kalah', b.id); } });
 test('Saturnus: lagunya cuma memakai satu alat musik', () => { const l = SATURNUS.lagu.saturnus!; assert.deepEqual([...new Set([...l.drum, ...l.bas, ...l.iring, ...l.petik, ...l.nada].map((b) => b[1]))], ['gitar']); });

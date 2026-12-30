@@ -28,7 +28,7 @@ const kancil: Babak = {
   },
 };
 const ladang: Babak = {
-  ...dasar, id: 'ladang', nama: 'Ladang Cincin', tujuan: 'Lewati gerbangnya', kuat: 1,
+  ...dasar, id: 'ladang', nama: 'Ladang Cincin', tujuan: 'Lewati gerbangnya', kuat: 1.1,
   urut: ['hening', 'gerbangArus', 'kenalRebah', 'kenalBongkah', 'rebahOmbak', 'bongkahSerong', 'gerbangOmbak', 'ombakDua', 'rebahKejar', 'gerbangRebah', 'hening8', 'rebahOmbak', 'gerbangArus', 'sunyi'],
   radio: [[1, ['Sena', 'Kayak ladang gandum.']], [5, ['Pipit', 'Es. Jangan digigit.']], [44, ['Sena', 'Gerbang ini buat apa? Nggak ada pagarnya.']], [48, ['Pipit', 'Buat dilewati. Kayaknya cukup itu.']], [113, ['Sena', 'Aku nggak tahu cara mintanya.']], [117, ['Pipit', 'Minta apa?']], [119, ['Sena', 'Maaf.']]],
   kabar: [[0, 'Ladang Cincin'], [8, 'Arusnya lewat tepat di tengah gerbang']],

@@ -5,7 +5,7 @@ import { HARGA, catat, lawanTerdekat, pukulLawan, ucap } from '../inti/laga.ts';
 import type { Laga } from '../inti/laga.ts';
 import type { Babak, DefPlanet, Kata } from '../inti/tipe.ts';
 import { PULANG } from './lagu.ts';
-import { TIDUR, dipancing, hinggap, kawananTidur, kejar, kotaNyala, lampu, lampuNyala, menempel, meterLampu, nyalakanTiang, rasaLampu } from './lampu.ts';
+import { LAMPU, TIDUR, dipancing, hinggap, kawananTidur, kejar, kotaNyala, lampu, lampuNyala, menempel, merabaraba, meterLampu, nyalakanTiang, rasaLampu } from './lampu.ts';
 import { GERHANA, gerakKelompok, gerakPurnama, incarCahaya, khasGerhana, longgar, saatTerjang, tembakGerhana } from './purnama.ts';
 import { DORONG, LAMPION, belokan } from './rute.ts';
 
@@ -14,7 +14,7 @@ const dasar = { lagu: 'pulang', khas: lampu, meter: meterLampu, rasa: rasaLampu,
 const pulang: Babak = {
   ...dasar, id: 'pulang', nama: 'Tanpa Lampu', tujuan: 'Kenali lampumu', aman: true, kuat: 1, urut: ['sunyi16', 'kenalLaron', 'laronDua', 'sunyi', 'kenalTiang', 'laronTiang', 'kenalSayap', 'sunyi'],
   radio: [[1, ['Sena', 'Halo, Dermaga? Ini Sena. Lampu landasannya tolong dinyalain.']], [9, ['Sena', 'Halo?']], [30, ['Sena', 'Pipit, kok sepi, ya. ...Oh. Iya.']], [52, ['Sena', 'Itu bukan awan. Itu sayap.']]],
-  kabar: [[0, 'Lampu nyala: tembakan kuat, kawanan mendekat'], [6, 'Q: matikan lampu. Kawanan kehilangan jejak'], [11, 'Gelap: tembakanmu cuma separuh kuat'], [26, 'Laron hinggap? Lampu mati dua ketukan'], [38, 'Tembak tiang lampu. Kawanan pindah ke situ']],
+  kabar: [[0, 'Lampu nyala: tembakan kuat, kawanan mendekat'], [6, 'Q: matikan lampu. Kawanan kehilangan jejak'], [11, 'Gelap: tembakanmu cuma separuh kuat'], [26, 'Laron hinggap? Lampu mati dua ketukan'], [38, 'Tembak tiang lampu. Kawanan pindah ke situ'], [50, 'Jangan gelap terus. Pipit menyerempet yang tidak terlihat']],
 };
 
 // ---------- Regu Upacara ----------
@@ -27,14 +27,14 @@ function kerubuti(d: Laga): boolean {
   ucap(d, ['Pembawa Acara', d.khas.kaliBubar % 2 ? 'Mohon hewan peliharaan dititipkan di luar!' : 'Susunan acaranya dimakan! Dimakan!']); return true;
 }
 const upacara: Babak = {
-  ...dasar, id: 'upacara', nama: 'Regu Upacara', tujuan: 'Tetap di barisan, tunggu kacau', kuat: 1.6, bolehLewat: true, santai: [20, 60],
+  ...dasar, id: 'upacara', nama: 'Regu Upacara', tujuan: 'Tetap di barisan, tunggu kacau', kuat: 2.2, bolehLewat: true, santai: [20, 60],
   lawan: [{ nama: 'Regu Upacara', gelar: 'Menyambut pahlawan', hp: 900, r: 4.2, z: 44, gerak: (d, l) => { // melangkah tepat tiap ketukan, seperti latihan
     const k = Math.floor(d.ketuk), n = ((k % 8) + 8) % 8, ke = (i: number) => (i < 4 ? i : 8 - i) * REGU.langkah - 6.4, f = Math.min(1, (d.ketuk - k) * 4); l.x = d.celah ? l.x : ke(n) + (ke((n + 1) % 8) - ke(n)) * f; l.y = 3 + (d.celah ? Math.sin(d.ketuk * 5) * 0.5 : 0);
   } }],
   khas: (d, m) => {
     const k = d.khas; lampu(d, m, kerubuti); if (reguBubar(d)) { d.celah = 'Barisannya bubar dikerubungi laron!'; k.selesai = 0; return; }
-    // Begitu barisannya rapi lagi, kawanannya mencari cahaya lain. Yang lampunya masih menyala kebagian satu.
-    if (k.selesai === 0) { k.selesai = 1; if (lampuNyala(d)) hinggap(d); }
+    // Begitu barisannya rapi lagi, kawanannya mencari cahaya lain. Yang lampunya masih menyala dihinggapi semuanya sekaligus.
+    if (k.selesai === 0) { k.selesai = 1; if (lampuNyala(d)) for (let i = 0; i < LAMPU.tempel.maks; i++) hinggap(d); }
   },
   saatTembakan: (d, l) => { if (!l || d.celah) return true; d.hitung.kena++; l.hp -= HARGA.rusakTembak * d.pengali.rusak * REGU.rapi; catat(d, 'kena'); return false; },
   fase: [
@@ -72,7 +72,7 @@ const festival: Babak = {
 
 // ---------- Purnama Gerhana ----------
 const gerhana: Babak = {
-  ...dasar, id: 'gerhana', nama: 'Purnama Gerhana', tujuan: 'Tembak kawanannya, jangan dia', kuat: 1.3, santai: [17, 20],
+  ...dasar, id: 'gerhana', nama: 'Purnama Gerhana', tujuan: 'Tembak kawanannya, jangan dia', kuat: 1.2, santai: [17, 20],
   lawan: [{ nama: 'Purnama Gerhana', gelar: 'Tertutup kawanan', hp: 1500, r: 4.4, z: GERHANA.z, gerak: gerakPurnama }, ...[1, 2, 3].map(() => ({ nama: 'Kawanan', gelar: '', hp: 1, r: GERHANA.rKelompok, z: GERHANA.z - GERHANA.depan, alat: true, gerak: gerakKelompok }))],
   khas: khasGerhana, saatTembakan: tembakGerhana, incar: incarCahaya, saatMendarat: saatTerjang,
   fase: [
@@ -87,7 +87,9 @@ const gerhana: Babak = {
 };
 
 // ---------- Bot ----------
-function nilai(d: Laga, x: number): number {
+function nilai(d: Laga, x: number, y: number): number {
+  // Di barisan orang mencari tengah lingkarannya, bukan pinggirnya.
+  if (d.babak.id === 'upacara') { const s = d.serangan.find((k) => k.id === 'formasi' && k.tampil && d.ketuk < k.t + k.def.lama); return s ? Math.hypot(x - s.x, y - s.y) * 1.5 : 0; }
   if (d.babak.id !== 'gerhana' || d.celah) return 0;
   // Kawanannya ikut maju bersama Purnama, jadi jangan mengejarnya ke garis terjangan.
   const t = d.serangan.find((s) => s.id === 'terjang' && s.terkunci && d.ketuk < s.t + s.def.lama); if (t) return Math.max(0, t.def.r + 2.5 - Math.abs(x - t.x)) * 3;
@@ -100,8 +102,8 @@ function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
   const jago = profil === 'jago', k = d.khas, kawanan = k.kawanan ?? 0, nyala = lampuNyala(d), l = lawanTerdekat(d); let tembak = m.tembak, mau = nyala;
   if (jago) {
     mau = nyala ? kawanan < 80 && !menempel(d) : kawanan < 25 && !menempel(d); if (kotaNyala(d)) mau = nyala ? kawanan < 85 && !menempel(d) : kawanan < 40;
-    if (kawananTidur(d)) mau = false; if (dipancing(d)) mau = true; if (d.babak.id === 'upacara') mau = reguBubar(d) ? d.ketuk < d.khas.bubar! - 2 : !menempel(d); if (longgar(d)) mau = true;
-  } else mau = nyala ? !(kawanan >= 95 || menempel(d) > 1 || kawananTidur(d)) || undi(d) < 0.6 : kawanan < 40 && !menempel(d) || undi(d) < 0.15;
+    if (merabaraba(d)) mau = true; if (kawananTidur(d)) mau = false; if (dipancing(d)) mau = true; if (d.babak.id === 'upacara') mau = reguBubar(d) ? d.ketuk < d.khas.bubar! - 2 : !menempel(d); if (longgar(d)) mau = true;
+  } else mau = nyala ? !(kawanan >= 95 || menempel(d) > 1 || kawananTidur(d)) || undi(d) < 0.6 : kawanan < 40 && !menempel(d) || undi(d) < (merabaraba(d) ? 0.7 : 0.15);
   const t = d.babak.id === 'gerhana' && d.fase > 0 ? d.serangan.find((s) => s.id === 'terjang' && s.tampil && !s.mendarat) : undefined;
   if (t && (jago || t.no % 3 > 0)) mau = d.ketuk < t.t - 3.4;
   if (d.babak.id === 'gerhana' && l && !l.def.alat && !d.celah && (jago || undi(d, 3) < 0.75)) tembak = false;
@@ -114,7 +116,7 @@ const K = { x: 'kamu', y: 'kamu' } as const, lampion = (i: number) => ({ x: LAMP
 export const BUMI_PADAM: DefPlanet = {
   id: 'bumi-padam', nama: 'Bumi Padam', rasa: 'Rumahnya masih ada, tapi tidak ada yang membukakan pintu', lagu: { pulang: PULANG }, kapal: { laju: 1, perisai: 0 }, tombol: ['Q', 'lampu'], nilai, akal,
   tokoh: { 'Pembawa Acara': { panggilan: 'Pembawa Acara', warna: '#e6c778', tempo: 26, suara: suara(48, 1, 7, 0.72) } },
-  sebab: { kerubut: { nama: 'Dikerubungi Kawanan', kiat: 'Lampumu menyala terlalu lama. Matikan dua ketukan sebelum badan Pipit penuh laron.' } },
+  sebab: { kerubut: { nama: 'Dikerubungi Kawanan', kiat: 'Lampumu menyala terlalu lama. Matikan dua ketukan sebelum badan Pipit penuh laron.' }, serempet: { nama: 'Menyerempet dalam Gelap', kiat: 'Kamu terbang gelap terlalu lama. Nyalakan lampu sebentar, lalu matikan lagi.' } },
   serangan: {
     laron: { nama: 'Laron', kiat: 'Dia mengejar lampumu. Matikan sebelum dia mengunci, lalu pindah.', bentuk: 'lingkaran', aba: 3, lama: 0.3, r: 2.8, rusak: 11, hp: 10 },
     tiang: { nama: 'Tiang Lampu', kiat: 'Tembak supaya menyala dan kawanan ke situ, atau lewat di sampingnya.', bentuk: 'lingkaran', aba: 5, lama: 0.3, r: 3, rusak: 16, hp: 10 },
@@ -124,8 +126,8 @@ export const BUMI_PADAM: DefPlanet = {
     kabel: { nama: 'Kabel Lampion', kiat: 'Naik atau turun dari kabelnya.', bentuk: 'baris', aba: 4, lama: 0.5, r: 3, rusak: 20 },
     atap: { nama: 'Rumah Roboh', kiat: 'Geser ke samping sebelum atapnya sampai.', bentuk: 'jalur', aba: 4, lama: 0.5, r: 3.6, rusak: 22, kunci: 1.4 },
     gapura: { nama: 'Kota Runtuh', kiat: 'Masuk ke lingkaran hijau. Di situ dulu lampionnya digantung.', bentuk: 'cincin', aba: 5, lama: 0.6, r: 5, rusak: 24 },
-    formasi: { nama: 'Tembakan Barisan', kiat: 'Yang keluar barisan ditembak. Masuk lingkaran hijau sebelum ketukannya.', bentuk: 'cincin', aba: 4, lama: 0.4, r: 4.6, rusak: 20 },
-    konfeti: { nama: 'Konfeti', kiat: 'Pindah setelah lingkarannya berhenti mengikutimu.', bentuk: 'lingkaran', aba: 2.5, lama: 0.4, r: 3.2, rusak: 14 },
+    formasi: { nama: 'Tembakan Barisan', kiat: 'Yang keluar barisan ditembak. Masuk lingkaran hijau sebelum ketukannya.', bentuk: 'cincin', aba: 3, lama: 0.4, r: 5.4, rusak: 20 },
+    konfeti: { nama: 'Konfeti', kiat: 'Pindah setelah lingkarannya berhenti mengikutimu.', bentuk: 'lingkaran', aba: 2.5, lama: 0.4, r: 2.6, rusak: 14 },
     hormat: { nama: 'Tembakan Penghormatan', kiat: 'Tunggu garisnya berhenti, lalu geser.', bentuk: 'jalur', aba: 3.5, lama: 0.5, r: 3, rusak: 20, kunci: 1.2 },
     cincin: { nama: 'Cincin Gerhana', kiat: 'Masuk ke lingkaran hijau sebelum lingkaran luarnya menutup.', bentuk: 'cincin', aba: 5, lama: 0.5, r: 4.8, rusak: 24 },
     pasang: { nama: 'Pasang Gelap', kiat: 'Pindah ke sisi yang tidak merah.', bentuk: 'sisi', aba: 4.5, lama: 1, r: 0, rusak: 24 },

@@ -10,6 +10,7 @@ export const LAMPU = {
   /** Bagian kekuatan tembakan saat gelap total. */ buta: 0.5,
   /** Dalam gelap, serangan baru terlihat di bagian ini dari aba-abanya, minimal sekian ketukan. Tempat aman yang hijau selalu terlihat penuh. */ lihat: { bagian: 0.5, minimal: 2, pecahan: 3.2 },
   /** `gigit`: nyawa tiap dua ketukan kalau badannya sudah penuh laron dan lampunya masih menyala. */ tempel: { maks: 3, laju: 0.1, redup: 0.2, gigit: 6, /** Ketukan lampu mati, dihitung sejak yang terakhir menempel. */ lepas: 2 },
+  /** Terbang gelap lebih lama dari ini, Pipit menyerempet yang tidak terlihat: nyawa tiap dua ketukan, sampai lampunya menyala. Di antara kawanan yang tidur tidak berlaku. */ raba: { tahan: 14, ingatkan: 9, gigit: 6 },
   /** Lamanya kawanan mengerubungi tiang lampu yang menyala. */ pancing: 10,
   /** Pengali naiknya kawanan: yang sedang tidur kaget, yang ingat Merkurius, dan dengan tudung dari Pembawa Acara. */ tidur: 2.4, ingat: 1.4, tudung: 0.8,
   /** Di upacara kawanannya masih jauh di bawah. */ jauh: 0.6, /** Lampu kota menyala: kawanan tetap datang walau lampu Pipit mati. */ kota: { gelap: 5, naik: 1.15 },
@@ -27,6 +28,8 @@ export const dipancing = (d: Laga) => d.ketuk < (d.khas.pancing ?? -99);
 export const kawananTidur = (d: Laga) => d.antre[0]?.awal !== undefined && d.antre[0].awal <= d.ketuk && d.antre[0].nama === TIDUR;
 /** Sebelum kabelnya disambung lagi, Pipit tidak bersuara. */
 export const pipitBersuara = (d: Laga) => d.babak.id === 'festival' || d.babak.id === 'gerhana';
+/** Sudah terlalu lama gelap. */
+export const merabaraba = (d: Laga) => (d.khas.raba ?? 0) >= LAMPU.raba.ingatkan;
 /** Kekuatan tembakan sekarang. */
 export function kuatTembak(d: Laga): number {
   const t = kotaNyala(d) ? 1 : terang(d); return LAMPU.buta + (1 - LAMPU.buta) * t * (1 - LAMPU.tempel.redup * menempel(d));
@@ -60,7 +63,9 @@ export function lampu(d: Laga, m: Masukan, penuh?: (d: Laga) => boolean) {
   if (k.kawanan >= LAMPU.penuh && d.ketuk >= (k.terjunLagi ?? -99)) {
     k.terjunLagi = d.ketuk + LAMPU.tiap; k.terjun = (k.terjun ?? 0) + 1; kejar(d, 'laron'); if (nyala) hinggap(d);
   }
-  if (nyala && k.tempel >= LAMPU.tempel.maks && k.kawanan >= LAMPU.penuh) { if (d.ketuk >= (k.gigit ??= d.ketuk + 2)) { k.gigit += 2; lukai(d, LAMPU.tempel.gigit / d.babak.kuat, 'kerubut', true); } } else delete k.gigit;
+  if (nyala && k.tempel >= LAMPU.tempel.maks) { if (d.ketuk >= (k.gigit ??= d.ketuk + 2)) { k.gigit += 2; lukai(d, LAMPU.tempel.gigit / d.babak.kuat, 'kerubut', true); } } else delete k.gigit;
+  k.raba = nyala || kawananTidur(d) ? 0 : (k.raba ?? 0) + dk;
+  if (k.raba >= LAMPU.raba.tahan) { if (d.ketuk >= (k.serempet ??= d.ketuk)) { k.serempet += 2; k.kaliSerempet = (k.kaliSerempet ?? 0) + 1; lukai(d, LAMPU.raba.gigit / d.babak.kuat, 'serempet', true); if (k.kaliSerempet === 1) ucap(d, pipitBersuara(d) ? ['Pipit', 'Aku nyerempet sesuatu! Nyalain sebentar!'] : ['Sena', 'Aku nggak lihat apa-apa. Lampunya, sebentar aja.']); } } else delete k.serempet;
   jarakPandang(d, nyala || kotaNyala(d));
   // Yang belum mengunci kehilangan jejak begitu lampunya mati, lalu menerjang tempat cahaya terakhir.
   for (const s of d.serangan) if (s.id === 'laron' && s.tampil && !s.terkunci && (!nyala || dipancing(d))) {
@@ -82,7 +87,7 @@ export function nyalakanTiang(d: Laga, s: Serangan) { if (s.id !== 'tiang') retu
 
 export const meterLampu = (d: Laga) => {
   const n = menempel(d), nyala = lampuNyala(d);
-  return { nama: `Lampu ${nyala ? 'nyala' : 'mati'}${n ? `, ${n} laron hinggap` : dipancing(d) ? ', kawanan terpancing' : kawananTidur(d) ? ', kawanan tidur' : ', kawanan'}`, isi: (d.khas.kawanan ?? 0) / LAMPU.penuh, warna: nyala ? 'linear-gradient(#ffe3a0, #d99a35)' : 'linear-gradient(#8a86a8, #4d4a6b)' };
+  return { nama: `Lampu ${nyala ? 'nyala' : 'mati'}${n ? `, ${n} laron hinggap` : merabaraba(d) ? ', terlalu lama gelap' : dipancing(d) ? ', kawanan terpancing' : kawananTidur(d) ? ', kawanan tidur' : ', kawanan'}`, isi: (d.khas.kawanan ?? 0) / LAMPU.penuh, warna: nyala ? 'linear-gradient(#ffe3a0, #d99a35)' : 'linear-gradient(#8a86a8, #4d4a6b)' };
 };
 /** Lampu mati: lagunya teredam dan tinggal dasarnya. Kotak musiknya baru kembali bersama suara Pipit. */
 export const rasaLampu = (d: Laga) => ({ lapis: !lampuNyala(d) ? 1 : pipitBersuara(d) ? 3 : 2, marah: d.lawan.length > 0 && d.fase > 0, gelap: !lampuNyala(d) });

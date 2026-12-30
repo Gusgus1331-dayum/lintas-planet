@@ -19,8 +19,10 @@ async function jalurKeyboard() {
   await p.waitForTimeout(400);
   for (let i = 0; i < 20 && !await baca<boolean>(p, '!!lintas.dunia'); i++) { await p.keyboard.press('Enter'); await p.waitForTimeout(60); }
   await terbang(p);
+  // Ditunggu dalam waktu permainan: di Chrome yang baru dibuka, frame pertama penerbangan kadang macet sampai 1 detik.
+  const berangkat = await baca<number>(p, 'lintas.dunia.waktu');
   await p.keyboard.down('KeyD'); await p.keyboard.down('KeyJ');
-  await p.waitForTimeout(700);
+  await tunggu(p, `lintas.dunia.waktu > ${berangkat + 0.6}`, 3000);
   const x = await baca<number>(p, 'lintas.dunia.x');
   assert.ok(x > 5, `tombol D harus menggerakkan kapal ke kanan, x=${x}`);
   assert.ok(await baca<boolean>(p, 'lintas.dunia.peluru.some((q) => q.kawan)'), 'tombol J harus menembak');

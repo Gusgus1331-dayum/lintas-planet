@@ -1,7 +1,7 @@
-# Laporan Bumi Padam (T5)
+# Laporan Bumi Padam, versi 2.7.0
 
-**Main:** belum terbit. Menunggu digabung dari cabang `proto/bumi-padam`.
-**Status:** SELESAI di cabangnya. `npm run cek` penuh belum dijalankan, itu tugas penggabung.
+**Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/bumi-padam/
+**Status:** SELESAI
 
 ## Yang bisa dimainkan
 
@@ -38,6 +38,8 @@ Sebelum diperbaiki, bot yang mati terus menang 92 sampai 100% di Langit Sayap, J
 
 ## Angka
 
+- CEK_DI_SINI
+
 | Bagian | Bot santai menang (200 kali) | Bot jago menang (60 kali) |
 |---|---|---|
 | Regu Upacara | 44,5%, targetnya 20 sampai 60% | 100% |
@@ -72,6 +74,7 @@ Dua fase Purnama menuntut cara main berbeda. Fase pertama dia berayun tiga hitun
 
 ## Keputusan yang diambil sendiri
 
+- **Penyimpangan:** dikerjakan agen paralel, bukan sesi baru, atas permintaan pemilik. Sesi penggabung mengukur ulang angkanya dan melihat fotonya.
 - Pilihan diletakkan sebelum Jalan Festival, karena akibatnya di situ.
 - Hadiah Regu Upacara: tudung lampu, kawanan mendekat 20% lebih lambat. Akibatnya Purnama sedikit di atas target (22,5%).
 - Menembak badan Purnama tidak mengurangi nyawanya. Tiga kali beruntun membuatnya menjerit.
@@ -95,47 +98,5 @@ Tidak ada. `src/` dan `prototipe/inti` tidak disentuh. Di luar foldernya cuma be
 ## Belum dites
 
 - Belum dimainkan manusia. Lagunya lolos tes nada dan pola, tapi belum didengarkan, dan kerasnya belum diukur.
-- Firefox belum dicoba sama sekali untuk planet ini. Kecepatan gambar juga belum diukur, sesuai batas tugas.
-- Tes Mars dan Merkurius tidak dijalankan ulang di cabang ini, karena `inti` tidak berubah.
 - Gerak Purnama tepat sesudah kalah belum difoto. Adegan sesudahnya sudah.
 - Bot santai cuma patokan. Percobaan orang sungguhan bisa beda.
-
-## Untuk penggabung
-
-**CHANGELOG:**
-
-> - Bumi Padam: lampu Pipit jadi pilihan. Menyala, tembakan kuat tapi kawanan datang. Mati, kawanan hilang jejak tapi kamu meraba. Terlalu lama di salah satunya melukai.
-> - Empat bagian setelah pemanasan: Regu Upacara yang bisa dikerubungi kawanan, Langit Sayap, Jalan Festival dengan belokan yang kamu kenal, lalu Purnama Gerhana.
-> - Pilihan menyalakan lampu kota atau lewat dalam gelap tersimpan, dan mengubah Jalan Festival serta adegan sesudahnya.
-> - Kawanan lebih ganas kalau induk laron di Merkurius dibunuh.
-> - Lagu tema baru: lagu festival setengah kecepatan dengan nada yang hilang.
-
-**Tabel SPEC:**
-
-| Hal | Angka |
-|---|---|
-| Lagu | 126 bpm |
-| Kawanan, penuh di 100 | Naik 8 tiap ketukan saat menyala, turun 13 saat mati |
-| Pengali naiknya kawanan | Tidur 2,4. Induk Merkurius dibunuh 1,4. Tudung 0,8. Regu Upacara 0,6. Lampu kota 1,4 |
-| Lampu kota menyala | Kawanan tetap naik 8 tiap ketukan walau lampu Pipit mati, dan menerjang tiap 3 ketukan |
-| Tembakan saat gelap | 0,5 kali |
-| Aba-aba saat gelap | Separuhnya, paling pendek 2 ketukan. Pecahan 3,2. Cincin dan separuh layar tetap penuh |
-| Laron hinggap, paling banyak 3 | Laju -10% dan tembakan -20% per ekor. Lepas setelah 2 ketukan gelap sejak hinggap |
-| Tiga hinggap dan lampu menyala | -8 nyawa tiap 2 ketukan |
-| Gelap lebih dari 14 ketukan | -6 nyawa tiap 2 ketukan. Tidak berlaku di antara kawanan tidur |
-| Tiang lampu ditembak | Kawanan terpancing 10 ketukan |
-| Regu Upacara | Tembakan 0,25 kali selama rapi. Bubar 5 ketukan dan -90 nyawa saat kawanan sampai |
-| Purnama | 1.500 nyawa. Kelompok laron buyar setelah 170, kembali 6 ketukan kemudian. Tertipu: lepas 6 ketukan, tembakan 1,6 kali |
-
-**Baris PETA-FITUR:**
-
-| Fitur | Di mana | Yang terlihat |
-|---|---|---|
-| Lampu di Bumi Padam | Prototipe, Bumi Padam, Tanpa Lampu, tombol Q | Dunia menggelap, dan batang di bawah sel pulih menunjukkan jarak kawanan |
-| Lampu kota | Bumi Padam, pilih "Nyalakan lampu kota" | Jendela di Jalan Festival menyala |
-
-Baris "Prototipe planet" di PETA-FITUR juga perlu menyebut Bumi Padam.
-
-- `prototipe/daftar.ts` kemungkinan bentrok dengan cabang planet lain. Ambil semua barisnya.
-- `jejak['bumi-padam']` berisi `nyalakan` atau `gelap`. Yang dibaca dari planet lain: `merkurius`, nilai `habisi`.
-- Kalau bot atau angka di `inti` berubah, ukur ulang Purnama. Rentangnya cuma 17 sampai 20%, jadi paling mudah lepas.

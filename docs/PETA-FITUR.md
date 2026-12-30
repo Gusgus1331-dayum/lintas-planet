@@ -35,4 +35,6 @@
 | Tembakan terakhir ke Jali | Jupiter, akhir lawan Jali | Tembak atau diam, tanpa layar pilihan |
 | Taruhan | Jupiter, Jalan Layang Neon | Gerbang CEPAT di kiri dan AMAN di kanan |
 | Musik berhenti | Jupiter, Mata Badai | Sunyi di dalam lingkaran, musik kembali di luar |
+| Lampu di Bumi Padam | Prototipe, Bumi Padam, Tanpa Lampu, tombol Q | Dunia menggelap, dan batang di bawah sel pulih menunjukkan jarak kawanan |
+| Lampu kota | Bumi Padam, pilih "Nyalakan lampu kota" | Jendela di Jalan Festival menyala |
 | Statistik | F3 saat terbang | fps, segitiga, benda terlihat, benda dilewati |

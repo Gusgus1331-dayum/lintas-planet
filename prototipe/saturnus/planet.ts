@@ -34,7 +34,7 @@ const ladang: Babak = {
   kabar: [[0, 'Ladang Cincin'], [8, 'Arusnya lewat tepat di tengah gerbang']],
 };
 const lewatDulu: Babak = {
-  ...dasar, id: 'lewat', nama: 'Yang Pernah Lewat', tujuan: 'Ikuti nisan yang menyala', kuat: 1.2, khas: lewat,
+  ...dasar, id: 'lewat', nama: 'Yang Pernah Lewat', tujuan: 'Ikuti nisan yang menyala', kuat: 1.05, khas: lewat,
   urut: ['kiri', 'kenalSergap', 'kanan', 'naik', 'turun', 'ular', 'celah', 'pulang', 'kiri', 'kanan', 'ular', 'pulang', 'sunyi'],
   radio: [[1, ['Pipit', 'Tiap nisan itu kapal yang nggak sampai. Nyala kalau ditengok.']], [22, ['Sena', 'Yang lain sudah pudar. Yang satu ini masih terang.']], [27, ['Pipit', 'Berarti lewatnya belum lama.']], [60, ['Sena', 'Belokannya rapi. Orangnya pasti nggak gampang panik.']], [92, ['Pipit', 'Aneh. Aku sudah belok sebelum kamu pegang kemudinya.']], [97, ['Sena', 'Arusnya, kali.']], [101, ['Pipit', 'Iya. Kali.']]], // (*)
   kabar: [[0, 'Yang Pernah Lewat'], [7, 'Jejak nisan selalu aman. Lepas tangan supaya terbawa'], [16, 'Kalau tenagamu habis, layarnya berderak dan kabut mendengar'], [30, 'Lingkaran emas memotong jalan, tapi jauh dari jejak'], [44, 'Terlalu lama di luar jejak, kabutnya mencarimu']],

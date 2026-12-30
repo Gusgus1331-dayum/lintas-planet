@@ -38,4 +38,9 @@
 | Lampu di Bumi Padam | Prototipe, Bumi Padam, Tanpa Lampu, tombol Q | Dunia menggelap, dan batang di bawah sel pulih menunjukkan jarak kawanan |
 | Lampu kota | Bumi Padam, pilih "Nyalakan lampu kota" | Jendela di Jalan Festival menyala |
 | Lepas tangan di Saturnus | Prototipe, Saturnus, tahan J atau klik | Layar mengembang, kapal terbawa arus, dan gerbang melebar |
+| Melepas modul di Uranus | Prototipe, Uranus, Dunia yang Rebah | Lima modul berjajar. Terbang ke lajurnya, lalu Q |
+| Beku | Prototipe, Uranus, Padang Rebah | Diam sebentar. Segi enam es merapat, lalu semua tombol telat |
+| Dunia berputar | Prototipe, Uranus, Padang Rebah | Panah putih muncul, lalu tanahnya pindah ke sisi itu |
+| Menembak lewat lipatan | Prototipe, Uranus, Mang Selo | Peluru masuk pintu MASUK dan keluar di belakangnya |
+| Jahitan dan benang tarik | Prototipe, Uranus, Miranda | Modulmu mengitari badannya. Di fase dua kapal ditarik |
 | Statistik | F3 saat terbang | fps, segitiga, benda terlihat, benda dilewati |

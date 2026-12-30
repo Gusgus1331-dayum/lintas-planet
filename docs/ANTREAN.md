@@ -6,7 +6,7 @@ Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Kerjakan dari atas. Satu sesi satu
 
 | ID | Tugas | Status | Butuh | Versi |
 |---|---|---|---|---|
-| T0 | Kerangka prototipe | ANTRE | - | 2.2.0 |
+| T0 | Kerangka prototipe | JALAN | - | 2.2.0 |
 | T1 | Mars | ANTRE | T0 | 2.3.0 |
 | T2 | Merkurius | ANTRE | T0 | 2.4.0 |
 | T3 | Venus | ANTRE | T0 | 2.5.0 |

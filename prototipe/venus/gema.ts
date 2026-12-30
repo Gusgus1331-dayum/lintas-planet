@@ -10,7 +10,7 @@ import type { Serangan } from '../inti/serangan.ts';
 export const GEMA = {
   /** Gema pertama, lalu gema kedua yang baru ada di fase dua. */ tunda: [4, 6], /** Tembakan beruntun direkam paling cepat tiap sekian ketukan. */ jarang: 1.5, /** Mulai mengulang setelah dua contoh. */ mulai: 20,
   /** Nyawa yang hilang saat lonceng menimpanya, dan saat dua gema bertabrakan. */ jebak: 150, tabrak: 170,
-  /** Terpaku selama ini sesudah terjebak. */ tertegun: 4, /** Selama ini tidak terjebak, rekamannya bertambah satu lapis: tiap tembakan diulang sekali lagi. */ tumpuk: 24, lapis: [[6, 8, 10], [8, 10, 12]], /** Nyawa yang kembali tiap ketukan untuk tiap lapis: dia mengumpulkan suaranya lagi. */ pulih: 3, /** Bagian tembakan yang mengenai Gema yang masih melayang. */ tembus: 0.25, /** Satuan per detik. */ susul: 70,
+  /** Terpaku selama ini sesudah terjebak. */ tertegun: 4, /** Selama ini tidak terjebak, rekamannya bertambah satu lapis: tiap tembakan diulang sekali lagi. */ tumpuk: 20, lapis: [[6, 8, 10], [8, 10, 12]], /** Nyawa yang kembali tiap ketukan untuk tiap lapis: dia mengumpulkan suaranya lagi. */ pulih: 7, /** Bagian tembakan yang mengenai Gema yang masih melayang. */ tembus: 0.15, /** Satuan per detik. */ susul: 70,
   /** Satuan. */ lebarJebak: 0.6, pisah: 20, temu: 2.4,
   /** Pemain yang diam selama ini membuat Gema bergerak dan menyerang sendiri. */ sunyi: 4, tiapDetak: 3,
 } as const;

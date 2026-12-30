@@ -27,7 +27,7 @@ const antarSurat: Babak = {
   kabar: [[0, 'Antar Surat'], [13, 'Sonar: rumah yang benar menyala kuning'], [58, 'Payung melindungimu dari hujan asam']],
 };
 const pasar: Babak = {
-  ...dasar, id: 'pasar', nama: 'Pasar Tenggelam', tujuan: 'Panggil warga dengan sonar, jangan terendam', kuat: 0.4,
+  ...dasar, id: 'pasar', nama: 'Pasar Tenggelam', tujuan: 'Panggil warga dengan sonar, jangan terendam', kuat: 0.28,
   khas: pasarKhas, meter: (d) => { const r = rombongan(d); return meterSonar(d, r && !r.ikut ? 'Perahu lewat, panggil! ' : `Ikut ${d.khas.ikut ?? 0}, tertinggal ${d.khas.tinggal ?? 0} dari ${ROMBONGAN.batas}. `); },
   urut: ['diam', 'kenalWarung', 'kenalSembur', 'kenalGang', 'pasar1', 'pasar2', 'pasar3', 'pasar4', 'pasar5', 'pasar6', 'pasar7'],
   radio: [[1, ['Wak Uap', 'Asamnya naik. Biasanya cuma sampai tangga.']], [24, ['Warga', 'Warungku! ...Ya sudah. Yang penting pancinya.']], [50, ['Sena', 'Wak, naik! Tinggalkan kursinya!']], [53, ['Wak Uap', 'Itu kursimu, Nak Roti.']], [68, ['', 'Lonceng kota berbunyi sekali lagi, dari bawah asam.']], [72, ['Pipit', 'Loncengnya tenggelam. Mulai sekarang kita kedengaran.']], [104, ['Sena', 'Pipit, kiri!']], [107, ['Pipit', 'Aku nggak bilang apa-apa. Kamu juga nggak.']]],
@@ -37,7 +37,7 @@ const pasar: Babak = {
 // ---------- Tiga Penagih ----------
 const PALSU = Array.from({ length: 4 }, () => ({ nama: 'Penagih palsu', gelar: '', hp: 1, r: 2.8, z: 42, alat: true, gerak: gerakPenagih }));
 const tigaPenagih: Babak = {
-  ...dasar, id: 'penagih', nama: 'Tiga Penagih', tujuan: 'Cari yang punya bayangan', kuat: 0.75, bolehLewat: true, santai: [20, 60],
+  ...dasar, id: 'penagih', nama: 'Tiga Penagih', tujuan: 'Cari yang punya bayangan', kuat: 0.9, bolehLewat: true, santai: [20, 60],
   lawan: [{ nama: 'Tiga Penagih', gelar: 'Cuma satu yang asli', hp: 900, r: 2.8, z: 42, gerak: gerakPenagih }, ...PALSU],
   khas: (d, m) => penagih(d, sonar(d, m)), saatTembakan: tembakPenagih, incar: (d, s) => s.id === 'tagih' ? sasaranTagih(d, s) : incarBunyi(d),
   fase: [
@@ -52,7 +52,7 @@ const tigaPenagih: Babak = {
 
 // ---------- Gema ----------
 const lawanGema: Babak = {
-  ...dasar, id: 'gema', nama: 'Gema', tujuan: 'Tulis gerakan yang menjebaknya', kuat: 0.6, santai: [20, 25],
+  ...dasar, id: 'gema', nama: 'Gema', tujuan: 'Tulis gerakan yang menjebaknya', kuat: 0.445, santai: [20, 25],
   lawan: [{ nama: 'Gema', gelar: 'Kamu, empat ketukan yang lalu', hp: 2100, r: 2.8, z: 40, gerak: gerakGema }, { nama: 'Gema kedua', gelar: '', hp: 1, r: 2.8, z: 46, alat: true, gerak: gerakGema }],
   meter: (d) => meterSonar(d, lapisGema(d) ? `Gema ${lapisGema(d) + 1} lapis. ` : ''), khas: (d, m) => { const dk = d.ketuk - (d.khas.ketuk ?? d.ketuk); sonar(d, m); gema(d, m, dk); }, saatMendarat: loncengJatuh,
   // Kalimat lama Sena, dari Mars dan Merkurius.

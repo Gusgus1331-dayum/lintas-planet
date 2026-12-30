@@ -2,17 +2,22 @@
 import { BENTUK, MODUL, STAT, STAT_MAKS, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
 import type { IdModul, IdStat, IdToko } from '../data/barang.ts';
 import { PLANET, RUTE, cariLevel } from '../data/planet.ts';
+import { SEBAB } from '../data/sebab.ts';
+import { BEKAL, SENJATA } from '../data/senjata.ts';
+import type { IdBekal, IdSenjata } from '../data/senjata.ts';
 import type { Baris, DefLevel, IdSebab } from '../data/tipe.ts';
 import { CELETUKAN, TOKOH } from '../data/tokoh.ts';
 import * as P from '../aturan/progres.ts';
 import type { Simpanan } from '../aturan/progres.ts';
-import { rakitKapal } from '../aturan/kapal.ts';
+import { jumlahLaras, rakitKapal } from '../aturan/kapal.ts';
+import type { Kapal } from '../aturan/kapal.ts';
 import { version } from '../../package.json';
+import { ucapkan } from './dialog.ts';
 import { ikon } from './ikon.ts';
 import { kertasPeta } from './peta.ts';
 import { potret } from './potret.ts';
 import { DAFTAR, NAMA_PAKET, aturPaket, aturSetelan, setelan } from './setelan.ts';
-import { bunyi, gumam } from './suara.ts';
+import { bunyi } from './suara.ts';
 
 const el = document.getElementById('layar')!;
 let aksi: Record<string, (nilai: string) => void> = {}, dibuka = 0, ketik = 0;
@@ -22,14 +27,14 @@ el.addEventListener('click', (e) => {
   // Tombol tembak atau hindar yang masih tertahan dari pertempuran tidak boleh memilih menu.
   if (!t || t.getAttribute('aria-disabled') === 'true' || performance.now() - dibuka < 350) return;
   const a = t.dataset.a!, i = a.indexOf(':'), nama = i < 0 ? a : a.slice(0, i);
-  bunyi(nama === 'beli' || nama === 'stat' || nama === 'asing' || nama === 'berubah' ? 'beli' : 'tekan');
+  bunyi(['beli', 'stat', 'asing', 'berubah', 'senjata', 'bekal'].includes(nama) ? 'beli' : 'tekan');
   aksi[nama]?.(i < 0 ? '' : a.slice(i + 1));
 });
 el.addEventListener('keydown', (e) => {
   if (e.repeat && (e.code === 'Space' || e.code === 'Enter')) e.preventDefault();
   if (e.code === 'Escape') el.querySelector<HTMLElement>('[data-batal]')?.click();
-  // Panah atas dan bawah berpindah tombol, supaya menu bisa dipakai tanpa mouse.
-  const maju = e.code === 'ArrowDown' ? 1 : e.code === 'ArrowUp' ? -1 : 0; if (!maju) return;
+  // Tombol panah berpindah tombol, supaya menu bisa dipakai tanpa mouse.
+  const maju = e.code === 'ArrowDown' || e.code === 'ArrowRight' ? 1 : e.code === 'ArrowUp' || e.code === 'ArrowLeft' ? -1 : 0; if (!maju) return;
   const semua = [...el.querySelectorAll<HTMLElement>('button')], i = semua.indexOf(document.activeElement as HTMLElement);
   semua[(i + maju + semua.length) % semua.length]?.focus(); e.preventDefault();
 });
@@ -41,9 +46,10 @@ function buka(kelas: string, html: string, a: typeof aksi, jaga = true) {
   clearInterval(ketik);
   const fokus = (document.activeElement as HTMLElement | null)?.dataset?.a, gulung = el.querySelector('[data-gulung]')?.scrollTop ?? 0, sama = el.className === kelas;
   el.className = kelas; el.innerHTML = html; el.hidden = false; aksi = a;
+  for (const e of el.querySelectorAll<HTMLElement>('[data-gaya]')) e.style.cssText = e.dataset.gaya!; // atribut style ditolak CSP di index.html
   if (jaga) dibuka = performance.now();
   // Setelah belanja, fokus kembali ke tombol yang sama supaya bisa diulang lewat keyboard.
-  ((!jaga && fokus && el.querySelector<HTMLElement>(`[data-a="${fokus}"]`)) || el.querySelector<HTMLElement>('[data-utama]') || el.querySelector<HTMLElement>('[aria-current]') || el.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
+  ((!jaga && fokus && el.querySelector<HTMLElement>(`[data-a="${fokus}"]`)) || el.querySelector<HTMLElement>('[data-dulu]') || el.querySelector<HTMLElement>('[data-utama]') || el.querySelector<HTMLElement>('[aria-current]') || el.querySelector<HTMLElement>('button'))?.focus({ preventScroll: true });
   if (sama) { const g = el.querySelector('[data-gulung]'); if (g) g.scrollTop = gulung; }
 }
 export function tutup() { clearInterval(ketik); el.hidden = true; el.className = ''; el.innerHTML = ''; aksi = {}; }
@@ -53,6 +59,10 @@ export const pekat = () => !el.hidden && el.classList.contains('pekat');
 const tombol = (a: string, teks: string, o: { utama?: boolean; mati?: boolean; kelas?: string; ket?: string; batal?: boolean } = {}) =>
   `<button data-a="${a}" class="${o.kelas ?? ''}${o.utama ? ' utama' : ''}"${o.utama ? ' data-utama' : ''}${o.batal ? ' data-batal' : ''}${o.mati ? ' aria-disabled="true"' : ''}${o.ket ? ` data-ket="${o.ket.replaceAll('"', '&quot;')}"` : ''}>${teks}</button>`;
 const serpih = (n: number) => `<span class="harga">${n}<i class="serpih" role="img" aria-label=" serpih"></i></span>`;
+const angka = (n: number) => n.toLocaleString('id', { maximumFractionDigits: 1 });
+/** Bekal yang sedang dibawa. */
+const bawaan = (b: readonly IdBekal[]) => b.length ? `<ul class="bawaan" aria-label="Bekal yang dibawa">${b.map((id) => `<li title="${BEKAL[id].ket}">${ikon(id)}<span>${BEKAL[id].nama}</span></li>`).join('')}</ul>` : '';
+const saranUpgrade = (butuh: number, punya: number) => butuh ? `<p class="saran${punya >= butuh ? ' cukup' : ''}">Saran ${butuh} upgrade, punyamu ${punya}</p>` : '';
 const pilih = <T>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)]!;
 
 export function judul(adaSimpanan: boolean, kabar: string, a: { main: () => void; baru: () => void }) {
@@ -60,7 +70,7 @@ export function judul(adaSimpanan: boolean, kabar: string, a: { main: () => void
   buka('judul', `<h1>Lintas<br>Planet</h1><p class="semboyan">Delapan Suar padam dalam satu malam. Satu tukang pos masih menunggu orang yang tidak pulang.</p>
     ${kabar ? `<p class="kabar-simpan">${kabar}</p>` : ''}
     <div class="menu">${tombol('main', adaSimpanan ? 'Lanjutkan' : 'Mulai terbang', { utama: true })}${adaSimpanan ? tombol('baru', 'Mulai dari awal') : ''}${tombol('setelan', 'Pengaturan')}${tombol('tokoh', 'Orang-orang dermaga')}</div>
-    <p class="versi">Versi ${version}, Update Besar Bumi</p>`,
+    <p class="versi">Versi ${version}, Bumi Berirama</p>`,
   { main: a.main, setelan: () => pengaturan(lagi), tokoh: () => tokoh(lagi), baru: () => tanya('Mulai dari awal?', 'Semua upgrade, modul, surat, dan cerita yang sudah kamu buka akan terhapus.', 'Hapus dan mulai baru', a.baru, lagi) });
 }
 export function tanya(j: string, isi: string, ya: string, lanjut: () => void, batal: () => void) {
@@ -96,13 +106,12 @@ export function cerita(baris: readonly Baris[], selesai: () => void) {
   let i = 0;
   const tampil = () => {
     const [siapa, teks] = baris[i]!, terakhir = i === baris.length - 1;
-    buka(`cerita ${siapa ? '' : 'narasi'}`, `${siapa ? `<div class="bingkai" data-siapa="${siapa}">${potret(siapa)}</div>` : ''}<div class="ucap">${siapa ? `<h2 style="color:${TOKOH[siapa].warna}">${TOKOH[siapa].panggilan}</h2>` : ''}<p class="baca" aria-live="polite">${teks}</p><p class="ketik" aria-hidden="true"><span></span><span class="sisa">${teks}</span></p></div>
+    buka(`cerita ${siapa ? '' : 'narasi'}`, `${siapa ? `<div class="bingkai" data-siapa="${siapa}">${potret(siapa)}</div>` : ''}<div class="ucap">${siapa ? `<h2 data-gaya="color:${TOKOH[siapa].warna}">${TOKOH[siapa].panggilan}</h2>` : ''}<p class="baca" aria-live="polite">${teks}</p><p class="ketik" aria-hidden="true"></p></div>
       <div class="aksi">${tombol('lanjut', terakhir ? 'Selesai' : 'Lanjut', { utama: true })}${terakhir ? '' : tombol('lewati', 'Lewati cerita', { batal: true })}</div>`,
-    { lanjut: () => { if (n < teks.length) { penuh(); return; } if (++i < baris.length) tampil(); else selesai(); }, lewati: selesai }, i === 0);
-    const [ada, sisa] = el.querySelectorAll<HTMLElement>('.ketik span'); let n = 0;
-    const isi = (k: number) => { n = k; ada!.textContent = teks.slice(0, k); sisa!.textContent = teks.slice(k); }, penuh = () => { clearInterval(ketik); isi(teks.length); };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) penuh();
-    else ketik = window.setInterval(() => { isi(n + 1); if (n % 3 === 1 && /\w/.test(teks[n - 1]!)) gumam(siapa); if (n >= teks.length) clearInterval(ketik); }, 24);
+    { lanjut: () => { if (!ucap.usai) { ucap.penuh(); return; } if (++i < baris.length) tampil(); else selesai(); }, lewati: selesai }, i === 0);
+    const ucap = ucapkan(el.querySelector<HTMLElement>('.ketik')!, el.querySelector<HTMLElement>('.bingkai'), siapa, teks);
+    let lalu = performance.now();
+    if (!ucap.usai) ketik = window.setInterval(() => { const kini = performance.now(); ucap.maju(Math.min(100, kini - lalu)); lalu = kini; if (ucap.usai) clearInterval(ketik); }, 16);
   };
   tampil();
 }
@@ -115,6 +124,18 @@ const LILIN = (nyala: boolean) => `<svg class="lilin" viewBox="0 0 40 64" aria-h
 const bintang = (n: number, bos = false) => `<span class="bintang" role="img" aria-label="Kesulitan ${n + +bos} dari 4">${'★'.repeat(n + +bos)}<i>${'★'.repeat(4 - n - +bos)}</i></span>`;
 const lencana = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n]!;
 
+const daftarSenjata = Object.keys(SENJATA) as IdSenjata[];
+const LARAS = ['', 'Satu laras', 'Laras kedua', 'Laras ketiga', 'Laras keempat'];
+const naik = (s: Simpanan, id: IdStat): Simpanan => ({ ...s, stat: { ...s.stat, [id]: s.stat[id] + 1 } });
+/** Yang berubah KELIHATAN di badan kapal pada tingkat berikutnya. Samakan dengan bentuk di model.ts. */
+function wujudBaru(s: Simpanan, id: IdStat): string {
+  const n = jumlahLaras(naik(s, id));
+  return id === 'meriam' ? n > jumlahLaras(s) ? LARAS[n]! : 'Moncong lebih besar' : { lambung: 'Pelat badan lebih tebal', reaktor: 'Api mesin lebih besar', sirip: 'Sayap lebih lebar' }[id];
+}
+/** Angka kapal yang diubah tiap upgrade. */
+const UKURAN: Record<IdStat, [string, (k: Kapal) => number]> = { lambung: ['Nyawa', (k) => k.nyawaMaks], reaktor: ['Tenaga', (k) => k.tenagaMaks], meriam: ['Tembakan', (k) => k.kerusakan], sirip: ['Kecepatan', (k) => k.laju] };
+const takik = (s: Simpanan, id: IdStat) => `<small class="takik" role="img" aria-label="Tingkat ${s.stat[id]} dari ${STAT_MAKS}">${'<i class="ada"></i>'.repeat(s.stat[id])}${'<i></i>'.repeat(STAT_MAKS - s.stat[id])}</small>`;
+
 export function sapaan() { sapa = { togar: pilih(CELETUKAN.Togar), mbok: pilih(CELETUKAN['Mbok Obeng']) }; dipilih = ''; balasan = ''; }
 export function hangar(s: Simpanan, tab: Tab, a: AksiHangar) {
   const p = PLANET[0], total = P.totalUpgrade(s), hu = hargaUpgrade(total), belumAntar = s.surat.filter((l) => !s.diantar.includes(l)).length;
@@ -124,11 +145,11 @@ export function hangar(s: Simpanan, tab: Tab, a: AksiHangar) {
   if (tab === 'peta') {
     const tersedia = (l: DefLevel) => P.terbuka(s, l.id) && !s.selesai.includes(l.id), arah = p.level.find((l) => tersedia(l) && !l.bos) ?? p.level.find(tersedia) ?? p.level[0]!;
     const l = p.level.find((q) => q.id === dipilih) ?? arah, bukaL = P.terbuka(s, l.id), sudah = s.selesai.includes(l.id), nomorL = p.level.indexOf(l);
-    const saran = !bukaL ? (l.epilog ? 'Kalahkan Purnama dulu.' : `Tamatkan ${p.level[nomorL - 1]!.nama} dulu.`) : l.bos && total < 8 && !sudah ? 'Kapalmu masih lemah untuk ini. Boleh dicoba, tapi siap-siap.' : '';
+    const syarat = !bukaL ? (l.epilog ? 'Kalahkan Purnama dulu.' : `Tamatkan ${p.level[nomorL - 1]!.nama} dulu.`) : '';
     buka('hangar peta pekat', `${atas}<div class="jalan"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${p.level.slice(1).map((q, i) => { const d = p.level[i]!.peta, e = q.peta, mx = (d.x + e.x) / 2 + (e.y - d.y) * 0.16, my = (d.y + e.y) / 2 - (e.x - d.x) * 0.1; return `<path class="${s.selesai.includes(p.level[i]!.id) ? 'lewat' : ''}" d="M${d.x} ${d.y} Q${mx} ${my} ${e.x} ${e.y}"/>`; }).join('')}</svg>
-      <ol>${p.level.map((q, i) => { const bk = P.terbuka(s, q.id), sd = s.selesai.includes(q.id); return `<li style="left:${q.peta.x}%;top:${q.peta.y}%"><button data-a="pilih:${q.id}" class="titik${bk ? '' : ' kunci'}${q.bos ? ' bos' : ''}" aria-pressed="${q === l}">${LILIN(sd)}<span class="kartu"><b>${lencana(i)}</b><span>${bk || q.bos ? q.nama : '? ? ?'}</span>${bintang(q.bintang, q.bos)}</span></button></li>`; }).join('')}</ol></div>
-      <aside class="catatan"><p class="nomor">${l.bos ? 'Penjaga planet' : l.epilog ? 'Malam festival' : `Perhentian ${lencana(nomorL)}`}</p><h2>${bukaL || l.bos ? l.nama : 'Belum terpetakan'}</h2>${bintang(l.bintang, l.bos)}<p>${bukaL ? l.tujuan : saran}.</p>
-        ${bukaL ? `<ol class="stage">${l.stage.map((q) => `<li>${q.nama}</li>`).join('')}</ol>${saran ? `<p class="awas">${saran}</p>` : ''}${sudah ? `<p class="sudah">Sudah tamat. Boleh diulang untuk cari serpih${l.surat && !s.surat.includes(l.id) ? ' dan surat yang belum ketemu' : ''}.</p>` : ''}` : ''}
+      <ol>${p.level.map((q, i) => { const bk = P.terbuka(s, q.id), sd = s.selesai.includes(q.id); return `<li data-gaya="left:${q.peta.x}%;top:${q.peta.y}%"><button data-a="pilih:${q.id}" class="titik${bk ? '' : ' kunci'}${q.bos ? ' bos' : ''}" aria-pressed="${q === l}">${LILIN(sd)}<span class="kartu"><b>${lencana(i)}</b><span>${bk || q.bos ? q.nama : '? ? ?'}</span>${bintang(q.bintang, q.bos)}</span></button></li>`; }).join('')}</ol></div>
+      <aside class="catatan"><p class="nomor">${l.bos ? 'Penjaga planet' : l.epilog ? 'Malam festival' : `Perhentian ${lencana(nomorL)}`}</p><h2>${bukaL || l.bos ? l.nama : 'Belum terpetakan'}</h2>${bintang(l.bintang, l.bos)}<p>${bukaL ? `${l.tujuan}.` : syarat}</p>
+        ${bukaL ? `<ol class="stage">${l.stage.map((q) => `<li>${q.nama}</li>`).join('')}</ol>${saranUpgrade(Math.max(0, ...l.stage.map((q) => q.saran ?? 0)), total)}${sudah ? `<p class="sudah">Sudah tamat. Boleh diulang untuk cari serpih${l.surat && !s.surat.includes(l.id) ? ' dan surat yang belum ketemu' : ''}.</p>` : ''}` : ''}
         ${tombol(`terbang:${l.id}`, bukaL ? 'Berangkat' : 'Terkunci', { utama: true, mati: !bukaL })}
         <p class="rute">${RUTE.map(([n], i) => i ? n : `<strong>${n}</strong>`).join(', ')}</p></aside>`, { ...umum, terbang: a.terbang, pilih: (id) => { dipilih = id; hangar(s, 'peta', a); el.querySelector<HTMLElement>('[data-utama]')?.focus(); } }, false);
     el.querySelector('.jalan')!.prepend(kertasPeta());
@@ -140,20 +161,22 @@ export function hangar(s: Simpanan, tab: Tab, a: AksiHangar) {
       <div class="togar">${potret('Togar', false)}</div>
       <div class="rak">
         <section><h3>${ikon('kantong')}Perbekalan</h3><ul>${(Object.keys(TOKO) as IdToko[]).map((id) => { const h = P.hargaToko(s, id); return `<li>${tombol(`beli:${id}`, `${ikon(id)}<b>${TOKO[id].nama}</b><small>Punya ${s.toko[id]}</small>${h === null ? '<span class="harga">Habis</span>' : serpih(h)}`, { kelas: 'barang', mati: !P.bisaBeliToko(s, id), ket: ket(TOKO[id].nama, TOKO[id].ket, TOKO[id].rahasia) })}</li>`; }).join('')}</ul></section>
-        <section><h3>${ikon('palu')}Meja Mbok Obeng</h3><ul>${P.daftarStat.map((id: IdStat) => `<li>${tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b><small class="takik" aria-label="Tingkat ${s.stat[id]} dari ${STAT_MAKS}">${'<i class="ada"></i>'.repeat(s.stat[id])}${'<i></i>'.repeat(STAT_MAKS - s.stat[id])}</small>${s.stat[id] < STAT_MAKS ? serpih(hu) : '<span class="harga">Penuh</span>'}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id), ket: ket(STAT[id].nama, `${STAT[id].ket}. ${STAT[id].satuan}.`, `Mbok Obeng: "${sapa.mbok}"`) })}</li>`).join('')}</ul></section>
+        <section><h3>${ikon('palu')}Meja Mbok Obeng</h3><ul>${P.daftarStat.map((id) => `<li>${tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b>${takik(s, id)}${s.stat[id] < STAT_MAKS ? `<small class="baru">${wujudBaru(s, id)}</small>${serpih(hu)}` : '<span class="harga">Penuh</span>'}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id), ket: ket(STAT[id].nama, `${STAT[id].ket}. ${STAT[id].satuan}.`, `Mbok Obeng: "${sapa.mbok}"`) })}</li>`).join('')}</ul></section>
+        <section><h3>${ikon('meriam')}Senjata</h3><ul>${daftarSenjata.map((id) => { const punya = s.gudang.includes(id), pakai = s.senjata === id; return `<li>${tombol(`senjata:${id}`, `${ikon(id)}<b>${SENJATA[id].nama}</b><small>${pakai ? 'Sedang dipakai' : punya ? 'Punyamu, tekan untuk pakai' : 'Belum punya'}</small>${punya ? '' : serpih(SENJATA[id].harga)}`, { kelas: `barang${pakai ? ' pakai' : ''}`, mati: !punya && !P.bisaBeliSenjata(s, id), ket: ket(SENJATA[id].nama, SENJATA[id].ket, SENJATA[id].rahasia) })}</li>`; }).join('')}</ul></section>
         <section><h3>${ikon('laci')}Laci Rahasia</h3>${bekas.length ? `<ul>${bekas.map((m) => { const punya = s.modul.includes(m); return `<li>${tombol(`asing:${m}`, `${ikon(m)}<b>${MODUL[m].nama}</b><small>${punya ? 'Punyamu' : 'Harga orang asing'}</small>${punya ? '<span class="harga">Lunas</span>' : serpih(hargaAsing(m))}`, { kelas: 'barang', mati: !P.bisaBeliAsing(s, m), ket: ket(MODUL[m].nama, MODUL[m].ket, MODUL[m].rahasia) })}</li>`; }).join('')}</ul>` : '<p>Lacinya masih kosong. Tamatkan satu perhentian, nanti Togar menjual modul bekas dari sana.</p>'}</section>
       </div>
-      <div class="papan" aria-live="polite"><b>Togar</b><span>"${sapa.togar}"</span></div>`, { ...umum, beli: (id) => lagi(P.beliToko(s, id as IdToko)), stat: (id) => lagi(P.upgrade(s, id as IdStat)), asing: (id) => lagi(P.beliAsing(s, id as IdModul)) }, false);
+      <div class="papan" aria-live="polite"><b>Togar</b><span>"${sapa.togar}"</span></div>`, { ...umum, beli: (id) => lagi(P.beliToko(s, id as IdToko)), stat: (id) => lagi(P.upgrade(s, id as IdStat)), senjata: (id) => lagi(P.pilihSenjata(s, id as IdSenjata)), asing: (id) => lagi(P.beliAsing(s, id as IdModul)) }, false);
     return;
   }
   if (tab === 'kapal') {
-    const kini = BENTUK[s.bentuk]!, nanti = BENTUK[s.bentuk + 1], k = rakitKapal(s), syarat = (ada: number, butuh: number, n: string) => `<li class="${ada >= butuh ? 'cukup' : ''}">${n} ${ada}/${butuh}</li>`;
-    buka('hangar kapal', `${atas}<div class="lembar" data-gulung><h2>${kini.nama}</h2><p>${kini.ket}</p>
-      <dl class="angka">${[['Nyawa', k.nyawaMaks], ['Tenaga', k.tenagaMaks], ['Kerusakan', k.kerusakan.toFixed(1)], ['Laju', k.laju.toFixed(0)], ['Sel Pulih', k.sel]].map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    const kini = BENTUK[s.bentuk]!, nanti = BENTUK[s.bentuk + 1], k = rakitKapal(s), laras = jumlahLaras(s), syarat = (ada: number, butuh: number, n: string) => `<li class="${ada >= butuh ? 'cukup' : ''}">${n} ${ada}/${butuh}</li>`;
+    buka('hangar kapal', `${atas}<div class="lembar" data-gulung><h2>${kini.nama}</h2><p>${kini.ket} Bawa ${k.sel} Sel Pulih tiap stage.</p>
+      <ul class="rakitan">${P.daftarStat.map((id) => { const [n, isi] = UKURAN[id], penuh = s.stat[id] >= STAT_MAKS; return `<li>${tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b>${takik(s, id)}<span class="ukuran">${n} <strong>${angka(isi(k))}</strong>${penuh ? '' : `<span class="baca">jadi</span><em>${angka(isi(rakitKapal(naik(s, id))))}</em>`}</span>${penuh ? '<span class="harga">Penuh</span>' : `<small class="baru">${wujudBaru(s, id)}</small>${serpih(hu)}`}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id) })}</li>`; }).join('')}</ul>
+      <section class="senjata"><h3>${SENJATA[s.senjata].nama}, ${LARAS[laras]!.toLowerCase()}</h3><p>${SENJATA[s.senjata].ket}</p>${s.gudang.length > 1 ? `<div class="pilihan" role="group" aria-label="Ganti senjata">${s.gudang.map((id) => `<button data-a="senjata:${id}" aria-pressed="${id === s.senjata}">${ikon(id)}${SENJATA[id].nama}</button>`).join('')}</div>` : '<p class="redup">Togar menjual tiga senjata lain di lapaknya.</p>'}</section>
       ${nanti ? `<section class="wujud"><h3>Wujud berikutnya: ${nanti.nama}</h3><p>${nanti.ket}</p><ul>${syarat(total, nanti.butuhTotal, 'Upgrade')}${syarat(s.inti, nanti.butuhInti, 'Inti asing')}${syarat(s.bank, nanti.harga, 'Serpih')}</ul>${tombol('berubah', 'Ubah wujud kapal', { mati: !P.bisaBerubah(s) })}</section>` : ''}
       <h3>Modul terpasang ${s.dipasang.length}/${P.jumlahSlot(s)}</h3>
       ${s.modul.length ? `<ul class="daftar">${s.modul.map((m: IdModul) => `<li>${tombol(`modul:${m}`, `${ikon(m)}<b>${MODUL[m].nama}</b><span>${MODUL[m].ket}</span><i>${s.dipasang.includes(m) ? 'Lepas' : 'Pasang'}</i>`, { kelas: `baris${s.dipasang.includes(m) ? ' pakai' : ''}`, mati: !s.dipasang.includes(m) && s.dipasang.length >= P.jumlahSlot(s) })}</li>`).join('')}</ul>` : '<p>Belum punya modul. Togar menjualnya di pos antar stage. Bawa sampai perhentian itu tamat supaya jadi milikmu.</p>'}</div>`,
-    { ...umum, modul: (id) => lagi(P.pasangModul(s, id as IdModul)), berubah: () => lagi(P.berubah(s)) }, false);
+    { ...umum, stat: (id) => lagi(P.upgrade(s, id as IdStat)), senjata: (id) => lagi(P.pilihSenjata(s, id as IdSenjata)), modul: (id) => lagi(P.pasangModul(s, id as IdModul)), berubah: () => lagi(P.berubah(s)) }, false);
     return;
   }
   const punyaSurat = p.level.filter((l) => l.surat);
@@ -163,24 +186,28 @@ export function hangar(s: Simpanan, tab: Tab, a: AksiHangar) {
   { ...umum, antar: (id) => { balasan = id; lagi(P.antarSurat(s, id)); } }, false);
 }
 
-export function pos(s: Simpanan, a: { ubah: (s: Simpanan) => void; lanjut: () => void; pulang: () => void }) {
-  const jl = s.perjalanan!, l = cariLevel(jl.level), st = l.stage[jl.stage]!;
+export function pos(s: Simpanan, a: { ubah: (s: Simpanan) => void; lanjut: () => void; pulang: () => void }, awal = true) {
+  const jl = s.perjalanan!, l = cariLevel(jl.level), st = l.stage[jl.stage]!, lagi = (baru: Simpanan) => { if (baru !== s) a.ubah(baru); pos(baru, a, false); };
   buka('pos', `<div class="bingkai">${potret('Togar')}</div><div class="lembar" data-gulung><p class="nomor">Pos ${jl.stage} dari ${l.stage.length - 1}, ${l.nama}</p><h2>Togar sudah di sini duluan</h2>
     <p>Kapal diperbaiki penuh. Kalau hancur di stage berikutnya, kamu mulai lagi dari sini.</p>
+    ${jl.tawaran.length ? `<section class="bekal"><h3>Pilih satu bekal</h3><p>Gratis, dan berlaku sampai ${l.nama} selesai.</p><ul>${jl.tawaran.map((b, i) => `<li><button data-a="bekal:${b}"${i ? '' : ' data-dulu'}>${ikon(b)}<b>${BEKAL[b].nama}</b><span>${BEKAL[b].ket}</span></button></li>`).join('')}</ul></section>` : ''}
+    ${bawaan(jl.bekal)}
     <p class="bank"><strong>${jl.palka.serpih}</strong><i class="serpih"></i><span>di palka${jl.palka.modul.length ? `, plus ${jl.palka.modul.map((m) => MODUL[m].nama).join(', ')}` : ''}</span></p>
     <ul class="daftar">${l.dagangan.map((m) => {
       const punya = s.modul.includes(m) || jl.palka.modul.includes(m);
       return `<li>${tombol(`beli:${m}`, `${ikon(m)}<b>${MODUL[m].nama}</b><span>${MODUL[m].ket}</span><i>${punya ? 'Sudah punya' : serpih(MODUL[m].harga)}</i>`, { mati: !P.bisaBeliModul(s, m), kelas: 'baris' })}</li>`;
     }).join('')}</ul>
     <p class="awas">Isi palka baru aman setelah ${l.nama} tamat. Gagal di tengah jalan menghilangkan 75% nilainya.</p>
+    ${saranUpgrade(st.saran ?? 0, P.totalUpgrade(s))}
     <div class="aksi">${tombol('lanjut', `Terbang ke ${st.nama}`, { utama: true })}${tombol('pulang', `Pulang, simpan ${P.sisaPalka(jl)} serpih`)}</div></div>`, {
-    beli: (m) => { const b = P.beliModul(s, m as IdModul); if (b !== s) a.ubah(b); pos(b, a); }, lanjut: a.lanjut, pulang: a.pulang,
-  }, false);
+    beli: (m) => lagi(P.beliModul(s, m as IdModul)), bekal: (b) => lagi(P.ambilBekal(s, b as IdBekal)), lanjut: a.lanjut, pulang: a.pulang,
+  }, awal);
 }
 
-const NASIHAT = ['Lihat tandanya dulu, baru bergerak.', 'Menghindar pas sebelum kena mengisi tenaga dan Paket Kilat.', 'Mata boss menyipit? Itu waktunya menyerang.', 'Pulang bukan berarti kalah. Kapal yang lebih kuat menunggu di Meja Mbok Obeng.', 'Karang tidak bisa ditembak. Karangnya menang.'];
+const NASIHAT = ['Lihat tandanya dulu, baru bergerak.', 'Menghindar pas sebelum kena mengisi tenaga dan Paket Kilat.', 'Boss berhenti menyerang? Itu waktunya kamu.', 'Pulang bukan berarti kalah. Kapal yang lebih kuat menunggu di Meja Mbok Obeng.', 'Karang tidak bisa ditembak. Karangnya menang.'];
+const SEMANGAT = ['Aku cuma lecet. Coba lagi, yuk.', 'Tadi itu hampir. Aku hitung, kok.', 'Sekarang kita sudah tahu dia maunya apa.', 'Tukang pos boleh telat. Asal sampai.', 'Tarik napas dulu. Iramanya masih sama.'];
 /** `sebab`: yang terakhir melukai. Kosong kalau game dimuat ulang di layar ini. */
-export function mati(s: Simpanan, _sebab: IdSebab | null, a: { ulang: () => void; korbankan: () => void; asuransi: () => void; pulang: () => void }) {
+export function mati(s: Simpanan, sebab: IdSebab | null, a: { ulang: () => void; korbankan: () => void; asuransi: () => void; pulang: () => void }) {
   const jl = s.perjalanan!, l = cariLevel(jl.level), nilai = P.nilaiPalka(jl), sisa = P.sisaPalka(jl);
   const ulang = nilai > sisa ? `Palka tinggal ${sisa} dari ${nilai} serpih. Sisanya mengapung di tempatmu hancur dan bisa diambil sekali.` : 'Mulai lagi dari awal stage ini.';
   const pilihan = [
@@ -189,13 +216,16 @@ export function mati(s: Simpanan, _sebab: IdSebab | null, a: { ulang: () => void
     s.toko.asuransi > 0 && nilai > 0 ? tombol('asuransi', `<b>Pakai Asuransi Kargo</b><span>Ulang stage ini dengan palka utuh. Sisa ${s.toko.asuransi}.</span>`, { kelas: 'baris' }) : '',
     tombol('pulang', `<b>Pulang ke dermaga</b><span>${nilai ? `Bawa pulang ${sisa} serpih. Kemajuan stage hilang.` : 'Perkuat kapal dulu.'}</span>`, { kelas: 'baris' }),
   ].filter(Boolean);
+  // "Kena Kepalan", tapi "Melanggar DIAM" sudah jadi kalimatnya sendiri.
+  const nama = sebab && SEBAB[sebab].nama, judul = !nama ? 'Kapal hancur' : /^Melanggar/.test(nama) ? nama : `Kena ${nama[0]!.toLowerCase()}${nama.slice(1)}`;
   bunyi('kalah');
-  buka('mati', `<h2>Kapal hancur</h2><p>${pilih(NASIHAT)}</p><ul class="daftar">${pilihan.map((p) => `<li>${p}</li>`).join('')}</ul>`, a);
+  buka('mati', `<h2>${judul}</h2>
+    <div class="kiat"><div class="prangko">${potret('Pipit')}</div><p><b>${pilih(SEMANGAT)}</b><span>${sebab ? SEBAB[sebab].kiat : pilih(NASIHAT)}</span></p></div><ul class="daftar">${pilihan.map((p) => `<li>${p}</li>`).join('')}</ul>`, a);
 }
 
-export function jeda(bisaPulang: string | null, a: { lanjut: () => void; pulang: () => void }) {
-  buka('kotak', `<h2>Jeda</h2>${KENDALI}${bisaPulang ? `<p>${bisaPulang}</p>` : ''}
-    <div class="aksi">${tombol('lanjut', 'Lanjut terbang', { utama: true, batal: true })}${tombol('setelan', 'Pengaturan')}${bisaPulang ? tombol('pulang', 'Pulang ke dermaga') : ''}</div>`, { ...a, setelan: () => pengaturan(() => jeda(bisaPulang, a)) });
+export function jeda(bisaPulang: string | null, a: { lanjut: () => void; pulang: () => void }, bekal: readonly IdBekal[] = []) {
+  buka('kotak', `<h2>Jeda</h2>${KENDALI}${bawaan(bekal)}${bisaPulang ? `<p>${bisaPulang}</p>` : ''}
+    <div class="aksi">${tombol('lanjut', 'Lanjut terbang', { utama: true, batal: true })}${tombol('setelan', 'Pengaturan')}${bisaPulang ? tombol('pulang', 'Pulang ke dermaga') : ''}</div>`, { ...a, setelan: () => pengaturan(() => jeda(bisaPulang, a, bekal)) });
 }
 
 export function tamat(l: DefLevel, dapat: number, inti: number, modul: IdModul[], lanjut: () => void) {

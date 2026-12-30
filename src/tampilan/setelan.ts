@@ -3,7 +3,8 @@ export interface Setelan {
   paket: 'ringan' | 'sedang' | 'tinggi' | 'ultra' | 'sendiri';
   resolusi: number; tekstur: number; detail: number; bayangan: number; cahaya: number; tepi: number; efek: number; awan: number; pasca: number;
   /** Turunkan resolusi sendiri kalau laptop tidak kuat. */ otomatis: number;
-  guncang: number; pandang: number; suara: number; musik: number;
+  guncang: number; pandang: number; /** 1: balon dialog mengikuti kapal. 0: di pojok bawah. */ dialog: number; suara: number; musik: number;
+  /** Milidetik. Positif kalau musik terdengar telat dari permainannya. */ geser: number;
 }
 type Angka = Exclude<keyof Setelan, 'paket'>;
 const PAKET: Record<Exclude<Setelan['paket'], 'sendiri'>, Pick<Setelan, 'resolusi' | 'tekstur' | 'detail' | 'bayangan' | 'cahaya' | 'tepi' | 'efek' | 'awan' | 'pasca'>> = {
@@ -12,7 +13,7 @@ const PAKET: Record<Exclude<Setelan['paket'], 'sendiri'>, Pick<Setelan, 'resolus
   tinggi: { resolusi: 1, tekstur: 2, detail: 2, bayangan: 2, cahaya: 1, tepi: 1, efek: 1, awan: 1, pasca: 2 },
   ultra: { resolusi: 1, tekstur: 3, detail: 3, bayangan: 3, cahaya: 2, tepi: 2, efek: 2, awan: 2, pasca: 2 },
 };
-const BAWAAN: Setelan = { paket: 'tinggi', ...PAKET.tinggi, otomatis: 1, guncang: 1, pandang: 62, suara: 0.7, musik: 0.5 };
+const BAWAAN: Setelan = { paket: 'tinggi', ...PAKET.tinggi, otomatis: 1, guncang: 1, pandang: 62, dialog: 1, suara: 0.7, musik: 0.5, geser: 0 };
 
 /** Isi menu pengaturan. Pilihan pertama selalu yang paling ringan. */
 export const DAFTAR: { kelompok: string; isi: { id: Angka; nama: string; ket: string; pilihan: readonly (readonly [string, number])[] }[] }[] = [
@@ -28,13 +29,15 @@ export const DAFTAR: { kelompok: string; isi: { id: Angka; nama: string; ket: st
     { id: 'pasca', nama: 'Efek kamera', ket: 'Pendar, warna film, dan kabur saat melesat.', pilihan: [['Mati', 0], ['Pendar saja', 1], ['Penuh', 2]] },
     { id: 'otomatis', nama: 'Jaga 60 fps', ket: 'Resolusi turun sendiri kalau laptop mulai berat.', pilihan: [['Mati', 0], ['Nyala', 1]] },
   ] },
-  { kelompok: 'Kamera', isi: [
+  { kelompok: 'Saat terbang', isi: [
+    { id: 'dialog', nama: 'Letak dialog', ket: 'Obrolan radio ikut kapalmu, atau diam di pojok.', pilihan: [['Pojok bawah', 0], ['Dekat kapal', 1]] },
     { id: 'pandang', nama: 'Lebar pandang', ket: 'Makin lebar makin terasa ngebut.', pilihan: [['55', 55], ['62', 62], ['70', 70], ['78', 78]] },
     { id: 'guncang', nama: 'Guncangan', ket: 'Kamera bergetar saat kena dan saat ledakan.', pilihan: [['Mati', 0], ['Setengah', 0.5], ['Penuh', 1]] },
   ] },
   { kelompok: 'Suara', isi: [
     { id: 'suara', nama: 'Efek suara', ket: 'Tembakan, ledakan, dan suara tokoh.', pilihan: [['Mati', 0], ['30%', 0.3], ['70%', 0.7], ['100%', 1]] },
     { id: 'musik', nama: 'Musik', ket: 'Musik latar tiap tempat.', pilihan: [['Mati', 0], ['25%', 0.25], ['50%', 0.5], ['100%', 1]] },
+    { id: 'geser', nama: 'Geser irama', ket: 'Naikkan kalau musiknya terdengar telat, biasanya karena earphone bluetooth.', pilihan: Array.from({ length: 13 }, (_, i) => (i - 6) * 20).map((n) => [n ? `${n > 0 ? '+' : ''}${n} ms` : 'Pas', n] as const) },
   ] },
 ];
 export const NAMA_PAKET = { ringan: 'Ringan', sedang: 'Sedang', tinggi: 'Tinggi', ultra: 'Ultra' } as const;

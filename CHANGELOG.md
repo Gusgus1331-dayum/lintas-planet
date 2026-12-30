@@ -2,6 +2,10 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 0.1.2 (2026-12-30)
+
+- Usulan cerita, kroco, rintangan, peta taktis, dan grafik di `docs/IDE.md`, lengkap dengan tugas T2 sampai T8. Belum disetujui, permainan tidak berubah.
+
 ## 0.1.1 (2026-12-30)
 
 - Game bisa dimainkan langsung dari tautan di README, tanpa memasang apa pun. Terbit otomatis setiap push ke `main`.

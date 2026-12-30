@@ -9,7 +9,7 @@ Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Terbit berurutan dari atas.
 | T0 | Kerangka prototipe | SELESAI | - | 2.2.0 |
 | T1 | Mars | SELESAI | T0 | 2.3.0 |
 | T2 | Merkurius | SELESAI | T0 | 2.4.0 |
-| T3 | Venus | JALAN | T0 | 2.5.0 |
+| T3 | Venus | SELESAI | T0 | 2.5.0 |
 | T4 | Jupiter | JALAN | T0 | 2.6.0 |
 | T5 | Bumi Padam | JALAN | T0 | 2.7.0 |
 | T6 | Saturnus | JALAN | T0 | 2.8.0 |

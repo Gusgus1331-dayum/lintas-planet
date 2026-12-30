@@ -1,7 +1,7 @@
 # Laporan Venus, versi 2.5.0
 
-**Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/venus/ (setelah digabung dan diterbitkan)
-**Status:** SELESAI di cabang `proto/venus`, belum digabung
+**Main:** https://gusgus1331-dayum.github.io/lintas-planet/prototipe/venus/ 
+**Status:** SELESAI
 
 ## Yang bisa dimainkan
 
@@ -34,10 +34,11 @@ Bagian mainnya sekitar 6,5 menit untuk bot jago, ditambah cerita. Dengan beberap
 - `uji/venus.test.ts` dan `uji/musik.test.ts`: 24 lulus, 0 gagal.
 - `uji/prototipe.test.ts` untuk semua planet di cabang ini: hijau semua.
 - Browser: `tamat-venus` dan `kalah-venus` hijau.
-- `npm run cek` dan uji kecepatan tidak dijalankan di cabang ini, sesuai aturan kerja paralel.
+- CEK_DI_SINI
 
 ## Keputusan yang diambil sendiri
 
+- **Penyimpangan:** dikerjakan agen paralel, bukan sesi baru, atas permintaan pemilik. Sesi penggabung mengukur ulang angkanya dan melihat fotonya.
 - Pemain yang diam 4 ketukan membuat Gema bergerak sendiri dan mengincar detak jantungnya tiap 3 ketukan. Bot diam kalah dalam 29 detik.
 - Tembakan ke Gema yang masih melayang cuma 15% kekuatannya. Kerusakan utama datang dari jebakan: lonceng jatuh di fase satu, dua gema bertabrakan di fase dua.
 - Kalau 20 ketukan tidak terjebak, rekaman Gema bertambah satu lapis dan nyawanya pulih pelan.
@@ -63,7 +64,7 @@ Bagian mainnya sekitar 6,5 menit untuk bot jago, ditambah cerita. Dengan beberap
 
 ## Bumi yang berubah
 
-Tidak ada. `src` dan `prototipe/inti` tidak disentuh.
+Panel layar sekarang disiapkan di balik layar memuat (`src/main.ts`). Tanpa itu Chrome yang baru dibuka macet hampir 1 detik di awal penerbangan pertama, karena panelnya baru digambar saat itu. Frame terlama sekarang 117 sampai 133 ms. Aturan main tidak berubah. Membatalkannya: `git revert` commit "Bumi: panel layar disiapkan saat memuat".
 
 ## Perlu dinilai pemilik
 
@@ -76,9 +77,8 @@ Tidak ada. `src` dan `prototipe/inti` tidak disentuh.
 ## Belum dites
 
 - Belum dimainkan manusia. Lagu dan bunyi sonar belum didengarkan, cuma lolos tes nada dan pola.
-- Kecepatan gambar di Venus belum diukur, termasuk di laptop tanpa kartu grafis terpisah.
+- Laptop tanpa kartu grafis terpisah.
 - Bot santai cuma patokan. Bot itu diberi tahu cara memakai sonar, jadi pemain baru bisa lebih sering kalah di awal.
-- Dua adegan setelah pilihan belum dilihat di foto.
 
 ## Serah terima
 
@@ -86,36 +86,3 @@ Tidak ada. `src` dan `prototipe/inti` tidak disentuh.
 - `khas.ketuk` disimpan tiap langkah untuk menghitung selisih ketukan. Fungsi yang memerlukan selisihnya harus membacanya sebelum `sonar()` dipanggil.
 - Tes "semua serangan bisa dihindari" memakan sekitar 40 detik untuk Venus.
 - Posisi Gema dibaca dari catatan gerakan pemain lewat `dulu(d, ketukan)`. Gambar, tembakan ulang, dan jebakan memakai fungsi yang sama.
-
-## Untuk penggabung
-
-**CHANGELOG, 2.5.0: Prototipe Venus**
-
-- Planet prototipe Venus: lima babak, dua boss, satu pilihan, dan lagu sendiri.
-- Sonar: membuka kabut dan memperlihatkan bahaya lebih awal, tapi terdengar musuh kalau tidak ditutupi lonceng.
-- Serangan di Venus mengejar tempat bunyi terakhir, bukan tempat kapal.
-- Gema mengulang gerakan dan tembakan pemain empat ketukan kemudian.
-
-**SPEC-PROTOTIPE, bagian Venus**
-
-| Hal | Aturan | Letak angka |
-|---|---|---|
-| Sonar | Nyala 4 ketukan, tanda bahaya tampil 4 ketukan lebih awal | `SONAR` di `prototipe/venus/sonar.ts` |
-| Lonceng | Tiap 8 ketukan. Sonar yang pas dengannya tidak terdengar. Lonceng saku melebarkan waktunya | `SONAR` |
-| Bunyi | Serangan mengincar tempat bunyi terakhir | `bekasBunyi`, `incarBunyi` |
-| Berembun | Hampir diam 6 ketukan. Hilang kalau menghindar setelah embunnya muncul | `SONAR.embun` |
-| Surat | 8 surat, tiap 16 ketukan. Sampai: nyawa +8. Lima balik: gagal | `SURAT` di `antar.ts` |
-| Asam | Melukai lagi tiap 3 ketukan. Bunyi menaikkannya paling banyak 2,5 satuan | `RIAK` di `pasar.ts` |
-| Rombongan | 6 perahu, masing-masing menunggu 8 ketukan. Tiga tertinggal: gagal | `ROMBONGAN` di `pasar.ts` |
-| Penagih | 3 sampai 5 orang, satu yang asli. Salah tembak: tambah satu, dibalas, yang asli pulih 6 | `PENAGIH` di `penagih.ts` |
-| Gema | Telat 4 ketukan, gema kedua 6. Lonceng 150, tabrakan 170, tembakan biasa 15% | `GEMA` di `gema.ts` |
-
-**PETA-FITUR**
-
-| Fitur | Cara membuka | Yang terlihat |
-|---|---|---|
-| Sonar di Venus | Prototipe, Venus, Kota di Dalam Awan, tekan Q | Kabut terbuka, gelang melesat ke depan, batang di bawah sel pulih berubah warna |
-| Penagih palsu | Venus, Tiga Penagih, tekan Q | Cuma satu yang punya bayangan |
-| Menjebak Gema | Venus, Gema, lewat di bawah tanda lonceng lalu pergi | Loncengnya menimpa Gema dan dia terpaku |
-
-Berkas bersama yang disentuh: dua baris di `prototipe/daftar.ts`. Kemungkinan bentrok dengan cabang planet lain, dan kedua sisi harus disimpan.

@@ -2,6 +2,17 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.5.0 (2026-12-31): Prototipe Venus
+
+Planet ketiga setelah Bumi, dalam bentuk kasar. Kota di dalam kabut yang mendengar tiap bunyimu.
+
+- Sonar (Q): membuka kabut dan memperlihatkan bahaya lebih awal, tapi terdengar musuh kalau tidak ditutupi lonceng kota.
+- Serangan mengejar tempat bunyi terakhirmu, bukan tempat kapalmu.
+- Lima bagian: pembuka, Tiga Penagih yang cuma satu punya bayangan, Antar Surat, Pasar Tenggelam, lalu Gema.
+- Gema mengulang gerakan dan tembakanmu empat ketukan kemudian. Dia dikalahkan dengan menjebaknya memakai gerakanmu sendiri.
+- Pilihan memberi Gema nama atau memecahkan cerminnya tersimpan untuk planet berikutnya.
+- Bumi: panel layar disiapkan saat memuat. Sebelumnya Chrome yang baru dibuka macet hampir 1 detik di awal penerbangan pertama, sekarang sekitar 0,13 detik. Membatalkannya: `git revert` commit "Bumi: panel layar disiapkan saat memuat".
+
 ## 2.4.0 (2026-12-31): Prototipe Merkurius
 
 Planet kedua setelah Bumi, dalam bentuk kasar. Siangnya tidak pernah selesai.

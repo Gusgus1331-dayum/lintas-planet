@@ -84,3 +84,17 @@ Angkanya di `PANAS` dalam `prototipe/merkurius/panas.ts`. Semua per ketukan, kec
 - **Garis Fajar:** jaraknya mulai 260 meter, berkurang saat menembak dan saat kena. Kalau nol, tidak ada tempat teduh sampai jaraknya 80 meter lagi.
 - **Induk Laron:** fase pertama menyergap tempat bayangan berada saat serangannya mendarat. Fase kedua gelap: di atas 45 panas, terkamannya mengunci 0,8 ketukan sebelum mendarat, bukan 1,2.
 - **Pipit Cermin:** laju 0,95 kali.
+
+## Venus
+
+| Hal | Aturan | Letak angka |
+|---|---|---|
+| Sonar | Nyala 4 ketukan, tanda bahaya tampil 4 ketukan lebih awal | `SONAR` di `prototipe/venus/sonar.ts` |
+| Lonceng | Tiap 8 ketukan. Sonar yang pas dengannya tidak terdengar. Lonceng saku melebarkan waktunya | `SONAR` |
+| Bunyi | Serangan mengincar tempat bunyi terakhir | `bekasBunyi`, `incarBunyi` |
+| Berembun | Hampir diam 6 ketukan. Hilang kalau menghindar setelah embunnya muncul | `SONAR.embun` |
+| Surat | 8 surat, tiap 16 ketukan. Sampai: nyawa +8. Lima balik: gagal | `SURAT` di `antar.ts` |
+| Asam | Melukai lagi tiap 3 ketukan. Bunyi menaikkannya paling banyak 2,5 satuan | `RIAK` di `pasar.ts` |
+| Rombongan | 6 perahu, masing-masing menunggu 8 ketukan. Tiga tertinggal: gagal | `ROMBONGAN` di `pasar.ts` |
+| Penagih | 3 sampai 5 orang, satu yang asli. Salah tembak: tambah satu, dibalas, yang asli pulih 6 | `PENAGIH` di `penagih.ts` |
+| Gema | Telat 4 ketukan, gema kedua 6. Lonceng 150, tabrakan 170, tembakan biasa 15% | `GEMA` di `gema.ts` |

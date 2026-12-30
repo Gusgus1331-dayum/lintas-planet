@@ -62,4 +62,4 @@ Ukur dengan minimal 200 percobaan. Meleset beberapa persen tidak apa-apa kalau u
 
 ## Setelah semua selesai
 
-Sesi terakhir menulis `docs/laporan/ringkasan.md`: tautan semua planet, angka kesulitan berurutan, dan 10 hal terpenting yang perlu dinilai pemilik. Setelah itu berhenti. Memoles grafik menunggu pemilik proyek.
+**Sudah selesai di 2.10.0, antreannya habis.** Sesi terakhir menulis `docs/laporan/ringkasan.md`: tautan semua planet, angka kesulitan berurutan, dan 10 hal terpenting yang perlu dinilai pemilik. Setelah itu berhenti. Memoles grafik menunggu pemilik proyek.

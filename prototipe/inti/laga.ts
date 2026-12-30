@@ -21,7 +21,7 @@ export type JenisKejadian = 'tembak' | 'kena' | 'meleset' | 'terluka' | 'hindar'
 export interface Kejadian { jenis: JenisKejadian; teks: string; siapa?: string }
 export interface LawanKini { def: Lawan; no: number; x: number; y: number; z: number; hp: number; tumbang: boolean }
 /** Yang dibawa dari luar babak. */
-export interface Bekal { /** Pilihan di planet ini. */ jejak?: string; /** Id babak yang bossnya pernah dikalahkan. */ menang?: readonly string[]; /** Pilihan di semua planet, misalnya { merkurius: 'habisi' }. */ semua?: Readonly<Record<string, string>> }
+export interface Bekal { /** Pilihan di planet ini. */ jejak?: string; /** Id babak yang bossnya pernah dikalahkan. */ menang?: readonly string[]; /** Pilihan di semua planet, misalnya { merkurius: 'habisi' }. */ semua?: Readonly<Record<string, string>>; /** Isi `babak.titip` terakhir di planet ini. */ titipan?: Readonly<Record<string, number>> }
 export interface Peluru { x: number; y: number; z: number; vx: number; vy: number; rusak: number }
 export interface Laga {
   planet: DefPlanet; babak: Babak; acak: () => number; /** Detik per ketukan. */ spb: number; waktu: number; ketuk: number;

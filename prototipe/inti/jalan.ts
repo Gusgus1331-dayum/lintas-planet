@@ -13,7 +13,7 @@ import * as L from './layar.ts';
 import { Panggung } from './panggung.ts';
 import type { Rupa } from './panggung.ts';
 import type { Bentuk } from './serangan.ts';
-import { bukaPlanet, catatJejak, catatKemajuan, catatMenang, muat, tulis } from './simpanan.ts';
+import { bukaPlanet, catatJejak, catatKemajuan, catatMenang, catatTitipan, muat, tulis } from './simpanan.ts';
 import { daftarkan } from './tokoh.ts';
 import { daftarBabak } from './tipe.ts';
 import type { Babak, DefPlanet } from './tipe.ts';
@@ -42,13 +42,13 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
     else main(a.babak);
   }
   function main(b: Babak) {
-    L.tutup(); lepasSemua(); laga = buatLaga(planet, b, ++percobaan, { jejak: s.jejak[planet.id], menang: daftarBabak(planet).map((x) => x.id).filter(pernahMenang), semua: s.jejak }); jeda = false; usai = henti = kabarKe = radioKe = 0; lagu = '';
+    L.tutup(); lepasSemua(); laga = buatLaga(planet, b, ++percobaan, { jejak: s.jejak[planet.id], menang: daftarBabak(planet).map((x) => x.id).filter(pernahMenang), semua: s.jejak, titipan: s.titipan?.[planet.id] }); jeda = false; usai = henti = kabarKe = radioKe = 0; lagu = '';
     bot = profil ? buatBot(profil === 'santai' ? 'santai' : 'jago', percobaan) : null;
     tampilkanHud(true); if (!b.kabar) beriKabar(b.nama, 2.5);
   }
   function turun(d: Laga) {
     laga = null; hentiLagu(1.2); tampilkanHud(false); lepasSemua();
-    if (d.hasil === 'menang') { if (d.lawan.length) simpan(catatMenang(s, `${planet.id}/${d.babak.id}`)); adegan(ke + 1); return; }
+    if (d.hasil === 'menang') { if (d.babak.titip) simpan(catatTitipan(s, planet.id, d.babak.titip(d))); if (d.lawan.length) simpan(catatMenang(s, `${planet.id}/${d.babak.id}`)); adegan(ke + 1); return; }
     aturMusik('jatuh'); L.gagal(d.babak, jelaskanSebab(planet, d.sebab ?? ''), { ulangi: () => main(d.babak), lewati: () => adegan(ke + 1), kembali: keAwal });
   }
   function mintaJeda() {

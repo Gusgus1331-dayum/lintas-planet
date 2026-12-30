@@ -3,9 +3,11 @@ import type { DefPlanet } from './inti/tipe.ts';
 import { ARENA } from './arena/planet.ts';
 import { MARS } from './mars/planet.ts';
 import { MERKURIUS } from './merkurius/planet.ts';
+import { URANUS } from './uranus/planet.ts';
 
 export const DAFTAR: readonly DefPlanet[] = [
   ARENA,
   MARS,
   MERKURIUS,
+  URANUS,
 ];

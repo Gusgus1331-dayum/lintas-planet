@@ -2,6 +2,15 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.7.0 (2026-12-31): Prototipe Bumi Padam
+
+- Bumi Padam: lampu Pipit jadi pilihan. Menyala, tembakan kuat tapi kawanan datang. Mati, kawanan hilang jejak tapi kamu meraba. Terlalu lama di salah satunya melukai.
+- Empat bagian setelah pemanasan: Regu Upacara yang bisa dikerubungi kawanan, Langit Sayap, Jalan Festival dengan belokan yang kamu kenal, lalu Purnama Gerhana.
+- Pilihan menyalakan lampu kota atau lewat dalam gelap tersimpan, dan mengubah Jalan Festival serta adegan sesudahnya.
+- Kawanan lebih ganas kalau induk laron di Merkurius dibunuh.
+- Lagu tema baru: lagu festival setengah kecepatan dengan nada yang hilang.
+- Tulisan di batang mekanik khas semua prototipe diberi tepi gelap, supaya terbaca di batang yang terang.
+
 ## 2.6.0 (2026-12-31): Prototipe Jupiter
 
 - Sumur tarik: pinggirnya memberi menghindar gratis dan dorongan, tengahnya menguras tenaga. Semua peluru membelok ke sana, dan yang luput pulang ke kamu.

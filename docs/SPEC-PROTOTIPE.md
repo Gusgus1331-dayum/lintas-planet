@@ -115,3 +115,20 @@ Angkanya di `GRAVITASI` dalam `prototipe/jupiter/gravitasi.ts`, lalu `BALAP`, `T
 - **Mata Badai:** di luar mata, petir mengejar tiap 2 ketukan. Setelah 16 ketukan tanpa meluncur matanya menyempit 0,4 tiap ketukan.
 - **Io:** tembakan cuma terasa 15% kecuali selama terdorong.
 - **Pilihan di dalam pertarungan:** `Babak.putusan(d)`: pilihan yang sudah diambil di dalam babak. Dibaca saat menang, lalu adegan `pilih` berikutnya memakainya tanpa membuka layar. Kosong berarti layar pilihan muncul seperti biasa.
+
+## Bumi Padam
+
+| Hal | Angka |
+|---|---|
+| Lagu | 126 bpm |
+| Kawanan, penuh di 100 | Naik 8 tiap ketukan saat menyala, turun 13 saat mati |
+| Pengali naiknya kawanan | Tidur 2,4. Induk Merkurius dibunuh 1,4. Tudung 0,8. Regu Upacara 0,6. Lampu kota 1,4 |
+| Lampu kota menyala | Kawanan tetap naik 8 tiap ketukan walau lampu Pipit mati, dan menerjang tiap 3 ketukan |
+| Tembakan saat gelap | 0,5 kali |
+| Aba-aba saat gelap | Separuhnya, paling pendek 2 ketukan. Pecahan 3,2. Cincin dan separuh layar tetap penuh |
+| Laron hinggap, paling banyak 3 | Laju -10% dan tembakan -20% per ekor. Lepas setelah 2 ketukan gelap sejak hinggap |
+| Tiga hinggap dan lampu menyala | -8 nyawa tiap 2 ketukan |
+| Gelap lebih dari 14 ketukan | -6 nyawa tiap 2 ketukan. Tidak berlaku di antara kawanan tidur |
+| Tiang lampu ditembak | Kawanan terpancing 10 ketukan |
+| Regu Upacara | Tembakan 0,25 kali selama rapi. Bubar 5 ketukan dan -90 nyawa saat kawanan sampai |
+| Purnama | 1.500 nyawa. Kelompok laron buyar setelah 170, kembali 6 ketukan kemudian. Tertipu: lepas 6 ketukan, tembakan 1,6 kali |

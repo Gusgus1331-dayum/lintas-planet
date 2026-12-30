@@ -1,6 +1,6 @@
 {
   "name": "lintas-planet",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "private": true,
   "type": "module",
   "description": "Game pesawat 3D antar planet dengan cerita, boss, dan upgrade. Jalan di browser laptop.",

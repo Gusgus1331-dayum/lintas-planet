@@ -5,6 +5,7 @@ import { JUPITER } from './jupiter/planet.ts';
 import { MARS } from './mars/planet.ts';
 import { MERKURIUS } from './merkurius/planet.ts';
 import { VENUS } from './venus/planet.ts';
+import { BUMI_PADAM } from './bumi-padam/planet.ts';
 
 export const DAFTAR: readonly DefPlanet[] = [
   ARENA,
@@ -12,4 +13,5 @@ export const DAFTAR: readonly DefPlanet[] = [
   MERKURIUS,
   VENUS,
   JUPITER,
+  BUMI_PADAM,
 ];

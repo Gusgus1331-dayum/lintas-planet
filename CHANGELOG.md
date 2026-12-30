@@ -2,6 +2,20 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.3.0 (2026-12-31): Prototipe Mars
+
+Planet pertama setelah Bumi, dalam bentuk kasar. Dibuka dari halaman prototipe.
+
+- Amarah: naik kalau kena, meleset, atau diejek. Marah membuat tembakan lebih sakit dan menghindar lebih mahal. Kalau meledak, tenaga habis sesudahnya.
+- Empat bagian setelah pemanasan: Kompor yang memantulkan tembakan, Ladang Bangkai, Pawai Terakhir, lalu Fobos dan Deimos.
+- Kompor boleh dilewati, dari layar gagal atau menu jeda. Yang mengalahkannya dapat satu pelat tambahan dan dialog baru.
+- Pilihan menolong Jali atau mengejar Suar tersimpan, dan mengubah bagian setelahnya.
+- Lagu tema baru: pawai yang pincang. Makin marah, makin banyak drumnya.
+- Kerangka prototipe sekarang bisa memakai lebih dari satu boss, benda terbang yang bisa ditembak, lajur aman yang bergerak, dan adegan yang tergantung pilihan.
+
+Yang berubah di Bumi:
+- Bahan tanda serangan punya setelan tebal untuk langit merah. Di Bumi nilainya nol, jadi tampilannya sama.
+
 ## 2.2.0 (2026-12-31): Kerangka prototipe
 
 Tempat untuk mencoba planet setelah Bumi dalam bentuk kasar.

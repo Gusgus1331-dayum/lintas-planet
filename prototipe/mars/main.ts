@@ -11,16 +11,17 @@ const BARA = 0xffb066, BANGKAI = 0x1c0f0e;
 const lambung = new THREE.CylinderGeometry(0.16, 0.5, 1, 5).applyMatrix4(new THREE.Matrix4().makeShear(0, 0, 0.45, 0, 0.3, 0));
 const pasang = (g: THREE.Object3D, m: THREE.Object3D, x: number, y: number, z: number) => { m.position.set(x, y, z); g.add(m); return m; };
 
+/** Tutup toa Kompor. Terbuka berarti boleh ditembak. */ let tutup: THREE.Object3D | null = null;
 function kompor() {
   const g = new THREE.Group(); pasang(g, kotak(3, 2.6, 2.4, 0x6b4a3c, 0.1), 0, 0, 0); pasang(g, kotak(1.8, 0.4, 0.3, BARA, 0.9), 0, 0.7, 1.3);
-  const toa = new THREE.Mesh(new THREE.ConeGeometry(2, 2.6, 10, 1, true), polos(0xd8c7a8, 0.15)); (toa.material as THREE.Material).side = THREE.DoubleSide; toa.rotation.x = -Math.PI / 2; pasang(g, toa, 0, -1, 2.2); return g;
+  const toa = new THREE.Mesh(new THREE.ConeGeometry(2, 2.6, 10, 1, true), polos(0xd8c7a8, 0.15)); (toa.material as THREE.Material).side = THREE.DoubleSide; toa.rotation.x = -Math.PI / 2; pasang(g, toa, 0, -1, 2.2); tutup = pasang(g, kotak(4.4, 4.4, 0.3, 0x2a1a18, 0.1), 0, -1, 3.6); pasang(tutup, kotak(3, 0.5, 0.2, 0x8a7a66, 0.2), 0, 0, 0.2); return g;
 }
 function fobos() {
   const g = new THREE.Group(); pasang(g, kotak(3, 3.2, 2, 0xb5703f, 0.15), 0, 0, 0); pasang(g, kotak(1.6, 0.35, 0.3, 0xffe0b0, 1), 0, 0.8, 1.1);
   for (const s of [-1, 1]) pasang(g, kotak(1.7, 1.7, 2.6, 0x7d4a2c, 0.15), s * 2.7, -0.8, 1); return g;
 }
 function deimos() {
-  const g = new THREE.Group(); pasang(g, kotak(3.4, 6, 2, 0x8c97a5, 0.2), 0, 0, 0); pasang(g, kotak(2, 0.4, 0.3, 0xdfefff, 1), 0, 1.8, 1.1); pasang(g, kotak(1, 1, 9, 0x4c5663, 0.15), 2.6, 0, 3); return g;
+  const g = new THREE.Group(); pasang(g, kotak(3.4, 6, 2, 0x8c97a5, 0.2), 0, 0, 0); pasang(g, kotak(2, 0.4, 0.3, 0xdfefff, 1), 0, 1.8, 1.1); pasang(g, kotak(1, 1, 9, 0x4c5663, 0.15), 2.6, 0, 3); g.scale.setScalar(1.3); const luar = new THREE.Group(); luar.add(g); return luar;
 }
 /** Dipanggil sekali. Semua benda dibuat di sini supaya ikut disiapkan di layar memuat. */
 const tambah: Rupa['tambah'] = (adegan) => {
@@ -31,6 +32,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
   const barisan = [0, 1].map(() => { const g = new THREE.Group(); for (let i = 0; i < 12; i++) { const x = (i % 3 - 1) * 2.8, z = -Math.floor(i / 3) * 6; pasang(g, kotak(1.8, 2.6, 2.6, 0x5b4038, 0.1), x, 0, z); pasang(g, kotak(1, 0.3, 0.2, BARA, 0.9), x, 0.7, z + 1.4); } adegan.add(g); return g; });
   const kabut = adegan.fog as THREE.Fog, dekat = kabut.near, jauh = kabut.far; let pekat = 0;
   return (d, w, tempuh) => {
+    if (tutup) tutup.position.y += ((d?.celah ? 4.2 : -1) - tutup.position.y) * 0.2;
     for (let i = 0; i < N; i++) {
       const a = (i * 0.618) % 1, sisi = i % 2 ? 1 : -1, x = sisi * (21 + a * 26), t = 13 + a * 13, z = -260 + ((i * 10.8 + tempuh) % 280);
       m.makeScale(1, t, 1).setPosition(x, -13 + t / 2, z); tiang.setMatrixAt(i, m);

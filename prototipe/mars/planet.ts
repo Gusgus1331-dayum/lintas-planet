@@ -32,7 +32,7 @@ const pantulkan: Babak['saatTembakan'] = (d) => {
 };
 const kompor: Babak = {
   ...dasar, id: 'kompor', nama: 'Kompor', tujuan: 'Tembak cuma saat toanya terbuka', kuat: 1.5, bolehLewat: true, santai: [25, 60],
-  lawan: [{ nama: 'Kompor', gelar: 'Drone pengejek', hp: 900, r: 3.2, z: 55 }],
+  lawan: [{ nama: 'Kompor', gelar: 'Drone pengejek', hp: 900, r: 3.4, z: 32 }],
   khas: (d, m) => { if (d.celah) d.khas.toa = d.ketuk; amarah(d, m); },
   saatTembakan: pantulkan,
   fase: [
@@ -69,7 +69,7 @@ function gerakDeimos(d: Laga, l: LawanKini) { l.x = Math.sin(d.ketuk * Math.PI /
 const LARAS = 90;
 const penjaga: Babak = {
   ...dasar, id: 'penjaga', nama: 'Fobos dan Deimos', tujuan: 'Pancing tembakan Deimos ke Fobos', kuat: 1.3, santai: [33, 50],
-  lawan: [{ nama: 'Fobos', gelar: 'Yang mendekat', hp: 1800, r: 3.2, z: 34, gerak: gerakFobos }, { nama: 'Deimos', gelar: 'Yang menjauh', hp: 1800, r: 3.8, z: 85, gerak: gerakDeimos }],
+  lawan: [{ nama: 'Fobos', gelar: 'Yang mendekat', hp: 1800, r: 3.2, z: 34, gerak: gerakFobos }, { nama: 'Deimos', gelar: 'Yang menjauh', hp: 1800, r: 4.2, z: 62, gerak: gerakDeimos }],
   siapkan: (d) => { if (d.bekal.menang?.includes('kompor')) d.perisai++; },
   saatMendarat: (d, s) => { const f = d.lawan[0]!; if (s.id === 'laras' && !f.tumbang && !d.lawan[1]!.tumbang && Math.abs(f.x - s.x) < s.def.r + 2) pukulLawan(d, f, LARAS); },
   faseLanjut: (d) => d.lawan[0]!.tumbang ? 1 : 2,

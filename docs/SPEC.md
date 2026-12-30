@@ -1,4 +1,4 @@
-# SPEC 2.2.0
+# SPEC 2.3.0
 
 Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk dan alasannya.
 
@@ -208,7 +208,7 @@ Halaman sendiri di `/prototipe/`, terpisah dari game utama. Tiap folder `prototi
 |---|---|
 | `prototipe/daftar.ts` | Planet yang terdaftar. Halaman daftar dan semua tes membacanya |
 | `prototipe/inti/tipe.ts` | Bentuk data satu planet: serangan, kalimat, babak, dan alur adegan |
-| `prototipe/inti/serangan.ts` | Lima bentuk serangan. `dalamSerangan` dipakai gambar, tabrakan, bot, dan tes |
+| `prototipe/inti/serangan.ts` | Enam bentuk serangan. `dalamSerangan` dipakai gambar, tabrakan, bot, dan tes |
 | `prototipe/inti/laga.ts` | Aturan satu babak, termasuk harga gerakan di `HARGA` |
 | `prototipe/inti/bot.ts` | Bot santai dan jago untuk semua planet |
 | `prototipe/inti/simpanan.ts` | Simpanan prototipe |
@@ -225,10 +225,39 @@ Halaman sendiri di `/prototipe/`, terpisah dari game utama. Tiap folder `prototi
 | Tenaga habis | Oleng satu ketukan: bisa bergerak, tidak bisa menghindar atau menembak |
 | Sel pulih | Satu ketukan, lalu nyawa +45. Kena saat itu, selnya hangus |
 
-**Boss.** Nyawanya dibagi rata antar fase. Tiap fase memutar `kenal` sekali, lalu `acak` yang dikocok, lalu `tutup` yang jadi celah dengan kerusakan dua kali lipat. Ganti fase membatalkan serangan yang belum terlihat dan memberi jeda empat ketukan.
+**Boss.** Kalau sendirian, nyawanya dibagi rata antar fase. Kalau lebih dari satu, tiap lawan punya nyawa sendiri dan `faseLanjut` memilih fase berikutnya saat salah satu tumbang. Tiap fase memutar `kenal` sekali, lalu `acak` yang dikocok, lalu `tutup` yang jadi celah dengan kerusakan dua kali lipat. Ganti fase membatalkan serangan yang belum terlihat dan memberi jeda empat ketukan.
 
 **Mekanik khas.** Lewat `babak.khas`, dipanggil tiap langkah. Boleh mengubah `pengali`, `dorong`, dan `khas`, atau memanggil `lukai`. Ukurannya tampil lewat `babak.meter`.
 
-**Simpanan.** Kunci `lintas-planet-prototipe`, versi 1: `jejak` (pilihan tiap planet), `dibuka`, dan `kemajuan` (adegan terjauh). Yang tidak terbaca disalin ke `lintas-planet-prototipe-rusak`.
+**Simpanan.** Kunci `lintas-planet-prototipe`, versi 1: `jejak` (pilihan tiap planet), `dibuka`, `kemajuan` (adegan terjauh), dan `menang` (boss yang pernah dikalahkan). Yang tidak terbaca disalin ke `lintas-planet-prototipe-rusak`.
 
 **Tes tiap planet.** Data lengkap, serangan baru dikenalkan sendirian dulu, semua serangan bisa dihindari dengan laju tiga perempat tanpa menghindar, bot diam kalah, bot jago menang minimal 90%, bot santai di rentang `santai`. Di browser: tamat sampai pilihan (Chrome), simpanan Bumi tidak berubah, layar gagal menyebut sebab dan kiat, dan minimal 55 fps di 1080p.
+
+**Benda terbang.** Serangan yang punya `hp` bisa ditembak sebelum sampai. Yang pecah tidak jadi mendarat, dan `babak.saatPecah` dipanggil.
+
+**Lajur aman.** Bentuk `lindung` berbahaya di mana-mana kecuali lajur tegak selebar `r`. Dengan `geser`, lajurnya berjalan selama serangan menyala.
+
+**Adegan bersyarat.** Cerita dengan `syarat` cuma muncul kalau bossnya pernah kalah atau pilihannya diambil. Aturan membaca hal yang sama lewat `d.bekal`.
+
+### Mars
+
+Angkanya di `AMARAH` dalam `prototipe/mars/amarah.ts`.
+
+| Kejadian | Amarah |
+|---|---|
+| Kena, atau pelat menahan tabrakan | +22 |
+| Tembakan meleset atau dipantulkan | +6 |
+| Diejek Kompor | +10 |
+| Menghindar pas ketukan | -18 |
+| Berhenti menembak lebih dari 2 ketukan | -2 tiap ketukan |
+
+| Tingkat | Mulai | Akibat |
+|---|---|---|
+| Tenang | 0 | Menghindar 0,8 kali harga |
+| Panas | 40 | Tembakan 1,5 kali, menghindar 1,5 kali harga |
+| Meledak | 100 | Tembakan 2 kali dan sel pulih terkunci selama 8 ketukan. Setelah itu tenaga habis dan amarah tinggal 30 |
+
+- **Pasir di mesin:** 4 ketukan di luar lajur hijau saat badai datang. Tembakan macet tiap ketukan keempat, sampai berhenti menembak 2 ketukan.
+- **Kompor:** tembakan ke toa yang tertutup kembali ke penembaknya. Satu ketukan setelah toa menutup masih dianggap masuk.
+- **Fobos dan Deimos:** laras Deimos mengurangi 90 nyawa Fobos kalau dia di jalurnya. Ranjau yang pecah mengurangi 70 nyawa penjaga di dekatnya, dan memecahkan ranjau lain dalam jarak 8.
+- **Pipit Baja:** laju 0,88 kali, menahan satu tabrakan tiap babak.

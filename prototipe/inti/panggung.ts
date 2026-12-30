@@ -126,8 +126,8 @@ export class Panggung {
       else if (bentuk === 'lingkaran') t.tambah(RUPA.sasar, s.x, s.y, 0, [Math.max(9, r * 3.6), 0, 0], [0, Math.max(9, r * 3.6), 0], o);
       else if (bentuk === 'cincin') { t.tambah(RUPA.luar, s.x, s.y, 0, [46, 0, 0], [0, 34, 0], { ...o, mundur: 5 }); t.tambah(RUPA.aman, s.x, s.y, 0, [20, 0, 0], [0, 20, 0], { ...o, w: HIJAU }); }
       else if (bentuk === 'lindung') { // merah di kiri dan kanan, hijau di lajur yang aman
-        const L = 30; for (const arah of [-1, 1]) t.tambah(RUPA.jalur, s.x + arah * (r + L / 2), 0, 0, [L / 2 + 2, 0, 0], [0, 24, 0], { ...o, r: L / 2, w: MERAH });
-        for (const y of [-6, 6]) t.tambah(RUPA.aman, s.x, y, 0, [12, 0, 0], [0, 12, 0], { ...o, r: Math.min(r, 4.5), w: HIJAU });
+        const L = 30; for (const arah of [-1, 1]) t.tambah(RUPA.jalur, s.x + arah * (r + L / 2), 0, 0, [L / 2 + 2, 0, 0], [0, 24, 0], { ...o, nyala: nyala * 0.22, r: L / 2, w: MERAH }); // menyala lama, jadi tidak boleh menyilaukan
+        t.tambah(RUPA.lantai, s.x, -11, 40, [r, 0, 0], [0, 0, 44], { ...o, nyala: 0, r: r - 0.6, w: HIJAU }); if (q < 0.5) t.tambah(RUPA.aman, s.x, 0, 0, [9, 0, 0], [0, 9, 0], { ...o, kuat: q > 0 ? 1 - q * 2 : 1, r: 3, w: HIJAU });
       }
       else { // separuh layar: satu jalur lebar yang pinggirnya tepat di batas
         const L = 30, mendatar = s.sisi === 'kiri' || s.sisi === 'kanan', arah = s.sisi === 'kiri' || s.sisi === 'bawah' ? -1 : 1, x = mendatar ? s.x + arah * L / 2 : 0, y = mendatar ? 0 : s.y + arah * L / 2;

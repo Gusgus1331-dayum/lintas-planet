@@ -27,7 +27,7 @@ Pencet tautan di atas, tanpa memasang apa pun. Pakai laptop dengan Firefox, Chro
 
 Kemajuan tersimpan di browser yang dipakai, dan hilang kalau data browser dihapus.
 
-**Prototipe planet (sejak 2.2):** planet setelah Bumi dicoba dulu dalam bentuk kasar di [halaman prototipe](https://gusgus1331-dayum.github.io/lintas-planet/prototipe/). Gambarnya sengaja polos dan ceritanya berisi bocoran. Sekarang isinya Arena Uji, tempat mencoba gerakan dan serangan.
+**Prototipe planet (sejak 2.2):** planet setelah Bumi dicoba dulu dalam bentuk kasar di [halaman prototipe](https://gusgus1331-dayum.github.io/lintas-planet/prototipe/). Gambarnya sengaja polos dan ceritanya berisi bocoran. Sekarang isinya Mars, dan Arena Uji untuk mencoba gerakan dan serangan.
 
 ## Mengembangkan
 

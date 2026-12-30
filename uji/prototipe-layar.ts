@@ -35,7 +35,11 @@ async function kalah(p: DefPlanet) {
   assert.ok(sebab, `layar gagal harus menyebut serangan dan kiatnya: ${teks}`);
   await foto(h, `prototipe-${p.id}-gagal`); await h.evaluate('lintas.cepat = 1'); await klik(h, '[data-a=ulangi]');
   await tunggu(h, 'lintas.laga?.hasil === "jalan" && lintas.laga.nyawa === 100', 3000);
-  await h.context().close(); return `${p.nama}: diam berarti kalah (${sebab.nama}), lalu bisa diulangi`;
+  if (b.bolehLewat) { // boss pembuka boleh dilewati, dan adegan hadiahnya ikut terlewat
+    await h.keyboard.press('Escape'); await h.waitForSelector('#layar.kotak'); await klik(h, '[data-a=lewati]'); await tunggu(h, `lintas.ke > ${nomor(p, b.id)} && !lintas.laga`, 3000);
+    const kini = p.alur[await baca<number>(h, 'lintas.ke')]!; assert.ok(kini.jenis !== 'cerita' || !kini.syarat?.menang, 'hadiah boss tidak boleh muncul kalau bossnya dilewati');
+  }
+  await h.context().close(); return `${p.nama}: diam berarti kalah (${sebab.nama}), lalu bisa diulangi${b.bolehLewat ? ' atau dilewati' : ''}`;
 }
 async function kecepatan(p: DefPlanet) {
   const h = await halaman(`prototipe/${p.id}/?bot=jago`, BUMI, { width: 1920, height: 1080 }), b = daftarBabak(p).filter((x) => x.lawan).at(-1) ?? daftarBabak(p).at(-1)!;

@@ -18,7 +18,7 @@ Sekali jalan tanpa kalah sekitar 6 menit ditambah cerita. Dengan beberapa percob
 
 ## Angka
 
-- CEK_DI_SINI
+- `npm run cek` hijau di Chrome dan Firefox. Uranus 60 fps di 1080p di keduanya.
 
 Diukur dengan `node uji/seimbang-prototipe.ts uranus inti=2`.
 

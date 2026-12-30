@@ -26,7 +26,7 @@ const jali: Babak = {
   khas: balapan,
   saatTembakan: (d, l) => { luput!(d, l); if (!l || !jauhDariJali(d)) return true; return lemah(d, l, BALAP.sisa); },
   putusan: (d) => d.khas.putus === 1 ? 'jatuhkan' : d.khas.putus === 2 ? 'tahan' : null,
-  meter: (d) => { const b = bidikan(d); if (b) return { nama: b.siap ? 'Tembak, atau tahan' : 'Jali tidak bisa lari', isi: b.sisa, warna: 'linear-gradient(#ffe9a8, #d99a2b)' }; const m = meterGravitasi(d); return { ...m, nama: `Jali ${Math.round(jarakJali(d))} m${jauhDariJali(d) ? ', terlalu jauh' : ''}. ${m.nama}` }; },
+  meter: (d) => { const b = bidikan(d); if (b) return { nama: b.siap ? 'Tembak, atau tahan' : 'Jali tidak bisa lari', isi: b.sisa, warna: 'linear-gradient(#c4761c, #8a4a10)' }; const m = meterGravitasi(d, true); return { ...m, nama: `Jali ${Math.round(jarakJali(d))} m${jauhDariJali(d) ? ', kejauhan' : ''}. ${m.nama}` }; },
   rasa: (d) => ({ lapis: bidikan(d) ? 0 : 2 + +(d.fase > 0), marah: d.fase > 0 && !bidikan(d), gelap: !!bidikan(d) }),
   fase: [
     { kenal: ['kenalBerondong', 'kenalSalip'], acak: ['salipKiri', 'salipKanan', 'berondongTiga', 'berondongSalip'], tutup: 'kehabisan' },
@@ -43,28 +43,28 @@ const neon: Babak = {
   ...dasar, id: 'neon', nama: 'Jalan Layang Neon', tujuan: 'Lompat dari sumur ke sumur', kuat: 0.8, khas: taruhan,
   siapkan: (d) => { if (d.bekal.jejak === 'tahan') d.nyawa = 70; },
   urut: ['diam', 'petirDua', 'kenalPutus', 'papanDua', 'petirKejar', 'taruhan', 'putusPetir', 'papanPetir', 'petirPagar', 'diam', 'putusPapan', 'petirKejar', 'taruhan', 'petirPagar', 'papanDua', 'putusPetir', 'diam', 'putusBolak', 'taruhan', 'papanPetir', 'petirPagar', 'putusPapan', 'diam'],
-  meter: (d) => { const m = meterGravitasi(d), g = gerbang(d); return g !== null ? { ...m, nama: `Taruhan: ${d.x < 0 ? 'jalur cepat' : 'jalur aman'}` } : jalurCepat(d) ? { ...m, nama: `Jalur cepat ${Math.ceil(d.khas.cepat! - d.ketuk)}. ${m.nama}` } : m; },
+  meter: (d) => { const m = meterGravitasi(d, jalurCepat(d)), g = gerbang(d); return g !== null ? { ...m, nama: `Taruhan: ${d.x < 0 ? 'jalur cepat' : 'jalur aman'}` } : jalurCepat(d) ? { ...m, nama: `Jalur cepat ${Math.ceil(d.khas.cepat! - d.ketuk)}. ${m.nama}` } : m; },
   rasa: (d) => ({ lapis: jalurCepat(d) ? 3 : 2, marah: jalurCepat(d) }),
   radio: [[1, ['Papan', 'SELAMAT DATANG. SEMUA ORANG MENANG DI SINI. SYARAT BERLAKU.']], [7, ['Pipit', 'Aku nggak suka kota yang nggak punya lantai.']], [66, ['Kala', '"Sena. Kalau ada yang ngasih semuanya, tanya siapa yang bayar."']], [73, ['Sena', 'Dia selalu ngomong gitu.']], [76, ['Pipit', 'Dia selalu benar juga.']], [150, ['Papan', 'KAPAL HILANG BULAN INI: NOL. YANG JATUH TIDAK DIHITUNG HILANG.']]],
   kabar: [[0, 'Jalan Layang Neon'], [7, 'Meluncur di tiga sumur berturut-turut menambah nyawa']],
 };
 const mata: Babak = {
-  ...dasar, id: 'mata', nama: 'Mata Badai', tujuan: 'Bertahan di yang sunyi', kuat: 0.8, khas: mataBadai,
+  ...dasar, id: 'mata', nama: 'Mata Badai', tujuan: 'Bertahan di yang sunyi', kuat: 0.7, khas: mataBadai,
   urut: ['diam', 'diam', 'kenalPuing', 'puingKanan', 'kenalAngin', 'puingDua', 'mataTutup', 'diam', 'petirPuing', 'anginPuing', 'puingSilang', 'puingKanan', 'anginDua', 'mataTutup', 'petirPuing', 'puingDua', 'anginPuing', 'puingSilang', 'mataTutup', 'diam'],
-  meter: (d) => { const m = meterGravitasi(d); return { ...m, nama: diMata(d) ? m.nama : `Di luar mata. ${m.nama}` }; },
+  meter: (d) => { const m = meterGravitasi(d, !diMata(d)); return { ...m, nama: diMata(d) ? m.nama : `Di luar mata. ${m.nama}` }; },
   // Di dalam mata musiknya berhenti sungguhan, tinggal detaknya.
   rasa: (d) => { const r = { lapis: 3, marah: true, hening: diMata(d) && d.khas.sunyi !== undefined ? [d.khas.sunyi, 1e6] as const : undefined }; return r; },
   radio: [[1, ['Pipit', 'Di tengahnya sunyi. Sumurnya juga di tengah.']], [5, ['Pipit', 'Jadi jangan di tengah. Jangan di luar juga.']], [82, ['Kala', '"Di sini sunyi, ya. Aku suka berhenti di sini sebentar."']], [89, ['Sena', 'Pipit, itu rekaman kapan?']], [92, ['Pipit', 'Nggak ada tanggalnya.']]],
-  kabar: [[0, 'Mata Badai'], [9, 'Di luar matanya, petir mengejarmu']],
+  kabar: [[0, 'Mata Badai'], [9, 'Di luar matanya, petir mengejarmu'], [17, 'Meluncur di pinggir sumur melebarkan matanya']],
 };
 
 // ---------- Io ----------
 /** Berapa kali Io dilawan sejak halaman dibuka. Cuma untuk memilih dialog sesudahnya. */
 const coba = { io: 0 };
 const io: Babak = {
-  ...dasar, id: 'io', nama: 'Io', tujuan: 'Mendekat ke palunya', kuat: 1.55, khas: lawanIo, saatTembakan: (d, l) => { luput!(d, l); return !l || sampaiKeIo(d) || lemah(d, l, BERAT_IO); },
-  meter: (d) => { const m = meterGravitasi(d); return { ...m, nama: `${sampaiKeIo(d) ? 'Tembakanmu sampai' : 'Tembakanmu jatuh'}. ${m.nama}` }; }, santai: [12, 17], siapkan: () => { coba.io++; },
-  lawan: [{ nama: 'Io', gelar: 'Penjaga Jupiter', hp: 1550, r: 4.2, z: 46, gerak: gerakIo }],
+  ...dasar, id: 'io', nama: 'Io', tujuan: 'Mendekat ke palunya', kuat: 1.6, khas: lawanIo, saatTembakan: (d, l) => { luput!(d, l); return !l || sampaiKeIo(d) || lemah(d, l, BERAT_IO); },
+  meter: (d) => { const m = meterGravitasi(d, true); return { ...m, nama: sampaiKeIo(d) ? 'Terdorong: tembakanmu sampai' : bisaMeluncur(d) ? 'Pinggir: spasi, lalu tembak' : `Tembakanmu jatuh. ${m.nama}` }; }, santai: [12, 17], siapkan: () => { coba.io++; },
+  lawan: [{ nama: 'Io', gelar: 'Penjaga Jupiter', hp: 1500, r: 4.2, z: 46, gerak: gerakIo }],
   fase: [
     { kenal: ['kenalPalu', 'kenalGelombang', 'kenalBongkah'], acak: ['paluDua', 'paluGelombang', 'bongkahPalu', 'petirPalu'], tutup: 'paluMacet' },
     { kenal: ['kenalRetak', 'kenalRuntuh', 'kenalHantam'], acak: ['pulauHantam', 'pulauBongkah', 'runtuhKanan', 'runtuhKiri'], tutup: 'tarikNapas' },

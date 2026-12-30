@@ -4,7 +4,8 @@ import { mulai } from '../inti/jalan.ts';
 import { kotak, polos } from '../inti/panggung.ts';
 import type { Rupa } from '../inti/panggung.ts';
 import { bisaMeluncur, palu, sumur, terdorong } from './gravitasi.ts';
-import { diMata, gerbang, jalurCepat, jariMata } from './kejadian.ts';
+import { beriKabar } from '../inti/hud.ts';
+import { bidikan, diMata, gerbang, jalurCepat, jariMata } from './kejadian.ts';
 import { JUPITER } from './planet.ts';
 
 const JURANG = 0x0c0616, BADAI = 0x3a1460, NEON = 0xe0218a, PITA = 0xff8a3c, PUCAT = 0xbfe0ff, JALI = 0x7fd8e8;
@@ -12,7 +13,7 @@ const pasang = <T extends THREE.Object3D>(g: THREE.Object3D, m: T, x: number, y:
 const nyala = (w: number, o = 1) => new THREE.MeshBasicMaterial({ color: w, transparent: o < 1, opacity: o, depthWrite: o === 1, side: THREE.DoubleSide, fog: false, toneMapped: false });
 
 function kapalJali() {
-  const g = new THREE.Group(); pasang(g, kotak(1.8, 1.4, 5.2, JALI, 0.35), 0, 0, 0); pasang(g, kotak(7.4, 0.3, 2, JALI, 0.35), 0, 0, 0.8); pasang(g, kotak(0.3, 2, 1.4, 0xf4f4ff, 0.4), 0, 1.3, 1.9); pasang(g, kotak(1.2, 0.8, 1.4, 0x16202c), 0, 0.9, -0.8);
+  const g = new THREE.Group(); pasang(g, kotak(1.8, 1.4, 5.2, JALI, 0.35), 0, 0, 0); pasang(g, kotak(7.4, 0.3, 2, JALI, 0.35), 0, 0, 0.8); pasang(g, kotak(0.3, 2, 1.4, 0xf4f4ff, 0.4), 0, 1.3, 1.9); pasang(g, kotak(1.2, 0.8, 1.4, 0x16202c), 0, 0.9, -0.8); for (const x of [-2.2, 2.2]) pasang(g, kotak(1.5, 1.5, 1, 0xffd23c, 1), x, 0, 2.4); // api mesinnya: yang terlihat dari jauh
   for (const s of [-1, 1]) { pasang(g, kotak(1.3, 1.3, 2.6, 0x2a2440, 0.2), s * 2.1, -0.3, 1.6); pasang(g, new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.6, 8).rotateX(Math.PI / 2), nyala(0xfff0c0)), s * 2.1, -0.3, 4); } return g;
 }
 let lengan: THREE.Object3D | null = null;
@@ -48,7 +49,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
   // Mata badai: tirai gelap di luar lingkarannya, dan awan yang berputar mengelilinginya.
   const tirai = new THREE.Mesh(new THREE.RingGeometry(1, 9, 56), nyala(0x1c0a34, 0.6)), garis = new THREE.Mesh(new THREE.RingGeometry(0.985, 1.02, 72), nyala(0xe8dcff, 0.9)); for (const x of [tirai, garis]) { x.position.z = -3; x.renderOrder = 2; adegan.add(x); }
   const A = 110, awan = banyak(new THREE.BoxGeometry(4.6, 0.16, 0.16), nyala(0x8a6ac0, 0.7), A);
-  const kabut = adegan.fog as THREE.Fog; let hentak = 0;
+  const kabut = adegan.fog as THREE.Fog; let hentak = 0, dibidik = false;
   return (d, w, tempuh) => {
     const laju = d && (terdorong(d) || jalurCepat(d)) ? 1 : 0; hentak += (laju - hentak) * 0.08; const id = d?.babak.id, k = d?.khas, mata = id === 'mata'; kabut.far = mata ? 170 : 240; planet.visible = !mata;
     for (let i = 0; i < N; i++) {
@@ -57,6 +58,8 @@ const tambah: Rupa['tambah'] = (adegan) => {
     }
     for (let i = 0; i < J; i++) { const a = (i * 0.618) % 1, b = (i * 0.7549) % 1, s = i % 2 ? 1 : -1; m.compose(v.set(s * (22 + a * 46), 26 - ((w * (1.6 + b) + i * 7) % 40), -50 - b * 110), q.setFromEuler(e.set(w * 0.3 + i, i, w * 0.2 * s)), u.setScalar(1 + a)); jatuh.setMatrixAt(i, m); }
     for (const x of [lampu, iklan, tiang, jatuh]) x.instanceMatrix.needsUpdate = true; iklan.visible = tiang.visible = !mata && id !== 'sunyi';
+    // Pilihannya ditulis di tengah layar sejak tembakan dikunci. Balon bicara bisa masih mengantre.
+    const akhir = !!d && !!bidikan(d); if (akhir && !dibidik) beriKabar('Sebentar lagi: tembak untuk menjatuhkan, diam untuk menahan', 7); dibidik = akhir;
     // Sumur, dari fungsi yang sama dengan aturannya.
     const s = d ? sumur(d)[0] : undefined; lubang.visible = !!s; let o = 0;
     if (s) {

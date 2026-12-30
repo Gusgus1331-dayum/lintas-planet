@@ -26,7 +26,7 @@ export function lawanIo(d: Laga) { gravitasi(d); bernapas(d, 'Io'); if (d.hitung
 // ---------- Jali: balapan, lalu duel, lalu satu tembakan ----------
 export const BALAP = {
   awal: 58, dekat: 40, jauh: 84, /** Per ketukan. */ kabur: 1.2, tembak: 2.6, dorong: 1.2, /** Sekali. */ luncur: 9, kena: 5,
-  /** Lebih jauh dari ini, tembakan tinggal sebagian sakitnya. */ batas: 62, sisa: 0.3,
+  /** Lebih jauh dari ini, tembakan tinggal sebagian sakitnya. */ batas: 62, sisa: 0.2,
   /** Selama Jali memulihkan diri: luka yang membatalkannya, dan nyawa yang kembali kalau tidak batal. */ batal: 130, pulih: 260,
   /** Ketukan. Tembakan dikunci dulu supaya yang masih menahan tombol tidak salah memilih. */ bicara: 8, pilih: 4,
 } as const;
@@ -92,14 +92,18 @@ export function taruhan(d: Laga) {
 }
 
 // ---------- Mata Badai ----------
-export const MATA = { sedang: 8.2, napas: 1.8, /** Ketukan sekali napas. */ tiap: 16, /** Petir mengejar yang ada di luar, tiap sekian ketukan. */ petir: 3, angin: 3 } as const;
+export const MATA = { sedang: 8.2, napas: 1.8, /** Ketukan sekali napas. */ tiap: 16, /** Petir mengejar yang ada di luar, tiap sekian ketukan. */ petir: 2, angin: 3, /** Matanya menyempit kalau kamu diam: mulai setelah sekian ketukan tanpa meluncur, sekian tiap ketukan, sampai sebanyak ini. */ sabar: 16, susut: 0.4, maksSusut: 7, /** Selama terdorong matanya selebar ini lagi, supaya luncurannya tidak berakhir di dalam badai. */ lebar: 5 } as const;
+const susutMata = (d: Laga) => Math.min(MATA.maksSusut, Math.max(0, d.ketuk - Math.max(16, d.khas.luncurKapan ?? 0) - MATA.sabar) * MATA.susut);
 export const jariMata = (d: Laga) => d.khas.mata ?? MATA.sedang;
 export const diMata = (d: Laga, x = d.x, y = d.y) => Math.hypot(x, y) < jariMata(d);
 export function mataBadai(d: Laga) {
   gravitasi(d); const k = d.khas, tutup = kalimatKini(d)?.nama === 'Mata Menutup' && d.ketuk > kalimatKini(d)!.awal + 2;
-  k.mata = lunak(jariMata(d), tutup ? 0 : MATA.sedang + MATA.napas * Math.sin(d.ketuk * Math.PI * 2 / MATA.tiap), tutup ? 0.5 : 0.35);
+  k.luncurKapan ??= d.ketuk; if ((k.luncuran ?? 0) > (k.luncurLalu ?? 0)) k.luncurKapan = d.ketuk; k.luncurLalu = k.luncuran ?? 0; const susut = susutMata(d);
+  if (susut > 1 && !k.kataSusut) { k.kataSusut = 1; ucap(d, ['Pipit', 'Matanya menyempit. Meluncur di pinggir sumur, nanti dia melebar lagi.']); }
+  k.mata = lunak(jariMata(d), tutup ? 0 : MATA.sedang - susut + (terdorong(d) ? MATA.lebar : 0) + MATA.napas * Math.sin(d.ketuk * Math.PI * 2 / MATA.tiap), tutup ? 0.5 : 0.35);
   if (diMata(d)) { k.sunyi ??= Math.ceil(d.ketuk); k.petir = Math.max(k.petir ?? 0, d.ketuk + 0.5); return; }
-  k.sunyi = undefined!; const r = Math.hypot(d.x, d.y) || 1; d.dorong.x += -d.y / r * MATA.angin; d.dorong.y += d.x / r * MATA.angin; // angin memutar kapal mengelilingi mata
+  k.sunyi = undefined!; if (terdorong(d)) { k.petir = d.ketuk + 1.5; return; } // badainya kalah cepat dari kapal yang baru meluncur
+  const r = Math.hypot(d.x, d.y) || 1; d.dorong.x += -d.y / r * MATA.angin; d.dorong.y += d.x / r * MATA.angin; // angin memutar kapal mengelilingi mata
   if (d.ketuk >= (k.petir ?? 0)) { k.petir = d.ketuk + MATA.petir; serang(d, 'petir', { x: 'kamu' }); }
 }
 

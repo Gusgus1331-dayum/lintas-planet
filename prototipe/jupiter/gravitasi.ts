@@ -88,7 +88,8 @@ export const mendarat: Babak['saatMendarat'] = (d, s) => {
   if (s.id === 'pulang') { const l = bossHidup(d).find((q) => Math.abs(q.x - s.x) < q.def.r + s.def.r * 0.5); if (l) pukulLawan(d, l, G.pulang.rusak); }
   if (MEMBELOK.has(s.id) && !dalamSerangan(s, d.x, d.y) && sumur(d).some((w) => w.kuat > 0 && Math.hypot(w.x - s.x, w.y - s.y) < w.pinggir)) d.khas.sangkut = d.ketuk + G.tersangkut.ketukan;
 };
-export const meterGravitasi = (d: Laga) => {
+/** `singkat` untuk babak yang menambah tulisannya sendiri di depan. Bilahnya cuma muat sekitar 35 huruf, dan beratnya sudah terlihat dari isinya. */
+export const meterGravitasi = (d: Laga, singkat = false) => {
   const b = berat(d), z = zona(d), gratis = bisaMeluncur(d), n = z === 'dalam' ? 'Terlalu dalam' : gratis ? 'Pinggir: menghindar gratis' : terdorong(d) ? 'Terdorong' : b ? 'Berat' : 'Ringan';
-  return { nama: b ? `${n}${n === 'Berat' ? '' : ', berat'} ${b}` : n, isi: b / beratMaks(d), warna: z === 'dalam' ? 'linear-gradient(#e9c8ff, #8a4bd0)' : 'linear-gradient(#b9a5e6, #6c4fa8)' };
+  return { nama: singkat ? n.split(':')[0]!.replace('Terlalu dalam', 'Kedalaman') : b ? `${n}${n === 'Berat' ? '' : ', berat'} ${b}` : n, isi: b / beratMaks(d), warna: z === 'dalam' ? 'linear-gradient(#e9c8ff, #8a4bd0)' : 'linear-gradient(#b9a5e6, #6c4fa8)' };
 };

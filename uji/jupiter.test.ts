@@ -109,3 +109,18 @@ test('Jupiter: setelah suaranya dicabut, Pipit dan Kala tidak bicara lagi, dan s
   const d = kosong('sunyi', 1); for (let n = 0; n < 4; n++) { serang(d, 'petir', { x: 0 }); maju(d, 5, TANPA, tahan(d, 0, 0)); } assert.equal(d.hitung.ucap, 0); assert.equal(babak('sunyi').meter!(d), null);
   const alat = (l: typeof BADAI) => new Set([...l.drum, ...l.bas, ...l.iring, ...l.petik, ...l.nada].map((b) => b[1])); assert.deepEqual([...alat(BADAI)].filter((x) => !alat(TANPA_LONCENG).has(x)), ['lonceng']);
 });
+
+test('Jupiter: mata badai menyempit kalau kamu tidak meluncur, dan melebar lagi sesudahnya', () => {
+  const lebar = (meluncur: boolean) => { const d = kosong('mata', 1); let r = 0; for (let i = 0; i < 60 * 40; i++) { d.nyawa = 100; d.serangan = []; d.antre = []; if (meluncur && i % 300 === 0) d.khas.luncuran = (d.khas.luncuran ?? 0) + 1; langkahLaga(d, TANPA); if (i > 60 * 32) r = Math.max(r, jariMata(d)); } return r; };
+  assert.ok(lebar(false) < sumur(kosong('mata', 1))[0]!.pinggir, `tanpa meluncur ${lebar(false)}`); assert.ok(lebar(true) > MATA.sedang, `sambil meluncur ${lebar(true)}`);
+});
+
+test('Jupiter: tembakan ke Io cuma terasa penuh setelah meluncur', () => {
+  const rusak = (terdorong: boolean) => { const d = kosong('io', 1), l = d.lawan[0]!; let n = 0; const awal = l.hp; for (let i = 0; i < 150; i++) { d.nyawa = d.tenaga = 100; d.x = l.x; d.y = l.y; if (terdorong) d.khas.dorongan = d.ketuk + 3; const p = l.hp; langkahLaga(d, TEMBAK); n += +(l.hp < p); } return (awal - l.hp) / Math.max(1, n); };
+  assert.ok(rusak(true) > rusak(false) * 3, `terdorong ${rusak(true)}, biasa ${rusak(false)}`);
+});
+
+test('Jupiter: berdiri terlalu lama di Jalan Layang Neon ditagih petir, dan meluncur menghentikannya', () => {
+  const petir = (meluncur: boolean) => { const d = kosong('neon', 1); let n = 0, lalu = -1; for (let i = 0; i < 60 * 24; i++) { d.nyawa = 100; d.antre = []; d.khas.taruhan = 0; if (meluncur && i % 300 === 0) d.khas.luncuran = (d.khas.luncuran ?? 0) + 1; langkahLaga(d, TANPA); for (const s of d.serangan) if (s.id === 'petir' && s.no > lalu) { lalu = s.no; n++; } } return n; };
+  assert.equal(petir(true), 0); assert.ok(petir(false) >= 3, `cuma ${petir(false)}`);
+});

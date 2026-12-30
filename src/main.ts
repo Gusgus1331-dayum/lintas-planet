@@ -223,8 +223,13 @@ async function mulai() {
     terbang({ ...st, ...(o.bos ? { panjang: 0, isi: {}, pola: [] } : {}), ...(o.bos && st.bos ? { bos: { ...st.bos, ...(f ? { fase: [f, f] as const, hp: 1e9 } : {}) } } : {}) }, {}, () => keHangar());
     dunia!.nyawa = 1e6;
   }, set simpanan(v: Simpanan) { s = v; tampilan!.aturKapal(rupaKapal(v)); }, hangar: keHangar } });
-  keJudul();
-  document.getElementById('muat')?.remove();
-  requestAnimationFrame((t) => { lalu = mulaiHitung = t; putar(t); });
+  // Panel layar digambar beberapa frame di balik layar memuat. Tanpa ini Chrome macet hampir 1 detik di awal penerbangan pertama.
+  const contoh = buatDunia(cariLevel('bumi-teluk').stage[0]!, rakitKapal(s)); tampilkanHud(true, true); beriKabar(contoh.stage.nama); seru('Pas!'); putarRadio(contoh.stage.radio![0]!.baris);
+  let sisaPanas = 12;
+  requestAnimationFrame(function panaskan(t) {
+    contoh.ketuk = sisaPanas / 12; contoh.nyawa = contoh.tenaga = 40 + sisaPanas * 4; contoh.kilat = sisaPanas * 8; contoh.irama = sisaPanas; perbaruiHud(contoh, 0, tampilan!.kapalDiLayar);
+    if (sisaPanas-- > 0) { requestAnimationFrame(panaskan); return; }
+    tampilkanHud(false); keJudul(); document.getElementById('muat')?.remove(); lalu = mulaiHitung = t; requestAnimationFrame(putar);
+  });
 }
 void mulai();

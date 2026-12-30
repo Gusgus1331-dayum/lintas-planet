@@ -13,7 +13,7 @@ export const LAMPU = {
   /** Terbang gelap lebih lama dari ini, Pipit menyerempet yang tidak terlihat: nyawa tiap dua ketukan, sampai lampunya menyala. Di antara kawanan yang tidur tidak berlaku. */ raba: { tahan: 14, ingatkan: 9, gigit: 6 },
   /** Lamanya kawanan mengerubungi tiang lampu yang menyala. */ pancing: 10,
   /** Pengali naiknya kawanan: yang sedang tidur kaget, yang ingat Merkurius, dan dengan tudung dari Pembawa Acara. */ tidur: 2.4, ingat: 1.4, tudung: 0.8,
-  /** Di upacara kawanannya masih jauh di bawah. */ jauh: 0.6, /** Lampu kota menyala: kawanan tetap datang walau lampu Pipit mati. */ kota: { gelap: 5, naik: 1.15 },
+  /** Di upacara kawanannya masih jauh di bawah. */ jauh: 0.6, /** Lampu kota menyala: kawanan tetap datang walau lampu Pipit mati. */ kota: { gelap: 8, naik: 1.4, /** Jarak antar terjangan, lebih rapat dari biasanya. */ tiap: 3 },
 } as const;
 export const TIDUR = 'Kawanan Tidur';
 
@@ -61,7 +61,7 @@ export function lampu(d: Laga, m: Masukan, penuh?: (d: Laga) => boolean) {
   if (d.ketuk > 0) k.kawanan = Math.max(0, Math.min(LAMPU.penuh, k.kawanan + laju * dk));
   if (k.kawanan >= LAMPU.penuh && penuh?.(d)) k.kawanan = 0;
   if (k.kawanan >= LAMPU.penuh && d.ketuk >= (k.terjunLagi ?? -99)) {
-    k.terjunLagi = d.ketuk + LAMPU.tiap; k.terjun = (k.terjun ?? 0) + 1; kejar(d, 'laron'); if (nyala) hinggap(d);
+    k.terjunLagi = d.ketuk + (kotaNyala(d) ? LAMPU.kota.tiap : LAMPU.tiap); k.terjun = (k.terjun ?? 0) + 1; kejar(d, 'laron'); if (nyala) hinggap(d);
   }
   if (nyala && k.tempel >= LAMPU.tempel.maks) { if (d.ketuk >= (k.gigit ??= d.ketuk + 2)) { k.gigit += 2; lukai(d, LAMPU.tempel.gigit / d.babak.kuat, 'kerubut', true); } } else delete k.gigit;
   k.raba = nyala || kawananTidur(d) ? 0 : (k.raba ?? 0) + dk;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { geserJalan } from './bahan.ts';
 
 export const hitung = { digambar: 0, dibuang: 0 };
 const bola = new THREE.Sphere(), m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), putar = new THREE.Quaternion(), skala = new THREE.Vector3(), euler = new THREE.Euler(), warna = new THREE.Color();
@@ -22,15 +23,19 @@ export class Kumpulan {
     induk.add(this.mesh);
   }
   mulai() { this.#n = 0; }
-  /** `w` mewarnai bagian yang menyala, `terang` mengalikannya. */
-  tambah(pandangan: THREE.Frustum, x: number, y: number, z: number, s: number, rx = 0, ry = 0, rz = 0, w = 0xffffff, sz = s, terang = 1, sy = s) {
+  /** `w` mewarnai bagian yang menyala, `terang` mengalikannya. `ada` 0 belum terlihat sampai 1 utuh, `putih` kedipan kena tembak. */
+  tambah(pandangan: THREE.Frustum, x: number, y: number, z: number, s: number, rx = 0, ry = 0, rz = 0, w = 0xffffff, sz = s, terang = 1, sy = s, ada = 1, putih = 0) {
+    if (ada <= 0) return;
+    const [gx, gy] = geserJalan(z);
     pos.set(x, y, -z);
-    bola.set(pos, this.#radius * Math.max(s, sz, sy));
+    bola.center.set(x + gx, y + gy, -z); bola.radius = this.#radius * Math.max(s, sz, sy);
     if (!pandangan.intersectsSphere(bola)) { hitung.dibuang++; return; }
     if (this.#n >= this.mesh.instanceMatrix.count) return;
     m4.compose(pos, putar.setFromEuler(euler.set(rx, ry, rz)), skala.set(s, sy, sz));
     this.mesh.setMatrixAt(this.#n, m4);
-    this.mesh.setColorAt(this.#n++, warna.set(w).multiplyScalar(terang));
+    // Samar dan kedip menumpang di warna sebagai kelipatan 64, jadi tidak perlu atribut dan program tambahan.
+    warna.set(w).multiplyScalar(terang); warna.r += 64 * Math.round((1 - ada) * 255); warna.g += 64 * Math.round(putih * 255);
+    this.mesh.setColorAt(this.#n++, warna);
     hitung.digambar++;
   }
   selesai() {

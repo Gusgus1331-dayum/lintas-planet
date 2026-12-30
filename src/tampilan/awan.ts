@@ -7,19 +7,19 @@ import { bahanDerau, buatDerau3D } from './tekstur.ts';
 import type { Suasana } from './tempat.ts';
 
 export class Awan {
-  readonly #r: THREE.WebGLRenderer; #t: THREE.WebGLRenderTarget; #lama: THREE.WebGLRenderTarget; #tempuhLama = 0; readonly #vpLama = new THREE.Matrix4(); readonly #bahan: THREE.ShaderMaterial; readonly #kuas: FullScreenQuad;
+  readonly #r: THREE.WebGLRenderer; #t: THREE.WebGLRenderTarget; #lama: THREE.WebGLRenderTarget; #tempuhLama = 0; #hadapLama = 0; readonly #vpLama = new THREE.Matrix4(); readonly #jejak = new THREE.Vector2(); readonly #m = new THREE.Matrix4(); readonly #bahan: THREE.ShaderMaterial; readonly #kuas: FullScreenQuad;
   #derau: THREE.WebGL3DRenderTarget | null = null; #mutu = 0;
   constructor(r: THREE.WebGLRenderer) {
     this.#r = r;
     this.#t = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, depthBuffer: false }); this.#lama = this.#t.clone();
     this.#bahan = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, defines: { LANGKAH: 32, LAMPU: 4 },
-      uniforms: { ...bersama, balik: { value: new THREE.Matrix4() }, uMata: { value: new THREE.Vector3() }, tDerau: { value: null }, /** bawah, atas, tutupan, kepadatan */ lapis: { value: new THREE.Vector4() }, menara: { value: 0 }, teduh: { value: new THREE.Color() }, tLama: { value: null }, vpLama: { value: new THREE.Matrix4() }, geser: { value: 0 }, bingkai: { value: 0 }, ingat: { value: 0 } },
+      uniforms: { ...bersama, balik: { value: new THREE.Matrix4() }, uMata: { value: new THREE.Vector3() }, tDerau: { value: null }, /** bawah, atas, tutupan, kepadatan */ lapis: { value: new THREE.Vector4() }, menara: { value: 0 }, teduh: { value: new THREE.Color() }, tLama: { value: null }, vpLama: { value: new THREE.Matrix4() }, /** xy = letak kapal di langit, zw = cos dan sin arah hadapnya */ arah: { value: new THREE.Vector4(0, 0, 1, 0) }, bingkai: { value: 0 }, ingat: { value: 0 } },
       vertexShader: 'uniform mat4 balik; uniform vec3 uMata; out vec3 vArah; void main(){ vec4 p = balik * vec4(position.xy, 1., 1.); vArah = p.xyz / p.w - uMata; gl_Position = vec4(position.xy, 1., 1.); }',
-      fragmentShader: `precision highp sampler3D; in vec3 vArah; out vec4 hasil; uniform sampler3D tDerau; uniform sampler2D uLangit, tLama; uniform mat4 vpLama; uniform float geser, bingkai, ingat; uniform vec4 lapis; uniform vec3 uSurya, uSuryaWarna, teduh, uKabutWarna, uMata; uniform float menara, uTempuh, uWaktu;
+      fragmentShader: `precision highp sampler3D; in vec3 vArah; out vec4 hasil; uniform sampler3D tDerau; uniform sampler2D uLangit, tLama; uniform mat4 vpLama; uniform float bingkai, ingat; uniform vec4 lapis, arah; uniform vec3 uSurya, uSuryaWarna, teduh, uKabutWarna, uMata; uniform float menara, uWaktu;
         ${ARAH_LANGIT}
         float padat(vec3 p, bool rinci){
-          vec3 q = p; q.z -= uTempuh; q.x += uWaktu * 1.5; float atas = lapis.y, tutup = lapis.z;
+          vec3 q = vec3(p.x*arah.z - p.z*arah.w + arah.x + uWaktu*1.5, p.y, p.x*arah.w + p.z*arah.z + arah.y); float atas = lapis.y, tutup = lapis.z;
           if(menara > 0.){ float m = texture(tDerau, vec3(q.x*.0011, .37, q.z*.0011)).r; float sisi = smoothstep(45., 150., abs(p.x));
             atas = mix(lapis.x + 46., lapis.y, smoothstep(.42, .72, m) * sisi); }
           float h = (p.y - lapis.x) / (atas - lapis.x); if(h < 0. || h > 1.) return 0.;
@@ -48,12 +48,12 @@ export class Awan {
             t += l; if(t > t1) break;
           }
           float tutup = 1.-T; if(tutup < .003)return vec4(0.);
-          jauh /= max(berat, 1e-4); vec3 udara = textureLod(uLangit, titikLangit(normalize(vec3(d.x, max(d.y,.015), d.z))), 3.).rgb * uKabutWarna;
+          jauh /= max(berat, 1e-4); vec3 udara = textureLod(uLangit, langitKini(normalize(vec3(d.x, max(d.y,.015), d.z))), 3.).rgb * uKabutWarna;
           float pudar = 1.-exp(-jauh*.0016); L = mix(L, udara*tutup, pudar);
           return vec4(L, tutup) * smoothstep(1600., 1000., jauh);
         }
         void main(){ // Titik acaknya diganti tiap frame lalu dirata-rata dengan frame sebelumnya, jadi halus tanpa langkah tambahan.
-          hasil = jalan(); vec4 q = vpLama * vec4(uMata + normalize(vArah)*260. - vec3(0.,0.,geser), 1.); vec2 u = q.xy/q.w*.5 + .5;
+          hasil = jalan(); vec4 q = vpLama * vec4(uMata + normalize(vArah)*260., 1.); vec2 u = q.xy/q.w*.5 + .5;
           if(ingat > .5 && q.w > 0. && all(greaterThan(u, vec2(0.))) && all(lessThan(u, vec2(1.)))) hasil = mix(hasil, texture(tLama, u), .88);
         }`,
     });
@@ -76,7 +76,12 @@ export class Awan {
     const u = this.#bahan.uniforms, tempuh = bersama.uTempuh.value, geser = tempuh - this.#tempuhLama; let ingat = Math.abs(geser) < 8 ? 1 : 0;
     if (this.#t.width !== w || this.#t.height !== h) { this.#t.setSize(w, h); this.#lama.setSize(w, h); ingat = 0; }
     [this.#t, this.#lama] = [this.#lama, this.#t];
-    u.tLama!.value = this.#lama.texture; u.vpLama!.value.copy(this.#vpLama); u.geser!.value = geser; u.ingat!.value = ingat; u.bingkai!.value = (u.bingkai!.value + 0.61803399) % 1;
+    u.tLama!.value = this.#lama.texture; u.ingat!.value = ingat;
+    // Kapal maju dan berputar di antara awan. Titik yang sama di frame lalu dicari dengan putaran dan geseran yang dibalik.
+    const hadap = bersama.uHadap.value.x * Math.PI * 2, c = Math.cos(hadap), s = Math.sin(hadap);
+    if (ingat) { this.#jejak.x += s * geser; this.#jejak.y -= c * geser; }
+    u.arah!.value.set(this.#jejak.x, this.#jejak.y, c, s);
+    u.vpLama!.value.copy(this.#vpLama).multiply(this.#m.makeRotationY(this.#hadapLama - hadap)).multiply(this.#m.makeTranslation(0, 0, -geser)); this.#hadapLama = hadap; u.bingkai!.value = (u.bingkai!.value + 0.61803399) % 1;
     this.#bahan.uniforms.balik!.value.multiplyMatrices(kamera.matrixWorld, kamera.projectionMatrixInverse);
     this.#bahan.uniforms.uMata!.value.setFromMatrixPosition(kamera.matrixWorld);
     this.#r.setRenderTarget(this.#t); this.#kuas.render(this.#r); this.#r.setRenderTarget(null);

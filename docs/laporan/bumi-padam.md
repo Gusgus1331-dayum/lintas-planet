@@ -38,7 +38,7 @@ Sebelum diperbaiki, bot yang mati terus menang 92 sampai 100% di Langit Sayap, J
 
 ## Angka
 
-- CEK_DI_SINI
+- `npm run cek` hijau di Chrome dan Firefox. Bumi Padam 60 fps di 1080p di keduanya.
 
 | Bagian | Bot santai menang (200 kali) | Bot jago menang (60 kali) |
 |---|---|---|

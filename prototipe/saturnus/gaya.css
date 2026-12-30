@@ -1,5 +1,6 @@
 /* Dua jawaban untuk Titan. Letaknya di sisi layar yang harus didatangi kapal. */
-#jawab { position: absolute; inset: 27% 5% auto; display: flex; justify-content: space-between; pointer-events: none; }
+#jawab { position: absolute; inset: 27% 5% auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; pointer-events: none; }
 #jawab div { width: min(17rem, 30vw); padding: 0.7rem 1rem 0.8rem; background: #241a10d9; border: 3px solid #8c8372; color: var(--redup); font: 600 1.6rem/1.15 var(--judul); text-align: center; text-wrap: balance; }
-#jawab div.pilih { background: #f4ead0; border-color: #fff; color: #24120b; }
+#jawab p { flex: 1; max-width: 26rem; margin: 0; padding: 0.5rem 0.8rem; background: #241a10d9; color: #f4ead0; font: 600 1.2rem/1.25 var(--judul); text-align: center; text-wrap: balance; }
+#jawab div.pilih { background: #f4ead0; border-color: #fff; color: #24120b; text-shadow: none; }
 #jawab i { display: block; height: 4px; margin-top: 0.5rem; background: currentColor; transform-origin: 0 50%; }

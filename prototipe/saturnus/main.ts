@@ -36,7 +36,7 @@ function tangan() { const g = new THREE.Group(); pasang(g, kotak(6.4, 6, 1.4, BA
 // ---------- Tulisan di layar yang menyesuaikan planet tanpa senjata ----------
 const hud = document.getElementById('hud')!, petunjuk = hud.querySelector('.tombol')!, saranCelah = hud.querySelector('[data-h=celah] span')!;
 petunjuk.innerHTML = petunjuk.innerHTML.replace('klik: tembak', 'klik, tahan: lepas tangan');
-const kotakJawab = document.createElement('div'); kotakJawab.id = 'jawab'; kotakJawab.hidden = true; const jawaban = [0, 1].map(() => { const x = document.createElement('div'), t = document.createElement('span'), i = document.createElement('i'); x.append(t, i); kotakJawab.append(x); return { x, t, i }; }); hud.append(kotakJawab);
+const kotakJawab = document.createElement('div'); kotakJawab.id = 'jawab'; kotakJawab.hidden = true; const jawaban = [0, 1].map(() => { const x = document.createElement('div'), t = document.createElement('span'), i = document.createElement('i'); x.append(t, i); kotakJawab.append(x); return { x, t, i }; }), pertanyaan = document.createElement('p'); jawaban[0]!.x.after(pertanyaan); hud.append(kotakJawab);
 /** Kalah dari Kancil dan Titan bukan jatuh. */
 const JUDUL: Record<string, string> = { titan: 'Titan menurunkanmu pelan', garis: 'Kancil sampai duluan' };
 
@@ -115,6 +115,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
     if (g) { kepal.position.set(g.x, g.y, -Math.max(4, jarakBenda(g, d!.ketuk, d!.spb) * 0.6)); kepal.scale.setScalar((lepas(d!) ? LONGGAR.genggam! : g.def.r) / 3); } else if (t) { kepal.position.set(t.x, t.y - 0.4, -4); kepal.scale.setScalar(t.r / 2.7); }
     if (titan && id === 'titan') { titan.rotation.set(d!.fase ? 0.22 : 0, titan.rotation.y * 0.4, 0); const buka = ada.some((s) => s.id === 'tatap') ? 1.9 : memilihDiam(d!) || d!.hasil === 'menang' ? 0.15 : d!.celah ? 0.6 : 1; for (const o of mata) o.scale.y += (buka - o.scale.y) * 0.05; }
     const tanya = d?.hasil === 'jalan' && id === 'titan' ? tanyaKini(d) : null; if (kotakJawab.hidden === !!tanya) kotakJawab.hidden = !tanya;
+    if (tanya && pertanyaan.textContent !== tanya.tanya) pertanyaan.textContent = tanya.tanya;
     if (tanya) jawaban.forEach((j, i) => { if (j.t.textContent !== tanya.jawab[i]) j.t.textContent = tanya.jawab[i]!; j.x.classList.toggle('pilih', tanya.pilih === i); j.i.style.transform = `scaleX(${Math.max(0, tanya.sisa).toFixed(3)})`; });
   };
 };

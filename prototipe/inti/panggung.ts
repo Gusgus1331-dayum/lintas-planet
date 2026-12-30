@@ -44,6 +44,9 @@ export class Panggung {
     a.add(this.#kapal, this.#tanda.mesh); this.#tambah = rupa.tambah?.(a);
     const ukur = () => { r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.setSize(innerWidth, innerHeight, false); this.#kamera.aspect = innerWidth / innerHeight; this.#kamera.updateProjectionMatrix(); };
     ukur(); addEventListener('resize', ukur);
+    // Semua bahan digambar sekali di balik layar memuat. Tanpa ini permainan tersentak satu detik saat serangan pertama muncul.
+    this.#tanda.mulai(0); this.#tanda.cahaya(0, 0, 20, 1, HIJAU, 0.01); this.#tanda.selesai();
+    this.#kamera.position.set(0, 0, 10); r.render(a, this.#kamera); const gl = r.getContext(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // menunggu kartu grafis benar-benar selesai
   }
   info() { return { perintah: this.#r.info.render.calls, segitiga: this.#r.info.render.triangles }; }
 

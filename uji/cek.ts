@@ -31,4 +31,6 @@ if (!adaFirefox) console.log('LEWAT layar Firefox: Firefox tidak terpasang di si
 let layar = dasar[2]!;
 if (layar) layar = await jalankan('layar', 'node uji/layar.ts', 'Lihat gambar di uji/hasil dan baris GAGAL di atas');
 if (dasar[2] && adaFirefox) layar = await jalankan('layar Firefox', 'node uji/layar.ts firefox', 'Lihat gambar firefox-* di uji/hasil dan baris GAGAL di atas') && layar;
+if (dasar[2]) layar = await jalankan('layar prototipe', 'node uji/prototipe-layar.ts', 'Lihat gambar prototipe-* di uji/hasil dan baris GAGAL di atas') && layar;
+if (dasar[2] && adaFirefox) layar = await jalankan('layar prototipe Firefox', 'node uji/prototipe-layar.ts firefox', 'Lihat gambar firefox-prototipe-* di uji/hasil dan baris GAGAL di atas') && layar;
 process.exit(cocok && dasar.every(Boolean) && layar ? 0 : 1);

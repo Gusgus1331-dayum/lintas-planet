@@ -1,55 +1,9 @@
 // Uji lewat browser sungguhan, lewat jalan yang dipakai pemain. Butuh `npm run build` dulu.
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
-import { chromium, firefox } from 'playwright-core';
 import type { Page } from 'playwright-core';
-import { preview } from 'vite';
+import { FIREFOX, baca, bareng, foto, halaman, klik, lapor, siap, tunggu, tutup } from './peramban.ts';
 
-// `node uji/layar.ts firefox` memakai Firefox yang terpasang di komputer. Tambahkan nama ujinya, misalnya `kecepatan`, untuk menjalankan satu saja.
-const FIREFOX = process.argv.includes('firefox'), HANYA = process.argv.slice(2).find((a) => a !== 'firefox');
-mkdirSync('uji/hasil', { recursive: true });
-const server = await preview({ preview: { port: FIREFOX ? 4200 : 4199 }, logLevel: 'error' });
-const alamat = server.resolvedUrls!.local[0]!;
-const buka = async () => {
-  if (FIREFOX) return firefox.launch({ channel: 'moz-firefox' });
-  for (const channel of ['chrome', 'msedge']) try { return await chromium.launch({ channel }); } catch { /* coba berikutnya */ }
-  throw new Error('Chrome atau Edge tidak ditemukan. Pasang salah satunya untuk menjalankan uji layar.');
-};
-const browser = await buka();
-const galat: string[] = [];
-/** Di Firefox alat foto Playwright selalu menyisipkan gaya ini dan CSP game menolaknya. Bukan galat game. */
-const GAYA_FOTO = 'sha256-YjaKGiklmzC6wjXA513HAMmzus8VE61XCOT+SmwNZWA=';
-
-/** Bersamaan di Chrome. Firefox menyiapkan shader semua halaman bergantian, jadi di sana satu-satu supaya tidak saling menunggu. */
-async function bareng<T>(kerja: (() => Promise<T>)[]): Promise<T[]> {
-  if (!FIREFOX) return Promise.all(kerja.map((f) => f()));
-  const hasil: T[] = []; for (const f of kerja) hasil.push(await f()); return hasil;
-}
-
-/** `ringan` untuk uji yang tidak menilai gambar, supaya beberapa halaman bisa jalan bersamaan tanpa berebut kartu grafis. */
-async function halaman(jalur = '', simpanan?: string, ukuran = { width: 1366, height: 768 }, ringan = false): Promise<Page> {
-  const p = await (await browser.newContext({ viewport: ukuran })).newPage();
-  if (ringan) await p.addInitScript(() => { if (location.protocol === 'http:') localStorage.setItem('lintas-planet-setelan', JSON.stringify({ paket: 'ringan' })); });
-  const catat = (t: string) => { if (!t.includes(GAYA_FOTO)) galat.push(`${jalur}: ${t}`); };
-  p.on('pageerror', (e) => catat(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') catat(m.text()); });
-  if (simpanan !== undefined) await p.addInitScript((t) => { if (location.protocol === 'http:' && !sessionStorage.sudah) { localStorage.setItem('lintas-planet', t); sessionStorage.sudah = '1'; } }, simpanan);
-  await p.goto(alamat + jalur);
-  await siap(p);
-  return p;
-}
-/** `waitForFunction` milik Playwright merakit kode di dalam halaman, dan CSP game ini melarangnya. Jadi kita tanya berulang dari luar. */
-async function tunggu(p: Page, kode: string, ms: number) {
-  for (const batas = Date.now() + ms; !await p.evaluate(`!!(${kode})`); await p.waitForTimeout(50)) if (Date.now() > batas) throw new Error(`Lebih dari ${ms / 1000} detik menunggu: ${kode}`);
-}
-/** Layar pertama sudah tampil dan bisa ditekan. */
-const siap = (p: Page) => tunggu(p, 'window.lintas && document.querySelector("#layar button, #layar h2")', 30000);
-// Tanpa `caret`, Playwright menyisipkan gaya sendiri yang juga dilarang CSP.
-const foto = (p: Page, n: string) => p.screenshot({ path: `uji/hasil/${FIREFOX ? 'firefox-' : ''}${n}.png`, caret: 'initial' });
-const baca = <T>(p: Page, f: string) => p.evaluate(f) as Promise<T>;
 const simpanan = (p: Page) => baca<{ bank: number; mati: number; prolog: boolean; tamat: boolean; bentuk: number; modul: string[]; gudang: string[]; senjata: string; selesai: string[]; surat: string[]; diantar: string[]; stat: Record<string, number>; perjalanan: { stage: number; matiDi: number | null; bekal: string[] } | null }>(p, 'structuredClone(lintas.simpanan)');
-/** Tekan tombol utama layar seperti pemain: tunggu jeda anti salah tekan, lalu Enter. */
-async function klik(p: Page, pilih = '[data-utama]') { await p.waitForTimeout(400); await p.click(`#layar ${pilih}`); }
 const terbang = (p: Page) => tunggu(p, 'lintas.dunia', 10000).catch(async () => {
   throw new Error(`Seharusnya terbang, tapi masih di layar: ${(await p.textContent('#layar'))?.replace(/\s+/g, ' ').slice(0, 160)} (fokus: ${await p.evaluate('document.hasFocus() + " " + (document.activeElement?.dataset?.a ?? document.activeElement?.tagName)')})`);
 });
@@ -238,16 +192,8 @@ async function kecepatan() {
   return `1080p: ${biasa.toFixed(1)} fps, CPU 6x lebih lambat: ${lambat}, ${info.perintah} perintah gambar, ${info.digambar} benda terlihat, ${dibuang} dilewati (${gpu})`;
 }
 
-let gagal = false;
-const lapor = async (nama: string, f: () => Promise<string>) => {
-  if (HANYA && HANYA !== nama) return;
-  const awal = Date.now();
-  try { const h = await f(); console.log(`OK    ${h} [${((Date.now() - awal) / 1000).toFixed(0)} dtk]`); } catch (e) { gagal = true; console.log(`GAGAL ${nama}: ${(e as Error).message.split('\n').slice(0, 6).join(' ')}`); }
-};
 // Firefox hanya memberi fokus ke satu halaman, dan tombol tidak bereaksi tanpa fokus. Uji ini juga mengukur gerak nyata, jadi selalu sendirian.
 await lapor('keyboard', jalurKeyboard);
 await bareng([...(FIREFOX ? [] : [() => lapor('tamat', tamatkanBumi)]), () => lapor('rusak', simpananRusak), () => lapor('gagal', pilihanGagal), () => lapor('grafik', paketGrafik)]);
 await lapor('kecepatan', kecepatan); // sendirian, supaya angkanya tidak terganggu
-if (galat.length) { gagal = true; console.log('GAGAL ada galat di konsol:', [...new Set(galat)].slice(0, 5).join(' | ')); }
-await browser.close();
-process.exit(gagal ? 1 : 0);
+await tutup();

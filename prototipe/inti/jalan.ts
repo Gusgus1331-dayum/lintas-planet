@@ -15,6 +15,7 @@ import type { Rupa } from './panggung.ts';
 import type { Bentuk } from './serangan.ts';
 import { bukaPlanet, catatJejak, catatKemajuan, muat, tulis } from './simpanan.ts';
 import { daftarkan } from './tokoh.ts';
+import { daftarBabak } from './tipe.ts';
 import type { Babak, DefPlanet } from './tipe.ts';
 
 const BUNYI: Partial<Record<JenisKejadian, IdEfek>> = { tembak: 'tembak', kena: 'kena', terluka: 'terluka', hindar: 'hindar', pas: 'pas', lelah: 'lelah', pulih: 'pulih', gagalPulih: 'mental', marah: 'marah', datang: 'datang', kalah: 'kalah' };
@@ -106,6 +107,12 @@ export function mulai(planet: DefPlanet, rupa: Rupa) {
   addEventListener('blur', () => { if (!bot) mintaJeda(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) mintaJeda(); });
   // Untuk uji dan konsol browser, misalnya `lintas.adegan(2)`.
   Object.defineProperty(window, 'lintas', { value: { get laga() { return laga; }, get ke() { return ke; }, get simpanan() { return s; }, get fps() { return fps; }, set cepat(v: number) { cepat = v; }, adegan, info: () => panggung.info() } });
-  keAwal(); document.getElementById('muat')?.remove();
-  requestAnimationFrame((t) => { lalu = mulaiHitung = t; putar(t); });
+  // Panel layar dan busur irama digambar beberapa frame di balik layar memuat. Tanpa ini Chrome tersentak 0,4 detik di awal babak pertama dan di tembakan pertama.
+  const semua = daftarBabak(planet), contoh = buatLaga(planet, semua.find((b) => b.lawan) ?? semua[0]!); tampilkanHud(true); beriKabar(planet.nama);
+  let sisaPanas = 12;
+  requestAnimationFrame(function panaskan(t) {
+    contoh.ketuk = sisaPanas / 12; contoh.tenaga = contoh.nyawa = 40 + sisaPanas * 4; contoh.celah = sisaPanas > 6 ? planet.nama : null; if (contoh.lawan) contoh.lawan.hp *= 0.95; perbaruiHud(contoh, panggung.kapalDiLayar);
+    if (sisaPanas-- > 0) { requestAnimationFrame(panaskan); return; }
+    keAwal(); document.getElementById('muat')?.remove(); lalu = mulaiHitung = t; requestAnimationFrame(putar);
+  });
 }

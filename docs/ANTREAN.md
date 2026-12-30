@@ -8,22 +8,17 @@ Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Kerjakan dari atas. Satu sesi satu
 |---|---|---|---|---|
 | T0 | Kerangka prototipe | SELESAI | - | 2.2.0 |
 | T1 | Mars | SELESAI | T0 | 2.3.0 |
-| T2 | Merkurius | JALAN | T0 | 2.4.0 |
-| T3 | Venus | ANTRE | T0 | 2.5.0 |
-| T4 | Jupiter | ANTRE | T0 | 2.6.0 |
-| T5 | Bumi Padam | ANTRE | T0 | 2.7.0 |
-| T6 | Saturnus | ANTRE | T0 | 2.8.0 |
-| T7 | Uranus | ANTRE | T0 | 2.9.0 |
-| T8 | Neptunus dan tiga akhir | ANTRE | T0, dan minimal 5 planet SELESAI | 2.10.0 |
+| T2 | Merkurius | SELESAI | T0 | 2.4.0 |
+| T3 | Venus | JALAN | T0 | 2.5.0 |
+| T4 | Jupiter | JALAN | T0 | 2.6.0 |
+| T5 | Bumi Padam | JALAN | T0 | 2.7.0 |
+| T6 | Saturnus | JALAN | T0 | 2.8.0 |
+| T7 | Uranus | JALAN | T0 | 2.9.0 |
+| T8 | Neptunus dan tiga akhir | JALAN | T0, dan minimal 5 planet SELESAI | 2.10.0 |
 
 Kalau ada tugas yang dilewati, pakai nomor versi berikutnya yang kosong.
 
-**T2 Merkurius sedang dipindah ke sesi lain.** Pekerjaannya ada di cabang `proto/merkurius`, belum masuk `main`. Lanjutkan dari cabang itu.
-
-- Sudah ada: tambahan di `prototipe/inti` (sasaran bukan boss, `incar`, `tangkis`, `tombol`, `nilai`, `kunciTembak`, lagu teredam), lalu `panas.ts`, `lagu.ts`, `planet.ts`, dan `index.html` di `prototipe/merkurius`.
-- Belum ada: `prototipe/merkurius/main.ts` (rupa), `uji/merkurius.test.ts`, dokumen, versi 2.4.0, dan laporan. Karena `main.ts` belum ada, build di cabang itu belum jalan.
-- Belum diukur: semua angka Merkurius masih tebakan. Belum ada bot yang memainkannya, dan tes prototipe belum dijalankan untuk planet ini.
-- Sudah dicek: tipe bersih dengan Merkurius. Tes Mars hijau setelah `prototipe/inti` diubah.
+Sejak 2026-12-31 T3 sampai T8 dikerjakan paralel, masing-masing di cabang `proto/<planet>`. Digabung dan terbit satu per satu. Aturannya di `PROTOKOL.md` bagian "Kerja paralel".
 
 ## Syarat semua planet (T1 sampai T8)
 

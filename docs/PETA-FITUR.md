@@ -22,7 +22,10 @@
 | Hindaran tepat | Menghindar tepat sebelum kena | Kilat putih, tenaga tidak berkurang |
 | Paket Kilat | Isi meter ketiga, tekan Q | Delapan paket mengejar musuh |
 | Jeda | Esc, atau pindah jendela | Game berhenti |
-| Prototipe planet | Menu utama, tautan di pojok kanan bawah | Daftar planet kasar. Arena Uji dan Mars bisa dimainkan sampai habis |
+| Prototipe planet | Menu utama, tautan di pojok kanan bawah | Daftar planet kasar. Arena Uji, Mars, dan Merkurius bisa dimainkan sampai habis |
 | Amarah di Mars | Prototipe, Mars, Gerbang Debu | Batang di bawah sel pulih berubah dari Tenang ke Panas, lalu Meledak |
 | Lewati boss pembuka | Mars, lawan Kompor, Esc | Tombol "Lewati lawan ini" |
+| Panas dan bayangan | Prototipe, Merkurius, Siang Panjang | Batang di bawah sel pulih naik di matahari dan turun di lajur gelap. Garis pinggir menunjukkan tujuan bayangan berikutnya |
+| Sirip cermin | Merkurius, Q tepat sebelum sinar menyala | Tulisan "Pantul!", dan sinarnya melukai boss |
+| Lawan yang cuma terlihat bayangannya | Merkurius, Induk Laron | Tubuhnya menyatu dengan langit, bayangannya jelas di tanah |
 | Statistik | F3 saat terbang | fps, segitiga, benda terlihat, benda dilewati |

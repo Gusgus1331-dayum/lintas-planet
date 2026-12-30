@@ -17,6 +17,8 @@ import { BATAS, DT, MULAI_LAGU } from '../src/aturan/tetap.ts';
 import { LAGU } from '../src/data/lagu.ts';
 import { TOKOH } from '../src/data/tokoh.ts';
 
+/** `PLANET=mars` memeriksa satu planet saja. `npm run cek` memakainya supaya semua planet diperiksa bersamaan. */
+const HANYA = process.env.PLANET;
 const MAKS = 60 * 60 * 6;
 function mainkan(p: DefPlanet, b: Babak, gerak: (d: Laga) => Masukan, benih = 1, bekal?: Bekal): Laga {
   const d = buatLaga(p, b, benih, bekal); let n = 0;
@@ -74,7 +76,7 @@ test('daftar prototipe cocok dengan isi foldernya', () => {
   assert.deepEqual(DAFTAR.map((p) => p.id).sort(), folder.sort(), 'tiap folder yang punya index.html harus ada di prototipe/daftar.ts, dan id-nya sama dengan nama folder');
 });
 
-for (const p of DAFTAR) {
+for (const p of DAFTAR.filter((x) => !HANYA || x.id === HANYA)) {
   const babak = daftarBabak(p), spb = (b: Babak) => 60 / (p.lagu[b.lagu] ?? LAGU[b.lagu as keyof typeof LAGU]).bpm;
 
   test(`${p.nama}: datanya lengkap`, () => {

@@ -237,7 +237,9 @@ Halaman sendiri di `/prototipe/`, terpisah dari game utama. Tiap folder `prototi
 
 **Lajur aman.** Bentuk `lindung` berbahaya di mana-mana kecuali lajur tegak selebar `r`. Dengan `geser`, lajurnya berjalan selama serangan menyala.
 
-**Adegan bersyarat.** Cerita dengan `syarat` cuma muncul kalau bossnya pernah kalah atau pilihannya diambil. Aturan membaca hal yang sama lewat `d.bekal`.
+**Adegan bersyarat.** Cerita dengan `syarat` cuma muncul kalau bossnya pernah kalah, pilihannya diambil, atau `jika` cocok dengan pilihan di planet lain. Aturan membaca hal yang sama lewat `d.bekal`.
+
+**Alat ukur.** `node uji/seimbang-prototipe.ts <planet>` mengukur semua babak dengan bot dan bisa mencoba banyak angka sekaligus. `node uji/foto-prototipe.ts <planet> <babak>@<ketukan>` memotretnya.
 
 ### Mars
 
@@ -261,3 +263,24 @@ Angkanya di `AMARAH` dalam `prototipe/mars/amarah.ts`.
 - **Kompor:** tembakan ke toa yang tertutup kembali ke penembaknya. Satu ketukan setelah toa menutup masih dianggap masuk.
 - **Fobos dan Deimos:** laras Deimos mengurangi 90 nyawa Fobos kalau dia di jalurnya. Ranjau yang pecah mengurangi 70 nyawa penjaga di dekatnya, dan memecahkan ranjau lain dalam jarak 8.
 - **Pipit Baja:** laju 0,88 kali, menahan satu tabrakan tiap babak.
+
+### Merkurius
+
+Angkanya di `PANAS` dalam `prototipe/merkurius/panas.ts`. Semua per ketukan, kecuali disebut lain.
+
+| Keadaan | Panas |
+|---|---|
+| Kena matahari | +7 |
+| Terkejar fajar (Garis Fajar) | +11 |
+| Di bayangan atau malam | -10 |
+| Saat sayap Induk Laron menutup matahari | -4 |
+| Tiap tembakan | +3 |
+
+- **Terbakar:** panas 100. Nyawa berkurang 5 tiap ketukan dan tidak bisa ditangkis, sampai masuk bayangan.
+- **Bayangan:** lajur selebar 9 yang pindah tiap 8 ketukan, selama 2 ketukan. Tujuannya terlihat 4 ketukan sebelumnya.
+- **Sirip (Q):** terbuka 1,2 ketukan, harga 12 tenaga, jeda 10 ketukan, atau 4 setelah mengalahkan Si Suluh. Sinar yang dipantulkan mengurangi 110 nyawa boss. Selama terbuka tidak bisa menembak.
+- **Cermin Dewan:** kalau ditembak, sinarnya pindah ke sisi seberang.
+- **Si Suluh:** menyorot yang paling panas, pemain atau salah satu dari dua bangkai. Bangkai yang disorot meledak dan mengurangi 190 nyawanya. Tembakan langsung cuma seperempat, kecuali saat celah.
+- **Garis Fajar:** jaraknya mulai 260 meter, berkurang saat menembak dan saat kena. Kalau nol, tidak ada tempat teduh sampai jaraknya 80 meter lagi.
+- **Induk Laron:** fase pertama menyergap tempat bayangan berada saat serangannya mendarat. Fase kedua gelap: di atas 45 panas, terkamannya mengunci 0,8 ketukan sebelum mendarat, bukan 1,2.
+- **Pipit Cermin:** laju 0,95 kali.

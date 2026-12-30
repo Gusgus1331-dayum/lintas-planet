@@ -4,8 +4,8 @@ import { chromium, firefox } from 'playwright-core';
 import type { Page } from 'playwright-core';
 import { preview } from 'vite';
 
-// `node uji/layar.ts firefox` memakai Firefox yang terpasang di komputer. Tambahkan nama ujinya, misalnya `kecepatan`, untuk menjalankan satu saja.
-export const FIREFOX = process.argv.includes('firefox'), HANYA = process.argv.slice(2).find((a) => a !== 'firefox');
+// `node uji/layar.ts firefox` memakai Firefox yang terpasang di komputer. Tambahkan nama ujinya, misalnya `kecepatan`, boleh lebih dari satu, untuk menjalankan itu saja.
+export const FIREFOX = process.argv.includes('firefox'), HANYA = process.argv.slice(2).filter((a) => a !== 'firefox');
 mkdirSync('uji/hasil', { recursive: true });
 const server = await preview({ preview: { port: 4199 + +FIREFOX + 2 * +process.argv[1]!.includes('prototipe') }, logLevel: 'error' });
 const alamat = server.resolvedUrls!.local[0]!;
@@ -51,7 +51,7 @@ export async function klik(p: Page, pilih = '[data-utama]') { await p.waitForTim
 
 let gagal = false;
 export const lapor = async (nama: string, f: () => Promise<string>) => {
-  if (HANYA && HANYA !== nama) return;
+  if (HANYA.length && !HANYA.includes(nama)) return;
   const awal = Date.now();
   try { const h = await f(); console.log(`OK    ${h} [${((Date.now() - awal) / 1000).toFixed(0)} dtk]`); } catch (e) { gagal = true; console.log(`GAGAL ${nama}: ${(e as Error).message.split('\n').slice(0, 6).join(' ')}`); }
 };

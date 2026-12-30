@@ -6,7 +6,7 @@ import { buatLaga, langkahLaga, serang } from '../prototipe/inti/laga.ts';
 import type { Bekal, Laga } from '../prototipe/inti/laga.ts';
 import { daftarBabak } from '../prototipe/inti/tipe.ts';
 import { PANAS, bayangan, siripTerbuka, teduh } from '../prototipe/merkurius/panas.ts';
-import { MERKURIUS, panasBangkai, terpanas } from '../prototipe/merkurius/planet.ts';
+import { MERKURIUS, TERKAM_HANGAT, panasBangkai, terpanas } from '../prototipe/merkurius/planet.ts';
 import type { Masukan } from '../src/aturan/simulasi.ts';
 
 /** Maju tanpa serangan terjadwal, supaya yang diuji cuma satu hal. */
@@ -49,6 +49,11 @@ test('Merkurius: Si Suluh menyorot yang paling panas, dan bangkai yang disorot m
 });
 test('Merkurius: fajar mendekat saat menembak, dan setelah terkejar tidak ada tempat teduh', () => {
   const d = kosong('fajar'), awal = d.khas.jarak!; maju(d, 3); assert.ok(d.khas.jarak! > awal); const lalu = d.khas.jarak!; maju(d, 3, TEMBAK); assert.ok(d.khas.jarak! < lalu); assert.ok(teduh(d));
-  d.khas.jarak = 0; maju(d, 0.1); assert.equal(d.khas.terkejar, 1); assert.ok(!teduh(d)); maju(d, 8); assert.equal(d.khas.terkejar, 0);
+  d.khas.jarak = 0; maju(d, 0.1); assert.equal(d.khas.terkejar, 1); assert.ok(!teduh(d)); maju(d, 10); assert.equal(d.khas.terkejar, 0);
+});
+test('Merkurius: di gelap mesin panas membuat terkaman mengikuti lebih lama, dan sergapan jatuh di bayangan', () => {
+  const kunci = (panas: number) => { const d = kosong('laron'); d.fase = 1; d.khas.panas = panas; serang(d, 'terkam', { x: 'kamu', y: 'kamu' }); maju(d, 0.5); return d.serangan[0]!.def.kunci; };
+  assert.equal(kunci(90), TERKAM_HANGAT.kunci); assert.ok(kunci(10)! > TERKAM_HANGAT.kunci!);
+  const d = kosong('laron'); serang(d, 'sergap', { x: 'kamu' }); maju(d, 3); assert.equal(d.serangan[0]!.x, bayangan(d.serangan[0]!.t).x);
 });
 test('Merkurius: sayap Induk Laron menutup matahari di fase kedua', () => { const d = kosong('laron'); d.fase = 1; d.x = 16; assert.ok(teduh(d)); });

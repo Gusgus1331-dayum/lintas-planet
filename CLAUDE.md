@@ -16,6 +16,8 @@ Game pesawat 3D berbahasa Indonesia untuk browser laptop. TypeScript, Three.js, 
 | `npm run dev` | Main sambil mengembangkan |
 | `npm run cek` | Wajib hijau sebelum commit. Tipe, aturan, build, lalu main di browser sungguhan |
 | `npm run seimbang` | Tabel kesulitan semua stage |
+| `node uji/seimbang-prototipe.ts mars` | Tabel kesulitan satu planet prototipe |
+| `node uji/foto-prototipe.ts mars kompor@8` | Memotret planet prototipe di ketukan tertentu |
 | `npm run peta` | Perbarui graphify |
 | `node uji/foto.ts boss:panen@8` | Memotret game tanpa menekan apa pun, pilihan lengkap di kepala berkasnya |
 

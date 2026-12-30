@@ -2,6 +2,21 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.4.0 (2026-12-31): Prototipe Merkurius
+
+Planet kedua setelah Bumi, dalam bentuk kasar. Siangnya tidak pernah selesai.
+
+- Panas: naik di bawah matahari dan tiap kali menembak, turun di bayangan. Kalau penuh, kapal terbakar pelan sampai masuk bayangan.
+- Bayangannya berpindah tiap delapan ketukan. Tujuannya digambar dulu, jadi selalu sempat dikejar.
+- Sirip cermin (Q): memantulkan sinar kembali ke pengirimnya, tapi kapal tidak bisa menembak selama terbuka.
+- Empat bagian setelah pemanasan: Si Suluh yang menyorot benda paling panas, Garis Fajar yang mengejar dari belakang, Kebun Cermin, lalu Induk Laron yang cuma terlihat bayangannya.
+- Induk Laron menyergap tempat berteduh, dan di gelap dia mencari mesin yang panas.
+- Pilihan membiarkan Induk Laron lewat atau menghabisinya tersimpan untuk planet berikutnya.
+- Lagu tema baru. Teredam di bayangan, dan tinggal nina bobo saat gelap.
+- Tulisan di pojok kanan prototipe punya alas gelap, supaya terbaca di langit terang.
+
+Untuk yang mengembangkan: alat ukur kesulitan dan alat foto khusus prototipe, dan aturan kerja paralel di `docs/PROTOKOL.md`. `npm run cek` memeriksa tiap planet di proses sendiri, isinya sama.
+
 ## 2.3.0 (2026-12-31): Prototipe Mars
 
 Planet pertama setelah Bumi, dalam bentuk kasar. Dibuka dari halaman prototipe.

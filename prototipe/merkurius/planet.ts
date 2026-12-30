@@ -1,7 +1,9 @@
 // Merkurius: nekat. Diam pun berbahaya, dan satu-satunya yang mengincar mereka cuma mau anaknya kembali.
 import type { Masukan } from '../../src/aturan/simulasi.ts';
-import { HARGA, bendaUtuh, bossHidup, catat, pecahkan, pukulLawan } from '../inti/laga.ts';
+import { DT, jepit } from '../../src/aturan/tetap.ts';
+import { HARGA, bendaUtuh, bossHidup, catat, pecahkan, pukulLawan, ucap } from '../inti/laga.ts';
 import type { Laga, LawanKini } from '../inti/laga.ts';
+import type { DefSerangan } from '../inti/serangan.ts';
 import type { Babak, DefPlanet } from '../inti/tipe.ts';
 import { SIANG } from './lagu.ts';
 import { PANAS, SINAR, bayangan, cahaya, meterPanas, panas, pantulkan, rasaPanas, siripTerbuka, teduh } from './panas.ts';
@@ -33,9 +35,13 @@ const BANGKAI = { tembak: 14, reda: 1.2, mulai: 15, ledak: 190, /** Bagian temba
 export const panasBangkai = (d: Laga, no: number) => d.khas[`bangkai${no}`] ?? 0;
 /** Yang paling panas: 0 pemain, 1 atau 2 bangkai. */
 export function terpanas(d: Laga): number { const a = panasBangkai(d, 1), b = panasBangkai(d, 2), p = Math.max(BANGKAI.mulai, d.khas.panas ?? 0); return a > p && a >= b ? 1 : b > p ? 2 : 0; }
+/** Dia berjalan ke yang paling hangat, pelan, dan berhenti saat mengusap mata. */
+function gerakSuluh(d: Laga, l: LawanKini) {
+  const n = terpanas(d), tuju = n ? d.lawan[n]!.x * 0.6 : d.x * 0.7; l.y = 1.5 + Math.abs(Math.sin(d.ketuk * Math.PI / 2)) * 0.8; if (!d.celah) l.x = jepit(l.x + jepit(tuju - l.x, 4 * DT), 10);
+}
 const suluh: Babak = {
-  ...dasar, id: 'suluh', nama: 'Si Suluh', tujuan: 'Panaskan bangkai di dekatnya', kuat: 2.2, bolehLewat: true, santai: [20, 60],
-  lawan: [{ nama: 'Si Suluh', gelar: 'Perawat cermin yang buta', hp: 1400, r: 3.4, z: 44 }, ...[-9, 9].map((x) => ({ nama: 'Bangkai', gelar: '', hp: 1, r: 2.6, z: 38, alat: true, gerak: (_: Laga, l: LawanKini) => { l.x = x; l.y = -2; } }))],
+  ...dasar, id: 'suluh', nama: 'Si Suluh', tujuan: 'Panaskan bangkai di dekatnya', kuat: 2.1, bolehLewat: true, santai: [20, 60],
+  lawan: [{ nama: 'Si Suluh', gelar: 'Perawat cermin yang buta', hp: 1400, r: 3.4, z: 44, gerak: gerakSuluh }, ...[-9, 9].map((x) => ({ nama: 'Bangkai', gelar: '', hp: 1, r: 2.6, z: 38, alat: true, gerak: (_: Laga, l: LawanKini) => { l.x = x; l.y = -2; } }))],
   khas: (d, m) => { const lalu = d.khas.ketuk ?? d.ketuk; for (const n of [1, 2]) d.khas[`bangkai${n}`] = Math.max(0, panasBangkai(d, n) - BANGKAI.reda * (d.ketuk - lalu)); panas(d, m); },
   saatTembakan: (d, l) => {
     if (!l) return true;
@@ -61,24 +67,38 @@ function catatLedak(d: Laga) { pukulLawan(d, d.lawan[0]!, BANGKAI.ledak); }
 
 // ---------- Stage ----------
 const fajar: Babak = {
-  ...dasar, id: 'fajar', nama: 'Garis Fajar', tujuan: 'Jangan terkejar siang', kuat: 0.8,
+  ...dasar, id: 'fajar', nama: 'Garis Fajar', tujuan: 'Jangan terkejar siang', kuat: 0.9,
   urut: ['diam', 'kenalBatu', 'batuPagar', 'kenalRetak', 'batuPagar', 'retakKejar', 'kacaKejar', 'batuPagar', 'retakGanda', 'batuRetak', 'diam', 'batuPagar', 'kacaKejar', 'retakKejar', 'batuRetak', 'batuPagar', 'retakGanda', 'kacaKejar', 'batuRetak', 'retakKejar', 'batuPagar', 'diam'],
   radio: [[1, ['Pipit', 'Di belakang kita siang. Di depan malam. Pilih malam.']], [50, ['Sena', 'Ada bekas pendaratan. Ada yang jatuh di sini.']], [55, ['Pipit', 'Nggak ada bulan, nggak ada penjaga. Nggak ada yang ngingetin dia.']], [110, ['Sena', 'Lebih cepat lagi.']], [113, ['Pipit', 'Ini sudah cepat, Sena.']]],
   kabar: [[0, 'Garis Fajar'], [6, 'Menembak bikin pelan. Fajarnya mendekat'], [26, 'Kena serangan juga bikin tertinggal']],
 };
 const kebun: Babak = {
-  ...dasar, id: 'kebun', nama: 'Kebun Cermin', tujuan: 'Putar sinarnya, cari bayangan', kuat: 0.8,
+  ...dasar, id: 'kebun', nama: 'Kebun Cermin', tujuan: 'Putar sinarnya, cari bayangan', kuat: 1.4,
   urut: ['diam', 'cerminKiri', 'kenalPerawat', 'cerminKanan', 'cerminDua', 'perawatBaris', 'sinarKejar', 'cerminKiri', 'cerminPerawat', 'kacaKejar', 'cerminDua', 'diam', 'sinarKejar', 'cerminPerawat', 'cerminKanan', 'perawatBaris', 'cerminDua', 'sinarKejar', 'cerminPerawat', 'kacaKejar', 'cerminKiri', 'diam'],
   radio: [[1, ['Sena', 'Cerminnya buat apa?']], [4, ['Pipit', 'Biar Suarnya kelihatan dari jauh. Dari jauh banget.']], [60, ['Pipit', 'Mesinku bunyinya aneh. Kita berhenti sebentar, ya.']], [65, ['Sena', 'Nanti. Suarnya sudah dekat.']], [120, ['Pipit', 'Sena.']], [123, ['Sena', 'Sebentar lagi!']]],
   kabar: [[0, 'Kebun Cermin'], [9, 'Cermin yang ditembak melempar sinar ke seberang']],
 };
 
 // ---------- Induk Laron ----------
+/** Di silau dia menyambar dari pinggir ke pinggir. Di gelap dia mendekat dan mengitari mesin Pipit, makin panas makin rapat. */
+function gerakLaron(d: Laga, l: LawanKini) {
+  if (!d.fase) { const a = d.ketuk * Math.PI / 12; l.x = Math.sin(a + Math.sin(a * 2) * 0.6) * 11; l.y = 5 + Math.sin(d.ketuk * Math.PI / 5) * 2; return; }
+  const p = (d.khas.panas ?? 0) / 100, jauh = 9 - p * 5, a = d.ketuk * Math.PI / 8; l.x = jepit(l.x + jepit(d.x * 0.6 + Math.sin(a) * jauh - l.x, 11 * DT), 13); l.y = 4 + Math.cos(a) * 2.5; l.z += jepit((d.celah ? 28 : 40) - l.z, 8 * DT);
+}
+/** Panas di gelap: terkamannya mengikuti lebih lama. Tetap sempat dihindari, dan tes memeriksanya. */
+function mencari(d: Laga) {
+  if ((d.khas.panas ?? 0) <= PANAS.hangat) return;
+  for (const s of d.serangan) if (s.id === 'terkam' && !s.terkunci && s.def.kunci !== TERKAM_HANGAT.kunci) s.def = TERKAM_HANGAT;
+  if (!d.khas.dicari) { d.khas.dicari = 1; ucap(d, ['Pipit', 'Dia ngerasain panasku. Tahan nembaknya, bentar aja.']); }
+}
 const laron: Babak = {
-  ...dasar, id: 'laron', nama: 'Induk Laron', tujuan: 'Cari bayangannya di tanah', kuat: 1.4, santai: [25, 33],
-  lawan: [{ nama: 'Induk Laron', gelar: 'Bersembunyi di silau', hp: 2250, r: 4.4, z: 46, gerak: (d, l) => { l.x = Math.sin(d.ketuk * Math.PI / 14) * 10; l.y = 6 + Math.sin(d.ketuk * Math.PI / 8); } }],
+  ...dasar, id: 'laron', nama: 'Induk Laron', tujuan: 'Cari bayangannya di tanah', kuat: 1.35, santai: [25, 33],
+  lawan: [{ nama: 'Induk Laron', gelar: 'Bersembunyi di silau', hp: 2250, r: 4.4, z: 46, gerak: gerakLaron }],
+  khas: (d, m) => { panas(d, m); if (d.fase) mencari(d); },
+  // Dia tahu kamu bersembunyi di mana: sergapan jatuh di tempat bayangan berada saat mendarat.
+  incar: (d, s) => s.id === 'sergap' ? bayangan(s.t).x : d.x,
   fase: [
-    { kenal: ['kenalTerkam', 'kenalKilau', 'kenalKepak', 'kenalSerbuk'], acak: ['terkamDua', 'kilauTerkam', 'kepakKilau', 'serbuk'], tutup: 'hinggap' },
+    { kenal: ['kenalTerkam', 'kenalKilau', 'kenalSergap', 'kenalKepak', 'kenalSerbuk'], acak: ['terkamDua', 'kilauTerkam', 'kepakKilau', 'sergapKilau', 'serbuk'], tutup: 'hinggap' },
     { kenal: ['gelapDatang', 'kenalDekap'], acak: ['dekapTerkam', 'terkamTiga', 'kepakDua', 'serbuk'], tutup: 'memanggil' },
   ],
   ucap: {
@@ -94,8 +114,8 @@ function nilai(d: Laga, x: number): number {
 }
 /** Bot jago menahan tembakan saat panas dan membuka sirip tepat waktu. Bot santai sering lupa. */
 function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
-  const jago = profil === 'jago', p = d.khas.panas ?? 0, tunda = jago ? 0.2 : 0.32; let tembak = m.tembak;
-  if (p > (jago ? 60 : 85) && !d.celah) tembak = false;
+  const jago = profil === 'jago', p = d.khas.panas ?? 0, gelap = cahaya(d) === 'gelap', tunda = jago ? 0.2 : 0.32; let tembak = m.tembak;
+  if (p > (gelap ? jago ? PANAS.hangat - 8 : 75 : jago ? 60 : 85) && !d.celah) tembak = false;
   if (d.babak.id === 'fajar' && (d.khas.jarak ?? 40) < (jago ? 18 : 6)) tembak = false;
   if (d.babak.id === 'suluh' && jago && !d.celah && Math.abs(d.x - d.lawan[0]!.x) < Math.min(...d.lawan.slice(1).map((l) => Math.abs(d.x - l.x))) && p > 25) tembak = false;
   const sinar = d.serangan.find((s) => SINAR.has(s.id) && s.tampil && !s.mendarat && Math.abs(s.x - d.x) < s.def.r && (s.t - d.ketuk) * d.spb < tunda + 0.25);
@@ -103,6 +123,8 @@ function akal(d: Laga, m: Masukan, profil: 'santai' | 'jago'): Masukan {
 }
 export { teduh };
 
+const TERKAM: DefSerangan = { nama: 'Terkaman Induk Laron', kiat: 'Tunggu bayangannya berhenti, lalu pindah. Di gelap, dia lebih jitu kalau mesinmu panas.', bentuk: 'lingkaran', aba: 3, lama: 0.4, r: 4.4, rusak: 26, kunci: 1.2 };
+export const TERKAM_HANGAT: DefSerangan = { ...TERKAM, kunci: 0.8 };
 const suara = (dasar: number, rongga: number, rentang: number, kuat = 0.7) => ({ bunyi: 'mulut', rongga, dasar, rentang, lama: 0.06, tiap: 2, kuat }) as const;
 const K = { x: 'kamu', y: 'kamu' } as const;
 export const MERKURIUS: DefPlanet = {
@@ -118,7 +140,8 @@ export const MERKURIUS: DefPlanet = {
     retak: { nama: 'Tanah Retak', kiat: 'Geser ke samping sebelum retakannya menyembur.', bentuk: 'jalur', aba: 3, lama: 0.5, r: 3.2, rusak: 22 },
     sorot: { nama: 'Sorot Si Suluh', kiat: 'Dia menyorot yang terpanas. Panaskan bangkainya, dan dinginkan dirimu.', bentuk: 'jalur', aba: 4, lama: 0.7, r: 3.2, rusak: 28, kunci: 1.5 },
     sapu: { nama: 'Sapuan Lampu', kiat: 'Naik atau turun dari garisnya.', bentuk: 'baris', aba: 3, lama: 0.5, r: 3, rusak: 20 },
-    terkam: { nama: 'Terkaman Induk Laron', kiat: 'Tunggu bayangannya berhenti, lalu pindah.', bentuk: 'lingkaran', aba: 3, lama: 0.4, r: 4.4, rusak: 26, kunci: 1.2 },
+    terkam: TERKAM,
+    sergap: { nama: 'Sergapan di Bayangan', kiat: 'Dia tahu kamu bersembunyi di mana. Keluar dari bayangan sebentar.', bentuk: 'jalur', aba: 3.5, lama: 0.5, r: 4.4, rusak: 26 },
     kilau: { nama: 'Kilau Sayap', kiat: 'Buka sirip tepat sebelum menyala, atau geser.', bentuk: 'jalur', aba: 3.5, lama: 0.5, r: 3, rusak: 24, kunci: 1.2 },
     kepak: { nama: 'Kepakan', kiat: 'Naik atau turun dari anginnya.', bentuk: 'baris', aba: 3, lama: 0.5, r: 3.2, rusak: 20 },
     serbuk: { nama: 'Serbuk Panas', kiat: 'Lewat di sela-selanya.', bentuk: 'lingkaran', aba: 3.5, lama: 1, r: 3, rusak: 18 },
@@ -141,7 +164,8 @@ export const MERKURIUS: DefPlanet = {
     sorotSatu: { nama: 'Yang Terhangat', isi: [['sorot', 6, { x: 'kamu' }]] }, sorotDua: { nama: 'Dua Tamu', isi: [['sorot', 4, { x: 'kamu' }], ['sorot', 7, { x: 'kamu' }]] },
     kacaSorot: { nama: 'Bersih-bersih', isi: [['pecahan', 3, K], ['sorot', 6, { x: 'kamu' }]] }, sapuSorot: { nama: 'Lap Cermin', isi: [['sapu', 3, { y: 'kamu' }], ['sorot', 6, { x: 'kamu' }]] },
     usapMata: { nama: 'Mengusap Mata', celah: 'Dia mengusap matanya!', isi: [], ucap: [[1, ['Suluh', 'Sebentar. Dulu saya bisa lihat, lho.']]] },
-    kenalTerkam: { nama: 'Terkaman', isi: [['terkam', 5, K]] }, kenalKilau: { nama: 'Kilau', isi: [['kilau', 5, { x: 'kamu' }]] }, kenalKepak: { nama: 'Kepakan', isi: [['kepak', 4, { y: 0 }]] },
+    kenalTerkam: { nama: 'Terkaman', isi: [['terkam', 5, K]] }, kenalKilau: { nama: 'Kilau', isi: [['kilau', 5, { x: 'kamu' }]] }, kenalSergap: { nama: 'Sergapan', isi: [['sergap', 5, { x: 'kamu' }]], ucap: [[1, ['Pipit', 'Dia hafal tempat teduh. Keluar dulu.']]] },
+    sergapKilau: { nama: 'Tidak Ada Tempat Aman', isi: [['sergap', 4, { x: 'kamu' }], ['kilau', 7, { x: 'kamu' }]] }, kenalKepak: { nama: 'Kepakan', isi: [['kepak', 4, { y: 0 }]] },
     terkamDua: { nama: 'Mencari Inti', isi: [['terkam', 4, K], ['terkam', 7, K]] }, kilauTerkam: { nama: 'Silau', isi: [['kilau', 4, { x: 'kamu' }], ['terkam', 7, K]] }, kepakKilau: { nama: 'Sayap Terbuka', isi: [['kepak', 3, { y: 'kamu' }], ['kilau', 6, { x: 'kamu' }]] },
     kenalSerbuk: { nama: 'Serbuk', isi: [['serbuk', 5, { x: 0, y: 0 }]] },
     serbuk: { nama: 'Serbuk', isi: [['serbuk', 5, { x: -10, y: 0 }], ['serbuk', 5, { x: 0, y: 4 }], ['serbuk', 5, { x: 0, y: -5 }], ['serbuk', 5, { x: 10, y: 0 }]] },

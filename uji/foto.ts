@@ -20,7 +20,7 @@ writeFileSync(kunci, String(process.pid));
 const server = await createServer({ server: { port: 0, hmr: false, watch: null }, logLevel: 'error' }); await server.listen();
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
+  const p = await (await browser.newContext({ viewport: { width: w, height: h }, bypassCSP: true })).newPage();
   p.on('pageerror', (e) => console.log('GALAT', e.message)); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 1500)); });
   const simpanan = { versi: 1, prolog: true, bank: 900, inti: 1, selesai: ['bumi-teluk', 'bumi-1', 'bumi-2', 'bumi-kaldera', 'bumi-3', 'bumi-bos'], ...ubah };
   await p.addInitScript(([s, k]) => { localStorage.setItem('lintas-planet', s!); localStorage.setItem('lintas-planet-setelan', JSON.stringify({ paket: k })); }, [JSON.stringify(simpanan), paket]);

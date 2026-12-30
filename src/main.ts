@@ -10,7 +10,7 @@ import type { Baris, DefStage, IdLagu, IdSebab, IdTempat } from './data/tipe.ts'
 import { UCAP_BOS } from './data/tokoh.ts';
 import { bacaMasukan, lepasSemua, pasangKendali } from './kendali.ts';
 import { Tampilan } from './tampilan/dunia3d.ts';
-import { beriKabar, perbaruiHud, putarRadio, tampilkanHud } from './tampilan/hud.ts';
+import { beriKabar, perbaruiHud, putarRadio, seru, tampilkanHud } from './tampilan/hud.ts';
 import * as L from './tampilan/layar.ts';
 import { aturMusik, bunyi, bunyiTembak, hentiLagu, jamLagu, mulaiLagu, nyalakanSuara, rasaLagu } from './tampilan/suara.ts';
 import type { IdEfek } from './tampilan/suara.ts';
@@ -115,7 +115,7 @@ function mintaJeda() {
   L.jeda(pesan, {
     lanjut: () => { L.tutup(); lepasSemua(); jeda = false; },
     pulang: () => { simpan(P.pulang(P.hancur(s, d.serpih, d.jarak))); turun(); keHangar('toko'); },
-  });
+  }, j?.bekal ?? []);
 }
 function turun() { sebab = dunia?.sebab ?? null; dunia = null; hentiLagu(1.2); jeda = false; tampilkanHud(false); lepasSemua(); }
 
@@ -146,6 +146,7 @@ function dengar(d: Dunia) {
   ucapkan(d);
   for (const k of d.kejadian) {
     if (k.jenis === 'tembak') bunyiTembak(k.nilai, d.kapal.senjata, d.kapal.laras); else bunyi(BUNYI[k.jenis] ?? k.jenis as IdEfek, k.teks);
+    if (k.jenis === 'pas') seru('Pas!');
     // Kiat muncul sekali per sesi, saat serangannya pertama kali kelihatan.
     if (k.jenis === 'aba' && !sudahBaca.has(k.teks!)) { sudahBaca.add(k.teks!); beriKabar(SEBAB[k.teks as IdSebab].kiat, 3); }
     const f = KABAR[k.jenis]; if (f) beriKabar(f(k), k.jenis === 'antar' || k.jenis === 'surat' ? 3.6 : k.jenis === 'tepat' || k.jenis === 'lapis' || k.jenis === 'balik' ? 0.8 : 2.2);
@@ -183,11 +184,12 @@ function putar(kini: number) {
   else if (dunia && !jeda) {
     for (let i = n * cepat; i > 0 && dunia.hasil === 'jalan'; i--) langkah(dunia, bot ? bot(dunia) : bacaMasukan());
     dengar(dunia);
-    rasaLagu({ lapis: dunia.lapis, diam: dunia.perintah?.jenis === 'diam' && dunia.perintah.sisa <= 0, gelap: dunia.gelap, rehat: !!dunia.rehat, marah: !!dunia.bos?.marah, genting: dunia.nyawa < dunia.kapal.nyawaMaks * 0.3 });
+    const diam = dunia.bahaya.find((b) => b.jenis === 'diam' && b.tampil && !b.lewat);
+    rasaLagu({ hening: diam ? [diam.t, diam.t + diam.lama] : undefined, lapis: dunia.lapis, diam: dunia.perintah?.jenis === 'diam' && dunia.perintah.sisa <= 0, gelap: dunia.gelap, rehat: !!dunia.rehat, marah: !!dunia.bos?.marah, genting: dunia.nyawa < dunia.kapal.nyawaMaks * 0.3 });
     tampilan!.tanggapi(dunia);
     dunia.kejadian.length = 0;
     perbaruiHud(dunia, s.perjalanan?.palka.serpih ?? 0, tampilan!.kapalDiLayar);
-    if (dunia.hasil !== 'jalan' && (usai += n * DT * cepat) > (dunia.hasil === 'menang' && (dunia.prolog || dunia.stage.bos) ? 4.5 : 1.3)) { const d = dunia, f = setelah; turun(); f(d); }
+    if (dunia.hasil !== 'jalan' && (usai += n * DT * cepat) > (dunia.hasil === 'menang' && (dunia.prolog || dunia.stage.bos) ? 7.5 : 1.3)) { const d = dunia, f = setelah; turun(); f(d); }
   }
   if (!L.pekat()) tampilan!.gambar(dunia, jeda || henti > 0 ? 0 : n);
 
@@ -218,7 +220,7 @@ async function mulai() {
   Object.defineProperty(window, 'lintas', { value: { get dunia() { return dunia; }, get simpanan() { return s; }, get fps() { return fps; }, set cepat(v: number) { cepat = v; }, info: () => tampilan!.info(), masuk(level: string, stage: number) { s = { ...s, prolog: true, perjalanan: { level, stage, palka: { serpih: 0, modul: [] }, bangkai: null, bekal: [], tawaran: [], matiDi: null } }; tampilan!.aturKapal(rupaKapal(s)); sudahBaca.add(`${level}/${stage}`); masukStage(); }, uji(o: { level: string; stage: number; bos: boolean; frasa: string | null }) {
     // Untuk uji/foto.ts: langsung ke boss, kebal, dan kalau diminta satu kalimat serangan diulang terus.
     const st = cariLevel(o.level).stage[o.stage]!, f = o.frasa ? { acak: [o.frasa], tutup: o.frasa } : null;
-    terbang({ ...st, ...(o.bos ? { panjang: 0 } : {}), ...(o.bos && st.bos ? { bos: { ...st.bos, ...(f ? { fase: [f, f] as const, hp: 1e9 } : {}) } } : {}) }, {}, () => keHangar());
+    terbang({ ...st, ...(o.bos ? { panjang: 0, isi: {}, pola: [] } : {}), ...(o.bos && st.bos ? { bos: { ...st.bos, ...(f ? { fase: [f, f] as const, hp: 1e9 } : {}) } } : {}) }, {}, () => keHangar());
     dunia!.nyawa = 1e6;
   }, set simpanan(v: Simpanan) { s = v; tampilan!.aturKapal(rupaKapal(v)); }, hangar: keHangar } });
   keJudul();

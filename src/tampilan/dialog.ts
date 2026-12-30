@@ -1,9 +1,8 @@
 // Cara semua tokoh bicara, di balon dekat kapal maupun di layar cerita: huruf muncul satu-satu, wajahnya ikut bergerak.
 import type { Pembicara } from '../data/tipe.ts';
-import { gumam } from './suara.ts';
+import { gumam, jedaHuruf } from './suara.ts';
 
 /** Milidetik setelah satu huruf muncul sampai huruf berikutnya. */
-const jedaHuruf = (_siapa: Pembicara, huruf: string) => /[.!?]/.test(huruf) ? 300 : /[,;:]/.test(huruf) ? 160 : 34;
 /** Pemain yang meminta gerak dikurangi langsung mendapat teks utuh. */
 export const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 

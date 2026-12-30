@@ -273,7 +273,6 @@ export const BENDA = {
       ...Array.from({ length: 12 }, (_, i) => bagian(kotak(0.5, 1.5, 0.5), BESI, [Math.cos(i * PI / 6) * 6.2, Math.sin(i * PI / 6) * 6.2, 0.9], [0, 0, i * PI / 6 + PI / 2])),
       ...[-1, 1].flatMap((x) => [-1, 1].map((y) => bagian(kotak(14, 1.2, 1.2), KARAT, [x * 14, y * 9, 0.8], [0, 0, x * y * 0.6]))));
   },
-  peluru: () => bagian(new THREE.CapsuleGeometry(0.5, 1, 3, 8), nyala(0xffffff, 1), NOL, [PI / 2, 0, 0], 1, true),
   bulat: () => bagian(new THREE.IcosahedronGeometry(1, 2), nyala(0xffffff, 1), NOL, NOL, 1, true),
   // Peluru tiap senjata. Digambar satu warna polos dan dilihat dari belakang, jadi yang membedakan cuma siluetnya.
   pelStempel: () => gabung(bagian(cincin(0.42, 0.075, 20, 5), PUTIH, [0, 0, -0.42]), bagian(bubut([[-0.5, 0], [-0.4, 0.17], [0.1, 0.13], [0.5, 0]], 8), PUTIH), ...[-0.13, 0.13].map((y) => bagian(kotak(0.76, 0.06, 0.06), PUTIH, [0, y, -0.42]))),

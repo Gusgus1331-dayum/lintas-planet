@@ -9,7 +9,7 @@ float derau(vec3 p, float ulang){
   return mix(mix(mix(H(vec3(0,0,0)),H(vec3(1,0,0)),f.x),mix(H(vec3(0,1,0)),H(vec3(1,1,0)),f.x),f.y),
              mix(mix(H(vec3(0,0,1)),H(vec3(1,0,1)),f.x),mix(H(vec3(0,1,1)),H(vec3(1,1,1)),f.x),f.y),f.z);
 }
-float fbm(vec3 p, float ulang, int n){ float a=.5, s=0.; for(int i=0;i<8;i++){ if(i>=n) break; s += a*derau(p, ulang); p*=2.; ulang*=2.; a*=.5; } return s; }
+float fbm(vec3 p, float ulang, int n){ float a=.5, s=0.; for(int i=0;i<n;i++){ s += a*derau(p, ulang); p*=2.; ulang*=2.; a*=.5; } return s; }
 // Jarak ke titik sel terdekat (x) dan kedua terdekat (y).
 vec2 sel(vec3 p, float ulang){
   vec3 i = floor(p), f = fract(p); float a=9., b=9.;

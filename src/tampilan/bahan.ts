@@ -95,16 +95,18 @@ export class PabrikBahan {
   buat(o: OpsiBahan): BahanPbr {
     const kilat = { value: new THREE.Color(0, 0, 0) };
     const u: Record<string, THREE.IUniform> = { tWarna: { value: null }, tArah: { value: null }, tWarna2: { value: null }, tArah2: { value: null }, uSkala: { value: o.skala ?? 0.35 }, uLekuk: { value: o.lekuk ?? 1 }, uKilat: kilat, uGoyang: { value: o.goyang ?? 0 }, uIkut: { value: o.ikut ?? 0 }, uIsi: { value: o.isi ?? 0 }, uTepi: { value: o.samar === 'benda' ? 1 : 0 },
-      uSamar: o.samar === 'ujung' ? bersama.uUjung : { value: o.samar === 'benda' ? new THREE.Vector2(1e6, 1e5) : new THREE.Vector2(255, 190) }, ...bersama };
+      // Pembeda ringan jadi nilai, bukan program sendiri: tiap program tambahan menahan layar memuat sekitar 0,3 detik di Firefox.
+      uKalikan: { value: +!!o.kalikan }, uJendela: { value: +!!o.jendela }, uDekat: { value: +!!o.samar },
+      uSamar: o.samar === 'ujung' ? bersama.uUjung : { value: !o.samar || o.samar === 'benda' ? new THREE.Vector2(1e6, 1e5) : new THREE.Vector2(255, 190) }, ...bersama };
     this.#isi(o, u); this.#semua.push({ o, u });
     const m = new THREE.MeshStandardMaterial({ color: o.warna ?? 0xffffff, roughness: o.kasar ?? 1, metalness: o.logam ?? 1, vertexColors: true, side: o.dua ? THREE.DoubleSide : THREE.FrontSide }) as BahanPbr;
     m.userData = { kilat };
-    m.defines = { ...m.defines, ...(o.dunia ? { DUNIA: 1 } : {}), ...(o.landai ? { LANDAI: 1 } : {}), ...(o.kalikan ? { KALIKAN: 1 } : {}), ...(o.jendela ? { JENDELA: 1 } : {}), ...(o.bara ? { BARA: 1 } : {}), ...(o.samar ? { SAMAR: 1 } : {}), ...(o.larut === undefined ? {} : { LARUT: o.larut.toFixed(1) }) };
+    m.defines = { ...m.defines, ...(o.dunia ? { DUNIA: 1 } : {}), ...(o.landai ? { LANDAI: 1 } : {}), ...(o.bara ? { BARA: 1 } : {}), ...(o.larut === undefined ? {} : { LARUT: o.larut.toFixed(1) }) };
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader
         .replace('#include <common>', `#include <common>
-          attribute vec3 aMat; varying vec3 vMat, vNyala, vTex, vNo, vPosDunia; flat varying mat3 vPutar; flat varying float vBenih; flat varying vec2 vLain; uniform float uTempuh, uWaktu, uGoyang, uAngin; ${BELOK}`)
+          attribute vec3 aMat; varying vec3 vMat, vNyala, vTex, vNo, vPosDunia; flat varying mat3 vPutar; flat varying float vBenih; flat varying vec2 vLain; uniform float uTempuh, uWaktu, uGoyang, uAngin, uKalikan; ${BELOK}`)
         .replace('#include <project_vertex>', `#include <project_vertex>
           if (uGoyang > 0.) {
             float t = max(0., abs(position.y) - 1.), b = 0.;
@@ -121,9 +123,7 @@ export class PabrikBahan {
           #endif
           #ifdef USE_INSTANCING_COLOR
             vec3 isi = floor(instanceColor.rgb / 64.); vLain = isi.xy / 255.; vNyala = instanceColor.rgb - isi*64.; // lihat Kumpulan.tambah
-            #ifdef KALIKAN
-              vColor.rgb *= vNyala;
-            #endif
+            vColor.rgb *= mix(vec3(1.), vNyala, uKalikan);
           #endif
           vMat = aMat;`)
         .replace('#include <fog_vertex>', `vec4 pd = vec4(transformed, 1.); vNo = objectNormal; vPutar = normalMatrix; vTex = position; vBenih = 0.;
@@ -141,17 +141,15 @@ export class PabrikBahan {
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vMat, vNyala, vTex, vNo, vPosDunia; flat varying mat3 vPutar; flat varying float vBenih; flat varying vec2 vLain;
-          uniform sampler2D tWarna, tArah, tWarna2, tArah2; uniform float uSkala, uLekuk, uWaktu, uIkut, uTepi, uIsi; uniform vec2 uSamar; uniform vec3 uKilat; ${KABUT_PARS} ${DERAU}`)
+          uniform sampler2D tWarna, tArah, tWarna2, tArah2; uniform float uSkala, uLekuk, uWaktu, uIkut, uTepi, uIsi, uJendela, uDekat; uniform vec2 uSamar; uniform vec3 uKilat; ${KABUT_PARS} ${DERAU}`)
         .replace('#include <map_fragment>', `
           #ifdef LARUT
             if (smoothstep(LARUT - 12., LARUT + 12., vTex.y + (texture2D(tWarna, vTex.xz * .02).r - .5) * 16.) < ${TITIK}) discard;
           #endif
-          #ifdef SAMAR
-            // 0 belum ada, 1 utuh. Titiknya penuh lebih dulu selagi warnanya masih warna udara, jadi yang terlihat siluet tipis yang pelan-pelan berisi.
-            float ada = (1. - vLain.x) * (1. - smoothstep(uSamar.y, uSamar.x, -vPosDunia.z));
-            // Yang lewat di antara kamera dan kapal memudar.
-            if (min(smoothstep(0., .45, ada), smoothstep(4., 10.5, 1. / gl_FragCoord.w)) < ${TITIK}) discard;
-          #endif
+          // 0 belum ada, 1 utuh. Titiknya penuh lebih dulu selagi warnanya masih warna udara, jadi yang terlihat siluet tipis yang pelan-pelan berisi.
+          float ada = (1. - vLain.x) * (1. - smoothstep(uSamar.y, uSamar.x, -vPosDunia.z));
+          // Yang lewat di antara kamera dan kapal memudar.
+          if (min(smoothstep(0., .45, ada), mix(1., smoothstep(4., 10.5, 1. / gl_FragCoord.w), uDekat)) < ${TITIK}) discard;
           vec3 no = normalize(vNo), bT = pow(abs(no), vec3(5.)); bT /= bT.x + bT.y + bT.z;
           vec3 pT = vTex * uSkala;
           vec4 tw = texture2D(tWarna, pT.zy)*bT.x + texture2D(tWarna, pT.xz)*bT.y + texture2D(tWarna, pT.xy)*bT.z;
@@ -168,16 +166,14 @@ export class PabrikBahan {
           vec3 miring = vec3(0., ax.y, ax.x)*bT.x + vec3(ay.x, 0., ay.y)*bT.y + vec3(az.x, az.y, 0.)*bT.z;
           diffuseColor.rgb *= tw.rgb * tw.rgb * 2.;
           float nyalaJendela = 0.; vec3 warnaJendela = vec3(0.);
-          #ifdef JENDELA
-            if (abs(no.y) < .4 && vMat.z < .01) {
-              vec2 g = vec2(abs(no.x) > .5 ? vTex.z : vTex.x, vTex.y) / vec2(1.5, 1.9), q = fract(g), i = floor(g);
-              float bingkai = step(.24, q.x) * step(q.x, .76) * step(.26, q.y) * step(q.y, .8);
-              float palang = step(.03, abs(q.x - .5)) * step(.025, abs(q.y - .55));
-              float h = acak1(vec3(i, floor(vBenih * 97.) + sign(no.x) * 3. + sign(no.z)));
-              diffuseColor.rgb *= mix(1., .16, bingkai);
-              if (h > .5) { nyalaJendela = bingkai * palang * mix(.5, 1.6, fract(h * 13.)) * (1. + uIkut * uDenyut.x * step(.6, fract(h * 31. + floor(uDenyut.y) * .381))); warnaJendela = mix(vec3(1., .5, .16), vec3(1., .78, .42), fract(h * 7.)); }
-            }
-          #endif`)
+          if (uJendela > 0. && abs(no.y) < .4 && vMat.z < .01) {
+            vec2 g = vec2(abs(no.x) > .5 ? vTex.z : vTex.x, vTex.y) / vec2(1.5, 1.9), q = fract(g), i = floor(g);
+            float bingkai = step(.24, q.x) * step(q.x, .76) * step(.26, q.y) * step(q.y, .8);
+            float palang = step(.03, abs(q.x - .5)) * step(.025, abs(q.y - .55));
+            float h = acak1(vec3(i, floor(vBenih * 97.) + sign(no.x) * 3. + sign(no.z)));
+            diffuseColor.rgb *= mix(1., .16, bingkai);
+            if (h > .5) { nyalaJendela = bingkai * palang * mix(.5, 1.6, fract(h * 13.)) * (1. + uIkut * uDenyut.x * step(.6, fract(h * 31. + floor(uDenyut.y) * .381))); warnaJendela = mix(vec3(1., .5, .16), vec3(1., .78, .42), fract(h * 7.)); }
+          }`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(roughness * vMat.x * (.35 + tw.a * .8), .06, 1.);')
         .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vMat.y;')
         .replace('#include <normal_fragment_maps>', 'normal = normalize(normal + vPutar * miring * uLekuk);')
@@ -199,9 +195,7 @@ export class PabrikBahan {
           #ifdef LARUT
             outgoingLight = mix((uSuryaWarna * .15 + .12) * uTerang, outgoingLight, smoothstep(LARUT - 6., LARUT + 24., vTex.y)); // warnanya sudah warna awan sebelum titiknya menipis
           #endif
-          #ifdef SAMAR
-            if (ada < 1.) outgoingLight = mix(udara(normalize(vPosDunia - cameraPosition)), outgoingLight, smoothstep(.12, 1., ada));
-          #endif
+          if (ada < 1.) outgoingLight = mix(udara(normalize(vPosDunia - cameraPosition)), outgoingLight, smoothstep(.12, 1., ada));
           #include <opaque_fragment>`);
     };
     return m;

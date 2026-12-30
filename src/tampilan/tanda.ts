@@ -57,6 +57,13 @@ float belang(float s){ float f = fwidth(s)*2.; return mix(.5, smoothstep(.5 - f,
 const vec3 PUTIH = vec3(1.3, 1.2, 1.1);
 void main(){
   vec2 q = vQ; float maju = vD.x, nyala = vD.y, kilat = vD.z, r = vD.w, a = 0., d = 0.; vec3 c = vW.rgb*1.7, k = vec3(0.); int j = int(vJ + .5);
+  // Derau dihitung di satu tempat untuk semua rupa: tiap panggilan dibentangkan saat shader disiapkan, dan Firefox menyiapkannya satu-satu.
+  float n = 0., n2 = 0., w1 = 0.;
+  if(j == 2 || j == 8) w1 = derau(j == 2 ? vec3(q.y*.9, uWaktu*22., 3.) : vec3(q.x*.1 + uWaktu*.2, q.y*.1, uWaktu*.3), 256.);
+  if(j == 7 || j == 8){
+    n = fbm(j == 7 ? vec3(q.x*.3 + uWaktu*.5, q.y*.42 - uWaktu*1.1, uWaktu*.5) : vec3(q.x*.17 + w1*2., q.y*.15 + uWaktu*1.3, uWaktu*.4), 256., 3)*1.14;
+    n2 = fbm(j == 7 ? vec3(q.x*.6 - uWaktu*.4 + n*2., q.y*.8 - uWaktu*1.6, 7.) : vec3(q.x*.33 - w1*3. + uWaktu*.4, q.y*.25 + uWaktu*2., 4.), 256., 3)*1.14;
+  }
   if(j == 0){ // jalur terlarang: garis miring, isinya melebar dari tengah sampai menyentuh pinggir
     d = abs(q.x); float dalam = smoothstep(r + .03, r - .03, d), g = belang((q.x + q.y)/3.4 - uWaktu*.35), isi = smoothstep(maju*r + .06, maju*r - .06, d);
     a = dalam*(.16 + .14*maju + .1*g); k = c*dalam*(.13*g + isi*(.06 + .1*maju + .06*uKetukan)) + c*.9*dalam*garis(d - maju*r, .07);
@@ -70,7 +77,7 @@ void main(){
   } else if(j == 2){ // laser: garis tipis menebal, lalu menyala berinti putih
     d = abs(q.x); float w = mix(.045, r*.5, maju*maju), dalam = smoothstep(r + .03, r - .03, d), g = belang((q.x + q.y)/1.7 - uWaktu*.8), hidup = 1. - nyala;
     a = dalam*(.24 + .2*maju)*hidup; k = hidup*(c*dalam*g*(.1 + .16*maju) + c*(.9 + .5*uKetukan)*garis(d, w) + PUTIH*garis(d, w*.3)*(.3 + .7*maju) + c*.45*exp(-d*1.6)*maju + c*.8*garis(d - r, .05)*step(.45, fract(q.y*.45)));
-    float n = derau(vec3(q.y*.9, uWaktu*22., 3.), 256.), l = r*(.86 + .28*n); k += nyala*(c*.75*exp(-max(0., d - l)*1.9) + (PUTIH*.95 - c*.3)*smoothstep(l*.85, l*.4, d)); a = max(a, nyala*smoothstep(l + .5, l, d)*.8); k += PUTIH*kilat*garis(d, r*.8)*.7;
+    float l = r*(.86 + .28*w1); k += nyala*(c*.75*exp(-max(0., d - l)*1.9) + (PUTIH*.95 - c*.3)*smoothstep(l*.85, l*.4, d)); a = max(a, nyala*smoothstep(l + .5, l, d)*.8); k += PUTIH*kilat*garis(d, r*.8)*.7;
   } else if(j == 3){ // berkas cahaya: ujung dekat (v -1) lebar, ujung jauh di pemancarnya
     float s = abs(vS.x), t = vS.y*.5 + .5; k = c*(r > .5 ? (.06 + .12*maju)*(.55 + .45*belang(q.y/9. - uWaktu*2.)) + nyala*.2 : smoothstep(1., .1, s)*mix(.16, .8, t*t))*smoothstep(0., .04, t);
   } else if(j == 4){ // aman: lingkaran penuh hijau, lingkaran luar menutup sampai pas ketukan
@@ -85,14 +92,14 @@ void main(){
     a = max(dalam*(.22 + .2*maju), .75*garis(d - r, .42)); k = c*dalam*(.1 + .3*maju*maju) + c*1.1*garis(d - r, .17) + PUTIH*garis(d - r, .06) + (c*.8 + PUTIH*.5)*garis(x, .13)*step(d, r*.62)*step(r*.2, d);
     k += (c + PUTIH*.45)*garis(d - R, .1 + .1*maju)*step(r, d)*smoothstep(0., .08, maju) + PUTIH*kilat*garis(d - r, .4) + nyala*dalam*(c*.6 + PUTIH*.2);
   } else if(j == 7){ // air pasang: y 0 adalah garis batasnya, r tinggi airnya sekarang
-    float o = (sin(q.x*.55 + uWaktu*2.1)*.6 + sin(q.x*1.3 - uWaktu*3.3)*.4)*min(.9, .12 - r*.09), b = q.y - r - o, air = smoothstep(.06, -.06, b), n = fbm(vec3(q.x*.3 + uWaktu*.5, q.y*.42 - uWaktu*1.1, uWaktu*.5), 256., 3)*1.14, n2 = fbm(vec3(q.x*.6 - uWaktu*.4 + n*2., q.y*.8 - uWaktu*1.6, 7.), 256., 3)*1.14;
+    float o = (sin(q.x*.55 + uWaktu*2.1)*.6 + sin(q.x*1.3 - uWaktu*3.3)*.4)*min(.9, .12 - r*.09), b = q.y - r - o, air = smoothstep(.06, -.06, b);
     a = air*.62; k = air*(c*(.12 + .22*n*n) + c*.55*pow(max(0., 1. - abs(n - .5)*7.), 3.) + c*.75*exp(b*.55) + PUTIH*.5*pow(max(0., 1. - abs(n2 - .5)*8.), 2.)*exp(b*.6)) + PUTIH*(.75 + .5*nyala)*garis(b + .1*n2, .13 + .2*n2);
     float mati = smoothstep(.02, -.02, q.y)*(1. - air), px = abs(fract(q.x/6.) - .5)*6., py = q.y - 1.5 - .5*uKetukan;
     a += mati*(.12 + .16*maju); k += vec3(1.7, .2, .13)*mati*belang((q.x + q.y)/3.4 - uWaktu*.35)*(.07 + .2*maju);
     a = max(a, .7*garis(q.y, .36)); k += PUTIH*(1. + .5*uKetukan)*garis(q.y, .13) + vec3(.2, 1.7, .9)*(garis(py + px*.75, .13) + garis(py - .8 + px*.75, .13))*step(px, 1.15)*(1. - nyala);
     float u = smoothstep(1., .8, abs(vS.x)); a *= u; k *= u;
   } else if(j == 8){ // permukaan air yang menjorok ke depan
-    float w1 = derau(vec3(q.x*.1 + uWaktu*.2, q.y*.1, uWaktu*.3), 256.), n = fbm(vec3(q.x*.17 + w1*2., q.y*.15 + uWaktu*1.3, uWaktu*.4), 256., 3)*1.14, n2 = fbm(vec3(q.x*.33 - w1*3. + uWaktu*.4, q.y*.25 + uWaktu*2., 4.), 256., 3)*1.14, u = smoothstep(1., .1, vS.y)*smoothstep(1., .7, abs(vS.x));
+    float u = smoothstep(1., .1, vS.y)*smoothstep(1., .7, abs(vS.x));
     a = .6*u; k = u*(c*(.13 + .2*w1) + (c*.7 + PUTIH*.25)*(pow(max(0., 1. - abs(n - .5)*7.), 3.) + .5*pow(max(0., 1. - abs(n2 - .5)*7.), 3.)));
   } else if(j == 9){ float t = vS.y*.5 + .5; k = c*1.5*t*t*smoothstep(1., .9, t)*smoothstep(1., .1, abs(vS.x)); a = max(k.r, k.b)*.2; }
   else if(j == 10){ // pinggir layar: diam = balok tebal, jalan = panah berlari. Bingkainya penuh saat perintah mulai berlaku, lalu habis pas selesai

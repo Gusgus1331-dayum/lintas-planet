@@ -45,6 +45,7 @@ Push ke `main` langsung menerbitkan game ke https://gusgus1331-dayum.github.io/l
 - Kalimat bertanda `(*)` di `bumi.ts` adalah petunjuk twist. Baca `docs/CERITA.md` sebelum mengubahnya, dan jangan bocorkan twist di layar.
 - Serangan baru ditulis di `src/data/pola.ts` dalam ketukan, bukan detik. Tes memastikan selalu ada tempat aman yang bisa dicapai.
 - Letak serangan yang digambar harus memakai fungsi di `src/aturan/bahaya.ts`, supaya yang terlihat sama dengan yang kena.
-- Shader benda dunia memakai `layarkan()` dari `glsl.ts`. Tanpa itu bendanya tidak ikut membelok di tikungan.
+- Shader benda dunia memakai `layarkan()` dari `glsl.ts`. Tanpa itu bendanya tidak ikut membelok di tikungan. Untuk bahan polos yang menyala, pakai `bahanNyala()` dari `bahan.ts`.
+- Bahan benda baru: tambah uniform, bukan `define`. Tiap program shader baru menambah sekitar 0,3 detik memuat di Firefox.
 - Hal baru yang bisa melukai pemain wajib punya nama dan kiat di `src/data/sebab.ts`.
 - Teks di layar: "kamu", kalimat pendek, tanpa istilah teknis.

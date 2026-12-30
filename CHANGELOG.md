@@ -35,6 +35,8 @@ Seluruh Bumi sekarang jalan mengikuti lagu. Simpanan lama tetap terbaca.
 - Letak kena dihitung di jalan lurus dan tikungannya hanya gambar, supaya adil dan ringan.
 - Suara jadi patokan waktu, bukan gambar, karena telinga lebih peka terhadap meleset.
 - Kesulitan naik tiap level dan dijaga tes. Upgrade membantu, tapi kapal polos tetap bisa menamatkan Bumi.
+- Resolusi otomatis sekarang bisa naik lagi setelah permainan lancar, tidak turun selamanya.
+- Pembukaan pertama di Firefox sekitar 2 detik lebih lama dari 2.0, karena benda dan tanda serangannya lebih banyak. Setelah itu tetap 60 fps.
 - Situs memasang aturan isi halaman (CSP): hanya berkas dari situs ini yang boleh jalan.
 
 **Belum ada:** planet lain, main di HP.

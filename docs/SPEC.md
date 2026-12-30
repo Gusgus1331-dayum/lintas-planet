@@ -173,8 +173,9 @@ Pengaturan (`setelan.ts`, disimpan di `lintas-planet-setelan`): empat paket (Rin
 - **Frustum culling** per benda di `Kumpulan`, dan per petak untuk medan.
 - **Instancing**: benda sejenis digambar dalam satu perintah.
 - Musuh muncul 170 satuan di depan, benda diam 260, dan dihapus setelah lewat. Semuanya muncul samar dulu, tidak pernah mendadak.
-- **Jaga 60 fps**: kalau fps di bawah 52 selama 3 detik, resolusi turun bertahap.
+- **Jaga 60 fps**: kalau fps di bawah 52 selama 3 detik, resolusi turun bertahap. Setelah lancar lagi, resolusinya naik kembali.
 - Shader disiapkan bersamaan lewat `panaskan()`, lalu semua benda digambar sekali di layar memuat. Tanpa ini pembukaan pertama 8 detik dan ada sentakan di stage pertama. Bahan layar penuh yang baru harus ikut didaftarkan di `bahan()` milik kelasnya.
+- Firefox menyiapkan shader satu per satu, sekitar 0,3 detik tiap program. Beda kecil antar bahan ditulis sebagai uniform di `PabrikBahan.buat()`, bukan `define`, supaya programnya tidak bertambah. Terukur di laptop pemilik: Firefox sekitar 8,8 detik sampai menu, Chrome sekitar 3,3.
 
 ## Keamanan
 

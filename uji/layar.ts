@@ -5,8 +5,8 @@ import { chromium, firefox } from 'playwright-core';
 import type { Page } from 'playwright-core';
 import { preview } from 'vite';
 
-// `node uji/layar.ts firefox` memakai Firefox yang terpasang di komputer.
-const FIREFOX = process.argv[2] === 'firefox';
+// `node uji/layar.ts firefox` memakai Firefox yang terpasang di komputer. Tambahkan nama ujinya, misalnya `kecepatan`, untuk menjalankan satu saja.
+const FIREFOX = process.argv.includes('firefox'), HANYA = process.argv.slice(2).find((a) => a !== 'firefox');
 mkdirSync('uji/hasil', { recursive: true });
 const server = await preview({ preview: { port: FIREFOX ? 4200 : 4199 }, logLevel: 'error' });
 const alamat = server.resolvedUrls!.local[0]!;
@@ -17,13 +17,22 @@ const buka = async () => {
 };
 const browser = await buka();
 const galat: string[] = [];
+/** Di Firefox alat foto Playwright selalu menyisipkan gaya ini dan CSP game menolaknya. Bukan galat game. */
+const GAYA_FOTO = 'sha256-YjaKGiklmzC6wjXA513HAMmzus8VE61XCOT+SmwNZWA=';
+
+/** Bersamaan di Chrome. Firefox menyiapkan shader semua halaman bergantian, jadi di sana satu-satu supaya tidak saling menunggu. */
+async function bareng<T>(kerja: (() => Promise<T>)[]): Promise<T[]> {
+  if (!FIREFOX) return Promise.all(kerja.map((f) => f()));
+  const hasil: T[] = []; for (const f of kerja) hasil.push(await f()); return hasil;
+}
 
 /** `ringan` untuk uji yang tidak menilai gambar, supaya beberapa halaman bisa jalan bersamaan tanpa berebut kartu grafis. */
 async function halaman(jalur = '', simpanan?: string, ukuran = { width: 1366, height: 768 }, ringan = false): Promise<Page> {
   const p = await (await browser.newContext({ viewport: ukuran })).newPage();
   if (ringan) await p.addInitScript(() => { if (location.protocol === 'http:') localStorage.setItem('lintas-planet-setelan', JSON.stringify({ paket: 'ringan' })); });
-  p.on('pageerror', (e) => galat.push(`${jalur}: ${e.message}`));
-  p.on('console', (m) => { if (m.type() === 'error') galat.push(`${jalur}: ${m.text()}`); });
+  const catat = (t: string) => { if (!t.includes(GAYA_FOTO)) galat.push(`${jalur}: ${t}`); };
+  p.on('pageerror', (e) => catat(e.message));
+  p.on('console', (m) => { if (m.type() === 'error') catat(m.text()); });
   if (simpanan !== undefined) await p.addInitScript((t) => { if (location.protocol === 'http:' && !sessionStorage.sudah) { localStorage.setItem('lintas-planet', t); sessionStorage.sudah = '1'; } }, simpanan);
   await p.goto(alamat + jalur);
   await siap(p);
@@ -189,7 +198,7 @@ async function pilihanGagal() {
     await p.context().close();
     return s;
   };
-  const [ulang, korban, asuransi, pulang] = await Promise.all(['ulang', 'korbankan', 'asuransi', 'pulang'].map(coba));
+  const [ulang, korban, asuransi, pulang] = await bareng(['ulang', 'korbankan', 'asuransi', 'pulang'].map((t) => () => coba(t)));
   assert.deepEqual(ulang!.perjalanan, { level: 'bumi-1', stage: 1, palka: { serpih: 50, modul: [] }, bangkai: { stage: 1, jarak: 600, serpih: 150 }, bekal: ['kopi'], tawaran: [], matiDi: null });
   assert.deepEqual([korban!.perjalanan!.stage, korban!.perjalanan!.palka], [0, { serpih: 140, modul: ['magnet'] }]);
   assert.deepEqual([ulang!.perjalanan!.bekal, korban!.perjalanan!.bekal], [['kopi'], []], 'mengorbankan kemajuan juga mengosongkan bekal');
@@ -201,7 +210,7 @@ async function pilihanGagal() {
 const KUAT = JSON.stringify({ versi: 1, prolog: true, bank: 900, inti: 1, bentuk: 1, stat: { lambung: 3, reaktor: 3, meriam: 3, sirip: 3 }, modul: [], dipasang: [], toko: {}, selesai: ['bumi-teluk', 'bumi-1', 'bumi-2', 'bumi-kaldera'], mati: 0, perjalanan: { level: 'bumi-3', stage: 1, palka: { serpih: 120, modul: [] }, bangkai: null, bekal: ['kopi'], tawaran: [], matiDi: null } });
 async function kecepatan() {
   const p = await halaman('?bot=jago', KUAT, { width: 1920, height: 1080 });
-  await klik(p); await klik(p, '[data-a=lanjut]');
+  await klik(p); await klik(p, '[data-a=lanjut]'); await klik(p, '[data-a=lewati]');
   await terbang(p);
   await p.waitForTimeout(3000);
   await p.evaluate('lintas.dunia.nyawa = 1e6'); // jangan sampai kalah di tengah pengukuran
@@ -229,12 +238,13 @@ async function kecepatan() {
 
 let gagal = false;
 const lapor = async (nama: string, f: () => Promise<string>) => {
+  if (HANYA && HANYA !== nama) return;
   const awal = Date.now();
   try { const h = await f(); console.log(`OK    ${h} [${((Date.now() - awal) / 1000).toFixed(0)} dtk]`); } catch (e) { gagal = true; console.log(`GAGAL ${nama}: ${(e as Error).message.split('\n').slice(0, 6).join(' ')}`); }
 };
 // Firefox hanya memberi fokus ke satu halaman, dan tombol tidak bereaksi tanpa fokus. Uji ini juga mengukur gerak nyata, jadi selalu sendirian.
 await lapor('keyboard', jalurKeyboard);
-await Promise.all([...(FIREFOX ? [] : [lapor('tamat', tamatkanBumi)]), lapor('rusak', simpananRusak), lapor('gagal', pilihanGagal), lapor('grafik', paketGrafik)]);
+await bareng([...(FIREFOX ? [] : [() => lapor('tamat', tamatkanBumi)]), () => lapor('rusak', simpananRusak), () => lapor('gagal', pilihanGagal), () => lapor('grafik', paketGrafik)]);
 await lapor('kecepatan', kecepatan); // sendirian, supaya angkanya tidak terganggu
 if (galat.length) { gagal = true; console.log('GAGAL ada galat di konsol:', [...new Set(galat)].slice(0, 5).join(' | ')); }
 await browser.close();

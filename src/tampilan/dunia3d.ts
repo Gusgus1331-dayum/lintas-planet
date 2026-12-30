@@ -45,9 +45,9 @@ const PERCIK: Record<IdSenjata, Omit<Semburan, 'x' | 'y' | 'z'>> = {
 };
 /** Peluru tiap senjata: bentuk, besar, panjang, warna, terang. */
 const PELURU: Record<IdSenjata, [IdBenda, number, number, number, number]> = {
-  stempel: ['pelStempel', 0.45, 1.7, 0xffb03a, 4], sobek: ['pelSobek', 0.75, 1, 0xffe9c0, 2.6], paku: ['pelPaku', 0.7, 3.4, 0xff8a3c, 5], lebah: ['pelLebah', 0.8, 0.9, 0xffd23a, 4],
+  stempel: ['pelStempel', 0.45, 1.7, 0xffb03a, 4], sobek: ['pelSobek', 0.75, 1, 0x4a90ff, 3], paku: ['pelPaku', 0.7, 3.4, 0xff8a3c, 5], lebah: ['pelLebah', 0.8, 0.9, 0xffae00, 4],
 };
-const MONCONG: Record<IdSenjata, number> = { stempel: 0xffc060, sobek: 0xffe6b8, paku: 0xa8d8ff, lebah: 0xffd84a };
+const MONCONG: Record<IdSenjata, number> = { stempel: 0xffc060, sobek: 0x8ab8ff, paku: 0xa8d8ff, lebah: 0xffd84a };
 
 /** Peluru dan sinar: intinya putih panas, tepinya berwarna. */
 const bahanEnergi = () => bahanSendiri({

@@ -324,7 +324,7 @@ export class Tampilan {
     const g = this.#garis, t = Math.abs(this.#tikung.x), kuat = gerak * jepit((t - 0.3) * 0.7 + (Math.abs(d.vx) / d.kapal.laju - 0.8) * 0.5 + this.#melesat * 0.6, 0, 0.7);
     g.lahirkan(dt, d.x, d.y, gerak * (1.5 + this.#melesat * 70 + kilat * 26 + t * 9), [d.angin + d.dorong[0], d.dorong[1]]);
     const x = d.kapal.bentuk > 1 ? 3 : 2.82;
-    for (const s of [0, 1] as const) g.catat(s, this.#ujung.set(s ? x : -x, 0.16, 0.5).applyMatrix4(this.#kapal.matrixWorld), kuat);
+    for (const s of [0, 1] as const) g.catat(s, this.#ujung.set(s ? x : -x, 0.16, 0.5).applyMatrix4(this.#kapal.matrixWorld), kuat * (this.#suasana.kabut.padat < 0.001 ? 0.4 : 1), Math.min(31, Math.round(dt / DT)));
   }
   /** 0 belum ada, 1 utuh. Yang datang dari jauh menebal pelan-pelan, dan tidak pernah lebih cepat dari sedetik walau munculnya dekat. */
   #ada(o: object, z: number, jauh: number, dekat: number) {

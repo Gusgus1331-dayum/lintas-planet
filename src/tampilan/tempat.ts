@@ -80,7 +80,7 @@ export const TEMPAT: Record<IdTempat, Suasana> = {
   },
   kawah: {
     surya: [0.35, 0.8, -0.35], suryaWarna: 0xff9d68, suryaKuat: 1.5, piringan: 0,
-    langit: { atas: 0x3a3046, ufuk: 0x6e3222, tanah: 0xe8703a, terang: 0.6, terangTanah: 0.6, campur: 1, serat: 0.9 }, pantul: 1.25,
+    langit: { atas: 0x3a3046, ufuk: 0x6e3222, tanah: 0xe8703a, terang: 0.6, terangTanah: 0.6, campur: 1, serat: 0.9 }, pantul: 1.7,
     kabut: { padat: 0.0075, susut: 0.03, dasar: -16, batas: 0.97, warna: 0xff9b66, terang: 0.95 },
     pajanan: 1.08, film: { terang: [1.04, 1, 0.95], gelap: [0.016, 0.008, 0.022], jenuh: 1.04 }, medan: 'kawah',
     butir: { jenis: 'bara', warna: 0xff7a24, warna2: 0xffd060, ukuran: 0.075, jumlah: 520, terang: 5, ketukan: 0.35 },

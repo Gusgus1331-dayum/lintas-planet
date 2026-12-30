@@ -128,7 +128,7 @@ export class Garis {
       lain: { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor },
       vertex: /* glsl */`attribute vec3 aArah, aSisi; varying float vS, vA;
         void main(){ vec3 m = (viewMatrix * vec4(position + vec3(geserJalan(-position.z), 0.), 1.)).xyz, t = mat3(viewMatrix) * aArah, s = cross(t, m); float l = length(s);
-          m += (l > 1e-4 ? s / l : vec3(0.)) * aSisi.x * max(aSisi.y, -m.z*.0012); vS = aSisi.x; vA = aSisi.z * smoothstep(1.5, 7., -m.z); gl_Position = projectionMatrix * vec4(m, 1.); }`,
+          m += (l > 1e-4 ? s / l : vec3(0.)) * aSisi.x * max(aSisi.y, -m.z*.0012); vS = aSisi.x; vA = aSisi.z * smoothstep(2.5, 11., -m.z); gl_Position = projectionMatrix * vec4(m, 1.); }`,
       fragment: /* glsl */`varying float vS, vA; void main(){ float a = vA * (1. - vS*vS); vec3 c = mix(textureLod(uLangit, vec2(.5,.7), 6.).rgb, vec3(1.), .4) * uTerang + uSuryaWarna*.08; gl_FragColor = vec4(c*a, a*.85); /*akhir*/ }`,
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 18;
@@ -147,8 +147,11 @@ export class Garis {
       }
     }
   }
-  /** Catat letak satu ujung sayap di langkah ini. `kuat` 0 berarti tanpa uap. */
-  catat(sisi: 0 | 1, p: THREE.Vector3, kuat: number) { const j = this.#jejak[sisi]; j.copyWithin(4, 0, 31 * 4); j.set([p.x, p.y, p.z, kuat], 0); }
+  /** Catat letak satu ujung sayap sesudah `langkah` langkah. `kuat` 0 berarti tanpa uap. */
+  catat(sisi: 0 | 1, p: THREE.Vector3, kuat: number, langkah: number) {
+    const j = this.#jejak[sisi], [x, y, z, k] = j as unknown as [number, number, number, number];
+    for (let i = 1; i <= langkah; i++) { const f = i / langkah; j.copyWithin(4, 0, 31 * 4); j.set([x + (p.x - x) * f, y + (p.y - y) * f, z + (p.z - z) * f, k + (kuat - k) * f], 0); }
+  }
   maju(dt: number) {
     const [P, A, S] = this.#a.map((a) => a.array as Float32Array) as [Float32Array, Float32Array, Float32Array]; let v = 0;
     const T = new Float32Array((RUAS + 1) * 4);

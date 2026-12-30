@@ -53,7 +53,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
   const T = 22, tiang = banyak(new THREE.BoxGeometry(0.3, 9, 0.3), polos(0x4a4048, 0.1), T), bohlam = nyala(0x3a3034), kepala = banyak(new THREE.SphereGeometry(0.7, 8, 6), bohlam, T);
   // Kawanan yang mendekat, dan sayap-sayap besar yang menyelimuti langit.
   const N = 70, kawanan = banyak(bentukSayap(), kulitSayap(0.22), N), B = 34, besar = banyak(bentukSayap(), kulitSayap(0.05), B), G = 14, kelompok = banyak(bentukSayap(), kulitSayap(0.5), G * 3), kena = [0, 0, 0], isiLalu = [0, 0, 0];
-  const karpet = new THREE.Mesh(new THREE.PlaneGeometry(9, 260), polos(0x4b2233, 0.1)); karpet.rotation.x = -Math.PI / 2; karpet.position.set(0, -12.7, -110); adegan.add(karpet);
+  const karpet = new THREE.Mesh(new THREE.PlaneGeometry(9, 260), polos(0x3a3a4c, 0.1)); karpet.rotation.x = -Math.PI / 2; karpet.position.set(0, -12.7, -110); adegan.add(karpet);
   const suar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 220, 2.4), new THREE.MeshBasicMaterial({ color: 0xfff1c4, fog: false })); suar.position.set(-34, 20, -250); adegan.add(suar);
   adegan.traverse((o) => { if (o instanceof THREE.Mesh) for (const b of [o.material].flat()) ikutBelok(b as THREE.Material); });
   let k = 0, bangun = 0, terkumpul = 0;

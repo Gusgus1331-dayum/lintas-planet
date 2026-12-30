@@ -9,7 +9,7 @@ export const LAMPU = {
   penuh: 100, naik: 8, turun: 13, /** Selama kawanan sudah sampai, tiap sekian ketukan satu laron menerjang. Kalau lampunya masih menyala, satu lagi hinggap. */ tiap: 4, /** Ketukan sampai terang penuh, dan sampai gelap. */ terang: 1, padam: 0.5,
   /** Bagian kekuatan tembakan saat gelap total. */ buta: 0.5,
   /** Dalam gelap, serangan baru terlihat di bagian ini dari aba-abanya, minimal sekian ketukan. Tempat aman yang hijau selalu terlihat penuh. */ lihat: { bagian: 0.5, minimal: 2, pecahan: 3.2 },
-  /** `gigit`: nyawa tiap dua ketukan kalau badannya sudah penuh laron dan lampunya masih menyala. */ tempel: { maks: 3, laju: 0.1, redup: 0.2, gigit: 6, /** Ketukan lampu mati, dihitung sejak yang terakhir menempel. */ lepas: 2 },
+  /** `gigit`: nyawa tiap dua ketukan kalau badannya sudah penuh laron dan lampunya masih menyala. */ tempel: { maks: 3, laju: 0.1, redup: 0.2, gigit: 8, /** Ketukan lampu mati, dihitung sejak yang terakhir menempel. */ lepas: 2 },
   /** Terbang gelap lebih lama dari ini, Pipit menyerempet yang tidak terlihat: nyawa tiap dua ketukan, sampai lampunya menyala. Di antara kawanan yang tidur tidak berlaku. */ raba: { tahan: 14, ingatkan: 9, gigit: 6 },
   /** Lamanya kawanan mengerubungi tiang lampu yang menyala. */ pancing: 10,
   /** Pengali naiknya kawanan: yang sedang tidur kaget, yang ingat Merkurius, dan dengan tudung dari Pembawa Acara. */ tidur: 2.4, ingat: 1.4, tudung: 0.8,

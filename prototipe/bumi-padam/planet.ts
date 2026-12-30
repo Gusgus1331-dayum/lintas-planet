@@ -27,7 +27,7 @@ function kerubuti(d: Laga): boolean {
   ucap(d, ['Pembawa Acara', d.khas.kaliBubar % 2 ? 'Mohon hewan peliharaan dititipkan di luar!' : 'Susunan acaranya dimakan! Dimakan!']); return true;
 }
 const upacara: Babak = {
-  ...dasar, id: 'upacara', nama: 'Regu Upacara', tujuan: 'Tetap di barisan, tunggu kacau', kuat: 2.2, bolehLewat: true, santai: [20, 60],
+  ...dasar, id: 'upacara', nama: 'Regu Upacara', tujuan: 'Tetap di barisan, tunggu kacau', kuat: 2.6, bolehLewat: true, santai: [20, 60],
   lawan: [{ nama: 'Regu Upacara', gelar: 'Menyambut pahlawan', hp: 900, r: 4.2, z: 44, gerak: (d, l) => { // melangkah tepat tiap ketukan, seperti latihan
     const k = Math.floor(d.ketuk), n = ((k % 8) + 8) % 8, ke = (i: number) => (i < 4 ? i : 8 - i) * REGU.langkah - 6.4, f = Math.min(1, (d.ketuk - k) * 4); l.x = d.celah ? l.x : ke(n) + (ke((n + 1) % 8) - ke(n)) * f; l.y = 3 + (d.celah ? Math.sin(d.ketuk * 5) * 0.5 : 0);
   } }],
@@ -50,9 +50,9 @@ const upacara: Babak = {
 // ---------- Stage ----------
 const sayap: Babak = {
   ...dasar, id: 'sayap', nama: 'Langit Sayap', tujuan: 'Lewati kawanan yang tidur', kuat: 0.8,
-  urut: ['sunyi', 'kenalPuing', 'puingPagar', 'kenalTulang', 'sayapDua', 'tidurSayap', 'tidurPuing', 'tidurSayapBalik', 'puingPagar', 'tiangPuing', 'laronDua', 'sayapTulang', 'tidurTulang', 'tidurSayap', 'tidurPuing', 'puingRapat', 'tiangPuing', 'sayapDua', 'tulangKejar', 'puingPagar', 'tidurSayapBalik', 'tidurTulang', 'puingRapat', 'sayapTulang', 'sunyi'],
+  urut: ['sunyi', 'kenalPuing', 'puingPagar', 'kenalTulang', 'sayapDua', 'tidurSayap', 'tidurPuing', 'tidurSayapBalik', 'puingPagar', 'tiangPuing', 'laronDua', 'sayapTulang', 'tidurTulang', 'tidurSayap', 'tidurPuing', 'puingRapat', 'tiangPuing', 'lorong', 'tulangKejar', 'puingPagar', 'tidurLorong', 'tidurTulang', 'puingRapat', 'lorong', 'sunyi'],
   radio: [[1, ['Sena', 'Itu Stasiun Merpati. Patah dua.']], [46, ['Sena', 'Mereka tidur. Jangan dibangunin.']], [92, ['Elang', 'Nak, jangan dekati kotanya. Regu kami sedang bekerja di sana.']], [99, ['Sena', 'Kerja apa? Orang-orangnya mana?']], [106, ['Elang', 'Nanti saya jelaskan. Kapalnya tidak rusak, kan?']], [160, ['Sena', 'Pit, kamu pasti udah punya komentar.']], [168, ['Sena', '...Aku juga nggak mau denger diriku sendiri.']]],
-  kabar: [[0, 'Langit Sayap'], [44, 'Kawanan tidur. Lampu membangunkan mereka'], [68, 'Lewat. Lampu boleh nyala lagi'], [104, 'Kawanan tidur'], [178, 'Kawanan tidur']],
+  kabar: [[0, 'Langit Sayap'], [44, 'Kawanan tidur. Lampu membangunkan mereka'], [68, 'Lewat. Lampu boleh nyala lagi'], [104, 'Kawanan tidur'], [128, 'Lewat. Lampu boleh nyala lagi'], [178, 'Kawanan tidur. Cari lorongnya'], [198, 'Lewat. Lampu boleh nyala lagi']],
 };
 /** Ucapan yang cuma keluar kalau warganya dipandu, atau kalau tidak. */
 const DI_JALAN: Readonly<Record<string, readonly (readonly [number, Kata])[]>> = {
@@ -72,7 +72,7 @@ const festival: Babak = {
 
 // ---------- Purnama Gerhana ----------
 const gerhana: Babak = {
-  ...dasar, id: 'gerhana', nama: 'Purnama Gerhana', tujuan: 'Tembak kawanannya, jangan dia', kuat: 1.2, santai: [17, 20],
+  ...dasar, id: 'gerhana', nama: 'Purnama Gerhana', tujuan: 'Tembak kawanannya, jangan dia', kuat: 1.17, santai: [17, 20],
   lawan: [{ nama: 'Purnama Gerhana', gelar: 'Tertutup kawanan', hp: 1500, r: 4.4, z: GERHANA.z, gerak: gerakPurnama }, ...[1, 2, 3].map(() => ({ nama: 'Kawanan', gelar: '', hp: 1, r: GERHANA.rKelompok, z: GERHANA.z - GERHANA.depan, alat: true, gerak: gerakKelompok }))],
   khas: khasGerhana, saatTembakan: tembakGerhana, incar: incarCahaya, saatMendarat: saatTerjang,
   fase: [
@@ -126,7 +126,7 @@ export const BUMI_PADAM: DefPlanet = {
     kabel: { nama: 'Kabel Lampion', kiat: 'Naik atau turun dari kabelnya.', bentuk: 'baris', aba: 4, lama: 0.5, r: 3, rusak: 20 },
     atap: { nama: 'Rumah Roboh', kiat: 'Geser ke samping sebelum atapnya sampai.', bentuk: 'jalur', aba: 4, lama: 0.5, r: 3.6, rusak: 22, kunci: 1.4 },
     gapura: { nama: 'Kota Runtuh', kiat: 'Masuk ke lingkaran hijau. Di situ dulu lampionnya digantung.', bentuk: 'cincin', aba: 5, lama: 0.6, r: 5, rusak: 24 },
-    formasi: { nama: 'Tembakan Barisan', kiat: 'Yang keluar barisan ditembak. Masuk lingkaran hijau sebelum ketukannya.', bentuk: 'cincin', aba: 3, lama: 0.4, r: 5.4, rusak: 20 },
+    formasi: { nama: 'Tembakan Barisan', kiat: 'Yang keluar barisan ditembak. Masuk lingkaran hijau sebelum ketukannya.', bentuk: 'cincin', aba: 4, lama: 0.4, r: 5.4, rusak: 20 },
     konfeti: { nama: 'Konfeti', kiat: 'Pindah setelah lingkarannya berhenti mengikutimu.', bentuk: 'lingkaran', aba: 2.5, lama: 0.4, r: 2.6, rusak: 14 },
     hormat: { nama: 'Tembakan Penghormatan', kiat: 'Tunggu garisnya berhenti, lalu geser.', bentuk: 'jalur', aba: 3.5, lama: 0.5, r: 3, rusak: 20, kunci: 1.2 },
     cincin: { nama: 'Cincin Gerhana', kiat: 'Masuk ke lingkaran hijau sebelum lingkaran luarnya menutup.', bentuk: 'cincin', aba: 5, lama: 0.5, r: 4.8, rusak: 24 },
@@ -150,6 +150,8 @@ export const BUMI_PADAM: DefPlanet = {
     tulangKejar: { nama: 'Tulang Mengejar', isi: [['tulang', 3.5, { x: 'kamu' }], ['tulang', 5.5, { x: 'kamu' }], ['tulang', 7.5, { x: 'kamu' }]] },
     tidurSayap: { nama: TIDUR, isi: [['sayap', 5, { x: 0, sisi: 'kiri' }]] }, tidurSayapBalik: { nama: TIDUR, isi: [['sayap', 5, { x: 0, sisi: 'kanan' }]] },
     tidurPuing: { nama: TIDUR, isi: [['puing', 6, { x: -8, y: -2 }], ['puing', 6, { x: 0, y: 3 }], ['puing', 6, { x: 8, y: -2 }]] }, tidurTulang: { nama: TIDUR, isi: [['tulang', 4, { x: 'kamu' }], ['tulang', 7, { x: 'kamu' }]] },
+    lorong: { nama: 'Lorong Sayap', panjang: 12, isi: [['sayap', 5, { x: -10, sisi: 'kiri' }], ['sayap', 5, { x: 0, sisi: 'kanan' }], ['sayap', 10, { x: 0, sisi: 'kiri' }], ['sayap', 10, { x: 10, sisi: 'kanan' }]] },
+    tidurLorong: { nama: TIDUR, panjang: 12, isi: [['sayap', 5, { x: 0, sisi: 'kiri' }], ['sayap', 5, { x: 10, sisi: 'kanan' }], ['sayap', 10, { x: -9, sisi: 'kiri' }], ['sayap', 10, { x: 1, sisi: 'kanan' }]] },
     kenalKabel: { nama: 'Kabel Lampion', panjang: 12, isi: [['kabel', 6, { y: 0 }]] }, kenalAtap: { nama: 'Rumah Roboh', panjang: 12, isi: [['atap', 6, { x: 'kamu' }]] },
     kenalGapura: { nama: 'Lampion Pertama', panjang: 12, isi: [['gapura', 7, lampion(0)]] },
     lampionDua: { nama: 'Lampion Kedua', panjang: 12, isi: [['kabel', 4, { y: -5 }], ['gapura', 9, lampion(1)]] }, lampionTiga: { nama: 'Lampion Ketiga', panjang: 12, isi: [['atap', 4, { x: 'kamu' }], ['gapura', 9, lampion(2)]] },
@@ -165,10 +167,10 @@ export const BUMI_PADAM: DefPlanet = {
     pulangEnam: { nama: 'Ujung Jalan', panjang: 12, isi: [['gapura', 6, lampion(5)]] },
     kenalFormasi: { nama: 'Siap, Gerak', isi: [['formasi', 6, { x: 0, y: 0 }]], ucap: [[0, ['Pembawa Acara', 'Silakan masuk barisan. Ini tempat Anda.']]] },
     kenalKonfeti: { nama: 'Konfeti', isi: [['konfeti', 5, K]], ucap: [[1, ['Pembawa Acara', 'Konfeti! ...Itu pecahan kaca. Tapi berkilau.']]] }, kenalHormat: { nama: 'Penghormatan', isi: [['hormat', 5, { x: 'kamu' }]], ucap: [[1, ['Pembawa Acara', 'Tembakan penghormatan! Yang dihormati jangan bergerak!']]] },
-    majuJalan: { nama: 'Maju, Jalan', panjang: 12, isi: [['formasi', 4, { x: -6, y: 0 }], ['formasi', 7, { x: 0, y: 0 }], ['formasi', 10, { x: 6, y: 0 }]] },
-    langkahTegap: { nama: 'Langkah Tegap', panjang: 12, isi: [['formasi', 4, { x: 5, y: 3 }], ['formasi', 7, { x: 0, y: -3 }], ['formasi', 10, { x: -5, y: 3 }]], ucap: [[1, ['Pembawa Acara', 'Kiri! Kiri! Kanan! Maaf, kiri!']]] },
+    majuJalan: { nama: 'Maju, Jalan', panjang: 14, isi: [['formasi', 4, { x: -6, y: 0 }], ['formasi', 8, { x: 0, y: 0 }], ['formasi', 12, { x: 6, y: 0 }]] },
+    langkahTegap: { nama: 'Langkah Tegap', panjang: 14, isi: [['formasi', 4, { x: 5, y: 3 }], ['formasi', 8, { x: 0, y: -3 }], ['formasi', 12, { x: -5, y: 3 }]], ucap: [[1, ['Pembawa Acara', 'Kiri! Kiri! Kanan! Maaf, kiri!']]] },
     konfetiBaris: { nama: 'Konfeti dan Barisan', panjang: 10, isi: [['konfeti', 3, K], ['formasi', 7, { x: 0, y: -2 }]] },
-    balikKanan: { nama: 'Balik Kanan', panjang: 12, isi: [['formasi', 4, { x: -7, y: 0 }], ['formasi', 7, { x: 3, y: 0 }], ['formasi', 10, { x: -5, y: 0 }]], ucap: [[1, ['Pembawa Acara', 'Balik kanan! Kanan yang satunya!']]] },
+    balikKanan: { nama: 'Balik Kanan', panjang: 14, isi: [['formasi', 4, { x: -7, y: 0 }], ['formasi', 8, { x: 3, y: 0 }], ['formasi', 12, { x: -5, y: 0 }]], ucap: [[1, ['Pembawa Acara', 'Balik kanan! Kanan yang satunya!']]] },
     hormatGanda: { nama: 'Salvo Kehormatan', panjang: 10, isi: [['hormat', 4, { x: 'kamu' }], ['hormat', 6.5, { x: 'kamu' }], ['konfeti', 9, K]] },
     acaraBebas: { nama: 'Acara Bebas', panjang: 12, isi: [['hormat', 3.5, { x: 'kamu' }], ['formasi', 8, { x: 4, y: 2 }], ['konfeti', 10.5, K]] },
     salahLangkah: { nama: 'Salah Langkah', celah: 'Barisannya salah langkah!', isi: [], ucap: [[1, ['Pembawa Acara', 'Yang belakang jangan dorong! Tidak ada yang di belakang?']]] },

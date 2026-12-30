@@ -29,7 +29,7 @@ function papan(lebar: number, tinggi: number, L = 512, T = 160) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(lebar, tinggi), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false })); m.renderOrder = 14; let lama = '';
   const tulis = (baris: readonly (readonly [string, number, string])[], alas = '#101a3cd8') => {
     const kunci = JSON.stringify([baris, alas]); if (kunci === lama) return; lama = kunci; c.clearRect(0, 0, L, T); if (alas) { c.fillStyle = alas; c.fillRect(0, 0, L, T); } c.textAlign = 'center'; c.textBaseline = 'middle';
-    const jumlah = baris.reduce((n, b) => n + b[1] * 1.12, 0); let y = (T - jumlah) / 2; for (const [teks, besar, warna] of baris) { c.font = `600 ${besar}px "Grenze Gotisch", Georgia, serif`; c.fillStyle = warna; c.fillText(teks, L / 2, y + besar * 0.6, L - 24); y += besar * 1.12; } t.needsUpdate = true;
+    const jumlah = baris.reduce((n, b) => n + b[1] * 1.12, 0); let y = (T - jumlah) / 2; for (const [teks, besar, warna] of baris) { c.font = `600 ${besar}px "Grenze Gotisch", Georgia, serif`; if (!alas) { c.lineWidth = besar * 0.12; c.lineJoin = 'round'; c.strokeStyle = '#14204a'; c.strokeText(teks, L / 2, y + besar * 0.6, L - 24); } c.fillStyle = warna; c.fillText(teks, L / 2, y + besar * 0.6, L - 24); y += besar * 1.12; } t.needsUpdate = true;
   };
   void document.fonts.ready.then(() => { lama = ''; }); return { m, tulis };
 }
@@ -94,7 +94,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
     const j = jendela(d), t = tawaran(d), sejak = d.ketuk - (d.khas.lepasPada || -99), jatuh = sejak >= 0 && sejak < 3 ? ID_MODUL[d.khas.lepasNo ?? 0]! : null, b = bawah(d);
     for (const id of ID_MODUL) {
       const { g, b: model, p } = pajang[id], i = j ? j.calon.indexOf(id) : -1; model.rotation.y = w * 1.4; g.visible = i >= 0 || t?.id === id || jatuh === id; p.m.visible = i >= 0 || t?.id === id; if (!g.visible) continue;
-      if (i >= 0) { const kini = j!.pilih === id; g.position.set(tengahLajur(i, j!.calon.length), 4.4 + (kini ? Math.sin(w * 6) * 0.15 : 0), -7); g.scale.setScalar(kini ? 1.12 : 0.8); p.tulis([[MODUL[id].nama, 60, kini ? '#1b1436' : '#e9f6ff'], [MODUL[id].guna, 36, kini ? '#3a2f66' : '#b9c8ea'], [`Jadi: ${MODUL[id].ancam}`, 36, kini ? '#3a2f66' : '#b9c8ea']], kini ? '#f0e8ff' : '#101a3cd8'); }
+      if (i >= 0) { const kini = j!.pilih === id; g.position.set(tengahLajur(i, j!.calon.length), 4.4 + (kini ? Math.sin(w * 6) * 0.15 : 0), -7); g.scale.setScalar(kini ? 1.12 : 0.92); p.tulis([[MODUL[id].nama, 60, kini ? '#1b1436' : '#e9f6ff'], [MODUL[id].guna, 40, kini ? '#3a2f66' : '#b9c8ea'], [`Jadi: ${MODUL[id].ancam}`, 40, kini ? '#3a2f66' : '#b9c8ea']], kini ? '#f0e8ff' : '#101a3cd8'); }
       else if (t?.id === id) { const datang = Math.max(0, 1 - (1 - t.sisa) * TAWARAN.usai / TAWARAN.mulai); g.position.set(TAWARAN.x, TAWARAN.y, -datang * 34); g.scale.setScalar(1); p.tulis([[MODUL[id].nama, 60, '#1b1436'], [t.bisa ? 'Sentuh untuk mengambil lagi' : 'Sebentar lagi bisa disentuh', 38, '#4a3a10'], ['Sinyalnya akan putus', 38, '#4a3a10']], t.bisa ? '#ffd24a' : '#b9a878'); }
       else { g.position.set(d.x + b.dx * sejak ** 2 * 5, d.y + b.dy * sejak ** 2 * 5, -sejak * 14); g.scale.setScalar(0.9); model.rotation.z = sejak * 3; }
     }
@@ -128,7 +128,7 @@ const tambah: Rupa['tambah'] = (adegan) => {
     const p = d ? akanPutar(d) : null; panah.visible = !!p; if (p) { const a = p.ke * Math.PI / 2, jauh = (p.ke % 2 ? 12.5 : 7.5) + (diam ? 0 : (1 - p.sisa % 1) * 1.6); panah.position.set(Math.sin(a) * jauh, -Math.cos(a) * jauh, -5); panah.rotation.z = a; panah.scale.setScalar(p.sisa < BAWAH.aba ? 1 : 0.8); }
     if (d) gambarLepas(d, w); else { for (const id of ID_MODUL) pajang[id].g.visible = false; for (const x of sekat) x.visible = false; cincin.visible = false; }
     gambarLipatan(d, w); gambarMiranda(d, w);
-    angka.m.visible = s !== null && (nol || d?.babak.id === 'padang'); if (angka.m.visible) { angka.tulis([[`${s} m`, 170, nol && s! <= 30 ? '#ffd24a' : '#e9f6ff']], ''); angka.m.position.x = d!.x * 0.6; angka.m.scale.setScalar(nol ? 1.25 : 0.8); }
+    angka.m.visible = s !== null && (nol || d?.babak.id === 'padang') && !(d && jendela(d)); if (angka.m.visible) { angka.tulis([[`${s} m`, 170, nol && s! <= 30 ? '#ffd24a' : '#e9f6ff']], ''); angka.m.position.x = d!.x * 0.6; angka.m.scale.setScalar(nol ? 1.25 : 0.8); }
     garis.count = nol && s! > 0 ? 56 : 0; for (let i = 0; i < garis.count; i++) { const z = (i >> 1) * 6 - 6 - (tempuh % 6), x = garisSinyal(d!, d!.ketuk + Math.max(0, z) / 40 / d!.spb); m.makeTranslation(x + (i % 2 ? 1 : -1) * SINYAL.r, -3.5, -z); garis.setMatrixAt(i, m); } garis.instanceMatrix.needsUpdate = true;
     // Modul di kapal. Tanpa modul, sayapnya pun tinggal pendek: badan dan wajahnya saja.
     const punya = d ? terpasang(d) : ID_MODUL; for (const id of ID_MODUL) { const o = modulKapal[id]; if (o) o.visible = punya.includes(id); } if (sayapKapal) sayapKapal.scale.x += ((punya.length ? 1 : 0.42) - sayapKapal.scale.x) * 0.05;

@@ -12,13 +12,14 @@ export type IdModul = typeof ID_MODUL[number];
 export interface DefModul { nama: string; /** Gunanya selama terpasang. */ guna: string; /** Serangan yang keluar kalau dilepas. */ jadi: string; ancam: string; /** Diucapkan saat dilepas. */ lepas: Kata; /** Diucapkan saat dilepas di Nol Meter. */ pamit: Kata }
 export const MODUL: Record<IdModul, DefModul> = {
   laras: { nama: 'Laras Kembar', guna: 'Tembakan lebih sakit', jadi: 'larasmu', ancam: 'Jalur tegak', lepas: ['Pipit', 'Larasnya jatuh. Aku tinggal bisa nembak pelan.'], pamit: ['Pipit', 'Itu bekas Mars. Nggak kangen.'] },
-  mesin: { nama: 'Mesin Sayap', guna: 'Terbang lebih cepat', jadi: 'mesinmu', ancam: 'Sambaran cepat', lepas: ['Pipit', 'Mesin sayap lepas. Sekarang aku kapal pos lagi.'], pamit: ['Pipit', 'Pelan juga sampai. Dulu selalu begitu.'] },
+  mesin: { nama: 'Mesin Sayap', guna: 'Tidak gampang terseret', jadi: 'mesinmu', ancam: 'Sambaran cepat', lepas: ['Pipit', 'Mesin sayap lepas. Sekarang aku gampang keseret.'], pamit: ['Pipit', 'Pelan juga sampai. Dulu selalu begitu.'] },
   pelat: { nama: 'Pelat Depan', guna: 'Menahan satu pukulan', jadi: 'pelatmu', ancam: 'Menutup separuh layar', lepas: ['Pipit', 'Pelatnya lepas. Hidungku dingin.'], pamit: ['Sena', 'Penyoknya masih ada. Itu yang di Kompor.'] },
   pemanas: { nama: 'Pemanas', guna: 'Tenaga cepat pulih', jadi: 'pemanasmu', ancam: 'Uap mendatar', lepas: ['Pipit', 'Pemanasnya lepas. Aneh, badanku tetap anget.'], pamit: ['Pipit', 'Dilepas pun masih anget. Dari mana, ya.'] },
   pegas: { nama: 'Pegas Sirip', guna: 'Menghindar lebih murah', jadi: 'pegasmu', ancam: 'Cuma lingkaran yang aman', lepas: ['Pipit', 'Pegasnya loncat sendiri. Dasar pegas.'], pamit: ['Sena', 'Mbok Obeng bakal ngomel.'] },
 };
 export const BEKU = { /** Ketukan tanpa bergerak. */ diam: 2, /** Dengan kopi Mang Selo. */ kopi: 3, /** Ketukan. */ telat: 0.5 } as const;
-export const GUNA = { laras: 1.4, mesin: 1.15, pemanas: 1.35, pegas: 0.7 } as const;
+/** `mesin` bagian tarikan ke bawah yang masih terasa. */
+export const GUNA = { laras: 1.25, mesin: 0.4, pemanas: 1.35, pegas: 0.7 } as const;
 /** Tarikan ke bawah, satuan per detik. `aba` dan `lama` dalam ketukan. */
 export const BAWAH = { aba: 4, lama: 2, tarik: { landasan: 2, padang: 4, miranda: 3, nol: 2.6 } as Record<string, number> } as const;
 export const NAMA_ARAH = ['bawah', 'kanan', 'atas', 'kiri'] as const;
@@ -61,7 +62,7 @@ function pilihModul(d: Laga, m: Masukan) {
 }
 function guna(d: Laga) {
   const ada = new Set(terpasang(d)), p = d.pengali;
-  if (ada.has('laras')) p.rusak *= GUNA.laras; if (ada.has('mesin')) p.laju *= GUNA.mesin; if (ada.has('pemanas')) p.pulihTenaga *= GUNA.pemanas; if (ada.has('pegas')) p.hindar *= GUNA.pegas;
+  if (ada.has('laras')) p.rusak *= GUNA.laras; if (ada.has('pemanas')) p.pulihTenaga *= GUNA.pemanas; if (ada.has('pegas')) p.hindar *= GUNA.pegas;
 }
 
 // ---------- Barang buangan ----------
@@ -125,7 +126,7 @@ export function akanPutar(d: Laga): { sisa: number; ke: number } | null {
 export function putarDunia(d: Laga) { d.khas.arah = (d.khas.arah ?? 0) + 1; d.khas.putar = d.ketuk; }
 function gravitasi(d: Laga) {
   const a = acara(d, ACARA.putar), k = d.khas; if (a && k.usaiPutar !== a.awal && d.ketuk >= a.awal + BAWAH.aba) { k.usaiPutar = a.awal; putarDunia(d); }
-  const t = d.babak.id === 'nol' && (k.jarak ?? 999) <= 30 ? 0 : BAWAH.tarik[d.babak.id] ?? 0, b = bawah(d); d.dorong.x += b.dx * t; d.dorong.y += b.dy * t;
+  const t = d.babak.id === 'nol' && (k.jarak ?? 999) <= 30 ? 0 : (BAWAH.tarik[d.babak.id] ?? 0) * (d.khas.mesin ? 1 : GUNA.mesin), b = bawah(d); d.dorong.x += b.dx * t; d.dorong.y += b.dy * t;
 }
 
 // ---------- Sinyal ----------

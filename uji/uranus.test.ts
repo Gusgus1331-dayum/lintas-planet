@@ -31,7 +31,8 @@ test('Uranus: modul yang dilepas hilang gunanya, lalu serangannya dipakai lawan'
     const d = kosong('miranda', { titipan: { [id]: 1, [ID_MODUL.find((x) => x !== id)!]: 2 } }); assert.equal(terlepas(d)[0], id);
     serang(d, 'barang1', { x: 'kamu', y: 'kamu' }); maju(d, 1); assert.equal(d.serangan[0]!.id, MODUL[id].jadi, 'tempat kosong harus sudah diganti sebelum terlihat');
   }
-  const d = kosong('padang'); assert.equal(terpasang(d).length, 5); assert.equal(d.perisai, 1); assert.ok(d.pengali.rusak > 1 && d.pengali.laju > 1 && d.pengali.pulihTenaga > 1 && d.pengali.hindar < 1);
+  const d = kosong('padang'); assert.equal(terpasang(d).length, 5); assert.equal(d.perisai, 1); assert.ok(d.pengali.rusak > 1 && d.pengali.pulihTenaga > 1 && d.pengali.hindar < 1);
+  const seret = (titipan: Record<string, number>) => { const m = kosong('miranda', { titipan }); m.x = 0; maju(m, 1.5); return m.x; }; assert.ok(seret({ laras: 1, pegas: 2 }) > 0.2 && seret({ laras: 1, pegas: 2 }) < seret({ mesin: 1, laras: 2 }) * 0.5, 'mesin sayap menahan tarikan');
   const p = kosong('nol', { titipan: { laras: 1, pegas: 2, pelat: 3 } }); assert.deepEqual(terpasang(p), ['mesin', 'pemanas']); assert.equal(p.perisai, 0); assert.equal(p.pengali.rusak, 1);
 });
 test('Uranus: letak kapal memilih modulnya, Q melepas, dan yang tidak memilih tetap harus melepas', () => {

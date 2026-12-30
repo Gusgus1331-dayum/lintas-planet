@@ -7,7 +7,7 @@ import type { Babak } from '../inti/tipe.ts';
 import { kejar, lampu, lampuNyala, terang } from './lampu.ts';
 
 export const GERHANA = {
-  z: 48, /** Kelompok laron terbang sedikit di depannya. */ depan: 9, rKelompok: 2.6,
+  z: 48, /** Kelompok laron terbang sedikit di depannya. */ depan: 9, rKelompok: 3,
   /** Jarak kelompok dari badannya: menempel, lalu bertambah kalau lampu Pipit terang. Fase dua hampir tidak tertarik lampu lagi. */ rapat: 2, tarik: [7, 2],
   /** Setelah dia menerjang cahaya kosong, kawanannya lepas dari badannya. */ longgar: { jarak: 8.5, ketukan: 6, kali: 1.6 },
   /** Kelompok buyar setelah menerima sekian, lalu terkumpul lagi. */ tabah: 170, balik: 6,
@@ -22,7 +22,7 @@ const terjangKini = (d: Laga) => d.serangan.find((s) => s.id === 'terjang' && s.
 /** Fase pertama dia berayun seperti dulu, tiga hitungan sekali jalan. Fase kedua dia cuma menoleh ke cahaya. */
 export function gerakPurnama(d: Laga, l: LawanKini) {
   const s = terjangKini(d), k = d.khas; let x: number, z: number = GERHANA.z, laju = 14;
-  if (d.fase === 0) { const n = d.ketuk / 6, i = Math.floor(n), f = Math.min(1, (n - i) * 2), u = f * f * (3 - 2 * f), arah = i % 2 ? 1 : -1; x = arah * (2 * u - 1) * 6; }
+  if (d.fase === 0) { const n = d.ketuk / 6, i = Math.floor(n), f = Math.min(1, (n - i) * 1.3), u = f * f * (3 - 2 * f), arah = i % 2 ? 1 : -1; x = arah * (2 * u - 1) * 5; }
   else x = jepit(k.cx ?? 0, 10) * 0.6;
   if (d.celah) x = 0;
   if (s) { x = s.x; if (d.ketuk > s.t - GERHANA.maju) { z = GERHANA.dekat; laju = 40; } }

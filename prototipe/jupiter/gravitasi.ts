@@ -7,10 +7,10 @@ import type { Serangan } from '../inti/serangan.ts';
 import type { Babak } from '../inti/tipe.ts';
 
 export const GRAVITASI = {
-  /** Satuan per detik. Tidak lebih dari seperempat laju kapal, karena tes tempat aman menyisakan seperempat laju. */ tarik: 5, /** Tarikannya habis di jarak ini. */ jangkau: 13, /** Palu Io menarik dari seluruh arena. */ jangkauPalu: 40, inti: 2.1, pinggir: 5.4,
+  /** Satuan per detik. Tidak lebih dari seperempat laju kapal, karena tes tempat aman menyisakan seperempat laju. */ tarik: 5, /** Tarikannya habis di jarak ini. */ jangkau: 13, /** Palu Io menarik dari seluruh arena. */ jangkauPalu: 40, inti: 2.1, intiPalu: 1.6, pinggir: 5.4,
   /** Tenaga per ketukan di dalam inti. Harga khas Jupiter. */ kuras: 16, /** Nyawa per ketukan kalau tenaganya sudah habis dan masih di dalam. */ telan: 7,
   /** Ketukan. Tujuan sumur berikutnya terlihat `aba` ketukan sebelum menarik. */ aba: 2,
-  luncur: { /** Ketukan sampai bisa meluncur gratis lagi. */ jeda: 3, /** Ketukan terdorong. */ lama: 4, laju: 1.3, rusak: 1.5 },
+  luncur: { /** Ketukan sampai bisa meluncur gratis lagi. */ jeda: 3, /** Ketukan terdorong. */ lama: 6, laju: 1.3, rusak: 1.5 },
   /** Mesin Dewan: tembakan paling sakit di game, dan tiap tembakan memakan tenaga tambahan. Selama terdorong, tambahannya gratis. */ mesin: { rusak: 1.4, boros: 4 },
   berat: { maks: 3, maksSirip: 2, lambat: 0.09 },
   /** Percepatan peluru pemain ke arah sumur. */ belok: 50, /** Bagian tembakan musuh yang tertarik ke sumur. */ belokMusuh: 0.4,
@@ -24,7 +24,7 @@ const JADWAL: Record<string, Jadwal> = {
   jali: { tiap: 8, lama: 6, letak: [[-8, 2], [7, -3], [-3, 4], [9, 3], [-9, -3], [3, -4]] },
   neon: { tiap: 8, lama: 6, letak: [[-8, 4], [8, 4], [-3, 3], [10, 2], [-10, 3], [2, 5]] },
   io: { tiap: 12, lama: 6, letak: [[-9, -2], [9, -2], [0, -4]] },
-  /** Fase dua: di ujung retakan, jadi meluncurnya sekaligus menyeberang. */ pulau: { tiap: 8, lama: 7, letak: [[-7.5, 6], [7.5, -6], [7.5, 6], [-7.5, -6]] },
+  /** Fase dua: selalu di pulau yang bukan tempat Io, jadi meluncurnya sekaligus menyeberang ke dia. */ pulau: { tiap: 8, lama: 7, letak: [[12, -4], [0, 4], [0, -4], [-12, 4], [0, 5], [0, -5]] },
   sunyi: { tiap: 10, lama: 7, letak: [[7, 1], [-7, 0]] },
 };
 /** Palu Io yang sedang terangkat atau mendarat. Sumurnya menempel di situ. */
@@ -34,7 +34,7 @@ export function sumur(d: Laga): Sumur[] {
   if (id === 'mata') return [{ x: 0, y: 0, inti: 2.4, pinggir: 5.8, jangkau: G.jangkau, kuat: 0.8, nanti: 0 }];
   if (id === 'jali' && d.khas.akhir) return [];
   const p = id === 'io' ? palu(d) : undefined;
-  if (p) { const nanti = p.t - p.def.aba + 1.5 - k; return [{ x: p.x, y: p.y, inti: G.inti, pinggir: p.def.r, jangkau: G.jangkauPalu, kuat: nanti > 0 ? 0 : 1, nanti: Math.max(0, nanti) }]; }
+  if (p) { const nanti = p.t - p.def.aba + 1.5 - k; return [{ x: p.x, y: p.y, inti: G.intiPalu, pinggir: p.def.r, jangkau: G.jangkauPalu, kuat: nanti > 0 ? 0 : 1, nanti: Math.max(0, nanti) }]; }
   const j = JADWAL[id === 'io' && d.fase ? 'pulau' : id]; if (!j || k < 0) return [];
   const n = Math.floor(k / j.tiap), f = k - n * j.tiap, buat = (i: number, kuat: number, nanti: number): Sumur[] => { const [x, y] = j.letak[i % j.letak.length]!; return [{ x, y, inti: G.inti, pinggir: G.pinggir, jangkau: G.jangkau, kuat, nanti }]; };
   return f >= j.tiap - G.aba ? buat(n + 1, 0, j.tiap - f) : n > 0 && f < j.lama ? buat(n, 1, 0) : [];

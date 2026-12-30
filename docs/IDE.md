@@ -4,31 +4,104 @@ USULAN, belum disetujui pemilik proyek. Yang sudah resmi tetap `CERITA.md` dan `
 
 Cara pakai: baca bagian 1 sampai 5, pilih yang cocok, lalu suruh Claude Code: `kerjakan T2 dari docs/IDE.md`. Daftar tugasnya di bagian 7.
 
-## 1. Cerita: apa yang datang ke cahaya
+## 1. Cerita
 
-`CERITA.md` sudah bilang ada "sesuatu" yang ikut melihat setiap Suar menyala, tapi belum bilang apa. Usulan: **Laron**.
+Arah dari pemilik proyek: perkembangan tokoh seperti Zuko, plot twist yang tidak terduga seperti film Psycho, misteri ala Resident Evil dan Elden Ring, dan ada ending bahagia. Yang dipinjam cuma cara berceritanya. Tokoh dan kejadiannya milik game ini.
 
-Semua orang Indonesia tahu laron. Habis hujan mereka datang mengerubungi lampu, dan jawabannya selalu sama: matikan lampunya. Laron di game ini sebesar kapal, hidup di luar tata surya, dan delapan Suar adalah lampu paling terang yang pernah mereka lihat.
+### Ringkasan satu napas
 
-Yang jadi masuk akal karena ini:
+Sena dipermalukan karena Suar padam saat dia berjaga. Dia mengejar Kala untuk membersihkan namanya, dan menyalakan Suar satu per satu. Dia mendapat semua yang dia mau, lalu pulang dan melihat harganya. Orang yang dia kejar ternyata tidak pernah meninggalkannya.
 
-- **Kala tidak jahat.** Dia melakukan yang dilakukan semua ibu di rumah: mematikan lampu.
-- **Laron juga tidak jahat.** Mereka cuma tertarik cahaya. Yang mereka hinggapi rusak karena jumlahnya.
-- **Kala tidak pulang** karena dia menunggu di Neptunus dengan satu lampu kecil menyala, supaya kawanan melihat ke sana, bukan ke Bumi.
-- **Inti asing di Pipit** adalah kepompong laron yang tertinggal sejak Malam Padam. Makin kuat Pipit, makin mirip laron dia. Ini menyiapkan Uranus dan akhir cerita.
+### Laron
 
-### Bumi hancur, dan Sena penyebabnya
+Semua orang Indonesia tahu laron: datang ke lampu, dan jawabannya matikan lampunya. Laron di sini sebesar kapal dan hidup di luar tata surya. Mereka tidak jahat. Mereka cuma tertarik cahaya, dan yang mereka hinggapi rusak karena jumlahnya.
 
-Bumi jangan hancur dari awal. Pemain harus sempat menyayanginya dulu.
+### Tokoh
 
-1. **Bumi masih utuh.** Setelah Purnama kalah, Sena mampir ke Kota Dermaga. Seluruh kota menyalakan lampu untuk merayakan Suar. Beberapa laron kecil datang. Semua orang menganggapnya cantik.
-2. **Kabar dari rumah.** Sepanjang perjalanan, seorang anak bernama **Dara** mengirim pesan radio dari atap rumahnya. Pesannya makin aneh.
-3. **Jupiter.** Pesannya terputus di tengah kalimat.
-4. **Bumi Padam.** Sena pulang. Kota yang sama, tapi gelap dan terbungkus sayap laron.
+| Tokoh | Yang pemain kira | Yang sebenarnya |
+|---|---|---|
+| **Sena** | Adik yang mencari kakaknya | Dia juga lari dari rasa malu. Dia sendiri yang membukakan pintu untuk Kala di Malam Padam, dan tidak pernah mengaku |
+| **Pipit** | Kapal tua yang lucu dan hangat | Ada orang lain di dalamnya, dan Pipit sendiri tidak tahu |
+| **Kala** | Menghilang, mungkin berkhianat | Lihat twist 1 |
+| **Nakhoda Elang** (baru) | Kepala Dewan Suar. Suara kebapakan di radio, satu-satunya yang masih percaya Sena | Lihat twist 2 |
+| **Dara** (baru) | Anak di atap rumah yang mengirim pesan lucu | Memang begitu. Dia jujur dari awal sampai akhir |
+| **Purnama** | Penjaga yang menghalangi jalan | Dia tahu semuanya, dan terikat janji |
 
-Sena sudah diperingatkan. Rekaman di Bayang Bulan bilang, "Tiap kali menyala, ada yang ikut melihat ke arah kita." Dia memilih tidak percaya. Karena itu penyesalannya terasa pantas, bukan kejutan yang dipaksakan.
+### Twist 1: Kala ada di dalam Pipit
 
-Pesan Dara, muncul di hangar setiap selesai satu planet:
+Di Malam Padam, Kala terbang memakai Pipit untuk mengunci Suar satu per satu. Di Merkurius dia terluka parah. Inti asing membungkusnya di dalam badan kapal, seperti kepompong, dan membuatnya tetap hidup. Pipit terbang pulang sendiri. Paginya dia ditemukan di dermaga tanpa ingatan semalam dan tanpa kotak hitam.
+
+Sejak itu, setiap Sena tidur, Kala setengah bangun. Dia memakai radio Pipit untuk memperingatkan penjaga planet berikutnya. Pipit cuma tahu bahwa catatannya punya jam yang hilang.
+
+**Cara membukanya, di Uranus.** Sena akhirnya bisa melacak asal pesan Kala. Di layar ada angka jarak ke sumber sinyal. Pemain terbang mengikutinya sepanjang level, dan modul harus dilepas satu per satu supaya sinyalnya makin jelas.
+
+```
+Sumber sinyal: 900 m
+Sumber sinyal: 240 m
+Sumber sinyal: 30 m
+Sumber sinyal: 0 m
+```
+
+Tidak ada kapal lain di layar. Cuma kamu.
+
+> **Pipit:** Alatnya rusak. Di sini tidak ada siapa-siapa.
+> **Sena:** Pit. Kotak hitammu di mana?
+> **Pipit:** ...
+> **Kala:** Kamu bawa dua roti lagi, ya?
+
+Itu kalimat Kala pertama yang tidak memakai tanda kutip, karena baru kali ini bukan rekaman.
+
+**Petunjuk yang SUDAH ADA di dialog Bumi sekarang.** Tidak perlu diubah, artinya saja yang berubah saat dimainkan ulang:
+
+| Kalimat | Dikira | Artinya |
+|---|---|---|
+| Purnama: "Kapal kecil itu... masih ada yang menerbangkannya rupanya." | Dia ingat kapalnya | Dia tahu siapa di dalamnya. Karena itu dia mendorong mereka pulang, bukan menghancurkan |
+| Pipit: "Aku ingat. Kamu selalu bawa dua roti." | Pipit setia | Roti kedua untuk Kala. Itu ingatan Kala |
+| Pipit: "Sinyalnya di depan. Lemah, tapi itu nada kapal Kala." | Kapal lain milik Kala | Itu kotak hitam Pipit sendiri |
+| Pipit: "Perintah padamnya dikirim dari dalam. Pakai kode milik Kala." | Kala masuk stasiun | Benar, dan yang membukakan pintu adalah Sena |
+| Purnama: "Kamu kembali. Dia bilang kamu memang begitu." | Kata Kala, dulu | Kata Kala, tadi malam |
+| Pipit: "Kode kapal Kala. Dikirim kemarin." | Kala ada di Mars | Dikirim ke Mars dari hangar, waktu Sena tidur |
+
+**Petunjuk baru yang ditambah:**
+
+- **Mars:** "Kok mereka selalu tahu kita datang?" Pemain mulai mencari pengkhianat. Dibuat mencurigai si Rongsok, pedagang di pos, yang selalu ada di mana-mana.
+- **Merkurius:** Pipit bercerita sambil bercanda bahwa pagi setelah Malam Padam dia ditemukan tanpa kotak hitam. "Mungkin aku mabuk." Tidak ada yang menghubungkannya dengan kotak hitam di Sabuk Rongsok.
+- **Venus:** sonar menangkap dua detak di posisi kapalmu. Pipit: "Sonarnya rusak. Kita kebaca dua."
+- **Jupiter:** begitu suara Pipit dicabut, pesan Kala juga berhenti. Tidak ada yang membahasnya.
+
+**Kenapa Purnama diam?** Kala memintanya. Kalau Sena tahu, dia akan membongkar Pipit, dan kepompong yang dibuka paksa membunuh isinya.
+
+### Twist 2: Suar itu umpan
+
+Suar tidak pernah dibuat untuk memandu kapal. Dewan Suar membangunnya untuk **memancing laron**, lalu memanen inti asingnya. Inti itu yang menggerakkan semua kapal dan kota, termasuk setiap perubahan wujud yang pemain banggakan di hangar.
+
+Kala tahu, lalu mematikan semuanya. Elang butuh orang yang cukup putus asa untuk menyalakannya lagi. Dia memilih anak yang namanya baru saja dicoret.
+
+Pemain merasakannya dua kali: saat tahu, dan saat sadar mereka sudah memakai inti asing sejak planet pertama.
+
+### Perjalanan Sena
+
+Yang membuat Zuko berkesan: dia mendapat yang dia kejar, dan rasanya kosong. Sena juga harus salah pilih dulu, dan pemain yang menekan tombolnya.
+
+| # | Planet | Tahap | Yang terjadi pada Sena |
+|---|---|---|---|
+| 1 | Bumi | Menyangkal | Namanya dicoret dari papan dermaga. Elang menjanjikan: nyalakan delapan Suar, namamu kutulis kembali |
+| 2 | Mars | Marah | Marah ke Kala, tapi yang kena Pipit. Dia meninggalkan kapal yang minta tolong demi mengejar Suar |
+| 3 | Merkurius | Nekat | Hampir membunuh Pipit demi Suar. Dia mengaku ke Pipit: dia yang membuka pintu malam itu |
+| 4 | Venus | Bertanya | Bersembunyi di kota berkabut dengan nama lain. Mengantar surat, membantu orang. Pertama kalinya dia tenang. Hampir berhenti |
+| 5 | Jupiter | Terpuruk | Kalah telak dari Io. Elang menawarkan senjata dan namanya kembali. Pipit memohon supaya dia tidak menyalakan Suar. **Sena mencabut suara Pipit** |
+| 6 | *Bumi Padam* | Menyesal | Pulang sebagai pahlawan. Tidak ada yang menyambut |
+| 7 | Saturnus | Merenung | Tanpa musuh. Belajar terbang lagi, dan minta maaf ke orang yang tidak wajib memaafkan |
+| 8 | Uranus | Melepaskan | Twist 1 |
+| 9 | Neptunus | Merelakan | Melawan Elang, lalu memilih |
+
+**Jupiter: tombol yang berat.** Layarnya cuma satu tombol, "Cabut suara Pipit", dan tidak bisa dilewati. Setelah itu Pipit diam di semua dialog. Tidak ada candaan, tidak ada petunjuk saat bertempur. Pemain harus merasa sepi.
+
+### Bumi Padam
+
+Peta yang sama dengan Kota Dermaga waktu festival. Sekarang gelap dan terbungkus sayap laron.
+
+Pesan Dara muncul di hangar tiap selesai satu planet, supaya pemain mengenalnya dulu:
 
 | Setelah | Pesan |
 |---|---|
@@ -38,58 +111,70 @@ Pesan Dara, muncul di hangar setiap selesai satu planet:
 | Venus | "Kampung sebelah gelap. Kami nyalakan lampu lebih banyak, biar mereka tidak takut." |
 | Jupiter | "Kak Sena, sekarang mereka di atas ru" |
 
-Pesan Venus yang paling kena: pemain sudah tahu itu keputusan yang salah, dan tidak bisa membalas.
-
-Dara dan orang-orang kota selamat. Mereka mematikan semua lampu dan hidup dalam gelap. Hancur, tapi masih ada yang ditolong. Ini cocok untuk semua umur.
-
-### Babak "Bumi Padam" (antara Jupiter dan Saturnus)
-
-Tahap perasaan: **menyesal**. Letaknya di titik terendah cerita, sebelum Saturnus yang tenang.
-
 | Level | Isi |
 |---|---|
-| 1. Langit Sayap | Turun menembus awan sayap yang rontok. Melewati Stasiun Merpati yang patah, termasuk dermaga tempat Sena dulu menunggu tiap Jumat |
-| 2. Kota Dermaga | Peta yang sama dengan waktu festival, sekarang gelap. Mencari Dara |
-| 3. Bayang Bulan | Kembali ke Suar yang dulu Sena nyalakan |
-| Boss: **Purnama Gerhana** | Purnama tertutup kawanan laron. Jurusnya sama seperti dulu, tapi di dalam gelap. Kamu membersihkan laron dari tubuhnya, bukan membunuhnya |
+| 1. Langit Sayap | Kapal Dewan menyambut Sena dengan upacara di orbit. Di belakang mereka, Stasiun Merpati patah dua |
+| 2. Kota Dermaga | Papan dermaga masih berdiri. Nama Sena sudah ditulis kembali dengan cat emas. Tidak ada orang yang tersisa untuk membacanya. Kapal Dewan sedang memanen laron di atas reruntuhan |
+| 3. Bayang Bulan | Sena menyambungkan suara Pipit lagi dan kembali ke Suar yang dulu dia nyalakan |
+| Boss: **Purnama Gerhana** | Purnama tertutup kawanan laron. Jurusnya sama seperti dulu, tapi di dalam gelap. Kamu membersihkan laron dari tubuhnya |
 
-Cara main khusus: **lampu Pipit**. Satu tombol untuk menyalakan atau mematikan.
+Saat suara Pipit tersambung lagi:
 
-- Menyala: kamu melihat jauh dan bidikan membantu, tapi laron mengejarmu.
-- Mati: laron kehilangan kamu, tapi kamu cuma melihat bayangan.
+> **Sena:** Pit, aku...
+> **Pipit:** Kamu sudah makan?
 
-Venus juga soal pandangan pendek. Bedanya, di Venus kamu memang tidak bisa melihat. Di sini kamu *memilih* gelap.
+Pipit tidak marah. Itu yang paling berat buat Sena.
 
-Penutup babak ini:
+Dara dan sebagian orang kota selamat, bersembunyi tanpa lampu. Dara marah, dan dia berhak:
 
-> **Purnama:** Selama Suar ini menyala, mereka tidak akan pergi. Padamkan.
-> **Sena:** Aku yang menyalakannya.
+> **Dara:** Kamu dengar peringatannya, kan?
+> **Sena:** Dengar.
+> **Dara:** Terus tetap kamu nyalakan.
+> **Sena:** Iya.
+
+Dara ikut terbang karena tidak punya tempat lain, bukan karena memaafkan. Dia membantu membaca radar, dan jawabannya pendek-pendek. Kepercayaannya kembali pelan-pelan sampai Neptunus.
+
+Babak ini ditutup dengan Sena memadamkan Suar Bumi:
+
 > **Purnama:** Tanganmu gemetar. Tangan dia juga, waktu itu.
-> *Suar Bumi padam untuk kedua kalinya. Kali ini Sena yang memadamkannya.*
-> **Dara:** Kak Sena mau ke mana?
-> **Sena:** Dara. Tolong jangan menyusul.
 
-Kalimat terakhir itu kalimat Kala di kotak hitam pertama. Di situ Sena, dan pemain, akhirnya mengerti Kala.
+Cara main khusus: **lampu Pipit**, nyala atau mati dengan satu tombol. Menyala, kamu melihat jauh tapi laron mengejarmu. Mati, kamu aman dari laron tapi cuma melihat bayangan.
 
-Sejak itu tujuan game berbalik: lima planet pertama menyalakan Suar, sisanya menjaga supaya tetap gelap. Fobos, Deimos, dan Io yang dulu kamu kalahkan ikut memadamkan Suar mereka setelah dihubungi lewat radio.
+### Neptunus dan tiga ending
 
-### Akhir cerita di Neptunus
+Elang datang untuk menyalakan Suar terakhir dan memanen seluruh kawanan. Sudah terlalu lama dia memakai inti asing, jadi tubuh dan kapalnya sudah menyatu. Boss terakhir: **Elang, Nakhoda Suar**. Penjaga yang dulu kamu lawan datang membantu, satu per satu.
 
-Kawanan butuh satu lampu untuk dituju, jauh dari rumah. Pertanyaannya: siapa yang menjaganya?
+Setelah Elang kalah, kawanan masih di sana, dan cahaya Suar menarik semuanya ke arah kalian.
 
-| Pilihan | Yang terjadi | Yang hilang |
+| Ending | Cara membuka | Yang terjadi |
 |---|---|---|
-| Kala tinggal | Sena pulang membawa pesan terakhirnya | Kala |
-| Pipit pergi | Pipit sudah setengah laron, jadi kawanan mau mengikutinya. Sena dan Kala pulang | Pipit |
-| Semua gelap | Bertiga pulang. Tidak ada Suar lagi, planet-planet terpisah | Jalan antar planet |
-| **Ronda** (rahasia) | Delapan Suar menyala bergantian, tiap penjaga dapat giliran seperti ronda malam. Sena dan Kala mengisi Merkurius dan Venus yang tidak punya penjaga. Kawanan berputar terus dan tidak pernah hinggap | Sena ikut jaga seumur hidup |
+| **Pulang** (bahagia) | Semua Surat Telat sudah diantar | Orang-orang yang suratnya kamu antar menjawab panggilanmu. Delapan Suar menyala bergantian, dijaga bergiliran seperti ronda malam, jadi kawanan terus berputar dan tidak pernah hinggap. Kepompong punya waktu untuk terbuka sendiri |
+| **Mengantar** (sedih) | Surat belum lengkap | Tidak ada yang bisa berjaga. Kala dan Pipit memimpin kawanan pergi dari tata surya. Sena mencoret namanya sendiri dari papan, dan menulis nama Kala |
+| **Nakhoda** (buruk) | Terima tawaran Elang | Sena menggantikan Elang. Adegan terakhir: dia menghubungi seorang anak lewat radio dan berjanji menulis namanya kembali |
 
-Ronda terbuka kalau semua Surat Telat (bagian 2) sudah diantar. Boss yang dulu kamu lawan ternyata orang-orang yang akhirnya menjaga rumah bersamamu.
+Adegan terakhir ending Pulang:
 
-### Lubang di cerita sekarang
+> *Hari Jumat. Dermaga yang baru setengah dibangun.*
+> **Dara:** Kok bawa tiga roti?
+> **Sena:** Satu buat kamu.
+> **Kala:** Aku telat, ya?
+> **Pipit:** Setahun lebih. Dan kamu ngorok.
 
-- `CERITA.md` bilang semua Suar padam bersamaan, tapi juga bilang Kala terluka saat memadamkan Suar kedua. Usulan: perintah padam dikirim serentak dari Stasiun Merpati, tapi hanya bertahan sebentar. Kala harus mengunci tiap Suar satu per satu, dan terluka di yang kedua.
-- Merkurius dan Venus tidak punya bulan. Kalau penjaga planet adalah bulannya (Purnama sudah begitu), berarti Kala sendirian di sana. Itu alasan dia terluka di Merkurius.
+Pipit tetap Pipit setelah Kala keluar. Tidak ada yang hilang. Dara mengambil rotinya, dan itu cara dia memaafkan.
+
+Kalau pemain mendapat ending Mengantar, layar akhir menunjukkan jumlah surat yang belum terkirim. Mereka tahu ada akhir lain, dan tahu cara mencapainya.
+
+### Cerita yang harus dicari
+
+- **Gaya Elden Ring:** tiap modul dan barang punya satu kalimat yang tidak dijelaskan. Contoh Sel Serap: *"Dibuat Dewan sebelum Malam Padam. Tidak ada yang bertanya apa yang diserapnya."* Pemain yang teliti bisa menebak twist 2 sejak Bumi.
+- **Gaya Resident Evil:** catatan pekerja Dewan yang makin lama makin ketakutan, tercampur di antara Surat Telat.
+
+### Yang harus berubah di `CERITA.md` kalau ini disetujui
+
+- Kala tidak lagi menunggu di Neptunus. Dia ada di Pipit sejak awal.
+- "Semua padam bersamaan" dan "Kala terluka di Suar kedua" sekarang cocok: perintahnya serentak tapi cuma bertahan sebentar, jadi tiap Suar harus dikunci langsung.
+- Urutan jadi sembilan babak, karena ada Bumi Padam.
+- Kala kakak kandung Sena. Twist 1 paling kuat kalau begitu.
 
 ## 2. Surat Telat
 
@@ -98,6 +183,8 @@ Pipit itu kapal pos, tapi game belum memakainya. Di palkanya masih ada surat yan
 - Satu surat tersembunyi per level, di jalur yang lebih berbahaya. Boss tidak punya.
 - Isinya dua atau tiga kalimat dari orang biasa. Contoh: *"Untuk Pak Mirza di menara jaga. Kopinya sudah kubelikan. Pulang jam berapa?"*
 - Di Bumi Padam, sebagian alamatnya sudah kosong.
+- Mengantar semuanya membuka ending bahagia.
+- Surat terakhir untuk Sena, dari Kala. Baru bisa dibuka di Neptunus.
 
 Murah dibuat karena hampir semuanya teks, dan pemain punya alasan mengulang level lama.
 
@@ -213,13 +300,13 @@ Tahap perasaan dan cara main utamanya sudah ada di `CERITA.md`. Ini tambahannya.
 | Planet | Boss | Ide pertarungan | Rintangan khas |
 |---|---|---|---|
 | Mars | **Fobos dan Deimos** | Dua boss kembar. Kalahkan satu, yang lain mengamuk | Badai debu |
-| Merkurius | Tidak ada bulan. **Induk Laron** | Boss laron pertama, bersembunyi di silau | Panas, berlindung di balik bayangan |
-| Venus | Tidak ada bulan. **Gema** | Meniru gerakmu beberapa detik yang lalu | Kabut, sonar |
+| Merkurius | **Induk Laron** | Boss laron pertama, bersembunyi di silau. Merkurius tidak punya bulan, jadi tidak ada penjaga. Itu sebabnya Kala terluka di sini | Panas, berlindung di balik bayangan |
+| Venus | **Gema** | Meniru gerakmu beberapa detik yang lalu | Kabut, sonar yang menangkap dua detak di kapalmu |
 | Jupiter | **Io** | Kalah di pertemuan pertama, seperti prolog | Gravitasi menarik |
 | *Bumi Padam* | **Purnama Gerhana** | Lihat bagian 1 | Lampu |
 | Saturnus | **Titan** | Tidak menyerang. Kamu terbang bersamanya | Meluncur di cincin |
-| Uranus | **Miranda** | Memakai modul yang kamu lepas | Dunia miring |
-| Neptunus | **Triton**, lalu Kala | Semua jurus penjaga lama kembali | Semua |
+| Uranus | **Miranda** | Memakai modul yang kamu lepas | Dunia miring, angka jarak ke sumber sinyal |
+| Neptunus | **Triton**, lalu **Elang** | Elang memakai jurus semua penjaga. Penjaga lama datang membantu | Semua |
 
 ## 7. Tugas untuk Claude Code
 
@@ -261,11 +348,20 @@ Urutan disarankan. Kerjakan satu, mainkan, baru lanjut. "Jebakan" adalah hal di 
 - **Isi:** meteran amarah dari `CERITA.md`, boss Fobos dan Deimos, pesan Dara kedua.
 - **Jebakan:** `main.ts`, `layar.ts`, dan `dunia3d.ts` menganggap planetnya cuma satu (`PLANET[0]`). Aturan boss selalu terbuka juga harus dibatasi per planet, kalau tidak boss Mars bisa dilawan sejak awal game.
 
+### T9: Dialog Bumi versi baru
+- **Isi:** kerjakan sebelum T6. Tambah rasa malu Sena dan Nakhoda Elang ke prolog, plus satu kalimat rahasia di tiap modul dan barang. Kalimat di tabel petunjuk twist 1 jangan diubah.
+- **Contoh prolog:** *"Malam itu giliran Sena yang berjaga. Paginya, namanya dicoret dari papan dermaga."* Lalu Elang: *"Nyalakan delapan Suar, dan aku sendiri yang menulis namamu kembali."*
+- **Jebakan:** tokoh baru harus masuk `Pembicara` di `tipe.ts`. Teks di game tidak boleh membocorkan twist. Pindahkan cerita resmi ke `CERITA.md` di tugas ini juga.
+- **Selesai kalau:** `npm run cek` hijau, dan orang yang belum baca dokumen ini tidak menebak twist 1 dari Bumi saja.
+
 ### Setelah itu
 Merkurius, Venus, Jupiter, lalu **Bumi Padam** yang memakai ulang peta Kota Dermaga. Karena petanya dipakai dua kali, kota layak dibuat bagus sejak T6.
 
-## 8. Yang perlu diputuskan pemilik proyek
+## 8. Keputusan
 
-1. **Sesuatu itu Laron?** Hampir semua ide cerita di sini bergantung ke jawaban ini.
-2. **Bumi hancur setelah Jupiter, atau lebih cepat?** Saran: setelah Jupiter, supaya terasa. Kalau mau cepat dimainkan, pindahkan ke setelah Mars. Pesan Dara tinggal dua, jadi pukulannya lebih ringan.
-3. **Papan taktis dengan stage terbang, bukan pertempuran giliran?** Saran: ya.
+**Sudah diputuskan pemilik proyek (2026-12-30):** penyebabnya Laron, Bumi hancur setelah Jupiter, perkembangan Sena mengikuti pola Zuko, ada twist besar, dan ada ending bahagia.
+
+**Masih perlu dijawab:**
+
+1. **Twist 1, Kala ada di dalam Pipit.** Setuju? Hampir semua petunjuk bergantung ke sini.
+2. **Papan taktis dengan stage terbang, bukan pertempuran giliran?** Saran: ya.

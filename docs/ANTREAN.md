@@ -8,12 +8,12 @@
 ## Menunggu keputusan pemilik proyek
 
 - Setujui `docs/draf/PRINCIPLES.md` dan `docs/draf/GOALS.md`
-- Jawab tiga pertanyaan di bagian 8 `docs/IDE.md`
+- Jawab dua pertanyaan di bagian 8 `docs/IDE.md`
 - Nilai gerak kapal dan kesulitan setelah mencoba sendiri
 
 ## Usulan berikutnya
 
-Ide lengkap dan tugas T2 sampai T8 ada di `docs/IDE.md`, menunggu persetujuan.
+Ide lengkap dan tugas T2 sampai T9 ada di `docs/IDE.md`, menunggu persetujuan.
 
 1. Setel gerak dan kesulitan dari hasil coba pemilik proyek
 2. Suara dasar: tembak, kena, menghindar, aba-aba boss

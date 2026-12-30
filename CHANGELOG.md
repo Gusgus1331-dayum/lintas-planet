@@ -2,6 +2,21 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.2.0 (2026-12-31): Kerangka prototipe
+
+Tempat untuk mencoba planet setelah Bumi dalam bentuk kasar.
+
+- Halaman baru di `/prototipe/`, berisi daftar planet yang bisa dicoba. Isinya baru satu: Arena Uji.
+- Arena Uji: pemanasan yang aman, boss dua fase, satu pilihan yang diingat, dan layar gagal yang menyebut sebabnya.
+- Aturan baru untuk semua planet: tiap gerakan punya harga. Menghindar beruntun lebih mahal, menembak memperlambat kapal, dan kehabisan tenaga membuat kapal oleng satu ketukan.
+- Kemajuan prototipe disimpan terpisah, jadi simpanan Bumi tidak tersentuh.
+- Tes bersama memeriksa setiap planet yang terdaftar, di Chrome dan Firefox.
+
+Yang berubah di Bumi:
+- Menu utama punya tautan kecil "Prototipe planet" di pojok kanan bawah. Batalkan dengan menghapus tautannya di `src/tampilan/layar.ts`.
+- Kode balon dialog pindah dari `hud.ts` ke `balon.ts` supaya bisa dipakai prototipe. Tampilannya tidak berubah.
+- Unduhan halaman utama bertambah 3,7 KB (2 KB setelah dikompres).
+
 ## 2.1.1 (2026-12-30): Rencana planet
 
 Game tidak berubah. Isinya bahan untuk prototipe planet setelah Bumi.

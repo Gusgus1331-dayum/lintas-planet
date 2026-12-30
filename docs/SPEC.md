@@ -1,4 +1,4 @@
-# SPEC 2.1.0
+# SPEC 2.2.0
 
 Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk dan alasannya.
 
@@ -199,3 +199,36 @@ Batas yang diketahui: menutup tab di tengah stage mengulang stage itu tanpa huku
 `uji/foto.ts` memotret stage, boss, satu kalimat serangan, atau layar menu tanpa menekan apa pun. Cara pakainya ada di kepala berkas.
 
 Bot membandingkan kesulitan antar stage dan antar kapal. Bot tidak bisa menilai seru.
+
+## Prototipe planet
+
+Halaman sendiri di `/prototipe/`, terpisah dari game utama. Tiap folder `prototipe/<id>/` yang punya `index.html` jadi satu halaman.
+
+| Berkas | Isi |
+|---|---|
+| `prototipe/daftar.ts` | Planet yang terdaftar. Halaman daftar dan semua tes membacanya |
+| `prototipe/inti/tipe.ts` | Bentuk data satu planet: serangan, kalimat, babak, dan alur adegan |
+| `prototipe/inti/serangan.ts` | Lima bentuk serangan. `dalamSerangan` dipakai gambar, tabrakan, bot, dan tes |
+| `prototipe/inti/laga.ts` | Aturan satu babak, termasuk harga gerakan di `HARGA` |
+| `prototipe/inti/bot.ts` | Bot santai dan jago untuk semua planet |
+| `prototipe/inti/simpanan.ts` | Simpanan prototipe |
+| `prototipe/inti/jalan.ts` | Alur adegan, putaran utama, musik. Dipanggil `main.ts` tiap planet |
+| `prototipe/inti/panggung.ts`, `hud.ts`, `layar.ts`, `tokoh.ts` | Gambar 3D polos, panel, layar, dan wajah tokoh |
+
+**Harga gerakan.** Nyawa dan tenaga 100, tiga sel pulih.
+
+| Aksi | Harga |
+|---|---|
+| Menghindar | 26 tenaga, separuh kalau pas ketukan (selisih paling banyak 0,12 detik) |
+| Menghindar lagi dalam 2 ketukan | 1,5 kali lipat, dan jeda sesudahnya 0,6 detik, bukan 0,2 |
+| Menembak | 5 tenaga tiap setengah ketukan, laju kapal jadi 62%, tenaga tidak pulih |
+| Tenaga habis | Oleng satu ketukan: bisa bergerak, tidak bisa menghindar atau menembak |
+| Sel pulih | Satu ketukan, lalu nyawa +45. Kena saat itu, selnya hangus |
+
+**Boss.** Nyawanya dibagi rata antar fase. Tiap fase memutar `kenal` sekali, lalu `acak` yang dikocok, lalu `tutup` yang jadi celah dengan kerusakan dua kali lipat. Ganti fase membatalkan serangan yang belum terlihat dan memberi jeda empat ketukan.
+
+**Mekanik khas.** Lewat `babak.khas`, dipanggil tiap langkah. Boleh mengubah `pengali`, `dorong`, dan `khas`, atau memanggil `lukai`. Ukurannya tampil lewat `babak.meter`.
+
+**Simpanan.** Kunci `lintas-planet-prototipe`, versi 1: `jejak` (pilihan tiap planet), `dibuka`, dan `kemajuan` (adegan terjauh). Yang tidak terbaca disalin ke `lintas-planet-prototipe-rusak`.
+
+**Tes tiap planet.** Data lengkap, serangan baru dikenalkan sendirian dulu, semua serangan bisa dihindari dengan laju tiga perempat tanpa menghindar, bot diam kalah, bot jago menang minimal 90%, bot santai di rentang `santai`. Di browser: tamat sampai pilihan (Chrome), simpanan Bumi tidak berubah, layar gagal menyebut sebab dan kiat, dan minimal 55 fps di 1080p.

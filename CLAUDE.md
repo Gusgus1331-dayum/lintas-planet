@@ -27,6 +27,15 @@ Game pesawat 3D berbahasa Indonesia untuk browser laptop. TypeScript, Three.js, 
 - `src/aturan`: aturan murni. Tidak boleh mengimpor Three.js atau menyentuh DOM, karena tes dan bot menjalankannya tanpa browser.
 - `src/tampilan`: hanya membaca `Dunia` dan `Simpanan`, tidak mengubahnya.
 - `src/main.ts`: satu-satunya yang menyambungkan ketiganya.
+- `prototipe/`: planet setelah Bumi dalam bentuk kasar. Boleh mengimpor dari `src`, tapi `src` tidak boleh mengimpor dari sini.
+
+## Menambah planet prototipe
+
+1. Salin folder `prototipe/arena` jadi `prototipe/<id>`. Ganti judul di `index.html` dan warna di `main.ts`.
+2. Tulis datanya di `planet.ts`. `id` harus sama dengan nama folder. Berkas ini tidak boleh mengimpor Three.js atau DOM.
+3. Tambah satu baris di `prototipe/daftar.ts`. Halaman, build, dan semua tes langsung ikut.
+
+Mekanik khas planet ditulis di foldernya sendiri lewat `babak.khas`, dan gambar tambahannya lewat `tambah` di `main.ts`. `prototipe/inti` hanya untuk yang dipakai lebih dari satu planet. Coba satu planet saja: `node uji/prototipe-layar.ts tamat-<id>`. Di konsol browser, `lintas.adegan(2)` melompat ke adegan ketiga.
 
 ## Setiap ada perubahan
 

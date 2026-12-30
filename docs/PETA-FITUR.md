@@ -22,4 +22,5 @@
 | Hindaran tepat | Menghindar tepat sebelum kena | Kilat putih, tenaga tidak berkurang |
 | Paket Kilat | Isi meter ketiga, tekan Q | Delapan paket mengejar musuh |
 | Jeda | Esc, atau pindah jendela | Game berhenti |
+| Prototipe planet | Menu utama, tautan di pojok kanan bawah | Daftar planet kasar. Arena Uji bisa dimainkan sampai memilih |
 | Statistik | F3 saat terbang | fps, segitiga, benda terlihat, benda dilewati |

@@ -216,3 +216,14 @@ export function bahanSendiri(o: { vertex: string; fragment: string; uniforms?: R
     ...o.lain,
   });
 }
+
+/** Bahan polos yang menyala sendiri, tapi tetap ikut belok bersama benda lain. */
+export function bahanNyala(o?: THREE.MeshBasicMaterialParameters): THREE.MeshBasicMaterial {
+  const m = new THREE.MeshBasicMaterial(o);
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uBelok = bersama.uBelok;
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BELOK}`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nmvPosition.xyz = belokkan(mvPosition.xyz); gl_Position = projectionMatrix * mvPosition;');
+  };
+  return m;
+}

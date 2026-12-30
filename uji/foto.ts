@@ -23,7 +23,7 @@ try {
   const p = await (await browser.newContext({ viewport: { width: w, height: h }, bypassCSP: true })).newPage();
   p.on('pageerror', (e) => console.log('GALAT', e.message)); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 1500)); });
   const simpanan = { versi: 1, prolog: true, bank: 900, inti: 1, selesai: ['bumi-teluk', 'bumi-1', 'bumi-2', 'bumi-kaldera', 'bumi-3', 'bumi-bos'], ...ubah };
-  await p.addInitScript(([s, k]) => { localStorage.setItem('lintas-planet', s!); localStorage.setItem('lintas-planet-setelan', JSON.stringify({ paket: k })); }, [JSON.stringify(simpanan), paket]);
+  await p.addInitScript(([s, k]) => { localStorage.setItem('lintas-planet', s!); localStorage.setItem('lintas-planet-setelan', JSON.stringify({ paket: k })); const f: number[] = [], w = window as unknown as { bingkai: number[] }; w.bingkai = f; let l = 0; requestAnimationFrame(function u(t) { f.push(t - l); l = t; requestAnimationFrame(u); }); }, [JSON.stringify(simpanan), paket]);
   await p.goto(`${server.resolvedUrls!.local[0]}${polos ? '' : '?bot=jago'}`);
   await p.waitForFunction('window.lintas && document.querySelector("#layar button, #layar h2")', undefined, { timeout: 60000 });
   for (const t of arg) {
@@ -32,12 +32,14 @@ try {
     if (apa.startsWith('layar:')) { await p.evaluate(`lintas.hangar('${apa.slice(6)}')`); await p.waitForTimeout(1200); if (setelah) await p.evaluate(setelah); await p.screenshot({ path: `${keluar}/${nama}.png` }); continue; }
     const boss = apa.startsWith('boss:') ? apa.split(':') : null, [lv, st] = boss ? { panen: ['bumi-kaldera', '2'], sipir: ['bumi-3', '2'], purnama: ['bumi-bos', '0'] }[boss[1]!]! : apa.split('/');
     await p.evaluate(`lintas.uji({ level: '${lv}', stage: ${st}, bos: ${!!boss}, frasa: ${JSON.stringify(boss?.[2] ?? null)} })`);
-    let lalu = 0;
+    let lalu = 0; await p.evaluate('bingkai.length = 0');
     for (const d of detik.split(',').map(Number)) {
       await p.waitForTimeout(Math.max(0, d - lalu) * 1000); lalu = d;
       if (setelah) await p.evaluate(setelah);
+      // Frame di atas 25 ms terasa sebagai sentakan. Diukur sebelum memotret, karena memotret sendiri menyendat.
+      const lambat = await p.evaluate('(() => { const f = bingkai.slice(2), n = f.filter((v) => v > 25); return `${n.length}/${f.length} terlama ${Math.round(Math.max(0, ...f))}`; })()');
       const berkas = `${keluar}/${nama.split('-').slice(0, 6).join('-')}-${d}.png`; await p.screenshot({ path: berkas });
-      console.log(berkas, JSON.stringify(await p.evaluate('lintas.dunia ? ({ fps: Math.round(lintas.fps), detik: +lintas.dunia.waktu.toFixed(1), ketuk: +lintas.dunia.ketuk.toFixed(1), nyawa: Math.round(lintas.dunia.nyawa), bahaya: lintas.dunia.bahaya.filter(b => b.tampil).map(b => b.jenis).join(), ...lintas.info() }) : "tidak sedang terbang"')));
+      console.log(berkas, `lambat ${lambat}`, JSON.stringify(await p.evaluate('lintas.dunia ? ({ fps: Math.round(lintas.fps), detik: +lintas.dunia.waktu.toFixed(1), ketuk: +lintas.dunia.ketuk.toFixed(1), nyawa: Math.round(lintas.dunia.nyawa), bahaya: lintas.dunia.bahaya.filter(b => b.tampil).map(b => b.jenis).join(), ...lintas.info() }) : "tidak sedang terbang"'))); await p.evaluate('bingkai.length = 0');
     }
   }
 } finally { await browser.close(); await server.close(); rmSync(kunci, { force: true }); }

@@ -37,7 +37,7 @@ export const BUMI: DefPlanet = {
           radio: [
             { jarak: 40, baris: ['Jali', 'Woi, Sena! Masih idup? Gue kira udah jadi terumbu karang.'] },
             { jarak: 190, baris: ['Pipit', 'Itu Jali Gas Pol. Kurir tercepat di teluk. Kata Jali.'] },
-            { jarak: 440, baris: ['Pipit', 'Ombaknya tinggi. Ikutin sinar mercusuar, di situ rendah.'] },
+            { jarak: 440, baris: ['Pipit', 'Ombak gede! Untung mercusuarnya masih mau kerja.'] },
             { jarak: 650, baris: ['Jali', 'Nyamuk satu barisan? Sapu aja. Tenaga lu malah nambah.'] },
             { jarak: 880, baris: ['Sena', 'Kak Kala pasti udah deket. Dia emang suka telat.'] },
           ] },
@@ -86,7 +86,7 @@ export const BUMI: DefPlanet = {
           masuk: [['Pipit', 'Satelit jaga di sini harusnya udah mati semua.'], ['Sena', 'Itu barusan ada yang nengok.'], ['Pipit', 'Iya. Berarti ada yang nyalain lagi.']],
           radio: [
             { jarak: 45, baris: ['Pipit', 'Itu ranjau. Tembak dari jauh, tetangganya ikut meledak.'] },
-            { jarak: 250, baris: ['Pipit', 'Baling satelit! Lihat ujungnya, nanti dia berhenti muter.'] },
+            { jarak: 250, baris: ['Pipit', 'Baling satelit! Udah pensiun, masih aja muter.'] },
             { jarak: 535, baris: ['Jali', 'Dilemparin rongsokan? Tembak balik, lah. Masa diterima.'] },
             { jarak: 980, baris: ['Dara', 'Kak, satelit yang paling terang itu ada di situ, nggak?'] },
             { jarak: 1125, baris: ['Pipit', 'Ada. Masih nyala. Masih galak juga.'] },
@@ -177,7 +177,7 @@ export const BUMI: DefPlanet = {
           masuk: [['Pipit', 'Pegangan, Sena. Habis ini jalannya belok semua.'], ['Sena', 'Itu kereta? Masih jalan?'], ['Pipit', 'Masih. Nggak ada yang ngasih tahu dia buat berhenti.']],
           radio: [
             { jarak: 40, baris: ['Pipit', 'Awas pipa! Atas atau bawah aja. Catku baru kering.'] },
-            { jarak: 455, baris: ['Pipit', 'Rel yang nyala merah itu jalur kereta. Jauhin.'] },
+            { jarak: 455, baris: ['Pipit', 'Ada kereta lewat! Eh, masinisnya mana?'] },
             { jarak: 700, baris: ['Sena', 'Tepat waktu banget keretanya. Padahal nggak ada yang naik.'] },
             { jarak: 1010, baris: ['Pipit', 'Keretanya dua! Di tengah aja, jangan minggir.'] },
             { jarak: 1415, baris: ['Pipit', 'Sampai. Sayapku masih dua, kan? Coba hitung.'] },

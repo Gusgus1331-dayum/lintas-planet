@@ -29,17 +29,22 @@ async function halaman(jalur = '', simpanan?: string, ukuran = { width: 1366, he
   await siap(p);
   return p;
 }
+/** `waitForFunction` milik Playwright merakit kode di dalam halaman, dan CSP game ini melarangnya. Jadi kita tanya berulang dari luar. */
+async function tunggu(p: Page, kode: string, ms: number) {
+  for (const batas = Date.now() + ms; !await p.evaluate(`!!(${kode})`); await p.waitForTimeout(50)) if (Date.now() > batas) throw new Error(`Lebih dari ${ms / 1000} detik menunggu: ${kode}`);
+}
 /** Layar pertama sudah tampil dan bisa ditekan. */
-const siap = (p: Page) => p.waitForFunction('window.lintas && document.querySelector("#layar button, #layar h2")', undefined, { timeout: 30000 });
-const foto = (p: Page, n: string) => p.screenshot({ path: `uji/hasil/${FIREFOX ? 'firefox-' : ''}${n}.png` });
+const siap = (p: Page) => tunggu(p, 'window.lintas && document.querySelector("#layar button, #layar h2")', 30000);
+// Tanpa `caret`, Playwright menyisipkan gaya sendiri yang juga dilarang CSP.
+const foto = (p: Page, n: string) => p.screenshot({ path: `uji/hasil/${FIREFOX ? 'firefox-' : ''}${n}.png`, caret: 'initial' });
 const baca = <T>(p: Page, f: string) => p.evaluate(f) as Promise<T>;
-const simpanan = (p: Page) => baca<{ bank: number; mati: number; prolog: boolean; tamat: boolean; bentuk: number; modul: string[]; selesai: string[]; surat: string[]; diantar: string[]; stat: Record<string, number>; perjalanan: { stage: number; matiDi: number | null } | null }>(p, 'structuredClone(lintas.simpanan)');
+const simpanan = (p: Page) => baca<{ bank: number; mati: number; prolog: boolean; tamat: boolean; bentuk: number; modul: string[]; gudang: string[]; senjata: string; selesai: string[]; surat: string[]; diantar: string[]; stat: Record<string, number>; perjalanan: { stage: number; matiDi: number | null; bekal: string[] } | null }>(p, 'structuredClone(lintas.simpanan)');
 /** Tekan tombol utama layar seperti pemain: tunggu jeda anti salah tekan, lalu Enter. */
 async function klik(p: Page, pilih = '[data-utama]') { await p.waitForTimeout(400); await p.click(`#layar ${pilih}`); }
-const terbang = (p: Page) => p.waitForFunction('!!lintas.dunia', undefined, { timeout: 10000 }).catch(async () => {
+const terbang = (p: Page) => tunggu(p, 'lintas.dunia', 10000).catch(async () => {
   throw new Error(`Seharusnya terbang, tapi masih di layar: ${(await p.textContent('#layar'))?.replace(/\s+/g, ' ').slice(0, 160)} (fokus: ${await p.evaluate('document.hasFocus() + " " + (document.activeElement?.dataset?.a ?? document.activeElement?.tagName)')})`);
 });
-const mendarat = (p: Page, ms = 40000) => p.waitForFunction('!lintas.dunia', undefined, { timeout: ms });
+const mendarat = (p: Page, ms = 40000) => tunggu(p, '!lintas.dunia', ms);
 
 async function jalurKeyboard() {
   const p = await halaman();
@@ -57,7 +62,7 @@ async function jalurKeyboard() {
   assert.ok(x > 5, `tombol D harus menggerakkan kapal ke kanan, x=${x}`);
   assert.ok(await baca<boolean>(p, 'lintas.dunia.peluru.some((q) => q.kawan)'), 'tombol J harus menembak');
   await p.keyboard.up('KeyJ'); await p.keyboard.up('KeyD');
-  await p.waitForFunction('lintas.dunia?.bahaya.some((b) => b.tampil && !["rehat", "tikung", "dorong", "gelap"].includes(b.jenis))', undefined, { timeout: 15000 });
+  await tunggu(p, 'lintas.dunia?.bahaya.some((b) => b.tampil && !["rehat", "tikung", "dorong", "gelap"].includes(b.jenis))', 15000);
   await foto(p, '03-boss');
   await p.keyboard.press('Space');
   await p.waitForTimeout(50);
@@ -99,7 +104,7 @@ async function jalurKeyboard() {
 async function tamatkanBumi() {
   const p = await halaman('?bot=jago&cepat=120', undefined, undefined, true);
   const batas = Date.now() + 60000;
-  let foto2 = 0;
+  let foto2 = 0, bekal = 0;
   while (Date.now() < batas) {
     if (await baca<boolean>(p, '!!lintas.dunia')) { await p.waitForTimeout(150); continue; }
     const kelas = await p.getAttribute('#layar', 'class') ?? '', s = await simpanan(p);
@@ -113,6 +118,8 @@ async function tamatkanBumi() {
         if (!await b.count()) break;
         await b.click();
       }
+      const senjata = p.locator('[data-a="senjata:paku"]:not([aria-disabled])');
+      if (s.senjata !== 'paku' && await senjata.count()) await senjata.click();
       if (s.selesai.length === 3) await foto(p, '08-toko');
       await p.click('[data-a="tab:kapal"]');
       const ubah = p.locator('[data-a=berubah]:not([aria-disabled])');
@@ -123,6 +130,8 @@ async function tamatkanBumi() {
       const b = p.locator('[data-a^="beli:"]:not([aria-disabled])').first();
       if (await b.count()) await b.click();
       if (!foto2++) await foto(p, '07-pos');
+      const pilihan = p.locator('[data-a^="bekal:"]').first();
+      if (await pilihan.count()) { await pilihan.click(); bekal = Math.max(bekal, (await simpanan(p)).perjalanan!.bekal.length); }
       await p.click('[data-a=lanjut]');
     } else if (kelas.startsWith('mati')) await klik(p, '[data-a=ulang]');
     else await klik(p, kelas.startsWith('cerita') && await p.locator('[data-a=lewati]').count() ? '[data-a=lewati]' : '[data-utama]');
@@ -132,11 +141,13 @@ async function tamatkanBumi() {
   assert.equal(s.tamat && s.selesai.includes('bumi-kota'), true, `Bumi harus bisa ditamatkan, baru sampai: ${s.selesai}`);
   assert.ok(s.surat.length > 0 && s.diantar.length === s.surat.length, `surat yang ketemu harus bisa diantar: ${s.surat} / ${s.diantar}`);
   assert.ok(s.modul.length > 0, 'modul yang dibeli di pos harus jadi milik pemain');
+  assert.ok(bekal > 0, 'bekal yang dipilih di pos harus terbawa');
+  assert.deepEqual([s.gudang.includes('paku'), s.senjata], [true, 'paku'], 'senjata yang dibeli harus dipakai');
   await foto(p, '09-tamat');
   await p.reload(); await siap(p);
   assert.deepEqual(await simpanan(p), s, 'simpanan harus sama setelah muat ulang');
   await p.context().close();
-  return `Bumi tamat oleh bot: mati ${s.mati}x, ${Object.values(s.stat).reduce((a, b) => a + b, 0)} upgrade, ${s.modul.length} modul, ${s.surat.length} surat`;
+  return `Bumi tamat oleh bot: mati ${s.mati}x, ${Object.values(s.stat).reduce((a, b) => a + b, 0)} upgrade, ${s.modul.length} modul, ${s.gudang.length} senjata, ${s.surat.length} surat`;
 }
 
 /** Semua paket grafik harus bisa dipasang sambil jalan, tersimpan, dan tetap menggambar pemandangan. */

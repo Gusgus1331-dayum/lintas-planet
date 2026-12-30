@@ -7,7 +7,7 @@ import { zLempar } from '../aturan/bahaya.ts';
 import type { Bahaya } from '../aturan/bahaya.ts';
 import type { Bos, Dunia } from '../aturan/simulasi.ts';
 import { PURNAMA, SIPIR } from '../data/bos.ts';
-import { bahanSendiri } from './bahan.ts';
+import { bahanNyala, bahanSendiri } from './bahan.ts';
 import type { BahanPbr, PabrikBahan } from './bahan.ts';
 import { BESI, KARAT, LOGAM, bagian, batu, bola, bubut, cincin, gabung, kerucut, kotak, nyala, tabung } from './model.ts';
 import type { Kulit } from './model.ts';
@@ -80,7 +80,7 @@ function panen(pasang: Pasang): Boneka {
   const bel = grupBaru(badan, -1.3, 5.6, 0.6); pasang(gabung(bagian(bubut([[0, 0.2], [0.25, 0.5], [0.8, 0.62], [1.15, 0.95]], 16).rotateX(PI / 2), { w: 0xe0b44a, k: 0.35, l: 1 }, [0, -0.1, 0], NOL, 1, true), bagian(bola(0.24, 8), BESI, [0, -1.3, 0])), 'logam', bel);
   const m1 = mata(1.72, 0x9bff72, 0x9a5a24, -1), m2 = mata(1.08, 0x9bff72, 0x9a5a24); m1.m.position.set(-1.32, 0.95, 2.95); m2.m.position.set(1.6, 0.7, 2.95); badan.add(m1.m, m2.m);
   pasang(gabung(bagian(cincin(1.78, 0.22, 26, 8), LOGAM, [-1.32, 0.95, 2.85], NOL, 1, true), bagian(cincin(1.14, 0.18, 22, 8), KARAT, [1.6, 0.7, 2.85], NOL, 1, true)), 'logam', badan);
-  const lampu = new THREE.MeshBasicMaterial(), sirene = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10), lampu), antena = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), new THREE.MeshBasicMaterial()); sirene.position.set(0, 5.9, 1); antena.position.set(3.7, 2.4, 0.8); badan.add(sirene, antena);
+  const lampu = bahanNyala(), sirene = new THREE.Mesh(new THREE.SphereGeometry(0.62, 14, 10), lampu), antena = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 8), bahanNyala()); sirene.position.set(0, 5.9, 1); antena.position.set(3.7, 2.4, 0.8); badan.add(sirene, antena);
   // Kepalan menghadap pemain. Lebarnya 9,2, sama dengan jalur tinjunya.
   const kepal = () => gabung(bagian(kotak(8.4, 6.4, 5), cat, [0, 0, -0.8]), bagian(kotak(8.7, 1.5, 5.3), BESI, [0, 2.5, -0.8]), ...[0, 1, 2, 3].flatMap((i) => [bagian(kotak(2, 3.4, 3), i % 2 ? cat : tua, [-3.3 + i * 2.2, 0.9, 2.6]), bagian(kotak(1.9, 2.6, 2.4), BESI, [-3.3 + i * 2.2, -2, 2.3]), bagian(tabung(0.75, 0.75, 0.5, 10), LOGAM, [-3.3 + i * 2.2, 1.3, 4.1], [PI / 2, 0, 0], 1, true)]),
     bagian(kotak(2.2, 2.2, 5), tua, [0, -3.4, 1], [0, PI / 2, 0]), bagian(tabung(2.7, 3.2, 2.6, 16), BESI, [0, 0, -4], [PI / 2, 0, 0], 1, true), ...[-1, 1].map((s) => bagian(kotak(0.4, 1, 1), nyala(0xffa040, 1.8), [s * 4.3, 0, -0.6])));
@@ -161,8 +161,8 @@ function sipir(pasang: Pasang): Boneka {
   const pet = grupBaru(gelang, 1.75, 3.75, 0.1); pasang(gabung(bagian(bubut([[0, 1.45], [0.5, 1.55], [0.9, 2.15], [1.2, 1.9], [1.35, 0.3]], 20).rotateX(-PI / 2), topi, NOL, NOL, [1, 1, 0.9], true), bagian(tabung(1.52, 1.52, 0.3, 20), emas, [0, 0.2, 0], NOL, [1, 1, 0.9], true), bagian(new THREE.CylinderGeometry(1.75, 1.95, 0.12, 18, 1, false, -PI / 2, PI), gelap, [0, 0.02, 0.5], [0.22, 0, 0]), bagian(bola(0.36, 8), nyala(0xffd070, 1.6), [0, 0.75, 1.75], NOL, [1, 1, 0.5])), 'polos', pet);
   const alis = [-1, 1].map((a) => { const q = grupBaru(badan, a * 1.35, 2.25, 1.95); pasang(bagian(kotak(2.4, 0.6, 0.5), { w: 0xb4c6ce, k: 0.5, l: 0.5, n: 0.3 }), 'logam', q); return q; });
   const mt = [-1, 1].map((a) => { const m = mata(0.9, 0xff6a28, 0x5c6c74, a); m.m.position.set(a * 1.35, 1.35, 1.97); badan.add(m.m); return m; });
-  const mulut = new THREE.MeshBasicMaterial(), lubang = new THREE.Mesh(new THREE.ShapeGeometry((() => { const q = new THREE.Shape(); q.absarc(0, 0.25, 0.55, -PI * 0.3, PI * 1.3, false); q.lineTo(-0.62, -1); q.lineTo(0.62, -1); return q; })()), mulut); lubang.position.set(0, -1.3, 1.72); badan.add(lubang);
-  const lampu = [MERAH, HIJAU].map((_, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 26), new THREE.MeshBasicMaterial()); m.position.set(i ? 3.1 : -3.1, 4.7, 0.7); badan.add(m); return m; });
+  const mulut = bahanNyala(), lubang = new THREE.Mesh(new THREE.ShapeGeometry((() => { const q = new THREE.Shape(); q.absarc(0, 0.25, 0.55, -PI * 0.3, PI * 1.3, false); q.lineTo(-0.62, -1); q.lineTo(0.62, -1); return q; })()), mulut); lubang.position.set(0, -1.3, 1.72); badan.add(lubang);
+  const lampu = [MERAH, HIJAU].map((_, i) => { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 26), bahanNyala()); m.position.set(i ? 3.1 : -3.1, 4.7, 0.7); badan.add(m); return m; });
   // Meja, tumpukan berkas, dan stempelnya. Naik ke depan cuma waktu dia sibuk mengecap.
   const meja = grupBaru(g), cap = grupBaru(meja), kayu: Kulit = { w: 0x8a5632, k: 0.8, n: 0.12 }, kertas: Kulit = { w: 0xf2ead6, k: 0.95, n: 0.22 };
   pasang(gabung(bagian(kotak(12, 0.7, 5), kayu), ...[-5, 5].map((x) => bagian(kotak(0.8, 6, 4), kayu, [x, -3.2, 0])), ...Array.from({ length: 9 }, (_, i) => bagian(kotak(3, 0.16, 3.4), kertas, [-4 + Math.sin(i * 5) * 0.2, 0.5 + i * 0.22, 0], [0, Math.sin(i * 3) * 0.12, 0])), ...Array.from({ length: 4 }, (_, i) => bagian(kotak(3, 0.16, 3.4), kertas, [4 + Math.sin(i * 7) * 0.2, 0.5 + i * 0.22, 0], [0, Math.sin(i * 4) * 0.15, 0])), bagian(kotak(3.6, 0.14, 3.6), kertas, [0, 0.45, 0]), bagian(tabung(1.15, 1.15, 0.06, 22), nyala(0xff3a20, 0.9), [0, 0.56, 0.2])), 'polos', meja);
@@ -210,7 +210,7 @@ function purnama(pasang: Pasang): Boneka {
   const geo = mergeVertices(new THREE.IcosahedronGeometry(r, 24).deleteAttribute('uv').deleteAttribute('normal')), p = geo.attributes.position!; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).normalize(); v.multiplyScalar(tinggi(v)); p.setXYZ(i, v.x, v.y, v.z); } geo.computeVertexNormals();
   pasang(gabung(bagian(geo, { w: 0xe2d6ba, k: 0.95, n: 0.07 }, NOL, NOL, 1, true)), 'batu', badan);
   // Retakan menjalar dari matanya. Gelap di awal, menyala di fase dua.
-  const retak = new THREE.MeshBasicMaterial({ color: 0x100c08 }), garis = Array.from({ length: 13 }, (_, i) => { const u0 = i / 13 * PI * 2 + ac() * 0.4, n = 6 + Math.floor(ac() * 5), t = Array.from({ length: n }, (_, j) => { const m = 0.62 + j / n * (0.7 + (i % 3) * 0.45), u = u0 + (ac() - 0.5) * 0.42; v.set(Math.cos(u) * Math.sin(m), Math.sin(u) * Math.sin(m), Math.cos(m)); return v.clone().multiplyScalar(tinggi(v) * 1.004); }); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(t, false, 'catmullrom', 0.2), n * 5, 0.05 + ac() * 0.06, 4); });
+  const retak = bahanNyala({ color: 0x100c08 }), garis = Array.from({ length: 13 }, (_, i) => { const u0 = i / 13 * PI * 2 + ac() * 0.4, n = 6 + Math.floor(ac() * 5), t = Array.from({ length: n }, (_, j) => { const m = 0.62 + j / n * (0.7 + (i % 3) * 0.45), u = u0 + (ac() - 0.5) * 0.42; v.set(Math.cos(u) * Math.sin(m), Math.sin(u) * Math.sin(m), Math.cos(m)); return v.clone().multiplyScalar(tinggi(v) * 1.004); }); return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(t, false, 'catmullrom', 0.2), n * 5, 0.05 + ac() * 0.06, 4); });
   badan.add(new THREE.Mesh(gabung(...garis.map((q) => bagian(q, nyala(0xffffff, 0)))), retak));
   pasang(gabung(bagian(cincin(3.45, 0.42, 44, 10), LOGAM, [0, 0, r * 0.95], NOL, 1, true), bagian(cincin(3.95, 0.16, 44, 6), nyala(0xffd890, 1.4), [0, 0, r * 0.88], NOL, 1, true), ...Array.from({ length: 12 }, (_, i) => bagian(kotak(0.55, 1, 0.6), BESI, [Math.cos(i * PI / 6) * 3.95, Math.sin(i * PI / 6) * 3.95, r * 0.8], [0, 0, i * PI / 6 + PI / 2]))), 'logam', badan);
   const alis = [-1, 1].map((s) => { const a = grupBaru(badan, s * 1.75, 3.9, r * 0.9); pasang(bagian(batu(1, 210 + s, 0.45, 2, [2.3, 0.62, 0.8]), { w: 0xcfc2a4, k: 0.95 }), 'batu', a); return a; });

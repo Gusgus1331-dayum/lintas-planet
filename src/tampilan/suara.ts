@@ -39,7 +39,7 @@ function jam(): number {
   const beda = ctx!.currentTime - halus; return halus += Math.abs(beda) > 0.08 ? beda : beda * 0.12;
 }
 /** Detik dari bunyi dijadwalkan sampai terdengar, termasuk geseran dari pengaturan. */
-const jeda = () => (ctx!.outputLatency || ctx!.baseLatency || 0) + TUNDA_TEKAN + ((setelan as { geser?: number }).geser ?? 0) / 1000;
+const jeda = () => (ctx!.outputLatency || ctx!.baseLatency || 0) + TUNDA_TEKAN + setelan.geser / 1000;
 function mainkan(lagu: IdLagu, detik: number | null, pudar: number) {
   putaran?.henti(pudar); stage = detik !== null;
   if (detik === null) putaran = mesin.mulai(lagu, ctx!.currentTime + 0.12);
@@ -170,7 +170,9 @@ export function gumam(siapa: Pembicara, huruf = '', ke = 0) {
   if (!huruf) { ke = hitung += s.tiap; huruf = 'aiueokr'[hitung % 7]!; }
   if (ke % s.tiap || !/[\p{L}\p{N}]/u.test(huruf) || t - bicaraAkhir < 0.025) return;
   bicaraAkhir = t;
-  const v = 'aiueo'.includes(huruf.toLowerCase()) ? huruf.toLowerCase() : 'aiueo'[huruf.codePointAt(0)! % 5]!, f = hertz(s.dasar), mulut = s.bunyi === 'mulut', kunci = mulut ? `mulut-${siapa}-${v}` : s.bunyi;
+  const v = 'aiueo'.includes(huruf.toLowerCase()) ? huruf.toLowerCase() : 'aiueo'[huruf.codePointAt(0)! % 5]!,
+    // Contohnya dibuat di tengah alunannya: makin jauh digeser, makin cempreng.
+    tengah = s.dasar + (s.alun ? Math.round(s.alun.reduce((a, b) => a + b, 0) / s.alun.length) : 0), f = hertz(tengah), mulut = s.bunyi === 'mulut', kunci = mulut ? `mulut-${siapa}-${v}` : s.bunyi;
   const b = contoh(kunci, sr, () => {
     if (mulut) return tahan(sr, f, { warna: rongga(VOKAL[v]!.map((p) => p * s.rongga!), 0.05), napas: siapa === 'Kala' ? 0.25 : 0.06, getar: siapa === 'Purnama' ? 14 : 0, lama: 0.9 });
     const x = tahan(sr, f, { warna: s.bunyi === 'bip' ? (h) => h % 2 ? 1 / h : 0 : s.bunyi === 'cap' ? (h) => h < 9 ? 1 / h ** 0.7 : 0 : (h, hz) => 1 / h ** 0.6 / (1 + (hz / 2600) ** 2), lama: 0.6, rapat: s.bunyi === 'gerigi' ? [-30, 25] : [0] });
@@ -178,7 +180,7 @@ export function gumam(siapa: Pembicara, huruf = '', ke = 0) {
     return x;
   });
   const n = Math.floor(ke / s.tiap), dasar = s.alun && putaran ? putaran.selaraskanTonik(s.dasar) - s.dasar : 0, m = nadaBicara(siapa, huruf, ke) + dasar, tinggi = putaran?.selaraskan(m) ?? m, k = s.kuat * (s.tekan?.[n % s.tekan.length] ?? 1);
-  mesin.putar(b, t, saluran, k, 2 ** ((tinggi - s.dasar) / 12), s.lama, mulut ? 0.008 : 0.002, s.lama * 0.3);
+  mesin.putar(b, t, saluran, k, 2 ** ((tinggi - tengah) / 12), s.lama, mulut ? 0.008 : 0.002, s.lama * 0.3);
   if (s.bunyi === 'cap') { saat = t; alat('cap', 0, 0, 0.5); }
-  if (s.gema) mesin.putar(b, t, gema, k * s.gema, 2 ** ((tinggi - s.dasar) / 12), s.lama, 0.01, s.lama * 0.3);
+  if (s.gema) mesin.putar(b, t, gema, k * s.gema, 2 ** ((tinggi - tengah) / 12), s.lama, 0.01, s.lama * 0.3);
 }

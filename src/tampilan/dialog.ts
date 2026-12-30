@@ -2,7 +2,6 @@
 import type { Pembicara } from '../data/tipe.ts';
 import { gumam, jedaHuruf } from './suara.ts';
 
-/** Milidetik setelah satu huruf muncul sampai huruf berikutnya. */
 /** Pemain yang meminta gerak dikurangi langsung mendapat teks utuh. */
 export const tenang = matchMedia('(prefers-reduced-motion: reduce)');
 

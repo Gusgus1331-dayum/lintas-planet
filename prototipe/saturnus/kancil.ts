@@ -8,7 +8,7 @@ import { kalahkan, lepas, lintasKancil, menangkan, meterArus, terbang } from './
 export const LOMBA = {
   jarak: 1500, garis: 128, /** Mengalah cuma berarti di sini. */ tikungan: 112, ngalah: 4, jauh: 5,
   tempel: { x: 3, y: 4 }, /** [fase awal, fase asap]. */ kejar: [8, 3], /** Pengali kalau menempel sambil lepas tangan. */ luncur: 2.4, potong: [45, 105], jedaPotong: 3, celah: 2,
-  putar: [Math.PI * 2 / 17, Math.PI * 2 / 12], curang: [[36, 60], [68, 60], [96, 50]],
+  putar: [Math.PI * 2 / 17, Math.PI * 2 / 12], /** Waktu ngambek atau pamer dia lupa berbelok, jadi gampang ditempel. */ lengah: 0.4, ngambek: 2.5, curang: [[36, 60], [68, 60], [96, 50]],
 } as const;
 const CURANG = ['Itu bukan curang. Itu jalan baru!', 'Garisnya kupindah. Sedikit doang!', 'Yang tadi nggak dihitung!'];
 export const menempel = (d: Laga) => { const l = d.lawan[0]!; return Math.abs(d.x - l.x) < LOMBA.tempel.x && Math.abs(d.y - l.y) < LOMBA.tempel.y; };
@@ -16,7 +16,7 @@ export const diTikungan = (d: Laga) => d.ketuk >= LOMBA.tikungan && d.ketuk < LO
 
 export function balapan(d: Laga, m: Masukan) {
   const k = d.khas, l = d.lawan[0]!, f = Math.min(1, d.fase), lalu = k.selisih ?? 0;
-  k.putar ??= LOMBA.putar[0]; const dk = terbang(d, m); k.putar += (LOMBA.putar[f]! - k.putar) * Math.min(1, dk * 0.4); if (d.ketuk > 0) k.sudut = (k.sudut ?? 0) + k.putar * dk;
+  k.putar ??= LOMBA.putar[0]; const dk = terbang(d, m); const lengah = d.celah || d.ketuk - (k.ngambek ?? -9) < LOMBA.ngambek ? LOMBA.lengah : 1; k.putar += (LOMBA.putar[f]! * lengah - k.putar) * Math.min(1, dk * 0.8); if (d.ketuk > 0) k.sudut = (k.sudut ?? 0) + k.putar * dk;
   Object.assign(l, lintasKancil(k.sudut ?? 0));
   if (d.ketuk < 2) return;
   const kali = d.celah ? LOMBA.celah : 1;

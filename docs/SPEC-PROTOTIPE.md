@@ -163,3 +163,28 @@ Angkanya di `GRAVITASI` dalam `prototipe/jupiter/gravitasi.ts`, lalu `BALAP`, `T
 | Jahitan Miranda | Putus setelah 7 tembakan, selama 12 ketukan |
 | Benang tarik | Terlihat 2 ketukan, lalu menarik sampai ketukan ke-8 |
 | Miranda | 2.600 nyawa, pukulan 2,9 kali. Disetel dari rata-rata ke-20 pasangan modul |
+
+## Neptunus
+
+| Keadaan | Yakin (-4 sampai 4, per ketukan) |
+|---|---|
+| Berpindah lebih dari 4,5 satuan dari letak 3 ketukan lalu | +1, atau +2 selama masih di bawah nol |
+| Bertahan di tempat yang sama | -1 |
+| Menghindar pas ketukan | +2 sekali |
+
+| Tingkat | Mulai | Akibat |
+|---|---|---|
+| Yakin | 2 | Tembakan 1,5 kali lawan boss. Di Laut, lentera terbuka |
+| Ragu | -4 | Aba-aba serangan yang belum terlihat jadi 0,8 kali, tidak pernah di bawah 2 ketukan. Hilang setelah 2 ketukan berpindah |
+
+| Aturan lain | Angka |
+|---|---|
+| Rangkaian Triton tanpa kena | Triton terluka 160 |
+| Pusaran | Menarik sampai 5 satuan per detik. Pinggirnya mengisi tenaga 3 kali lebih cepat |
+| Lentera di Laut | Tiap 12 ketukan, menyala 7 ketukan. Nyawa +12, tenaga +40 |
+| Tempat duduk di Dewan | Menahan semua serangan kecuali palu. Yakin turun 3 tiap ketukan. Retak saat ragu |
+| Palu Dewan | Jatuh di pemain saat yakin di bawah nol, paling cepat tiap 5 ketukan, aba-aba 3 ketukan |
+| Celah Kala | Tenaga penuh dan nyawa +8 |
+| Celah Pipit | Langsung yakin penuh |
+| Kursi yang terisi | Menahan serangan terakhir di bagiannya, nyawa +6 |
+| Akhir Pulang | Menolak, dan 4 dari 7 jejak belas kasih |

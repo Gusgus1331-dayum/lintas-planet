@@ -2,7 +2,7 @@ import type { DefLagu } from '../../src/data/lagu.ts';
 
 /** Badai yang menarik: bas berat turun di tiap bar, dan semuanya mengempis tiap kick. Lonceng kecil di lapis hiasan adalah suara Pipit. */
 export const BADAI: DefLagu = {
-  bpm: 100, bar: 4, tangga: ['D4', 'harmonis'], keras: 1.02, gema: 0.34, gaung: 0.18, pompa: 0.5,
+  bpm: 100, bar: 4, tangga: ['D4', 'harmonis'], keras: 1.32, gema: 0.34, gaung: 0.18, pompa: 0.5,
   akor: 'Dm Dm Bb Bb Gm Gm Dm A7',
   drum: [
     [0, 'kickKeras', 0.9, 'x.....x...x.....'], [0, 'tepuk', 0.4, '....x.......x...'], [1, 'hat', 0.36, '..x...x...x...x.'],

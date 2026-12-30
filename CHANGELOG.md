@@ -2,6 +2,18 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.10.0 (2026-12-31): Prototipe Neptunus dan tiga akhir
+
+- Neptunus bisa dimainkan sampai habis, jadi semua planet sekarang punya prototipe.
+- Yakin dan ragu: berpindah tempat membuatmu yakin, bertahan di satu tempat membuatmu ragu. Yang yakin menembak lebih kuat dan bisa membuka lentera Kala.
+- Triton memberi contoh rangkaian sekali, lalu memainkannya dari belakang. Boleh dilewati.
+- Kursi Dewan: delapan kursi, satu jurus tiap planet. Siapa yang duduk tergantung pilihanmu sebelumnya.
+- Nakhoda Elang punya tiga fase: kapten, Suar, lalu orang tua.
+- Tiga akhir: Nakhoda, Pulang, dan Mengantar. Yang terbuka tergantung jawabanmu dan jejak di tujuh planet.
+- Lagu tema baru yang mengutip lagu semua planet.
+- Keras lagu tema semua planet disamakan dengan lagu Bumi. Sebelumnya Venus dan Saturnus sekitar 4 dB lebih pelan.
+- Laporan `docs/laporan/ringkasan.md`: tautan semua planet, angka kesulitan, dan 10 hal yang perlu dinilai pemilik.
+
 ## 2.9.0 (2026-12-31): Prototipe Uranus
 
 - Prototipe Uranus: dunia yang rebah, dan arah bawah yang berputar.

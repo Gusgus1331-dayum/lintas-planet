@@ -2,7 +2,7 @@ import type { DefLagu } from '../../src/data/lagu.ts';
 
 /** Satu gitar sendirian di padang yang luas. Bar kosongnya disengaja: diam juga bagian lagunya. Lapis teratas motif Kala, cuma bunyi di atas jejak nisan (*). */
 export const PADANG: DefLagu = {
-  bpm: 84, bar: 4, tangga: ['C4', 'mayor'], keras: 1.3, gema: 0.46, ayun: 0.05,
+  bpm: 84, bar: 4, tangga: ['C4', 'mayor'], keras: 1.95, gema: 0.46, ayun: 0.05,
   akor: 'F C/E Dm7 Am F C/G Dm7 Gsus4',
   drum: [],
   bas: [[0, 'gitar', 0.62, '1--------------- 1--------------- 1--------------- 1-------1------- 1--------------- 1--------------- 1--------------- ................']],

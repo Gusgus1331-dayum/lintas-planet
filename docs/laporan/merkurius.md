@@ -26,7 +26,8 @@ Sekali jalan tanpa kalah sekitar 7 menit ditambah cerita. Dengan 3 sampai 4 perc
 | Induk Laron | 26%, targetnya 25 sampai 33% | 98% |
 
 - Pemain yang diam kalah di semua bagian selain pemanasan.
-- CEK_DI_SINI
+- `npm run cek` hijau di Chrome dan Firefox. Merkurius 60 fps di 1080p di keduanya.
+- Sebelumnya cek merah dua kali di uji tombol D game utama. Penyebabnya bukan Merkurius: di Chrome yang baru dibuka, frame pertama penerbangan Bumi kadang macet sampai 1 detik (terukur 967 ms), dan uji menunggu 0,7 detik jam dinding. Sekarang uji menunggu 0,6 detik waktu permainan. Batas geraknya tidak diubah.
 - Panas tidak bisa diabaikan. Bot yang sama tapi tidak pernah mencari bayangan menang 0% lawan kedua boss, dan 50% di Kebun Cermin.
 
 ## Yang dipoles
@@ -66,6 +67,7 @@ Tidak ada.
 - Belum dimainkan manusia, dan lagunya belum didengarkan. Kerasnya belum diukur seperti lagu Bumi.
 - Bot jarang memakai sirip, jadi untung dari sirip dan dari hadiah Si Suluh tidak terlihat di angka bot. Yang diuji cuma bahwa mekaniknya jalan.
 - Laptop tanpa kartu grafis terpisah.
+- Macet di awal penerbangan Bumi di Chrome belum diperbaiki. Dugaannya panel layar belum disiapkan saat memuat, seperti yang dulu diperbaiki di prototipe. Dicoba di versi berikutnya.
 
 ## Serah terima
 

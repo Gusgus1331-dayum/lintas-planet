@@ -1,7 +1,7 @@
 # Graph Report - sleepy-driscoll-2b761a  (2026-12-31)
 
 ## Corpus Check
-- 108 files · ~148,844 words
+- 108 files · ~149,006 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 5 file(s) not represented in the graph (top: (none) 3, .css 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a13b8a92`
+- Built from commit: `508b47c5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -93,19 +93,19 @@
 7. `Pemandangan` - 20 edges
 8. `kapal()` - 20 edges
 9. `three` - 19 edges
-10. `buatAcak()` - 18 edges
+10. `Bahaya3D` - 18 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Kapal, senjata, dan bekal` --references--> `rupaKapal()`  [INFERRED]
-  docs/SPEC.md → src/aturan/kapal.ts
-- `Simpanan` --references--> `Simpanan`  [INFERRED]
-  docs/SPEC.md → src/aturan/progres.ts
 - `T3: Latar per level dan rasa pukulan` --references--> `Tampilan`  [INFERRED]
   docs/arsip/IDE-lama.md → src/tampilan/dunia3d.ts
 - `Berkas` --references--> `Tampilan`  [INFERRED]
   docs/SPEC.md → src/tampilan/dunia3d.ts
+- `Simpanan` --references--> `Simpanan`  [INFERRED]
+  docs/SPEC.md → src/aturan/progres.ts
 - `Bumi yang berubah` --references--> `judul()`  [INFERRED]
   docs/laporan/kerangka.md → src/tampilan/layar.ts
+- `Kapal, senjata, dan bekal` --references--> `rupaKapal()`  [INFERRED]
+  docs/SPEC.md → src/aturan/kapal.ts
 
 ## Import Cycles
 - None detected.
@@ -374,17 +374,17 @@ Nodes (5): Harus ada, PRD: Lintas Planet, Selesai kalau, Sengaja belum, Versi 2.
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Tampilan` connect `Tampilan` to `dunia3d.ts`, `src/main.ts`, `SPEC game utama (Bumi)`, `PabrikBahan`, `7. Tugas untuk Claude Code`, `.constructor`, `Awan`, `bahaya3d.ts`, `aturan/simpanan.ts`, `Pemandangan`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+- **Why does `three` connect `dunia3d.ts` to `package.json`, `instan.ts`, `mars/main.ts`, `laga.ts`, `medan.ts`, `merkurius/planet.ts`, `bahaya3d.ts`, `model.ts`, `partikel.ts`?**
+  _High betweenness centrality (0.033) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `mulai()` (e.g. with `adegan()` and `putar()`) actually correct?**
   _`mulai()` has 4 INFERRED edges - model-reasoned connections that need verification._
 - **Should `simulasi.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
-- **Why does `three` connect `dunia3d.ts` to `package.json`, `instan.ts`, `mars/main.ts`, `laga.ts`, `medan.ts`, `merkurius/planet.ts`, `bahaya3d.ts`, `model.ts`, `partikel.ts`?**
-  _High betweenness centrality (0.034) - this node is a cross-community bridge._
+- **Why does `dalamSerangan()` connect `laga.ts` to `SPEC prototipe planet`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `Tampilan` (e.g. with `T3: Latar per level dan rasa pukulan` and `Berkas`) actually correct?**
   _`Tampilan` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `dunia3d.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10952380952380952 - nodes in this community are weakly interconnected._
-- **Why does `7. Tugas untuk Claude Code` connect `7. Tugas untuk Claude Code` to `progres.ts`, `inti/tokoh.ts`, `instan.ts`?**
-  _High betweenness centrality (0.032) - this node is a cross-community bridge._
+- **Why does `Tampilan` connect `Tampilan` to `dunia3d.ts`, `src/main.ts`, `SPEC game utama (Bumi)`, `PabrikBahan`, `7. Tugas untuk Claude Code`, `.constructor`, `Awan`, `bahaya3d.ts`, `aturan/simpanan.ts`, `Pemandangan`?**
+  _High betweenness centrality (0.029) - this node is a cross-community bridge._

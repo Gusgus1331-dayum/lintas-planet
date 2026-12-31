@@ -39,7 +39,7 @@ Hal yang tidak dijawab `PLANET.md`: pilih yang paling gampang dibatalkan, lalu c
 1. Semua butir "Selesai kalau" di `ANTREAN.md` terpenuhi, dan fotonya sudah dilihat.
 2. Tulis `docs/laporan/<planet>.md`. Ubah status jadi `SELESAI`, naikkan versi di `package.json`, isi `CHANGELOG.md`, sesuaikan `SPEC-PROTOTIPE.md`, `PETA-FITUR.md`, dan `README.md`.
 3. `npm run cek` hijau. Sekitar 7 menit, jadi jalankan di latar belakang. Kalau merah, perbaiki dulu.
-4. `npm run peta`, lalu ikutkan `graphify-out` di commit. Dokumen dan peta ikut diperbarui di setiap update, bukan cuma saat planet selesai.
+4. Dokumen ikut diperbarui di setiap update, bukan cuma saat planet selesai.
 5. Gabungkan ke `main`, push, pastikan `git rev-parse origin/main` cocok, tunggu workflow "Terbitkan game" sukses, lalu buka tautannya.
 6. `gh release create vX.Y-<planet> --prerelease --title "vX.Y Prototipe <Planet>"`. Rilis Bumi tetap yang bertanda terbaru.
 7. Tulis ringkasan pendek untuk pemilik: planetnya, tautannya, dan yang perlu dia nilai.

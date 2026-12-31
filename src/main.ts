@@ -131,7 +131,7 @@ function turun() { sebab = dunia?.sebab ?? null; dunia = null; hentiLagu(1.2); j
 const BUNYI: Partial<Record<Kejadian['jenis'], IdEfek>> = { bangkai: 'hadiah', surat: 'hadiah', antar: 'hadiah' };
 const KABAR: Partial<Record<Kejadian['jenis'], (k: Kejadian) => string>> = {
   lelah: () => 'Tenaga habis. Lepas tembakan dulu bentar.', bangkai: (k) => `Kargo lama terambil: ${k.nilai} serpih`, tepat: () => 'Hindaran tepat!',
-  maling: (k) => `Maling nyambar ${k.nilai} serpih. Kejar!`, surat: () => 'Surat Telat ketemu! Bacanya nanti di dermaga.', antar: (k) => k.teks ?? 'Surat sampai.', marah: () => `${dunia?.bos?.def.nama ?? 'Boss'} mulai serius`,
+  maling: (k) => `Maling nyambar ${k.nilai} serpih. Kejar!`, surat: () => `Surat Telat ketemu! Bacanya nanti di ${P.cariPlanet(s.planet).markas.nama}.`, antar: (k) => k.teks ?? 'Surat sampai.', marah: () => `${dunia?.bos?.def.nama ?? 'Boss'} mulai serius`,
   perisai: () => 'Pelatnya nahan satu pukulan', meledak: () => 'Meledak! Tembakanmu dua kali lipat', habis: () => 'Tenagamu habis. Tarik napas dulu.', macet: () => 'Pasir masuk mesin. Berhenti nembak dua ketukan.', bersih: () => 'Mesinnya bersih lagi', salahTembak: () => 'Deimos malah kena Fobos!',
   lapis: (k) => ['', 'Melodinya masuk', 'Belnya masuk', 'Lagunya penuh!'][k.nilai]!, balik: () => 'Balik ke sana!',
 };

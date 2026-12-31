@@ -283,6 +283,7 @@ export class Pemandangan {
       const ke = awal + i, p = this.#petak[((ke % n) + n) % n]!;
       if (p.ke !== ke) this.#isi(p, ke);
       p.g.position.z = -(ke * PETAK - tempuh);
+      const regu = p.hias.get('prajurit'); if (regu) { const k = bersama.uDenyut.value.y; regu.geometry = this.#ambilGeo(Math.floor(k) % 2 ? 'prajuritLangkah' : 'prajurit'); regu.position.y = 0.4 * Math.sin((k - Math.floor(k)) * Math.PI); } // ganti kaki tiap ketukan
     }
     if (this.#lorong.length) {
       const geser = tempuh % 40, blok = Math.floor(tempuh / 40), mars = typeof this.#suasana.lorong === 'string', [denyut, ketuk] = bersama.uDenyut.value, L = this.#lorong; for (const m of L) m.count = 0;

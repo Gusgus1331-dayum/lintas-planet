@@ -19,12 +19,26 @@ Tidak perlu dibaca untuk bekerja: `docs/arsip/`, `docs/PRD.md`, dan entri lama `
 
 Mencari kode: pakai pencarian biasa (`rg`). Graphify dimatikan pemilik proyek: jangan dibaca, dijalankan, atau diperbarui. `prototipe/<planet>/planet.ts` panjang, jadi cari bagiannya dulu.
 
+## Kerja hemat
+
+Jatah pemakaian pemilik terbatas. Aturan ini mengalahkan kebiasaan bawaan.
+
+- Dilarang swarm dan zerg. Kerjakan sendiri, satu bagian sampai selesai, baru bagian berikutnya.
+- Subagen cuma kalau jelas membantu dan hasilnya jelas. Paling banyak 2 bersamaan, tugasnya sempit, dan tidak dilepas serentak setelah jatah kembali.
+- Jalankan tes untuk yang diubah, sekali. `npm run cek` sekali di akhir, sebelum masuk `main`. Tes yang sudah lolos tidak diulang, dan jangan membandingkan angka lama dan baru kalau tidak diminta.
+- Kerjakan yang diminta. Hal lain yang layak dikerjakan cukup didaftar di akhir.
+- Periksa tampilan lewat satu lembar foto gabungan per bagian. Paling banyak dua putaran perbaikan.
+- Cari dulu, lalu baca potongannya saja. Keluaran perintah dibatasi (`head`, `--stat`).
+- Commit tiap bagian selesai, supaya jatah yang habis tidak membuang kerja.
+- Berpikir sendiri. Laporan agen atau bot lain diperiksa, bukan dituruti begitu saja.
+- Pengecualian: bug yang sulit diulang atau perubahan simpanan boleh diperiksa sedalam yang perlu.
+
 ## Perintah
 
 | Perintah | Guna |
 |---|---|
 | `npm run dev` | Main sambil mengembangkan |
-| `npm run cek` | Wajib hijau sebelum commit. Tipe, aturan, build, lalu main di browser sungguhan |
+| `npm run cek` | Wajib hijau sebelum masuk `main`. Tipe, aturan, build, lalu main di browser sungguhan |
 | `npm run seimbang` | Tabel kesulitan semua stage |
 | `node uji/seimbang-prototipe.ts mars` | Tabel kesulitan satu planet prototipe |
 | `node uji/foto-prototipe.ts mars kompor@8` | Memotret planet prototipe di ketukan tertentu |
@@ -52,7 +66,7 @@ Mekanik khas planet ditulis di foldernya sendiri lewat `babak.khas`, dan gambar 
 
 1. Naikkan versi di `package.json` dan tulis di `CHANGELOG.md`. `npm run cek` menolak kalau keduanya beda.
 2. Perbarui `SPEC.md` atau `SPEC-PROTOTIPE.md` kalau aturannya berubah.
-3. Jalankan `npm run cek` sampai hijau, baru commit.
+3. Jalankan `npm run cek` sekali di akhir. Harus hijau sebelum masuk `main`.
 
 Push ke `main` langsung menerbitkan game ke https://gusgus1331-dayum.github.io/lintas-planet/ lewat `.github/workflows/terbit.yml`. Pemilik proyek bermain di Firefox, dari tautan itu.
 

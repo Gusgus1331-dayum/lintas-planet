@@ -76,17 +76,9 @@ AI bisa membuktikan boss bisa dikalahkan dan serangannya bisa dihindari. AI tida
 
 ## Kerja paralel
 
-Sejak 2026-12-31 pemilik meminta beberapa planet dikerjakan bersamaan. Satu sesi jadi penggabung, tiap agen memegang satu planet.
+Izin mengerjakan banyak planet bersamaan dicabut pemilik (2027-01-01). Ikuti "Kerja hemat" di `CLAUDE.md`: satu planet dalam satu waktu, dikerjakan sendiri. Kalau subagen memang dipakai, dia bekerja di worktree sendiri, tidak menyentuh `main`, versi, atau dokumen bersama, dan hasilnya diperiksa sebelum digabung.
 
-**Agen**
-- Bekerja di worktree dan cabang `proto/<planet>` miliknya, dan mendorong tiap bagian yang selesai ke cabang itu. Tidak pernah ke `main`.
-- Menulis `prototipe/<planet>/`, `uji/<planet>.test.ts`, `docs/laporan/<planet>.md`, dan satu baris di `prototipe/daftar.ts`.
-- `prototipe/inti` boleh ditambah kalau mekaniknya mustahil tanpa itu. Tambahannya pilihan (tanda tanya di tipe), planet lain tidak berubah, dan dicatat di laporan.
-- Tidak menyentuh `src/`, versi, CHANGELOG, README, SPEC, PETA-FITUR, `ANTREAN.md`, dan `graphify-out`. Bahan untuk itu ditulis di bagian "Untuk penggabung" di laporannya.
-- Tidak menjalankan `npm run cek`. Kecepatan gambar cuma jujur kalau diukur sendirian.
-- Hemat laptop: `inti=2` saat mengukur kesulitan. Foto bergiliran sendiri lewat `uji/giliran.ts`.
-
-**Penggabung** mengambil cabang satu per satu sesuai antrean, memeriksa isinya, menjalankan `npm run cek`, menulis dokumen bersama, lalu menerbitkan. Satu planet, satu versi, satu rilis. Laporan agen bukan bukti: angka, foto, dan hasil terbitnya diperiksa sendiri.
+## Pilihan cerita
 
 Kode pilihan, yang belas kasih ditulis pertama:
 

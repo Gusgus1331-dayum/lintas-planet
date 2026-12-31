@@ -215,6 +215,8 @@ Batas yang diketahui: menutup tab di tengah stage mengulang stage itu tanpa huku
 
 `uji/foto.ts` memotret stage, boss, satu kalimat serangan, atau layar menu tanpa menekan apa pun. Cara pakainya ada di kepala berkas.
 
+`uji/ukur-lagu.ts` mengukur keras tiap lagu, supaya lagu baru sekeras lagu Bumi. `--wav <folder>` menyimpan lagunya supaya bisa didengar.
+
 Bot membandingkan kesulitan antar stage dan antar kapal. Bot tidak bisa menilai seru.
 
 Aturan planet prototipe ada di `SPEC-PROTOTIPE.md`.

@@ -2,7 +2,7 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
-## 2.11.0 (2026-12-31): Mars versi lengkap
+## 2.11.0 (2027-01-01): Mars versi lengkap
 
 - Tanda bahaya lebih ramah di Bumi dan Mars: garis tepi tipis bergigi, tengahnya tembus pandang, dan warnanya jadi oranye sesaat sebelum kena. Batas kenanya tidak berubah. Tampilan lama ada di Pengaturan, pilihan Tegas.
 - Delapan lagu tempat Mars dari satu tema, dengan empat alat musik baru, dan bunyi sendiri untuk tiap kejadian khas Mars.
@@ -11,9 +11,11 @@ Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka ter
 - Dunia Valles Marineris, Bangsal Nol, dan Puncak Olympus, plus pembuka yang turun ke Mars dari luar angkasa.
 - Peta level Mars: gunung Olympus dibelah menyamping, 18 ruangan bernomor dengan tiga bintang, dan jalan yang bercabang.
 - Boss Kompor, Radio Komando, dan Suster Nol punya badan, lagu, dan jurus sendiri.
+- Boss Fobos dan Deimos: yang satu meninju dari dekat, yang satu membidik dari jauh. Waktu salah satu tumbang, yang tersisa memungut alat saudaranya. Area kenanya dibesarkan, lalu nyawa dan kerasnya diturunkan supaya seimbang.
 - Dunia gurun, hutan karat, ladang bangkai, barak, dan senja biru.
 - Warung Uni Bara, persimpangan cerita, tiket antar planet, dialog Mars, potret tokoh, dan wujud kapal Pipit Baja.
 - Dokumen lama dihapus atas permintaan pemilik: `docs/arsip/IDE-lama.md`, `docs/laporan/2026-12-30-bumi.md`, dan `docs/laporan/kerangka.md`. Catatan soal sentakan dipindah ke `docs/SPEC-PROTOTIPE.md`. Cara membatalkan: kembalikan commit "Hapus tiga dokumen lama".
+- Alat baru `uji/setel.ts` untuk mencoba angka boss dan `uji/lembar.sh` untuk menggabungkan foto.
 - Aturan kerja hemat di `CLAUDE.md`: swarm dilarang, subagen paling banyak 2, tes sekali untuk yang diubah, dan cek penuh sekali di akhir. Bagian kerja paralel di `PROTOKOL.md` dipangkas. Cara membatalkan: kembalikan commit "Aturan kerja hemat".
 - Graphify dimatikan atas permintaan pemilik. Kewajiban memperbaruinya dihapus dari `CLAUDE.md` dan `PROTOKOL.md`, dan perintah `npm run peta` dilepas. Folder `graphify-out` dibiarkan. Cara membatalkan: kembalikan commit "Matikan graphify di panduan proyek".
 

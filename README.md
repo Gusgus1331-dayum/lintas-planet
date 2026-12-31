@@ -4,6 +4,8 @@ Game pesawat 3D di browser laptop. Kamu menerbangkan Pipit, kapal pos tua, dari 
 
 **Versi 2.1, Bumi Berirama:** 7 lokasi dari teluk sampai balik Bulan, 19 stage, dan 3 boss yang menyerang pas ketukan lagunya. Makin jarang kamu kena, makin lengkap musiknya.
 
+**Versi 2.11, Mars:** 7 lokasi, 18 ruangan, dan 4 pertarungan boss dengan lagu sendiri-sendiri. Marah membuat tembakanmu kuat, tapi kelamaan marah bikin rugi. Terbuka setelah Bumi tamat.
+
 ![Peta Bumi](docs/gambar/peta.jpg)
 
 | | |

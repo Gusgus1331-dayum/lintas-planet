@@ -29,6 +29,7 @@ Jatah pemakaian pemilik terbatas. Aturan ini mengalahkan kebiasaan bawaan.
 - Kerjakan yang diminta. Hal lain yang layak dikerjakan cukup didaftar di akhir.
 - Periksa tampilan lewat satu lembar foto gabungan per bagian. Paling banyak dua putaran perbaikan.
 - Cari dulu, lalu baca potongannya saja. Keluaran perintah dibatasi (`head`, `--stat`).
+- Kerjakan berurutan: tulis, `npx tsc --noEmit`, satu lembar foto, ukur sekali, commit. Effort medium cukup kalau rancangannya sudah ada, high untuk merancang planet atau bug yang sulit.
 - Commit tiap bagian selesai, supaya jatah yang habis tidak membuang kerja.
 - Berpikir sendiri. Laporan agen atau bot lain diperiksa, bukan dituruti begitu saja.
 - Pengecualian: bug yang sulit diulang atau perubahan simpanan boleh diperiksa sedalam yang perlu.
@@ -42,6 +43,8 @@ Jatah pemakaian pemilik terbatas. Aturan ini mengalahkan kebiasaan bawaan.
 | `npm run seimbang` | Tabel kesulitan semua stage |
 | `node uji/seimbang-prototipe.ts mars` | Tabel kesulitan satu planet prototipe |
 | `node uji/foto-prototipe.ts mars kompor@8` | Memotret planet prototipe di ketukan tertentu |
+| `node uji/setel.ts 40 '[["fobos",6800,2.1]]'` | Mencoba angka nyawa dan kuat boss Mars tanpa mengubah data |
+| `bash uji/lembar.sh keluar.png foto...` | Menggabungkan foto jadi satu lembar |
 | `node uji/foto.ts boss:panen@8` | Memotret game tanpa menekan apa pun, pilihan lengkap di kepala berkasnya |
 
 `?bot=jago` membuat game main sendiri, `&cepat=8` mempercepatnya. Di konsol browser, `lintas.masuk('bumi-kaldera', 2)` langsung masuk ke stage ketiga Kaldera.

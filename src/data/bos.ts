@@ -28,8 +28,8 @@ export const SUSTER: DefBos = {
   fase: [{ acak: ['suntikBaris', 'gantiPerban', 'ikutLampu'], tutup: 'matanyaTutup' }, { acak: ['suntikKejar', 'perbanRapat', 'lampuJarum'], tutup: 'matanyaBerat', lagu: 'suster2' }],
 };
 export const PENJAGA_MARS: DefBos = {
-  id: 'fobos', nama: 'Fobos', gelar: 'Yang mendekat', hp: 7600, radius: 4, kuat: 2.5, lagu: 'penjaga', serpih: 0, gerak: 'kejar', jarak: 46,
-  kembar: { id: 'deimos', nama: 'Deimos', gelar: 'Yang menjauh', hp: 7600, radius: 4.6, gerak: 'jauh', jarak: 72 },
+  id: 'fobos', nama: 'Fobos', gelar: 'Yang mendekat', hp: 6800, radius: 5.2, kuat: 2.1, lagu: 'penjaga', serpih: 0, gerak: 'kejar', jarak: 46,
+  kembar: { id: 'deimos', nama: 'Deimos', gelar: 'Yang menjauh', hp: 6800, radius: 6.6, gerak: 'jauh', jarak: 72 },
   fase: [
     { acak: ['hantamDua', 'bidikPanjang', 'takSengaja'], tutup: 'bertengkar' },
     { acak: ['larasSendiri', 'tinjuPinjam', 'duaTanganDeimos'], tutup: 'panggilFobos', lagu: 'deimos' },

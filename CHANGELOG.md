@@ -10,6 +10,9 @@ Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka ter
 - Empat musuh Mars, tiang khas tiap tempat, badai pasir dengan lorong berlindung, dan rintangan jalan yang jatuh di ketukan.
 - Dunia Valles Marineris, Bangsal Nol, dan Puncak Olympus, plus pembuka yang turun ke Mars dari luar angkasa.
 - Peta level Mars: gunung Olympus dibelah menyamping, 18 ruangan bernomor dengan tiga bintang, dan jalan yang bercabang.
+- Boss Kompor, Radio Komando, dan Suster Nol punya badan, lagu, dan jurus sendiri.
+- Dunia gurun, hutan karat, ladang bangkai, barak, dan senja biru.
+- Warung Uni Bara, persimpangan cerita, tiket antar planet, dialog Mars, potret tokoh, dan wujud kapal Pipit Baja.
 - Aturan kerja hemat di `CLAUDE.md`: swarm dilarang, subagen paling banyak 2, tes sekali untuk yang diubah, dan cek penuh sekali di akhir. Bagian kerja paralel di `PROTOKOL.md` dipangkas. Cara membatalkan: kembalikan commit "Aturan kerja hemat".
 - Graphify dimatikan atas permintaan pemilik. Kewajiban memperbaruinya dihapus dari `CLAUDE.md` dan `PROTOKOL.md`, dan perintah `npm run peta` dilepas. Folder `graphify-out` dibiarkan. Cara membatalkan: kembalikan commit "Matikan graphify di panduan proyek".
 

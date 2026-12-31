@@ -3,13 +3,15 @@ import * as THREE from 'three';
 import { buatAcak } from '../aturan/acak.ts';
 import type { IdTempat } from '../data/tipe.ts';
 import { HIASAN_MARS, HIAS_MARS, MEDAN_MARS } from './mars/medan.ts';
+import { LORONG, lampuPetak, pilihPotong, siluet } from './mars/tempat/benteng.ts';
+import { bahanTirai } from './tirai.ts';
 import { PabrikBahan, bahanSendiri, bersama, geserJalan } from './bahan.ts';
-import type { OpsiBahan } from './bahan.ts';
+import type { BahanPbr, OpsiBahan } from './bahan.ts';
 import { BENDA, BESI, KARAT, LOGAM, bagian, cincin, gabung, kotak, lorong, nyala, papan, tabung } from './model.ts';
 import type { IdBenda } from './model.ts';
 import { PETAK, campur, fbm, hash, kawah, mulus, pilih, punggung, sisi, teras } from './relief.ts';
-import type { DefHias as HiasUmum, DefMedan } from './relief.ts';
-import type { Suasana } from './tempat.ts';
+import type { BahanHias, DefHias as HiasUmum, DefMedan } from './relief.ts';
+import type { Raksasa, Suasana } from './tempat.ts';
 import type { JenisTekstur, Tekstur } from './tekstur.ts';
 
 
@@ -162,7 +164,7 @@ const HIAS: Partial<Record<IdTempat, DefHias>> = {
     } },
   ...HIAS_MARS,
 };
-const BAHAN_HIAS: Record<string, OpsiBahan> = {
+const BAHAN_HIAS: Record<Exclude<BahanHias, 'tirai'>, OpsiBahan> = {
   daun: { tekstur: 'tanah', skala: 0.22, logam: 0, kalikan: true, lekuk: 1.6, goyang: 0.5 }, batu: { tekstur: 'batu', skala: 0.14, logam: 0, kalikan: true, lekuk: 1.4 }, logam: { tekstur: 'logam', skala: 0.16 },
   karat: { tekstur: 'karat', skala: 0.12 }, rumah: { tekstur: 'tembok', skala: 0.12, logam: 0, kalikan: true, jendela: true, ikut: 0.7 }, kayu: { tekstur: 'polos', skala: 0.3 },
   /** Lampu yang berdenyut mengikuti lagu. */ lampu: { tekstur: 'karat', skala: 0.12, ikut: 0.75 }, kain: { tekstur: 'polos', skala: 0.3, logam: 0, kalikan: true, goyang: 2, ikut: 0.5 },
@@ -177,12 +179,14 @@ const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), e3 = new THREE.Vector3(
 export class Pemandangan {
   readonly grup = new THREE.Group();
   readonly #pabrik: PabrikBahan; readonly #tekstur: () => Record<JenisTekstur, Tekstur>;
-  readonly #bahan = new Map<string, THREE.Material>(); readonly #geo = new Map<string, THREE.BufferGeometry>();
-  #petak: Petak[] = []; #id: IdTempat = 'dermaga'; #detail = 2; #lorong: THREE.InstancedMesh | null = null; #suasana!: Suasana; #raksasa: THREE.Mesh | null = null;
+  readonly #bahan = new Map<string, BahanPbr>(); readonly #geo = new Map<string, THREE.BufferGeometry>();
+  #petak: Petak[] = []; #id: IdTempat = 'dermaga'; #detail = 2; #lorong: THREE.InstancedMesh[] = []; #siluet: THREE.InstancedMesh | null = null; #suasana!: Suasana; #raksasa: { o: Raksasa; m: THREE.Mesh<THREE.BufferGeometry, BahanPbr> }[] = []; #tirai: THREE.ShaderMaterial | null = null;
   #air: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
   constructor(pabrik: PabrikBahan, tekstur: () => Record<JenisTekstur, Tekstur>) { this.#pabrik = pabrik; this.#tekstur = tekstur; }
 
   #ambilBahan(kunci: string, o: OpsiBahan) { let b = this.#bahan.get(kunci); if (!b) this.#bahan.set(kunci, b = this.#pabrik.buat({ samar: 'ujung', ...o })); return b; }
+  /** Bahan hiasan menurut namanya. Yang tembus pandang punya program sendiri. */
+  #bahanHias(b: BahanHias) { return b === 'tirai' ? this.#tirai ??= bahanTirai(this.#tekstur().air.warna) : this.#ambilBahan(b, BAHAN_HIAS[b]); }
   #ambilGeo(id: string) {
     let g = this.#geo.get(id);
     if (!g) { g = id in LOKAL ? LOKAL[id as keyof typeof LOKAL]() : BENDA[id as IdBenda](); g.computeBoundingSphere(); this.#geo.set(id, g); }
@@ -190,8 +194,8 @@ export class Pemandangan {
   }
   #bersihkan() {
     for (const p of this.#petak) { p.medan?.geometry.dispose(); for (const h of p.hias.values()) h.dispose(); }
-    this.#lorong?.dispose(); this.#air?.geometry.dispose(); this.#air?.material.dispose();
-    this.grup.clear(); this.#petak = []; this.#lorong = this.#air = this.#raksasa = null;
+    for (const l of this.#lorong) l.dispose(); this.#siluet?.dispose(); this.#air?.geometry.dispose(); this.#air?.material.dispose();
+    this.grup.clear(); this.#petak = []; this.#lorong = []; this.#raksasa = []; this.#siluet = this.#air = null;
   }
 
   atur(id: IdTempat, detail: number, s: Suasana) {
@@ -201,12 +205,16 @@ export class Pemandangan {
     bersama.uUjung.value.set(ujung, ujung - (s.lorong ? 90 : 170));
     if (s.medan || HIAS[id]) for (let i = 0; i < banyak; i++) this.#petak.push(this.#petakBaru());
     if (s.lorong) {
-      const id = s.lorong === 'benteng' ? 'lorongBenteng' : 'lorong', g = this.#geo.get(id) ?? (id === 'lorong' ? lorong() : HIASAN_MARS.lorongBenteng()); this.#geo.set(id, g);
-      this.#lorong = new THREE.InstancedMesh(g, this.#ambilBahan('lorong', { tekstur: 'logam', skala: 0.09, lekuk: 1.2, ikut: 0.8 }), 9);
-      this.#lorong.frustumCulled = false; this.#lorong.receiveShadow = true; this.grup.add(this.#lorong);
+      const mars = typeof s.lorong === 'string', geo = this.#geo.get('lorong') ?? lorong(); if (!mars) this.#geo.set('lorong', geo);
+      const bahan = mars ? this.#ambilBahan('lorongMars', { tekstur: 'tembok', skala: 0.09, lekuk: 1.3 }) : this.#ambilBahan('lorong', { tekstur: 'logam', skala: 0.09, lekuk: 1.2, ikut: 0.8 });
+      const pasang = (g: THREE.BufferGeometry, n: number) => { const m = new THREE.InstancedMesh(g, bahan, n); m.frustumCulled = false; m.receiveShadow = true; this.grup.add(m); if (mars) m.setColorAt(0, warna.set(0xffffff)); return m; };
+      this.#lorong = (mars ? LORONG[s.lorong as keyof typeof LORONG].map((k) => this.#ambilGeo(k)) : [geo]).map((g) => pasang(g, 9)); if (mars) this.#siluet = pasang(this.#ambilGeo('siluetLorong'), 1);
     }
     if (s.air) this.#buatAir(s.air);
-    if (s.raksasa) { const o = s.raksasa, m = this.#raksasa = new THREE.Mesh(this.#ambilGeo(o.benda), this.#ambilBahan('raksasa', { tekstur: 'logam', skala: 0.5, samar: false })); m.frustumCulled = false; m.scale.set(...(typeof o.skala === 'number' ? [o.skala, o.skala, o.skala] as const : o.skala)); m.rotation.set(...o.putar); this.grup.add(m); }
+    this.#raksasa = [s.raksasa ?? []].flat().map((o: Raksasa) => {
+      const m = new THREE.Mesh(this.#ambilGeo(o.benda), this.#ambilBahan(`raksasa-${o.benda}`, { tekstur: 'logam', skala: 0.5, samar: false, ...o.bahan }));
+      m.frustumCulled = false; m.rotation.set(...o.putar); this.grup.add(m); return { o, m };
+    });
     this.maju(0);
   }
   #petakBaru(): Petak {
@@ -222,8 +230,8 @@ export class Pemandangan {
       medan.userData = { nx, nz }; medan.receiveShadow = true; medan.castShadow = def === 'ngarai' || def === 'kawah'; g.add(medan);
     }
     for (const [k, [maks, b]] of Object.entries(HIAS[id]?.bahan ?? {})) {
-      const m = new THREE.InstancedMesh(this.#ambilGeo(k), this.#ambilBahan(b, BAHAN_HIAS[b]!), Math.ceil(maks * (this.#detail === 3 ? 1.5 : 1)));
-      m.setColorAt(0, warna.set(0xffffff)); m.castShadow = true; m.receiveShadow = true; hias.set(k, m); g.add(m);
+      const m = new THREE.InstancedMesh(this.#ambilGeo(k), this.#bahanHias(b), Math.ceil(maks * (this.#detail === 3 ? 1.5 : 1)));
+      m.setColorAt(0, warna.set(0xffffff)); m.castShadow = m.receiveShadow = b !== 'tirai'; hias.set(k, m); g.add(m);
     }
     this.grup.add(g);
     return { ke: NaN, g, medan, hias, uap: [] };
@@ -255,7 +263,7 @@ export class Pemandangan {
       m.setMatrixAt(i, m4.compose(v.set(x, y, -s), q.setFromEuler(e.set(rx, ry, rz)), sk.setScalar(skala)));
       m.setColorAt(i, warna.set(w)); n.set(k, i + 1);
       if (k === 'cerobong') p.uap.push([x, y + 22 * skala, s0 + s]); else if (k === 'pipaDinding') for (const o of [-20, 10]) p.uap.push([x - Math.sign(x) * 0.8, y + 0.9, s0 + s + o]);
-    }, [0.35, 0.65, 1, 1.45][this.#detail]!, md ? (x, s) => md.tinggi(x, s0 + s) : () => 0, ke);
+    }, [0.35, 0.65, 1, 1.45][this.#detail]!, md ? (x, s) => md.tinggi(x, s0 + s) : () => 0, ke, this.#suasana.ragam ?? 0);
     for (const [k, m] of p.hias) { m.count = n.get(k) ?? 0; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; if (m.count) m.computeBoundingSphere(); }
   }
 
@@ -264,10 +272,11 @@ export class Pemandangan {
 
   /** Geser semua petak sejauh perjalanan. Petak yang sudah lewat dibuat ulang di ujung depan. `bagian` kemajuan stage 0 sampai 1, `putar` arah langit dilihat dari kapal. */
   maju(tempuh: number, bagian = 0, putar?: THREE.Matrix4) {
-    const o = this.#suasana.raksasa;
-    if (this.#raksasa && o) { // menempel di langit, jadi lengkung jalan di jarak itu ditiadakan
+    for (const { o, m } of this.#raksasa) { // menempel di langit, jadi lengkung jalan di jarak itu ditiadakan
       v.set(...o.dari).lerp(e3.set(...o.ke), bagian).normalize().multiplyScalar(o.jarak); if (putar) v.applyMatrix4(putar);
-      const [x, y] = geserJalan(-v.z); this.#raksasa.position.set(v.x - x, v.y - y, v.z);
+      const [x, y] = geserJalan(-v.z), besar = 1 + ((o.tumbuh ?? 1) - 1) * bagian; m.position.set(v.x - x, v.y - y, v.z);
+      if (typeof o.skala === 'number') m.scale.setScalar(o.skala * besar); else m.scale.set(...o.skala).multiplyScalar(besar);
+      if (o.tampak) { const p = Math.max(0, Math.min(1, (bagian - o.tampak[0]) / (o.tampak[1] - o.tampak[0]))); m.visible = p > 0; m.material.userData.samar.value.set(p * 1e6 + 1e4, (p - 1) * 1e6 + 1e4); }
     }
     const awal = Math.floor((tempuh - 50) / PETAK), n = this.#petak.length;
     for (let i = 0; i < n; i++) {
@@ -275,14 +284,20 @@ export class Pemandangan {
       if (p.ke !== ke) this.#isi(p, ke);
       p.g.position.z = -(ke * PETAK - tempuh);
     }
-    if (this.#lorong) {
-      const geser = tempuh % 40, blok = Math.floor(tempuh / 40);
-      for (let i = 0; i < 9; i++) this.#lorong.setMatrixAt(i, m4.makeScale((blok + i) % 2 ? -1 : 1, 1, 1).setPosition(0, 0, 20 + geser - i * 40));
-      this.#lorong.instanceMatrix.needsUpdate = true;
+    if (this.#lorong.length) {
+      const geser = tempuh % 40, blok = Math.floor(tempuh / 40), mars = typeof this.#suasana.lorong === 'string', [denyut, ketuk] = bersama.uDenyut.value, L = this.#lorong; for (const m of L) m.count = 0;
+      for (let i = 0; i < 9; i++) {
+        const z = 20 + geser - i * 40, [no, balik] = mars ? pilihPotong(blok + i, L.length) : [0, (blok + i) % 2 > 0], m = L[no]!, k = m.count++;
+        m.setMatrixAt(k, (mars ? m4.makeRotationY(balik ? Math.PI : 0) : m4.makeScale(balik ? -1 : 1, 1, 1)).setPosition(0, 0, z));
+        if (mars) m.setColorAt(k, warna.set(0xffe4c4).multiplyScalar(lampuPetak(blok + i, ketuk, denyut, this.#suasana.ragam ?? 0)));
+      }
+      for (const m of L) { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+      const o = this.#siluet, q = o && siluet(tempuh, ketuk); if (o) o.visible = !!q;
+      if (o && q) { o.setMatrixAt(0, m4.makeTranslation(q[0], -13, -q[1])); o.setColorAt(0, warna.set(0xffe4c4).multiplyScalar(q[2])); o.instanceMatrix.needsUpdate = o.instanceColor!.needsUpdate = true; }
     }
   }
   /** Air memakai gambar yang bisa diganti saat kualitas tekstur berubah. */
-  perbaruiTekstur() { if (this.#air) { const t = this.#tekstur().air; this.#air.material.uniforms.tArah!.value = t.arah; this.#air.material.uniforms.tWarna!.value = t.warna; } }
+  perbaruiTekstur() { if (this.#tirai) this.#tirai.uniforms.tDerau!.value = this.#tekstur().air.warna; if (this.#air) { const t = this.#tekstur().air; this.#air.material.uniforms.tArah!.value = t.arah; this.#air.material.uniforms.tWarna!.value = t.warna; } }
 
   #buatAir(a: NonNullable<Suasana['air']>) {
     const nx = [40, 70, 110, 150][this.#detail]!, nz = [60, 100, 160, 220][this.#detail]!, g = rebah(nx, nz), p = g.attributes.position!;

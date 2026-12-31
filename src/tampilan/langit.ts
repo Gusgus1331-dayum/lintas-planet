@@ -67,10 +67,10 @@ export class Langit {
       uniforms: {
         ...bersama, balik: { value: new THREE.Matrix4() }, tBumi: { value: null }, tAwan: { value: null },
         surya: { value: this.surya }, jari: { value: 0 }, piringanWarna: { value: new THREE.Color() },
-        bintang: { value: 0 }, bumi: { value: new THREE.Vector4() }, pakaiAwan: { value: 0 }, bulan: { value: new THREE.Vector4(0, 1, 0, 0) },
+        bintang: { value: 0 }, pita: { value: new THREE.Vector3() }, bumi: { value: new THREE.Vector4() }, pakaiAwan: { value: 0 }, bulan: { value: new THREE.Vector4(0, 1, 0, 0) },
       },
       vertexShader: 'uniform mat4 balik; varying vec3 vArah; varying vec2 vUv; void main(){ vUv = uv; vec4 p = balik * vec4(position.xy, 1., 1.); vArah = p.xyz / p.w; gl_Position = vec4(position.xy, 1., 1.); }',
-      fragmentShader: `varying vec3 vArah; varying vec2 vUv; uniform sampler2D uLangit, tBumi, tAwan; uniform vec4 bumi, bulan; uniform vec3 piringanWarna, surya; uniform float bintang, uWaktu, pakaiAwan, jari, uTerang;
+      fragmentShader: `varying vec3 vArah; varying vec2 vUv; uniform sampler2D uLangit, tBumi, tAwan; uniform vec4 bumi, bulan; uniform vec3 pita; uniform vec3 piringanWarna, surya; uniform float bintang, uWaktu, pakaiAwan, jari, uTerang;
         ${DERAU} ${ARAH_LANGIT}
         void main(){
           vec3 d = normalize(vArah), w = textureLod(uLangit, titikLangit(d), 0.).rgb; float tutup = 0.;
@@ -98,8 +98,8 @@ export class Langit {
             vec3 q = d*150., i = floor(q); vec3 a = acak3(i); float jr = length(fract(q)-.5-(a-.5)*.5), ada = step(.965, a.x);
             float kedip = .75 + .25*sin(uWaktu*(1.+a.y*3.)+a.z*40.);
             w += ada*smoothstep(.17,.0,jr)*mix(vec3(1.,.72,.5),vec3(.65,.8,1.),a.y)*(1.+7.*pow(a.z,7.))*kedip*bintang*smoothstep(-.02,.2,d.y + step(1.5,bintang));
-            vec3 g = normalize(vec3(.35,.75,-.55)); float pita = exp(-pow(dot(d,g)*3.6,2.)), n = fbm(d*4.+7.,256.,5), z = fbm(d*9.+2.,256.,5);
-            w += pita*(smoothstep(.35,.8,n)*vec3(.09,.075,.12) + smoothstep(.45,.85,z)*vec3(.13,.07,.06))*(1.-.75*smoothstep(.45,.6,fbm(d*6.+20.,256.,4)))*bintang;
+            vec3 g = pita; float sabuk = exp(-pow(dot(d,g)*3.6,2.)), n = fbm(d*4.+7.,256.,5), z = fbm(d*9.+2.,256.,5);
+            w += sabuk*(smoothstep(.35,.8,n)*vec3(.09,.075,.12) + smoothstep(.45,.85,z)*vec3(.13,.07,.06))*(1.-.75*smoothstep(.45,.6,fbm(d*6.+20.,256.,4)))*bintang;
           }
           if(bulan.w > 0.){
             float c = dot(d, bulan.xyz), r = sqrt(max(0.,1.-c*c))/bulan.w;
@@ -148,6 +148,7 @@ export class Langit {
     v.tBumi!.value = this.#bumi?.texture ?? null;
     v.bumi!.value.set(...(s.bumi ?? [0, 0, 0, 0]));
     v.bintang!.value = s.bintang ?? 0;
+    v.pita!.value.set(...(s.galaksi ?? [0.35, 0.75, -0.55])).normalize();
     v.jari!.value = s.piringan ?? 0; v.piringanWarna!.value.set(s.suryaWarna);
     const b = new THREE.Vector3(...(s.bulan ?? [0, 1, 0])).normalize();
     v.bulan!.value.set(b.x, b.y, b.z, s.bulan ? 0.075 : 0);

@@ -29,8 +29,8 @@ export const teras = (h: number, n: number) => { const i = Math.floor(h / n), f 
 
 /** Menaruh satu hiasan. `s` dihitung dari awal petak. */
 export type Taruh<T extends string> = (id: T, x: number, y: number, s: number, skala?: number, ry?: number, warna?: number, rx?: number, rz?: number) => void;
-export type BahanHias = 'daun' | 'batu' | 'logam' | 'karat' | 'rumah' | 'kayu' | 'kain' | 'lampu';
-/** Isi tiap petak. `n` pengali kerapatan, `tinggi` permukaan medan di titik itu, `ke` nomor petak sejak awal jalan. */
-export interface DefHias<T extends string> { bahan: Partial<Record<T, [maks: number, bahan: BahanHias]>>; isi: (a: () => number, taruh: Taruh<T>, n: number, tinggi: (x: number, s: number) => number, ke: number) => void }
+export type BahanHias = 'daun' | 'batu' | 'logam' | 'karat' | 'rumah' | 'kayu' | 'kain' | 'lampu' | /** Tembus pandang, lihat tirai.ts. */ 'tirai';
+/** Isi tiap petak. `n` pengali kerapatan, `tinggi` permukaan medan di titik itu, `ke` nomor petak sejak awal jalan, `ragam` dari rasa stage-nya. */
+export interface DefHias<T extends string> { bahan: Partial<Record<T, [maks: number, bahan: BahanHias]>>; isi: (a: () => number, taruh: Taruh<T>, n: number, tinggi: (x: number, s: number) => number, ke: number, ragam: number) => void }
 export const pilih = <T>(a: () => number, d: readonly T[]) => d[Math.floor(a() * d.length)]!;
 export const sisi = (a: () => number, dekat: number, jauh: number) => (a() < 0.5 ? -1 : 1) * campur(dekat, jauh, a() ** 1.5);

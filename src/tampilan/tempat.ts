@@ -2,25 +2,33 @@
 import type { IdTempat } from '../data/tipe.ts';
 import { STAGE_MARS, TEMPAT_MARS } from './mars/tempat.ts';
 import type { IdMedanMars } from './mars/medan.ts';
+import type { OpsiBahan } from './bahan.ts';
 import type { IdBenda } from './model.ts';
 
 type V3 = [number, number, number];
+/** Benda raksasa yang diam di langit, bergeser dari arah pertama ke arah kedua sepanjang stage. */
+export interface Raksasa {
+  benda: IdBenda; dari: V3; ke: V3; jarak: number; skala: V3 | number; putar: V3; /** Tanpa ini bendanya berkulit pelat logam. */ bahan?: OpsiBahan;
+  /** Besarnya di akhir stage dibanding di awal. */ tumbuh?: number;
+  /** Mulai dan selesai muncul, dalam bagian stage. Dibalik berarti menghilang. */ tampak?: readonly [nol: number, utuh: number];
+}
 export interface Suasana {
   /** Arah matahari atau bulan. z negatif = di depan kapal. */ surya: V3; suryaWarna: number; suryaKuat: number; /** Jari-jari piringan matahari. */ piringan?: number;
   /** campur 0 = hamburan atmosfer murni, 1 = warna atas dan ufuk saja. */
   langit: { atas: number; ufuk: number; tanah: number; terang: number; terangTanah?: number; campur: number; hambur?: number; debu?: number; serat?: number };
   /** Kekuatan cahaya pantul dari langit. */ pantul: number;
-  bintang?: number; bumi?: [number, number, number, number]; bulan?: V3;
+  bintang?: number; /** Sumbu sabuk galaksi. Sabuknya melingkar tegak lurus dari arah ini. */ galaksi?: V3; bumi?: [number, number, number, number]; bulan?: V3;
   kabut: { padat: number; susut: number; dasar: number; batas: number; warna: number; terang: number };
   pajanan: number; /** Warna film: pengali terang, warna bayangan, kejenuhan. */ film: { terang: V3; gelap: V3; jenuh: number };
-  awan?: { bawah: number; atas: number; tutup: number; padat: number; teduh: number; terang: number; menara?: boolean };
+  awan?: { bawah: number; atas: number; tutup: number; padat: number; teduh: number; terang: number; menara?: boolean; /** Kilat jauh di dalam awan, pas ketukan. */ kilat?: number };
   medan?: 'pulau' | 'puncak' | 'hutan' | 'ngarai' | 'kawah' | 'bulan' | 'dermaga' | 'kota' | IdMedanMars;
   air?: { dalam: number; dangkal: number; ombak: number; lampu: number; /** Buih yang menyala di tiap ketukan. */ nyala?: number };
-  /** Lorong tertutup menggantikan medan. */ lorong?: boolean | 'benteng';
+  /** Lorong tertutup menggantikan medan. */ lorong?: boolean | 'benteng' | 'bangsal';
+  /** Versi hiasan untuk stage ini, diteruskan ke `isi`. */ ragam?: number;
   /** Butiran di udara. */ butir: { jenis: 'debu' | 'spora' | 'bara' | 'percik' | 'lampion' | 'laju'; warna: number; warna2: number; ukuran: number; jumlah: number; terang: number; /** Menyala bergantian pas ketukan, 0 sampai 1. */ ketukan?: number };
   /** Lampu tambahan yang lewat di sepanjang jalan. */ lampu?: { warna: readonly number[]; kuat: number; jarak: number; /** Berdenyut mengikuti ketukan, 0 sampai 1. */ ikut?: number };
-  /** Matahari bergerak sepanjang stage, dari `surya` ke sini. */ menuju?: { surya: V3; kuat: number };
-  /** Benda raksasa yang diam di langit, bergeser dari arah pertama ke arah kedua sepanjang stage. */ raksasa?: { benda: IdBenda; dari: V3; ke: V3; jarak: number; skala: V3 | number; putar: V3 };
+  /** Matahari bergerak sepanjang stage, dari `surya` ke sini. */ menuju?: { surya: V3; kuat: number; /** Rasa yang dituju, dan di bagian mana perpindahannya. */ jadi?: Suasana; antara?: readonly [number, number] };
+  raksasa?: Raksasa | readonly Raksasa[];
 }
 
 export const TEMPAT: Record<IdTempat, Suasana> = {

@@ -34,7 +34,7 @@ export function tanggapiMars(k: Kejadian, d: Dunia, a: AlatEfek) {
       a.sembur({ x, y, z: 1, n: 26, warna: 0xfff2dc, ukuran: 0.34, laju: 20, umur: 0.7, terang: 3.4, berat: 14, sebar: 0.8 }); break;
     case 'balas': a.kilat(0.35); a.guncang(0.55); kilau(a, x, y, 3, 0xffa050, 9, 0.24, 4); gelang(a, x, y, 4, BARA, 3, 0.28, 3);
       a.sembur({ x, y, z: 2, n: 34, warna: BARA, ukuran: 0.24, laju: 14, umur: 0.55, terang: 8, vz: 46 }); a.sembur({ x, y, z: -1, n: 12, warna: 0xffc070, ukuran: 0.2, laju: 16, umur: 0.35, terang: 6, vz: -10 }); break;
-    case 'meledak': a.guncang(1); a.kilat(0.4); gelang(a, x, y, 1, 0xff5a20, 5.5, 0.4, 3); gelang(a, x, y, 1, 0xffd090, 3.2, 0.3, 3);
+    case 'meledak': a.guncang(1); a.kilat(0.4); gelang(a, x, y, 1, 0xff5a20, 3.8, 0.35, 3);
       a.sembur({ x, y, z: 0, n: 60, warna: 0xff5a20, ukuran: 0.3, laju: 32, umur: 0.8, terang: 8, berat: -3 }); break;
     // Habis: apinya padam, tinggal asap.
     case 'habis': i.panas = 0; a.guncang(0.35); a.sembur({ x, y, z: -0.6, n: 10, warna: ASAP, ukuran: 0.8, laju: 5, umur: 0.7, terang: 0, jenis: 1, vy: 4 }); break;

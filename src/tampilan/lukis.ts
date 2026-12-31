@@ -13,10 +13,10 @@ export function teduh(d: string, isi: string, batas = 128, gelap = 0.28): string
   const id = `t${++nomor}`;
   return `<clipPath id="${id}"><path d="${d}"/></clipPath>${j(d, isi)}<path clip-path="url(#${id})" d="M${batas} -20 Q${batas + 16} 120 ${batas - 4} 300 H300 V-20Z" fill="#1a0a1e" opacity="${gelap}"/>`;
 }
-/** Bidang dengan hiasan yang tidak pernah keluar dari tepinya: motif kain, kelopak mata, atau bayangan yang tidak tegak. */
+/** Bidang dengan hiasan yang tidak pernah keluar dari tepinya: motif kain, kelopak mata, atau bayangan yang tidak tegak. Pemotongnya selalu tampak, karena potret yang sama bisa ada dua di halaman dan yang pertama sedang diam. */
 export function berisi(d: string, isi: string, hiasan: string): string {
   const id = `t${++nomor}`;
-  return `<clipPath id="${id}"><path d="${d}"/></clipPath>${j(d, isi)}<g clip-path="url(#${id})">${hiasan}</g>`;
+  return `<clipPath id="${id}"><path d="${d}" visibility="visible"/></clipPath>${j(d, isi)}<g clip-path="url(#${id})">${hiasan}</g>`;
 }
 /** Memindah dan memutar sekelompok gambar. */
 export const letak = (x: number, y: number, putar: number, isi: string) => `<g transform="translate(${x} ${y}) rotate(${putar})">${isi}</g>`;

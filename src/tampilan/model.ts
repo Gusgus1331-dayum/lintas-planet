@@ -168,7 +168,7 @@ export function kapal(rupa: Rupa): THREE.BufferGeometry {
     ...kali(S, (i) => {
       const p = sapu ? 0.55 + S * 0.03 : 0.5 + S * 0.05 - i * 0.03, naik = sapu ? 0.5 - i * 0.08 : i * 0.25 - 0.02, lebar = 0.13 + S * 0.008;
       const pos: Tiga = sapu ? [s * (3 - i * 0.44), 0.44 - i * 0.07, 1.3 - i * 0.12] : [s * (2.74 - i * 0.05), 0.12 + i * 0.05, 0.02 + i * 0.09], r: Tiga = [0, s * -(sapu ? 0.95 : 0.2 + i * 0.1), s * naik];
-      return [bagian(papan([[-0.05, -lebar], [p * 0.78, -lebar], [p * 0.78, lebar], [-0.05, lebar]], 0.05), baja ? [BAJA, KARATAN][i % 2]! : asing ? daging : [kuning, krem, merah][i % 3]!, pos, r, [s, 1, 1]), bagian(papan([[p * 0.78, -lebar], [p * 0.95, -lebar * 0.5], [p, lebar * 0.2], [p * 0.9, lebar * 0.9], [p * 0.78, lebar]], 0.055), nyala(api, 0.9 + S * 0.2), pos, r, [s, 1, 1])];
+      return [bagian(papan([[-0.05, -lebar], [p * 0.78, -lebar], [p * 0.78, lebar], [-0.05, lebar]], 0.05), baja ? [BESI, KARATAN][i % 2]! : asing ? daging : [kuning, krem, merah][i % 3]!, pos, r, [s, 1, 1]), bagian(papan([[p * 0.78, -lebar], [p * 0.95, -lebar * 0.5], [p, lebar * 0.2], [p * 0.9, lebar * 0.9], [p * 0.78, lebar]], 0.055), nyala(api, 0.9 + S * 0.2), pos, r, [s, 1, 1])];
     }).flat(),
     ...(S > 2 && !sapu ? [bagian(papan([[0.95, 0.6], [2.2, 0.43], [2.2, 0.48], [0.95, 0.66]], 0.04), nyala(api, 0.5 + S * 0.2), [s * 0.5, -0.08, 0], [0, 0, s * 0.09], [s, 1, 1])] : []),
     ...(S > 4 ? [bagian(papan([[0, -0.2], [0.62, 0.12], [0.7, 0.3], [0, 0.2]], 0.05), baja ? BAJA : asing ? daging : kuning, [s * 0.44, 0.08, -1.55], [0, 0, s * 0.3], [s, 1, 1]), bagian(papan([[0.5, 0.06], [0.62, 0.12], [0.7, 0.3], [0.52, 0.27]], 0.06), nyala(api, 2.6), [s * 0.44, 0.085, -1.55], [0, 0, s * 0.3], [s, 1, 1])] : []),

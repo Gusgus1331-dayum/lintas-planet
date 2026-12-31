@@ -3,7 +3,7 @@
 //   node uji/foto.ts boss:panen:pasalDiam@3       (lihat `frasa` di bawah) satu kalimat serangan, diulang terus
 //   node uji/foto.ts layar:toko layar:kapal       layar dermaga
 //   node uji/foto.ts --planet mars layar:peta mars-gerbang/0@5 boss:kompor:volumePenuh@3   simpanan yang sudah sampai Mars
-//   node uji/foto.ts boss:fobos@4 --setelah "lintas.dunia.bos.hp=1"    boss di fase berikutnya
+//   node uji/foto.ts boss:fobos@4 --setelah "lintas.dunia.bos.nyawa=1"    boss di fase berikutnya
 // Pilihan: --simpanan '{"bentuk":1}'  --ukuran 1366x768  --paket ringan  --keluar folder  --setelah "kode browser"  --polos (tanpa bot)
 import { existsSync, mkdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

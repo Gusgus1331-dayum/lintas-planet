@@ -66,6 +66,36 @@ async function jalurKeyboard() {
   return 'jalur keyboard: mulai, gerak, tembak, hindar, kalah, jeda, muat ulang';
 }
 
+/** Dari dermaga Bumi yang sudah tamat, lewat tombol pindah, sampai epilog Mars. Pemilihan levelnya mengikuti sorotan peta, seperti pemain. */
+async function tamatkanMars() {
+  const awal = JSON.stringify({ versi: 1, prolog: true, tamat: true, bank: 3000, inti: 4, bentuk: 2, stat: { lambung: 4, reaktor: 4, meriam: 4, sirip: 3 }, selesai: ['bumi-teluk', 'bumi-1', 'bumi-2', 'bumi-kaldera', 'bumi-3', 'bumi-bos', 'bumi-kota'] });
+  const p = await halaman('?bot=jago&cepat=120', awal, undefined, true), mars = (s: { selesai: string[] }) => s.selesai.filter((l) => l.startsWith('mars-')), batas = Date.now() + 75000;
+  await klik(p); await p.waitForSelector('#layar.hangar'); await p.click('[data-a="pindah:mars"]');
+  let ditanya = 0;
+  while (Date.now() < batas) {
+    if (await baca<boolean>(p, '!!lintas.dunia')) { await p.waitForTimeout(150); continue; }
+    const kelas = await p.getAttribute('#layar', 'class') ?? '', s = await simpanan(p);
+    if (kelas.startsWith('hangar') && mars(s).length === 7) break;
+    if (kelas.startsWith('hangar')) {
+      await p.click('[data-a="tab:surat"]'); while (await p.locator('[data-a^="antar:"]').count()) await p.locator('[data-a^="antar:"]').first().click();
+      await p.click('[data-a="tab:toko"]'); for (let i = 0; i < 12; i++) { const b = p.locator('[data-a^="stat:"]:not([aria-disabled])').first(); if (!await b.count()) break; await b.click(); }
+      if (mars(s).length === 2) await foto(p, '14-warung');
+      await p.click('[data-a="tab:peta"]'); if (mars(s).length === 3) await foto(p, '15-peta-mars');
+      await p.click('[data-a^="terbang:"]');
+    } else if (await p.locator('[data-a^="jawab:"]').count()) { if (!ditanya++) await foto(p, '13-pilihan'); await klik(p, '[data-a="jawab:tolong"]'); }
+    else if (kelas.startsWith('pos')) await p.click('[data-a=lanjut]');
+    else if (kelas.startsWith('mati')) await klik(p, '[data-a=ulang]');
+    else await klik(p, kelas.startsWith('cerita') && await p.locator('[data-a=lewati]').count() ? '[data-a=lewati]' : '[data-utama]');
+    await p.waitForTimeout(80);
+  }
+  const s = await baca<{ planet: string; usai: string[]; pilih: Record<string, string>; nilai: Record<string, number>; selesai: string[]; mati: number; surat: string[] }>(p, 'structuredClone(lintas.simpanan)');
+  assert.deepEqual([mars(s).length, s.planet, s.usai.includes('mars')], [7, 'mars', true], `Mars harus bisa ditamatkan, baru sampai: ${mars(s)}`);
+  assert.deepEqual([s.pilih.jali, ditanya], ['tolong', 1], 'pilihan Jali ditanya sekali dan tersimpan');
+  assert.equal(Object.keys(s.nilai).filter((k) => k.startsWith('mars-')).length, 18, 'tiap ruangan punya bintang');
+  await foto(p, '16-mars-tamat'); await p.context().close();
+  return `Mars tamat oleh bot: mati ${s.mati}x, ${s.surat.filter((l) => l.startsWith('mars-')).length} surat, ${Object.entries(s.nilai).filter(([k]) => k.startsWith('mars-')).reduce((a, [, n]) => a + n, 0)} dari 54 bintang`;
+}
+
 async function tamatkanBumi() {
   const p = await halaman('?bot=jago&cepat=120', undefined, undefined, true);
   const batas = Date.now() + 60000;
@@ -194,8 +224,22 @@ async function kecepatan() {
   return `1080p: ${biasa.toFixed(1)} fps, CPU 6x lebih lambat: ${lambat}, ${info.perintah} perintah gambar, ${info.digambar} benda terlihat, ${dibuang} dilewati (${gpu})`;
 }
 
+/** Tiap tempat di Mars, di 1080p. Yang paling berat yang menentukan. */
+async function kecepatanMars() {
+  const p = await halaman('?bot=jago', JSON.stringify({ versi: 1, prolog: true, tamat: true, planet: 'mars', tiba: ['mars'], bentuk: 3, inti: 4, stat: { lambung: 5, reaktor: 5, meriam: 5, sirip: 4 } }), { width: 1920, height: 1080 }), hasil: [string, number][] = [];
+  for (const [nama, level, stage] of [['gurun', 'mars-gerbang', 1], ['karat', 'mars-karat', 2], ['bangkai', 'mars-bangkai', 1], ['jurang', 'mars-pawai', 1], ['benteng', 'mars-benteng', 1], ['puncak', 'mars-bos', 0], ['fobos', 'mars-bos', 1]] as const) {
+    await p.evaluate(`lintas.uji({ level: '${level}', stage: ${stage} })`); await p.waitForTimeout(3000);
+    const a: number[] = []; for (let i = 0; i < 3; i++) { await p.waitForTimeout(1000); a.push(await baca<number>(p, 'lintas.fps')); }
+    hasil.push([nama, a.reduce((x, y) => x + y, 0) / a.length]);
+  }
+  await p.context().close();
+  for (const [nama, fps] of hasil) assert.ok(fps >= 55, `${nama}: target 60 fps, terukur ${fps.toFixed(1)}`);
+  return `Mars 1080p: ${hasil.map(([n, f]) => `${n} ${f.toFixed(0)}`).join(', ')} fps`;
+}
+
 // Firefox hanya memberi fokus ke satu halaman, dan tombol tidak bereaksi tanpa fokus. Uji ini juga mengukur gerak nyata, jadi selalu sendirian.
 await lapor('keyboard', jalurKeyboard);
-await bareng([...(FIREFOX ? [] : [() => lapor('tamat', tamatkanBumi)]), () => lapor('rusak', simpananRusak), () => lapor('gagal', pilihanGagal), () => lapor('grafik', paketGrafik)]);
+await bareng([...(FIREFOX ? [] : [() => lapor('tamat', tamatkanBumi), () => lapor('mars', tamatkanMars)]), () => lapor('rusak', simpananRusak), () => lapor('gagal', pilihanGagal), () => lapor('grafik', paketGrafik)]);
 await lapor('kecepatan', kecepatan); // sendirian, supaya angkanya tidak terganggu
+await lapor('kecepatanMars', kecepatanMars);
 await tutup();

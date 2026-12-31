@@ -17,6 +17,7 @@ const GAMBAR = Object.assign({}, ...SEMUA.map((k) => k.gambar)) as KelompokBahay
 /** Tiap bahaya: bunyi aba-aba, lalu bunyi mendarat. */
 export const bunyiBahaya = (a: AlatBunyi) => Object.assign({}, ...SEMUA.map((k) => k.bunyi(a))) as ReturnType<KelompokBahaya['bunyi']>;
 
+export function tiapBahaya(d: Dunia | null, dt: number, a: AlatBahaya) { for (const k of SEMUA) k.tiap?.(d, dt, a); }
 export function gambarBahaya(b: BahayaIni, d: Dunia, s: Ini, a: AlatBahaya) { (GAMBAR[b.jenis] ?? polos)(b, d, s, a); }
 export function mendaratMars(b: BahayaIni, d: Dunia, a: AlatBahaya) { (MENDARAT[b.jenis] ?? hambur)(b, d, a); }
 /** Dipakai selama gambarnya sendiri belum ada: cuma tanda. */
@@ -26,8 +27,8 @@ function polos(b: BahayaIni, d: Dunia, s: Ini, a: AlatBahaya) {
     case 'jalur': for (const x of b.xs) { a.tanda.tambah(RUPA.jalur, x, 0, 0, [b.r + 2.2, 0, 0], [0, 21, 0], o); a.tanda.tambah(RUPA.lantai, x, -10, 28, [b.r + 1.2, 0, 0], [0, 0, 30], o); } break;
     case 'baris': for (const y of b.ys) a.tanda.tambah(RUPA.jalur, 0, y, 0, [0, b.r + 2.2, 0], [34, 0, 0], o); break;
     case 'lingkaran': b.xs.forEach((x, i) => a.tanda.tambah(RUPA.sasar, x, b.ys[i]!, 0, [b.r * 3.6, 0, 0], [0, b.r * 3.6, 0], o)); break;
-    case 'lindung': { const x = xLindung(b, k); a.tanda.tambah(RUPA.jalan, x, -10, 28, [b.r + 1.2, 0, 0], [0, 0, 30], { w: HIJAU, kuat: s.kuat, r: b.r }); a.tanda.tambah(RUPA.jalan, x, 0, 0, [b.r + 1.2, 0, 0], [0, 16, 0], { w: HIJAU, kuat: s.kuat * 0.4, r: b.r, mundur: 3 }); break; }
-    case 'sela': for (const h of [-1, 1]) { const y = b.ys[0]! + h * (b.r + 12); a.tanda.tambah(RUPA.jalur, 0, y, 0, [0, 14, 0], [BATAS.x * 2, 0, 0], { ...o, r: 12 }); } break;
+    case 'lindung': { const x = xLindung(b, k); a.tanda.tambah(RUPA.jalan, x, -10, 28, [b.r + 1.2, 0, 0], [0, 0, 30], { w: HIJAU, kuat: s.kuat, r: b.r }); a.tanda.tambah(RUPA.jalan, x, 0, 0, [b.r + 2.2, 0, 0], [0, 16, 0], { w: HIJAU, kuat: s.kuat * 0.6, maju: s.maju, r: b.r, mundur: 3 }); break; }
+    case 'sela': a.tanda.tambah(RUPA.jalan, 0, b.ys[0]!, 0, [0, b.r + 2.2, 0], [BATAS.x * 2, 0, 0], { ...o, w: HIJAU }); break;
     case 'sorot': { const [x, y] = titikLampu(b, k); a.tanda.tambah(RUPA.aman, x, y, 0, [20, 0, 0], [0, 20, 0], { w: HIJAU, kuat: s.kuat, maju: s.maju, nyala: s.nyala * 0.7, r: b.r, mundur: 3 }); break; }
   }
 }

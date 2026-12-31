@@ -1,22 +1,25 @@
-# SPEC game utama (Bumi)
+# SPEC game utama (Bumi dan Mars)
 
-Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk dan alasannya.
+Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk dan alasannya. Yang cuma ada di Mars dirancang di `MARS.md`.
 
 ## Berkas
 
 | Berkas | Isi |
 |---|---|
 | `src/data/bumi.ts` | Level, stage, boss, dialog, radio, dan surat Bumi |
+| `src/data/mars.ts`, `src/data/mars/` | Level dan cerita Mars. Tiap boss Mars punya satu berkas berisi lagu dan jurusnya |
+| `src/data/{polaMars,laguMars,tokohMars}.ts` | Kalimat jalan, lagu tempat, dan suara tokoh Mars, digabung ke berkas Bumi-nya |
 | `src/data/pola.ts` | Kalimat serangan dan kejadian jalan, ditulis dalam ketukan |
-| `src/data/bos.ts` | Tiga boss Bumi: nyawa, kekuatan, lagu, dan susunan kalimatnya |
-| `src/data/lagu.ts` | Delapan belas lagu: tempo, akor, melodi, dan pola drum |
-| `src/data/senjata.ts` | Empat senjata dan dua belas bekal |
+| `src/data/bos.ts` | Semua boss: nyawa, kekuatan, lagu, dan susunan kalimatnya |
+| `src/data/lagu.ts` | Semua lagu: tempo, akor, melodi, dan pola drum |
+| `src/data/senjata.ts` | Senjata dan bekal |
 | `src/data/sebab.ts` | Nama dan kiat tiap hal yang bisa melukai pemain |
 | `src/data/barang.ts` | Upgrade, wujud kapal, modul, toko, harga, kalimat rahasia |
 | `src/data/tokoh.ts` | Nama panggung, suara, celetukan, ucapan boss saat bertarung, dan bisikan Pipit saat gagal |
 | `src/data/planet.ts` | Daftar planet dan urutan rute |
 | `src/aturan/simulasi.ts` | Satu stage: gerak, musuh, rintangan, boss, peluru, menang, kalah |
 | `src/aturan/bahaya.ts` | Serangan berketukan: kapan mendarat, letaknya, dan siapa yang kena |
+| `src/aturan/amarah.ts` | Amarah dan pasir di Mars |
 | `src/aturan/tetap.ts` | Ukuran bidang terbang dan laju, dipakai bersama |
 | `src/aturan/kapal.ts` | Upgrade dan modul menjadi angka kapal |
 | `src/aturan/progres.ts` | Uang, toko, surat, kemajuan, aturan gagal |
@@ -24,7 +27,9 @@ Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk 
 | `src/aturan/bot.ts` | Pemain otomatis, profil `santai` dan `jago` |
 | `src/tampilan/dunia3d.ts` | `Tampilan`: kamera, benda, dan balasan visual tiap kejadian |
 | `src/tampilan/{bahaya3d,bos3d}.ts` | Gambar semua serangan, dan badan boss |
-| `src/tampilan/tempat.ts` | Suasana sepuluh tempat: matahari, langit, kabut, awan, warna film |
+| `src/tampilan/mars/` | Semua gambar, bunyi, dan layar yang cuma ada di Mars: satu berkas per tempat, per boss, dan per kelompok serangan |
+| `src/tampilan/{rakit,relief,boneka,lukis}.ts` | Alat bersama untuk merakit benda, medan, boss, dan potret. Tidak mengimpor berkas planet mana pun |
+| `src/tampilan/tempat.ts` | Suasana tiap tempat: matahari, langit, kabut, awan, warna film |
 | `src/tampilan/{langit,awan,medan,pasca,partikel}.ts` | Atmosfer, awan bervolume, medan dan bangunan, olahan akhir, partikel |
 | `src/tampilan/{bahan,tekstur,glsl,panaskan}.ts` | Bahan PBR, tekstur, potongan shader, penyiapan shader |
 | `src/tampilan/{model,instan}.ts` | Semua bentuk, dan pembuangan benda di luar pandangan |
@@ -42,7 +47,9 @@ peta > level > [cerita > stage > pos] diulang > stage terakhir > cerita > ringka
 stage gagal > pilihan: ulang | korbankan | asuransi | pulang
 ```
 
-Level terbuka berurutan. Purnama selalu terbuka. Kota Dermaga terbuka setelah Purnama kalah dan tidak dihitung dalam syarat akhir cerita Bumi.
+Level terbuka berurutan, kecuali yang menulis `butuh`: itu terbuka setelah salah satunya selesai. Boss terakhir selalu terbuka. Epilog terbuka setelah boss terakhir kalah dan tidak dihitung dalam syarat akhir cerita.
+
+Planet berikutnya terbuka setelah akhir cerita planet sebelumnya ditonton. Tiap planet punya markas sendiri (`DefPlanet.markas`: tempat, lagu, penjual), dan pemain pindah lewat tombol di peta selama tidak sedang di tengah perjalanan. Uang, kapal, dan barang ikut pindah.
 
 ## Terbang
 
@@ -115,6 +122,13 @@ Tiap boss punya lagu dan jurus yang tidak dipakai boss lain. Setelah tiga kalima
 | Sipir Gembok | Mars 112 | Laser berbaris, DIAM, JALAN | Mengecap berkas |
 | Purnama | Waltz 138 | Cincin, pasang, tarikan, gerhana | Dia menahan diri |
 
+Boss Mars ada di `MARS.md`. Yang bisa dipakai boss planet lain, semuanya di `DefBos`:
+
+- `zirah`: bagian luka yang masuk di luar celah. Nol berarti tembakannya memantul balik.
+- `gelisah`: bagian luka yang masuk kalau amarah pemain tidak Tenang.
+- `kembar`: boss kedua yang bertarung bersamaan. Yang tersisa memakai fase 1 atau 2 di `fase`.
+- `FaseBos.lagu`: ganti lagu di tengah pertarungan. Lagu baru mulai dari ketukan nol, dan semua serangan yang sudah dijadwalkan dibuang.
+
 Di prolog, pertarungan berhenti kalau nyawa Purnama tinggal separuh. Cerita lanjut baik kalah maupun menang.
 
 ## Kapal, senjata, dan bekal
@@ -183,6 +197,8 @@ Tidak ada server, akun, atau pelacak. `index.html` memasang aturan isi halaman (
 
 ## Simpanan
 
+Tiap stage menyimpan bintang terbaiknya (`nilai`, 1 sampai 3): selesai, nyawa minimal 60%, dan lagu sedang penuh. Jawaban pilihan cerita ada di `pilih`.
+
 `localStorage["lintas-planet"]`, bentuknya `Simpanan` di `progres.ts`, `versi: 1`. Semua nilai diperiksa saat dibaca, dan simpanan 0.1 tetap terbaca. Simpanan yang tidak terbaca disalin ke `lintas-planet-rusak`. Keadaan hancur disimpan sebelum pemain memilih, jadi memuat ulang tidak menghindari hukuman.
 
 Batas yang diketahui: menutup tab di tengah stage mengulang stage itu tanpa hukuman. Dibiarkan, karena browser yang macet tidak boleh menghukum pemain.
@@ -193,10 +209,13 @@ Batas yang diketahui: menutup tab di tengah stage mengulang stage itu tanpa huku
 |---|---|
 | `uji/progres.test.ts` | Uang, aturan gagal, surat, lapak, simpanan lama dan rusak |
 | `uji/simulasi.test.ts` | Gerak, irama, tempat aman tiap kalimat, senjata, dan kesulitan yang naik tiap level |
+| `uji/mars-utama.test.ts` | Amarah, pasir, zirah, boss berdua, celah di semua stage Mars, cabang peta, pilihan, dan simpanan |
 | `uji/musik.test.ts` | Semua lagu lengkap dan suara tokoh selalu sama |
-| `uji/layar.ts` | Keyboard, tamat penuh, pilihan gagal, paket grafik, dan fps di browser |
+| `uji/layar.ts` | Keyboard, tamat penuh Bumi dan Mars, pilihan gagal, paket grafik, dan fps tiap tempat di browser |
 
 `uji/foto.ts` memotret stage, boss, satu kalimat serangan, atau layar menu tanpa menekan apa pun. Cara pakainya ada di kepala berkas.
+
+`uji/ukur-lagu.ts` mengukur keras tiap lagu, supaya lagu baru sekeras lagu Bumi. `--wav <folder>` menyimpan lagunya supaya bisa didengar.
 
 Bot membandingkan kesulitan antar stage dan antar kapal. Bot tidak bisa menilai seru.
 

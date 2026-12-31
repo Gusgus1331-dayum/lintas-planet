@@ -15,7 +15,7 @@ const enam = (sisa: string, a: string, b: string, akhir: string, napas: string) 
 export const LAGU_KOMPOR = {
   // Pawai yang sok jago: snare diseret, bas jalan, dan toa sember yang selalu jatuh di nada yang salah.
   kompor: {
-    bpm: 132, bar: 4, tangga: ['D4', 'semua'], keras: 1, gema: 0.16, pompa: 0.25, ayun: 0.24,
+    bpm: 132, bar: 4, tangga: ['D4', 'semua'], keras: 1.28, gema: 0.16, pompa: 0.25, ayun: 0.24,
     akor: 'Dm A7 Dm Dm Gm Dm Bb7 A7 Dm Eb Dm F7 Bb7 Gm Edim A7',
     drum: [
       [0, 'kick', 1.1, delapan('x............... x.......x.......', 'x.....x...x.....', 'x.....x...x.....', 'x.....x...x...x.')],
@@ -37,7 +37,7 @@ export const LAGU_KOMPOR = {
   },
   // Lagu yang sama waktu dia panik: naik satu nada, basnya lari, ocehannya tersandung. Napasnya cuma dua kali setengah, dipotong batuk.
   kompor2: {
-    bpm: 152, bar: 4, tangga: ['E4', 'semua'], keras: 1, gema: 0.14, pompa: 0.45, ayun: 0.12,
+    bpm: 152, bar: 4, tangga: ['E4', 'semua'], keras: 1.16, gema: 0.14, pompa: 0.45, ayun: 0.12,
     akor: 'Em Em C7 Am B7 Em F Em G7 F#dim B7 Em',
     drum: [
       [0, 'kickKeras', 1.1, enam('x...............', 'x.....x.x.......', 'x...x...x.x.....', 'x...x...x...x.x.', 'x...............')], [0, 'snareMars', 0.8, enam('x.......o.o.oxox', '..oox..o..oox.o.', '..oox.oo..oox.oo', '..oox.ooxoxoxxxx', '.')],

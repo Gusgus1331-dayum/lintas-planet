@@ -129,7 +129,7 @@ export const HIASAN = {
   /** Langit-langit runtuh, kabel dan pipa keluar. Hampir gelap. */
   lorongPipa: potongan((b) => {
     cangkang(b, 23, 0.26, [[-1, 9]]); for (const [x, z, t, n] of [[-9, -4, 5, 1], [-7.6, -3, 4.5, 4], [11, 8, 5, 7], [16, -12, 8, 3], [-15, 13, 5, 5]] as const) b.push(kabelJuntai([x, 14.4, z], t, n));
-    b.push(bagian(tabung(0.7, 0.7, 24, 10), KARAT, [17, 6.5, 4], [PI / 2 + 0.34, 0, 0.1], 1, true), bagian(tabung(0.45, 0.45, 40, 9), LOGAM, [-20, 9, 0], [PI / 2, 0, 0], 1, true), taruh(papanTanda(0), [-7, 11.6, -8], 0, 0.3), ...kali(7, (i) => bagian(kotak(2.2 + i % 3, 0.25, 2 + i % 2), redup(TEMBOK, 0.6), [Math.sin(i * 2.3) * 19, LANTAI + 0.3 + (i % 3) * 0.2, i * 5 - 17], [i * 0.2 % 0.4, i, (i % 3) * 0.1])),
+    b.push(bagian(tabung(0.7, 0.7, 24, 10), KARAT, [18.6, 6.5, 4], [PI / 2 + 0.34, 0, 0.1], 1, true), bagian(tabung(0.45, 0.45, 40, 9), LOGAM, [-20, 9, 0], [PI / 2, 0, 0], 1, true), taruh(papanTanda(0), [-7, 11.6, -8], 0, 0.3), ...kali(7, (i) => bagian(kotak(2.2 + i % 3, 0.25, 2 + i % 2), redup(TEMBOK, 0.6), [Math.sin(i * 2.3) * 19, LANTAI + 0.3 + (i % 3) * 0.2, i * 5 - 17], [i * 0.2 % 0.4, i, (i % 3) * 0.1])),
       taruh([seragam(SERAGAM[1]!, true)], [20.4, 3, -14], -2), neon([10, 11.6, -2], -0.16, 0.2, 0.5), ...lampuDarurat([-22.6, 7.6, 1])); return [[10, 11, -2, 1.1]]; }),
   /** Bangsal: ranjang berderet menghadap jalan, dipisah tirai, di bawah lampu bedah. */
   bangsalRanjang: potongan((b) => {

@@ -73,7 +73,7 @@ export class Partikel {
   }
 }
 
-/** Butiran di udara: debu, spora, bara, percik air, dan lampion terbang. Posisinya berulang di sekitar kamera. */
+/** Butiran di udara: debu, spora, bara, percik air, lampion terbang, dan serpih yang gugur. Posisinya berulang di sekitar kamera. */
 export class Butir {
   readonly mesh: THREE.Mesh<THREE.InstancedBufferGeometry, THREE.ShaderMaterial>;
   constructor() {
@@ -82,23 +82,26 @@ export class Butir {
     g.setAttribute('aBenih', new THREE.InstancedBufferAttribute(a, 4));
     this.mesh = new THREE.Mesh(g, bahanSendiri({
       uniforms: { kotak: { value: new THREE.Vector3() }, gerak: { value: new THREE.Vector4() }, warna1: { value: new THREE.Color() }, warna2: { value: new THREE.Color() }, ukuran: { value: 0.1 }, terang: { value: 1 }, jenis: { value: 0 }, ngebut: { value: 0 }, ketukan: { value: 0 } },
-      lain: { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending },
-      vertex: /* glsl */`attribute vec4 aBenih; uniform vec3 kotak, warna1, warna2; uniform vec4 gerak; uniform vec3 uDenyut; uniform float uWaktu, uTempuh, ukuran, terang, jenis, ngebut, ketukan; varying vec2 vP; varying vec3 vW; varying float vJ;
+      lain: { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }, // semuanya cahaya (alfa 0), kecuali serpih gugur yang menutup
+      vertex: /* glsl */`attribute vec4 aBenih; uniform vec3 kotak, warna1, warna2; uniform vec4 gerak; uniform vec3 uDenyut; uniform float uWaktu, uTempuh, uAngin, ukuran, terang, jenis, ngebut, ketukan; varying vec2 vP; varying vec3 vW; varying float vJ, vA;
         void main(){
           vec3 b = aBenih.xyz; float s = aBenih.w, t = uWaktu;
-          vec3 p = b*kotak + gerak.xyz*t*(.5+s) + vec3(sin(t*(.5+s)+s*40.), cos(t*(.4+s)+s*70.), sin(t*.7+s*20.))*gerak.w; p.z += uTempuh * (jenis > 1.5 ? 1. : 1.25);
-          vec3 c = vec3(cameraPosition.x, jenis > 1.5 ? 45. : cameraPosition.y, cameraPosition.z - kotak.z*.42); p = mod(p - c + kotak*.5, kotak) - kotak*.5 + c;
+          vec3 p = b*kotak + gerak.xyz*t*(.5+s) + vec3(sin(t*(.5+s)+s*40.), cos(t*(.4+s)+s*70.), sin(t*.7+s*20.))*gerak.w; p.z += uTempuh * (jenis > 1.5 ? 1. : 1.25); if(jenis > 2.5) p.x += uAngin*(.6+s);
+          vec3 c = vec3(cameraPosition.x, jenis == 2. ? 45. : cameraPosition.y, cameraPosition.z - kotak.z*.42); p = mod(p - c + kotak*.5, kotak) - kotak*.5 + c;
           p.xy += geserJalan(-p.z); vec4 m = viewMatrix * vec4(p, 1.); float d = -m.z, u = ukuran*(.5+s); vec2 q = position.xy*u; vP = position.xy*2.; vJ = jenis;
           float kedip = jenis > .5 && jenis < 1.5 ? .35 + .65*pow(.5+.5*sin(t*(1.5+3.*s)+s*50.), 2.) : 1.;
           if(ketukan > 0.){ float k = exp(-3.2*fract((uDenyut.y + step(.5, fract(s*7.)))*.5)); kedip = mix(kedip, .06 + 3.2*k, ketukan); u *= 1. + .5*k*ketukan; } // dua rombongan bergantian menyala di ketukan
-          vW = mix(warna1, warna2, s) * terang * kedip * smoothstep(.8, 5., d) * smoothstep(kotak.z*.9, kotak.z*.55, d);
-          if(ngebut > .01){ vec4 e = viewMatrix * vec4(p + vec3(0.,0.,-ngebut*(1. - .8*ketukan)), 1.); vec2 a = (e.xy/max(.1,-e.z) - m.xy/max(.1,d)) * d; float l = length(a); if(l > .001){ a /= l; q = a*position.y*(l+u) + vec2(a.y,-a.x)*position.x*u; } }
+          vA = smoothstep(.8, 5., d) * smoothstep(kotak.z*.9, kotak.z*.55, d); vW = mix(warna1, warna2, s) * terang * kedip * vA; vec4 e = viewMatrix * vec4(p + vec3(0.,0.,-ngebut), 1.);
+          if(jenis > 2.5){ // serpih berguling: sisi datarnya bergantian menangkap cahaya, dan memanjang sedikit searah geraknya
+            float g = s*60. + t*(1.5+4.*fract(s*13.)), h = g*.4; q = mat2(cos(h),sin(h),-sin(h),cos(h)) * (position.xy*u*vec2(.7, .2+.8*abs(cos(g)))); vW *= .55 + .75*abs(cos(g+.6)); q += (e.xy/max(.1,-e.z) - m.xy/max(.1,d)) * d * .3 * position.y;
+          } else if(ngebut > .01){ e = viewMatrix * vec4(p + vec3(0.,0.,-ngebut*(1. - .8*ketukan)), 1.); vec2 a = (e.xy/max(.1,-e.z) - m.xy/max(.1,d)) * d; float l = length(a); if(l > .001){ a /= l; q = a*position.y*(l+u) + vec2(a.y,-a.x)*position.x*u; } }
           m.xy += q; gl_Position = d < .6 ? vec4(2.,2.,2.,1.) : projectionMatrix * m;
         }`,
-      fragment: /* glsl */`varying vec2 vP; varying vec3 vW; varying float vJ;
+      fragment: /* glsl */`varying vec2 vP; varying vec3 vW; varying float vJ, vA;
         void main(){ float r = length(vP), k = pow(max(0., 1.-r), 1.8);
-          if(vJ > 1.5){ vec2 q = abs(vP*vec2(1.5,1.15)); float b = smoothstep(.62,.5, max(q.x*(1.+.25*vP.y), q.y)); k = b*(.55 + .9*smoothstep(.5,-.6,vP.y)) + .12*pow(max(0.,1.-r),2.); }
-          gl_FragColor = vec4(vW*k, 1.); /*akhir*/ }`,
+          if(vJ > 2.5){ k = smoothstep(1., .86, abs(vP.x)*(1.15 + .35*vP.y) + max(0., abs(vP.y) - .55)); if(k < .02) discard; }
+          else if(vJ > 1.5){ vec2 q = abs(vP*vec2(1.5,1.15)); float b = smoothstep(.62,.5, max(q.x*(1.+.25*vP.y), q.y)); k = b*(.55 + .9*smoothstep(.5,-.6,vP.y)) + .12*pow(max(0.,1.-r),2.); }
+          gl_FragColor = vec4(vW*k, vJ > 2.5 ? k*vA : 0.); /*akhir*/ }`,
     }));
     this.mesh.frustumCulled = false; this.mesh.renderOrder = 15;
   }
@@ -106,9 +109,9 @@ export class Butir {
     const u = this.mesh.material.uniforms, lampion = b.jenis === 'lampion';
     this.mesh.geometry.instanceCount = Math.min(1400, Math.round(b.jumlah * [0.4, 1, 2.2][mutu]!));
     u.kotak!.value.set(...(lampion ? [360, 70, 460] as const : [80, 46, 170] as const));
-    u.gerak!.value.set(...({ debu: [1.2, -0.2, 0, 0.6], spora: [0.4, 0.5, 0, 1.6], bara: [1.4, 5.5, 0, 1.4], percik: [1.5, 0.6, 0, 0.8], lampion: [1.2, 1.1, 0, 1.5], laju: [0, 0, 0, 0] } as const)[b.jenis]);
+    u.gerak!.value.set(...({ debu: [1.2, -0.2, 0, 0.6], spora: [0.4, 0.5, 0, 1.6], bara: [1.4, 5.5, 0, 1.4], percik: [1.5, 0.6, 0, 0.8], lampion: [1.2, 1.1, 0, 1.5], laju: [0, 0, 0, 0], gugur: [2.4, -3.2, 0, 1.5] } as const)[b.jenis]);
     u.warna1!.value.set(b.warna); u.warna2!.value.set(b.warna2); u.ukuran!.value = b.ukuran * (lampion ? 4 : 3); u.terang!.value = b.terang; u.ketukan!.value = b.ketukan ?? 0;
-    u.jenis!.value = lampion ? 2 : b.jenis === 'spora' || b.jenis === 'bara' ? 1 : 0;
+    u.jenis!.value = lampion ? 2 : b.jenis === 'gugur' ? 3 : b.jenis === 'spora' || b.jenis === 'bara' ? 1 : 0;
   }
   set ngebut(v: number) { this.mesh.material.uniforms.ngebut!.value = v; }
 }

@@ -30,7 +30,9 @@ export const teras = (h: number, n: number) => { const i = Math.floor(h / n), f 
 /** Menaruh satu hiasan. `s` dihitung dari awal petak. */
 export type Taruh<T extends string> = (id: T, x: number, y: number, s: number, skala?: number, ry?: number, warna?: number, rx?: number, rz?: number) => void;
 export type BahanHias = 'daun' | 'batu' | 'logam' | 'karat' | 'rumah' | 'kayu' | 'kain' | 'lampu';
-/** Isi tiap petak. `n` pengali kerapatan, `tinggi` permukaan medan di titik itu, `ke` nomor petak sejak awal jalan. */
-export interface DefHias<T extends string> { bahan: Partial<Record<T, [maks: number, bahan: BahanHias]>>; isi: (a: () => number, taruh: Taruh<T>, n: number, tinggi: (x: number, s: number) => number, ke: number) => void }
+/** Keadaan satu hiasan yang bergerak sendiri. `z` jaraknya di depan kapal, `w` waktu. Yang boleh diubah: putaran dan skala. */
+export interface GerakHias { readonly x: number; readonly y: number; z: number; w: number; rx: number; ry: number; rz: number; skala: number }
+/** Isi tiap petak. `n` pengali kerapatan, `tinggi` permukaan medan di titik itu, `ke` nomor petak sejak awal jalan, `ragam` dari `Suasana.ragam`. */
+export interface DefHias<T extends string> { bahan: Partial<Record<T, [maks: number, bahan: BahanHias]>>; isi: (a: () => number, taruh: Taruh<T>, n: number, tinggi: (x: number, s: number) => number, ke: number, ragam: number) => void; /** Dipanggil tiap frame, mulai dari letak aslinya. */ gerak?: Partial<Record<T, (o: GerakHias) => void>> }
 export const pilih = <T>(a: () => number, d: readonly T[]) => d[Math.floor(a() * d.length)]!;
 export const sisi = (a: () => number, dekat: number, jauh: number) => (a() < 0.5 ? -1 : 1) * campur(dekat, jauh, a() ** 1.5);

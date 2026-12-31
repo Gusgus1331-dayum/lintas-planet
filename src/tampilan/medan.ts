@@ -8,7 +8,7 @@ import type { OpsiBahan } from './bahan.ts';
 import { BENDA, BESI, KARAT, LOGAM, bagian, cincin, gabung, kotak, lorong, nyala, papan, tabung } from './model.ts';
 import type { IdBenda } from './model.ts';
 import { PETAK, campur, fbm, hash, kawah, mulus, pilih, punggung, sisi, teras } from './relief.ts';
-import type { DefHias as HiasUmum, DefMedan } from './relief.ts';
+import type { DefHias as HiasUmum, DefMedan, GerakHias } from './relief.ts';
 import type { Suasana } from './tempat.ts';
 import type { JenisTekstur, Tekstur } from './tekstur.ts';
 
@@ -171,14 +171,14 @@ const BAHAN_HIAS: Record<string, OpsiBahan> = {
 /** PlaneGeometry berdiri tegak; kalau direbahkan ke -z, urutan sudutnya harus dibalik supaya menghadap ke atas. */
 function rebah(nx: number, nz: number) { const g = new THREE.PlaneGeometry(1, 1, nx, nz), i = g.index!; for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); i.setX(k, i.getX(k + 1)); i.setX(k + 1, a); } return g; }
 
-interface Petak { ke: number; g: THREE.Group; medan: THREE.Mesh | null; hias: Map<string, THREE.InstancedMesh>; /** Tempat uap keluar: x, tinggi, dan jarak dari awal perjalanan. */ uap: [number, number, number][] }
+interface Petak { ke: number; g: THREE.Group; medan: THREE.Mesh | null; hias: Map<string, THREE.InstancedMesh>; /** Tempat uap keluar: x, tinggi, dan jarak dari awal perjalanan. */ uap: [number, number, number][]; gerak: { m: THREE.InstancedMesh; i: number; s: number; asal: GerakHias; f: (o: GerakHias) => void }[] }
 const m4 = new THREE.Matrix4(), v = new THREE.Vector3(), e3 = new THREE.Vector3(), q = new THREE.Quaternion(), e = new THREE.Euler(), sk = new THREE.Vector3(), warna = new THREE.Color();
 
 export class Pemandangan {
   readonly grup = new THREE.Group();
   readonly #pabrik: PabrikBahan; readonly #tekstur: () => Record<JenisTekstur, Tekstur>;
   readonly #bahan = new Map<string, THREE.Material>(); readonly #geo = new Map<string, THREE.BufferGeometry>();
-  #petak: Petak[] = []; #id: IdTempat = 'dermaga'; #detail = 2; #lorong: THREE.InstancedMesh | null = null; #suasana!: Suasana; #raksasa: THREE.Mesh | null = null;
+  #petak: Petak[] = []; #id: IdTempat = 'dermaga'; #detail = 2; #lorong: THREE.InstancedMesh | null = null; #suasana!: Suasana; #raksasa: THREE.Mesh | null = null; readonly #gerak: GerakHias = { x: 0, y: 0, z: 0, w: 0, rx: 0, ry: 0, rz: 0, skala: 1 };
   #air: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
   constructor(pabrik: PabrikBahan, tekstur: () => Record<JenisTekstur, Tekstur>) { this.#pabrik = pabrik; this.#tekstur = tekstur; }
 
@@ -226,7 +226,7 @@ export class Pemandangan {
       m.setColorAt(0, warna.set(0xffffff)); m.castShadow = true; m.receiveShadow = true; hias.set(k, m); g.add(m);
     }
     this.grup.add(g);
-    return { ke: NaN, g, medan, hias, uap: [] };
+    return { ke: NaN, g, medan, hias, uap: [], gerak: [] };
   }
 
   #isi(p: Petak, ke: number) {
@@ -248,14 +248,15 @@ export class Pemandangan {
     }
     const hias = HIAS[id];
     if (!hias) return;
-    const n = new Map<string, number>(), acak = buatAcak(ke * 7919 + 13); p.uap = [];
+    const n = new Map<string, number>(), acak = buatAcak(ke * 7919 + 13); p.uap = []; p.gerak = [];
     hias.isi(acak, (k, x, y, s, skala = 1, ry = 0, w = 0xffffff, rx = 0, rz = 0) => {
       const m = p.hias.get(k)!, i = n.get(k) ?? 0;
       if (i >= m.instanceMatrix.count) return;
       m.setMatrixAt(i, m4.compose(v.set(x, y, -s), q.setFromEuler(e.set(rx, ry, rz)), sk.setScalar(skala)));
       m.setColorAt(i, warna.set(w)); n.set(k, i + 1);
+      const f = hias.gerak?.[k]; if (f) p.gerak.push({ m, i, s, asal: { x, y, z: 0, w: 0, rx, ry, rz, skala }, f });
       if (k === 'cerobong') p.uap.push([x, y + 22 * skala, s0 + s]); else if (k === 'pipaDinding') for (const o of [-20, 10]) p.uap.push([x - Math.sign(x) * 0.8, y + 0.9, s0 + s + o]);
-    }, [0.35, 0.65, 1, 1.45][this.#detail]!, md ? (x, s) => md.tinggi(x, s0 + s) : () => 0, ke);
+    }, [0.35, 0.65, 1, 1.45][this.#detail]!, md ? (x, s) => md.tinggi(x, s0 + s) : () => 0, ke, this.#suasana.ragam ?? 0);
     for (const [k, m] of p.hias) { m.count = n.get(k) ?? 0; m.visible = m.count > 0; m.instanceMatrix.needsUpdate = true; m.instanceColor!.needsUpdate = true; if (m.count) m.computeBoundingSphere(); }
   }
 
@@ -266,14 +267,20 @@ export class Pemandangan {
   maju(tempuh: number, bagian = 0, putar?: THREE.Matrix4) {
     const o = this.#suasana.raksasa;
     if (this.#raksasa && o) { // menempel di langit, jadi lengkung jalan di jarak itu ditiadakan
-      v.set(...o.dari).lerp(e3.set(...o.ke), bagian).normalize().multiplyScalar(o.jarak); if (putar) v.applyMatrix4(putar);
+      const jarak = campur(o.jarak, o.hampir ?? o.jarak, bagian);
+      v.set(...o.dari).lerp(e3.set(...o.ke), bagian).normalize().multiplyScalar(jarak); e3.copy(v); if (putar) v.applyMatrix4(putar);
       const [x, y] = geserJalan(-v.z); this.#raksasa.position.set(v.x - x, v.y - y, v.z);
+      if (o.hampir) this.#raksasa.position.lerp(e3, mulus(700, 300, jarak)); // yang didatangi pelan-pelan turun dari langit ke ujung jalan
     }
     const awal = Math.floor((tempuh - 50) / PETAK), n = this.#petak.length;
     for (let i = 0; i < n; i++) {
       const ke = awal + i, p = this.#petak[((ke % n) + n) % n]!;
       if (p.ke !== ke) this.#isi(p, ke);
       p.g.position.z = -(ke * PETAK - tempuh);
+      for (const { m, i, s, asal, f } of p.gerak) {
+        const o = Object.assign(this.#gerak, asal); o.z = ke * PETAK + s - tempuh; o.w = bersama.uWaktu.value; f(o);
+        m.setMatrixAt(i, m4.compose(v.set(o.x, o.y, -s), q.setFromEuler(e.set(o.rx, o.ry, o.rz)), sk.setScalar(o.skala))); m.instanceMatrix.needsUpdate = true;
+      }
     }
     if (this.#lorong) {
       const geser = tempuh % 40, blok = Math.floor(tempuh / 40);

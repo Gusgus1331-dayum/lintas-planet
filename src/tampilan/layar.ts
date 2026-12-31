@@ -5,7 +5,7 @@ import { PLANET, RUTE, cariLevel } from '../data/planet.ts';
 import { SEBAB } from '../data/sebab.ts';
 import { BEKAL, SENJATA } from '../data/senjata.ts';
 import type { IdBekal, IdSenjata } from '../data/senjata.ts';
-import type { Baris, DefLevel, DefPilihan, IdSebab } from '../data/tipe.ts';
+import type { Baris, DefLevel, DefPilihan, DefPlanet, IdSebab } from '../data/tipe.ts';
 import { BISIK_KALAH, CELETUKAN, TOKOH } from '../data/tokoh.ts';
 import * as P from '../aturan/progres.ts';
 import type { Simpanan } from '../aturan/progres.ts';
@@ -14,6 +14,7 @@ import type { Kapal } from '../aturan/kapal.ts';
 import { version } from '../../package.json';
 import { ucapkan } from './dialog.ts';
 import { ikon } from './ikon.ts';
+import { petaMars } from './mars/peta.ts';
 import { kertasPeta } from './peta.ts';
 import { potret } from './potret.ts';
 import { DAFTAR, NAMA_PAKET, aturPaket, aturSetelan, setelan } from './setelan.ts';
@@ -125,6 +126,11 @@ const LILIN = (nyala: boolean) => `<svg class="lilin" viewBox="0 0 40 64" aria-h
 const bintang = (n: number, bos = false) => `<span class="bintang" role="img" aria-label="Kesulitan ${n + +bos} dari 4">${'★'.repeat(n + +bos)}<i>${'★'.repeat(4 - n - +bos)}</i></span>`;
 const lencana = (n: number) => ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][n]!;
 
+/** Yang diketahui peta buatan planet itu sendiri. `nilai` bintang satu ruangan, 0 sampai 3. */
+export interface BahanPeta { planet: DefPlanet; pilih: DefLevel; terbuka: (l: DefLevel) => boolean; nilai: (l: DefLevel, stage: number) => number; syarat: (l: DefLevel) => string; lencana: (n: number) => string }
+/** Planet yang punya peta sendiri. Yang tidak terdaftar memakai peta kertas. Tiap level wajib punya tombol `pilih:<id>`. */
+const PETA: Partial<Record<string, (b: BahanPeta) => string>> = { mars: petaMars };
+
 const daftarSenjata = Object.keys(SENJATA) as IdSenjata[];
 const naik = (s: Simpanan, id: IdStat): Simpanan => ({ ...s, stat: { ...s.stat, [id]: s.stat[id] + 1 } });
 /** Laras yang kelihatan. Paku Rel dan Prangko Lebah paling banyak dua, sama seperti `tembak()` dan model.ts. */
@@ -152,16 +158,18 @@ export function hangar(s: Simpanan, tab: Tab, a: AksiHangar) {
   const umum = { tab: (t: string) => { a.tab(t as Tab); hangar(s, t as Tab, a); }, keluar: a.keluar, pindah: a.pindah };
   if (tab === 'peta') {
     const tersedia = (l: DefLevel) => P.terbuka(s, l.id) && !s.selesai.includes(l.id), arah = p.level.find((l) => tersedia(l) && !l.bos) ?? p.level.find(tersedia) ?? p.level[0]!;
-    const l = p.level.find((q) => q.id === dipilih) ?? arah, bukaL = P.terbuka(s, l.id), sudah = s.selesai.includes(l.id), nomorL = p.level.indexOf(l);
-    const syarat = !bukaL ? (l.epilog ? `Kalahkan ${p.level.find((q) => q.bos)!.nama} dulu.` : `Tamatkan ${l.butuh ? l.butuh.map((id) => cariLevel(id).nama).join(' atau ') : p.level[nomorL - 1]!.nama} dulu.`) : '';
-    buka('hangar peta pekat', `${atas}<div class="jalan"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${p.level.slice(1).map((q, i) => { const d = p.level[i]!.peta, e = q.peta, mx = (d.x + e.x) / 2 + (e.y - d.y) * 0.16, my = (d.y + e.y) / 2 - (e.x - d.x) * 0.1; return `<path class="${s.selesai.includes(p.level[i]!.id) ? 'lewat' : ''}" d="M${d.x} ${d.y} Q${mx} ${my} ${e.x} ${e.y}"/>`; }).join('')}</svg>
-      <ol>${p.level.map((q, i) => { const bk = P.terbuka(s, q.id), sd = s.selesai.includes(q.id); return `<li data-gaya="left:${q.peta.x}%;top:${q.peta.y}%"><button data-a="pilih:${q.id}" class="titik${bk ? '' : ' kunci'}${q.bos ? ' bos' : ''}" aria-pressed="${q === l}">${LILIN(sd)}<span class="kartu"><b>${lencana(i)}</b><span>${bk || q.bos ? q.nama : '? ? ?'}</span>${bintang(q.bintang, q.bos)}</span></button></li>`; }).join('')}</ol></div>
-      <aside class="catatan"><p class="nomor">${l.bos ? 'Penjaga planet' : l.epilog ? 'Malam festival' : `Perhentian ${lencana(nomorL)}`}</p><h2>${bukaL || l.bos ? l.nama : 'Belum terpetakan'}</h2>${bintang(l.bintang, l.bos)}<p>${bukaL ? `${l.tujuan}.` : syarat}</p>
-        ${bukaL ? `<ol class="stage">${l.stage.map((q) => `<li>${q.nama}</li>`).join('')}</ol>${saranUpgrade(Math.max(0, ...l.stage.map((q) => q.saran ?? 0)), total)}${sudah ? `<p class="sudah">Sudah tamat. Boleh diulang untuk cari serpih${l.surat && !s.surat.includes(l.id) ? ' dan surat yang belum ketemu' : ''}.</p>` : ''}` : ''}
+    const l = p.level.find((q) => q.id === dipilih) ?? arah, bukaL = P.terbuka(s, l.id), sudah = s.selesai.includes(l.id), nomorL = p.level.indexOf(l), sendiri = PETA[p.id];
+    const syarat = (q: DefLevel) => q.epilog ? `Kalahkan ${p.level.find((r) => r.bos)!.nama} dulu.` : `Tamatkan ${q.butuh ? q.butuh.map((id) => cariLevel(id).nama).join(' atau ') : p.level[p.level.indexOf(q) - 1]!.nama} dulu.`;
+    const nilai = (q: DefLevel, i: number) => Math.max(s.nilai[`${q.id}/${i}`] ?? 0, +s.selesai.includes(q.id)), semua = p.level.flatMap((q) => q.stage.map((_, i) => nilai(q, i))), sebelum = p.level.slice(0, nomorL).reduce((n, q) => n + q.stage.length, 0);
+    buka(`hangar peta pekat${sendiri ? ` peta-${p.id}` : ''}`, `${atas}${sendiri ? sendiri({ planet: p, pilih: l, terbuka: (q) => P.terbuka(s, q.id), nilai, syarat, lencana }) : `<div class="jalan"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${p.level.slice(1).map((q, i) => { const d = p.level[i]!.peta, e = q.peta, mx = (d.x + e.x) / 2 + (e.y - d.y) * 0.16, my = (d.y + e.y) / 2 - (e.x - d.x) * 0.1; return `<path class="${s.selesai.includes(p.level[i]!.id) ? 'lewat' : ''}" d="M${d.x} ${d.y} Q${mx} ${my} ${e.x} ${e.y}"/>`; }).join('')}</svg>
+      <ol>${p.level.map((q, i) => { const bk = P.terbuka(s, q.id), sd = s.selesai.includes(q.id); return `<li data-gaya="left:${q.peta.x}%;top:${q.peta.y}%"><button data-a="pilih:${q.id}" class="titik${bk ? '' : ' kunci'}${q.bos ? ' bos' : ''}" aria-pressed="${q === l}">${LILIN(sd)}<span class="kartu"><b>${lencana(i)}</b><span>${bk || q.bos ? q.nama : '? ? ?'}</span>${bintang(q.bintang, q.bos)}</span></button></li>`; }).join('')}</ol></div>`}
+      <aside class="catatan"><p class="nomor">${l.bos ? 'Penjaga planet' : l.epilog ? 'Malam festival' : `Perhentian ${lencana(nomorL)}`}</p><h2>${bukaL || l.bos ? l.nama : 'Belum terpetakan'}</h2>${bintang(l.bintang, l.bos)}<p>${bukaL ? `${l.tujuan}.` : syarat(l)}</p>
+        ${bukaL ? `<ol class="stage"${sendiri ? ` data-gaya="counter-reset:s ${sebelum}"` : ''}>${l.stage.map((q, i) => `<li>${q.nama}${sendiri ? ` <span class="nilai" role="img" aria-label="${nilai(l, i)} dari 3 bintang">${'★'.repeat(nilai(l, i))}<i>${'★'.repeat(3 - nilai(l, i))}</i></span>` : ''}</li>`).join('')}</ol>${saranUpgrade(Math.max(0, ...l.stage.map((q) => q.saran ?? 0)), total)}${sudah ? `<p class="sudah">Sudah tamat. Boleh diulang untuk cari serpih${l.surat && !s.surat.includes(l.id) ? ' dan surat yang belum ketemu' : ''}.</p>` : ''}` : ''}
+        ${sendiri ? `<p class="total">Bintang <strong>${semua.reduce((n, q) => n + q, 0)}</strong> dari ${semua.length * 3}</p>` : ''}
         ${tombol(`terbang:${l.id}`, bukaL ? 'Berangkat' : 'Terkunci', { utama: true, mati: !bukaL })}
         ${lain.map((q) => tombol(`pindah:${q.id}`, `Terbang ke ${q.nama}`)).join('')}
         <p class="rute">${RUTE.map(([n], i) => i ? n : `<strong>${n}</strong>`).join(', ')}</p></aside>`, { ...umum, terbang: a.terbang, pilih: (id) => { dipilih = id; hangar(s, 'peta', a); el.querySelector<HTMLElement>('[data-utama]')?.focus(); } }, false);
-    el.querySelector('.jalan')!.prepend(kertasPeta());
+    el.querySelector('.jalan')?.prepend(kertasPeta());
     return;
   }
   if (tab === 'toko') {

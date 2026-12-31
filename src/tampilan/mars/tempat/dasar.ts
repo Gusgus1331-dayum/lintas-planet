@@ -4,6 +4,7 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bagian } from '../../rakit.ts';
 import type { Tiga } from '../../rakit.ts';
 import { derau, fbm, hash, mulus, punggung } from '../../relief.ts';
+import type { OpsiBahan } from '../../bahan.ts';
 import type { DefMedan } from '../../relief.ts';
 import type { Suasana } from '../../tempat.ts';
 
@@ -14,6 +15,8 @@ export const dasar: Suasana = {
   pajanan: 1, film: { terang: [1.06, 0.98, 0.92], gelap: [0.03, 0.01, 0.01], jenuh: 1.12 },
   medan: 'gurun', butir: { jenis: 'debu', warna: 0xffa060, warna2: 0xffd0a0, ukuran: 0.06, jumlah: 320, terang: 0.7 },
 };
+/** Kulit Fobos di langit. Satu untuk semua tempat, karena bahannya dipakai bersama. */
+export const KULIT_FOBOS: OpsiBahan = { tekstur: 'tanah', skala: 0.07, kasar: 1, logam: 0, lekuk: 0.7 };
 const TUA = new THREE.Color(0x7a2a18), MUDA = new THREE.Color(0xd06a3c);
 export const bukit = (x: number, s: number) => -16 + (fbm(x * 0.018, s * 0.018) - 0.4) * 14 + mulus(30, 200, Math.abs(x)) * 24 * punggung(x * 0.006, s * 0.006, 3);
 export const pasir: DefMedan = { lebar: 420, bahan: { tekstur: 'tanah', dunia: true, skala: 0.05, kasar: 1, logam: 0, lekuk: 1.1 }, tinggi: bukit, warna: (c, x, _y, s, ny) => { c.copy(TUA).lerp(MUDA, fbm(x * 0.03, s * 0.03, 3) * 0.6 + ny * 0.4); } };

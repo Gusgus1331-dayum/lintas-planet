@@ -6,15 +6,16 @@ import { BESI, KARAT, NOL, PI, bagian, batu, bola, bubut, cincin, gabung, kotak,
 import type { Kulit, Tiga } from '../../rakit.ts';
 import { PETAK, derau, fbm, hash, kawah, mulus, pilih, sisi } from '../../relief.ts';
 import type { DefHias, DefMedan } from '../../relief.ts';
-import type { Suasana } from '../../tempat.ts';
-import { berlapis, cat, dasar, gunduk, lapisan, pasir } from './dasar.ts';
+import type { Raksasa, Suasana } from '../../tempat.ts';
+import { KULIT_FOBOS, berlapis, cat, dasar, gunduk, lapisan, pasir } from './dasar.ts';
 
+const fobos: Raksasa = { benda: 'fobosJauh', dari: [0.42, 0.07, -1], ke: [0.36, 0.3, -1], jarak: 900, skala: 24, putar: [0.12, 0.1, 0.16], bahan: KULIT_FOBOS };
 export const SUASANA: Suasana = {
   ...dasar, surya: [-0.86, 0.2, -0.42], suryaWarna: 0xffb67a, suryaKuat: 4.4, bintang: 0.9, kelip: 1.15, puting: 0.8,
-  langit: { atas: 0x5c1014, ufuk: 0xf0925a, tanah: 0x6a2a1a, terang: 0.72, campur: 0.94, debu: 1.2, serat: 0.45 }, pantul: 1.1,
+  langit: { atas: 0x5c1418, ufuk: 0xf09a62, tanah: 0x7c4636, terang: 0.72, campur: 0.94, debu: 1.2, serat: 0.45 }, pantul: 1.1,
   kabut: { padat: 0.0021, susut: 0.026, dasar: -13, batas: 0.95, warna: 0xffffff, terang: 0.98 },
   gunung: { arah: -0.2, lebar: 0.62, tinggi: 0.1, tebal: 0.5 },
-  raksasa: { benda: 'fobosJauh', dari: [0.42, 0.07, -1], ke: [0.36, 0.3, -1], jarak: 900, skala: 24, putar: [0.12, 0.1, 0.16], bahan: { tekstur: 'batu', skala: 0.16, logam: 0, lekuk: 0.9 } },
+  film: { terang: [1.04, 1, 0.94], gelap: [0.03, 0.014, 0.026], jenuh: 1.04 }, raksasa: fobos,
 };
 /** Rasa tiap stage di sini: pagi jernih, siang berdebu, lalu sore yang menyala menjelang Kompor. */
 export const STAGE: Record<string, Partial<Suasana>> = {
@@ -25,22 +26,22 @@ export const STAGE: Record<string, Partial<Suasana>> = {
     pajanan: 0.94, film: { terang: [1.05, 0.99, 0.9], gelap: [0.035, 0.016, 0.01], jenuh: 1.02 },
     gunung: { arah: 0.45, lebar: 0.62, tinggi: 0.1, tebal: 0.22 },
     butir: { jenis: 'debu', warna: 0xffb070, warna2: 0xffe0b8, ukuran: 0.075, jumlah: 640, terang: 0.8 },
-    raksasa: { ...SUASANA.raksasa!, dari: [-0.62, 0.34, -1], ke: [-0.46, 0.46, -1], skala: 15 },
+    raksasa: { ...fobos, dari: [-0.4, 0.2, -1], ke: [-0.3, 0.32, -1], skala: 12 },
   },
   'Toa di Gerbang': {
     mulai: 56, surya: [-0.2, 0.085, -0.97], suryaWarna: 0xff7a3c, suryaKuat: 4.2, piringan: 0.024, bintang: 1.1, kelip: 1.5, puting: 0.6,
-    langit: { atas: 0x38080f, ufuk: 0xff6a2c, tanah: 0x4a160e, terang: 0.7, campur: 0.92, debu: 2, serat: 0.9 }, pantul: 1.25,
+    langit: { atas: 0x380c1c, ufuk: 0xff7a38, tanah: 0x6a3230, terang: 0.7, campur: 0.92, debu: 2, serat: 0.9 }, pantul: 1.25,
     kabut: { padat: 0.003, susut: 0.022, dasar: -13, batas: 0.95, warna: 0xffffff, terang: 0.95 },
-    pajanan: 1.04, film: { terang: [1.08, 0.96, 0.9], gelap: [0.04, 0.008, 0.016], jenuh: 1.18 },
+    pajanan: 1.04, film: { terang: [1.05, 0.98, 0.94], gelap: [0.036, 0.012, 0.034], jenuh: 1.03 },
     gunung: { arah: -0.72, lebar: 0.5, tinggi: 0.09, tebal: 0.5 },
     butir: { jenis: 'bara', warna: 0xff6a24, warna2: 0xffb050, ukuran: 0.05, jumlah: 260, terang: 2.6, ketukan: 0.5 },
-    raksasa: { ...SUASANA.raksasa!, dari: [0.62, 0.34, -1], ke: [0.52, 0.42, -1], skala: 19 },
+    raksasa: { ...fobos, dari: [0.62, 0.3, -1], ke: [0.52, 0.38, -1], skala: 18 },
   },
 };
 
-const HITAM = new THREE.Color(0x3c1a16), TUA = new THREE.Color(0x8e3018), MUDA = new THREE.Color(0xe08a50);
+const HITAM = new THREE.Color(0x46261f), TUA = new THREE.Color(0x96452a), MUDA = new THREE.Color(0xe39a62);
 export const MEDAN: DefMedan = {
-  ...pasir, bahan: { ...pasir.bahan, riak: 1, lekuk: 0.8 },
+  ...pasir, bahan: { ...pasir.bahan, riak: 0.6, lekuk: 0.8 },
   tinggi: (x, s) => {
     const a = Math.abs(x), ladang = mulus(26, 28, s / PETAK) * mulus(57, 54, s / PETAK);
     const h = -13.4 + (fbm(x * 0.02, s * 0.02, 3) - 0.5) * 2.4 + gunduk(x, s, 44, [-0.86, 0.5], 3) * (1.8 + 7 * mulus(16, 70, a)) + gunduk(x, s, 150, [-0.8, 0.6], 11) * mulus(24, 140, a) * 38 + (ladang > 0 ? kawah(x, s, 30, 0.5) * 0.85 * ladang : 0);
@@ -101,7 +102,7 @@ function pagar(): THREE.BufferGeometry {
 export const HIASAN = {
   gurunMesa: () => berlapis(27, 46, 10, 21, (u) => 1.28 - 0.5 * u + 0.1 * Math.sin(u * 9), 22, [1.25, 1, 1]),
   gurunMenara: () => berlapis(9, 58, 14, 33, (u) => 1.5 - 1.15 * u ** 0.6 + 0.2 * mulus(0.7, 0.86, u), 13),
-  gurunJamur: () => berlapis(4.2, 11, 7, 47, (u) => 0.95 - 0.55 * mulus(0, 0.45, u) + 0.95 * mulus(0.5, 0.78, u) - 0.4 * mulus(0.86, 1, u), 13, [1.2, 1, 0.9]),
+  gurunJamur: () => berlapis(4.2, 11, 7, 47, (u) => 1 - 0.62 * mulus(0, 0.42, u) + 0.72 * mulus(0.4, 0.74, u) - 0.62 * mulus(0.74, 1, u), 13, [1.25, 1.1, 0.85]),
   gurunSirip: () => berlapis(5, 9, 6, 58, (u) => 1.1 - 0.7 * u ** 1.4, 14, [0.7, 1, 2.6]),
   gurunLengkung: lengkung, gurunPatung: patung, gurunTank: tank, gurunGerbang: gerbang, gurunPagar: pagar, gurunToa: () => toa(false), gurunToaHidup: () => toa(true),
   /** Bekas rantai di pasir, sepanjang empat satuan. */
@@ -131,7 +132,7 @@ export const HIAS: DefHias<IdBenda | keyof typeof HIASAN> | undefined = {
     if (!utama && !sepi && (ladang || markas || ke % 5 < 2)) for (const k of ladang ? [-1, 1] : [ke % 2 ? 1 : -1]) for (let i = 0; i < 5; i++) if (a() < 0.78) { const s = i * 16 + 8, x = k * (25.5 + derau(ke + i * 0.2, k) * 5); t('gurunPagar', x, h(x, s) - 0.2, s, 1, (a() - 0.5) * 0.16, PUTIH, miring(h, x, s), (a() - 0.5) * 0.3); }
     if (ladang && !utama) { for (let i = 0; i < 3; i++) { const x = (a() < 0.5 ? -1 : 1) * (23 + a() * 2), s = a() * PETAK; t('gurunPapan', x, h(x, s) - 0.4, s, 1.1, (a() - 0.5) * 0.8, PUTIH, 0, (a() - 0.5) * 0.5); } }
     if ((ladang || markas) && !utama) for (let i = 0; i < 3 * n; i++) { const x = sisi(a, 30, 62), s = a() * PETAK; t('gurunLandak', x, h(x, s), s, 0.9 + a() * 0.5, a() * 6, PUTIH, a() * 0.3); }
-    if (!markas && !sepi && !utama && a() < 0.3) { const x = sisi(a, 27, 34), s = a() * PETAK; t('gurunToa', x, h(x, s) - 1, s, 1, x > 0 ? -0.5 : 0.5, PUTIH, (a() - 0.5) * 0.3, x > 0 ? 0.22 : -0.22); }
+    if (!markas && !sepi && !utama && a() < 0.3) { const x = sisi(a, 34, 44), s = a() * PETAK; t('gurunToa', x, h(x, s) - 1, s, 1, x > 0 ? -0.5 : 0.5, PUTIH, (a() - 0.5) * 0.3, x > 0 ? 0.22 : -0.22); }
     if (markas && utama !== 'gerbang') for (const k of [-1, 1]) if ((ke + (k > 0 ? 1 : 0)) % 2) { const x = k * 33, s = 30 + a() * 20; t('gurunToaHidup', x, h(x, s) - 1, s, 1.35, k * -0.4); }
     if (utama === 'kebun') for (let i = 0; i < 7; i++) { const x = sisi(a, 30, 84), s = a() * PETAK; t('gurunJamur', x, h(x, s) - 0.8, s, 0.7 + a() ** 2 * 1.5, a() * 6, pilih(a, BATU)); }
     else if (utama === 'lengkung') t('gurunLengkung', 0, -14, 40, 1, (ke % 3 - 1) * 0.14);

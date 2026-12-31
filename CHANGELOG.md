@@ -2,6 +2,15 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.11.0 (2026-12-31): Mars versi lengkap
+
+- Tanda bahaya lebih ramah di Bumi dan Mars: garis tepi tipis bergigi, tengahnya tembus pandang, dan warnanya jadi oranye sesaat sebelum kena. Batas kenanya tidak berubah. Tampilan lama ada di Pengaturan, pilihan Tegas.
+- Delapan lagu tempat Mars dari satu tema, dengan empat alat musik baru, dan bunyi sendiri untuk tiap kejadian khas Mars.
+- Amarah dan pasir terlihat di sekeliling kapal, boss berdua punya dua batang nyawa, dan boss berzirah memberi tahu kenapa tembakanmu mental.
+- Empat musuh Mars, tiang khas tiap tempat, badai pasir dengan lorong berlindung, dan rintangan jalan yang jatuh di ketukan.
+- Dunia Valles Marineris, Bangsal Nol, dan Puncak Olympus, plus pembuka yang turun ke Mars dari luar angkasa.
+- Graphify dimatikan atas permintaan pemilik. Kewajiban memperbaruinya dihapus dari `CLAUDE.md` dan `PROTOKOL.md`, dan perintah `npm run peta` dilepas. Folder `graphify-out` dibiarkan. Cara membatalkan: kembalikan commit "Matikan graphify di panduan proyek".
+
 ## 2.10.0 (2026-12-31): Prototipe Neptunus dan tiga akhir
 
 - Neptunus bisa dimainkan sampai habis, jadi semua planet sekarang punya prototipe.

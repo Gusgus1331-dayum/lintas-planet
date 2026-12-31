@@ -1,14 +1,14 @@
 // Rasa tiap tempat: matahari, langit, kabut, warna akhir, dan apa yang memenuhi pemandangan. Ubah warna game di sini.
 import type { IdTempat } from '../data/tipe.ts';
 import { STAGE_MARS, TEMPAT_MARS } from './mars/tempat.ts';
-import type { IdMedanMars } from './mars/medan.ts';
+import type { HIASAN_MARS, IdMedanMars } from './mars/medan.ts';
 import type { OpsiBahan } from './bahan.ts';
 import type { IdBenda } from './model.ts';
 
 type V3 = [number, number, number];
 /** Benda raksasa yang diam di langit, bergeser dari arah pertama ke arah kedua sepanjang stage. */
 export interface Raksasa {
-  benda: IdBenda; dari: V3; ke: V3; jarak: number; skala: V3 | number; putar: V3; /** Tanpa ini bendanya berkulit pelat logam. */ bahan?: OpsiBahan | 'tirai';
+  benda: IdBenda | keyof typeof HIASAN_MARS; dari: V3; ke: V3; jarak: number; /** Jarak di akhir stage, untuk benda yang memang didatangi. */ hampir?: number; skala: V3 | number; putar: V3; /** Tanpa ini bendanya berkulit pelat logam. */ bahan?: OpsiBahan | 'tirai';
   /** Besarnya di akhir stage dibanding di awal. */ tumbuh?: number;
   /** Mulai dan selesai muncul, dalam bagian stage. Dibalik berarti menghilang. */ tampak?: readonly [nol: number, utuh: number];
 }
@@ -28,7 +28,7 @@ export interface Suasana {
   air?: { dalam: number; dangkal: number; ombak: number; lampu: number; /** Buih yang menyala di tiap ketukan. */ nyala?: number };
   /** Lorong tertutup menggantikan medan. */ lorong?: boolean | 'benteng' | 'bangsal';
   /** Versi hiasan untuk stage ini, diteruskan ke `isi`. */ ragam?: number;
-  /** Butiran di udara. */ butir: { jenis: 'debu' | 'spora' | 'bara' | 'percik' | 'lampion' | 'laju'; warna: number; warna2: number; ukuran: number; jumlah: number; terang: number; /** Menyala bergantian pas ketukan, 0 sampai 1. */ ketukan?: number };
+  /** Butiran di udara. */ butir: { jenis: 'debu' | 'spora' | 'bara' | 'percik' | 'lampion' | 'laju' | 'gugur'; warna: number; warna2: number; ukuran: number; jumlah: number; terang: number; /** Menyala bergantian pas ketukan, 0 sampai 1. */ ketukan?: number };
   /** Lampu tambahan yang lewat di sepanjang jalan. */ lampu?: { warna: readonly number[]; kuat: number; jarak: number; /** Berdenyut mengikuti ketukan, 0 sampai 1. */ ikut?: number };
   /** Matahari bergerak sepanjang stage, dari `surya` ke sini. */ menuju?: { surya: V3; kuat: number; /** Rasa yang dituju, dan di bagian mana perpindahannya. */ jadi?: Suasana; antara?: readonly [number, number] };
   raksasa?: Raksasa | readonly Raksasa[];

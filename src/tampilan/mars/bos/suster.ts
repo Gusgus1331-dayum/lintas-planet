@@ -11,13 +11,13 @@ import type { Kulit } from '../../rakit.ts';
 import { RUPA, mulus } from '../../tanda.ts';
 
 const V = THREE.Vector3, UKUR = 1.45, REL = 14.3, TULANG = 4.6;
-const ENAMEL: Kulit = { w: 0xe9e0cf, k: 0.5, l: 0.15, n: 0.05 }, KUSAM: Kulit = { w: 0xb9ab95, k: 0.8, l: 0.3 }, GELAP: Kulit = { w: 0x1a1614, k: 0.9 }, KROM: Kulit = { w: 0xb9bcb9, k: 0.35, l: 0.9 }, KAIN: Kulit = { w: 0xe6d9c0, k: 0.95 }, KUNING: Kulit = { w: 0xc99a4a, k: 0.5, l: 0.8 };
+const ENAMEL: Kulit = { w: 0xe9e0cf, k: 0.5, l: 0.1, n: 0.13 }, KUSAM: Kulit = { w: 0xb9ab95, k: 0.8, l: 0.3, n: 0.08 }, GELAP: Kulit = { w: 0x1a1614, k: 0.9 }, KROM: Kulit = { w: 0xb9bcb9, k: 0.35, l: 0.9 }, KAIN: Kulit = { w: 0xe6d9c0, k: 0.95 }, KUNING: Kulit = { w: 0xc99a4a, k: 0.5, l: 0.8 };
 const HANGAT = new THREE.Color(1, 0.7, 0.3), DEMAM = new THREE.Color(1, 0.3, 0.1);
 
 /** Kain berpetak kecil yang titiknya digerakkan tiap frame. Muka belakangnya salinan, jadi bahannya tetap satu muka. */
 function kain(kolom: number, baris: number, warna: (i: number, j: number) => THREE.Color) {
   const n = kolom * baris, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 6), w = new Float32Array(n * 6), m = new Float32Array(n * 6), idx: number[] = [];
-  for (let j = 0; j < baris; j++) for (let i = 0; i < kolom; i++) for (const s of [0, n]) { const a = (s + j * kolom + i) * 3; warna(i, j).toArray(w, a); m.set([0.95, 0, 0.05], a); }
+  for (let j = 0; j < baris; j++) for (let i = 0; i < kolom; i++) for (const s of [0, n]) { const a = (s + j * kolom + i) * 3; warna(i, j).toArray(w, a); m.set([0.95, 0, 0.12], a); }
   for (let j = 0; j < baris - 1; j++) for (let i = 0; i < kolom - 1; i++) { const a = j * kolom + i, b = a + 1, c = a + kolom, e = c + 1; idx.push(a, c, b, b, c, e, n + a, n + b, n + c, n + b, n + e, n + c); }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); g.setAttribute('color', new THREE.BufferAttribute(w, 3)); g.setAttribute('aMat', new THREE.BufferAttribute(m, 3)); g.setIndex(idx);
   return { g, taruh(i: number, j: number, x: number, y: number, z: number) { for (const s of [0, n]) pos.set([x, y, z], (s + j * kolom + i) * 3); }, selesai() { g.attributes.position!.needsUpdate = true; g.computeVertexNormals(); } };
@@ -47,12 +47,12 @@ export function suster(pasang: Pasang): Boneka {
     // Pipinya dibaut, dagunya pelat kecil. Tidak ada mulut.
     ...[-1, 1].flatMap((s) => [bagian(bola(0.16, 6), KROM, [s * 1.5, 0.75, 0.5]), bagian(bola(0.16, 6), KROM, [s * 1.5, 1.95, 0.5]), bagian(tabung(0.42, 0.42, 0.35, 14), KUSAM, [s * 1.62, 1.35, 0], [0, 0, PI / 2], 1, true)]), bagian(kotak(0.9, 0.35, 0.5), KUSAM, [0, -0.3, 0.85], [0.3, 0, 0]),
     ...[[0.55, 2.55, 1.02, 0.5, 0.7], [0.85, 2.3, 1.1, -0.4, 0.6], [1.12, 2, 1, 0.7, 0.55]].map(([x, y, z, r, l]) => bagian(kotak(0.05, l!, 0.05), GELAP, [x!, y!, z!], [-0.5, 0, r!]))), 'logam', kepala);
-  pasang(gabung(bagian(new THREE.CylinderGeometry(1.95, 1.35, 1.5, 7, 1, false, -PI * 0.5, PI), ENAMEL, [0, 0.55, 0.05], [0.1, 0, 0], [1, 1, 0.75]), bagian(new THREE.CylinderGeometry(1.42, 1.42, 0.3, 14, 1, false, -PI * 0.55, PI * 1.1), KUNING, [0, 0.02, 0.05], [0.1, 0, 0], [1, 1, 0.78]),
-    ...[-1, 1].map((s) => bagian(kotak(1.7, 1.15, 0.12), ENAMEL, [s * 1.75, 0.7, -0.35], [0, s * 0.75, s * 0.38])), bagian(tabung(0.32, 0.32, 0.12, 16), nyala(0xffb050, 1.4), [0, 0.72, 1.35], [PI / 2, 0, 0], 1, true)), 'polos', topi);
+  pasang(gabung(bagian(new THREE.CylinderGeometry(1.62, 1.35, 1.35, 7, 1, false, -PI * 0.5, PI), ENAMEL, [0, 0.55, 0.05], [0.1, 0, 0], [1, 1, 0.75]), bagian(new THREE.CylinderGeometry(1.42, 1.42, 0.3, 14, 1, false, -PI * 0.55, PI * 1.1), KUNING, [0, 0.02, 0.05], [0.1, 0, 0], [1, 1, 0.78]),
+    ...[-1, 1].map((s) => bagian(kotak(1.5, 0.95, 0.12), ENAMEL, [s * 1.45, 0.42, -0.55], [0, s * 1.15, s * -0.12])), bagian(tabung(0.32, 0.32, 0.12, 16), nyala(0xffb050, 1.4), [0, 0.72, 1.35], [PI / 2, 0, 0], 1, true)), 'polos', topi);
   const m = mata(1.38, 0xffb24a, 0xcfc3ad); m.m.position.set(0, 1.35, 1.72); kepala.add(m.m);
 
   // Gaun: enam belas helai sobek, panjangnya tidak ada yang sama.
-  const HELAI = 16, BARIS = 9, sobek = Array.from({ length: HELAI }, (_, i) => ({ u: i / HELAI * PI * 2 + ac() * 0.15, l: 4.6 + ac() * 3.4, r: 2 + ac() * 1.1, f: ac() * 6, lebar: 0.17 + ac() * 0.09, w: 0.8 + ac() * 0.25 })), putihKain = new THREE.Color(0xe2d6c0), noda = new THREE.Color(0x6f5139);
+  const HELAI = 16, BARIS = 9, sobek = Array.from({ length: HELAI }, (_, i) => ({ u: i / HELAI * PI * 2 + ac() * 0.15, l: 4.6 + ac() * 3.4, r: 2 + ac() * 1.1, f: ac() * 6, lebar: 0.25 + ac() * 0.09, w: 0.8 + ac() * 0.25 })), putihKain = new THREE.Color(0xe2d6c0), noda = new THREE.Color(0x6f5139);
   const helai = sobek.map((s, h) => { const q = kain(3, BARIS, (i, j) => putihKain.clone().multiplyScalar(s.w).lerp(noda, mulus(0.45, 1.05, j / (BARIS - 1) + (i === 1 ? 0 : 0.1) + (h % 3) * 0.05))); pasang(q.g, 'polos', badan); return q; });
 
   // Enam lengan setipis kaki laba-laba. Tiap lengan dua tulang, sikunya dihitung dari letak tangannya.
@@ -68,7 +68,7 @@ export function suster(pasang: Pasang): Boneka {
   // Ranjang kosong, cuma muncul di akhir.
   const ranjang = grupBaru(g), besi: Kulit = { w: 0xa8a294, k: 0.6, l: 0.6 };
   pasang(gabung(bagian(kotak(13, 0.4, 5), besi), bagian(kotak(12.4, 1, 4.6), { w: 0xd9cfba, k: 0.95 }, [0, 0.65, 0]), bagian(bola(1.3, 14), { w: 0xf0e8d8, k: 0.95, n: 0.06 }, [4.7, 1.5, 0], NOL, [1, 0.42, 1.45], true), ...[-6.5, 6.5].flatMap((x) => [bagian(cincin(2.2, 0.16, 20, 6, PI), besi, [x, 1.4, 0], [0, PI / 2, 0], 1, true), ...[-1.1, 0, 1.1].map((z) => bagian(tabung(0.08, 0.08, 1.9, 6), besi, [x, 2.2, z])), ...[-2.2, 2.2].flatMap((z) => [bagian(tabung(0.16, 0.16, 4.2, 8), besi, [x, -0.6, z]), bagian(tabung(0.4, 0.4, 0.2, 12), BESI, [x, -2.8, z], [PI / 2, 0, 0])])])), 'polos', ranjang);
-  const selimut = kain(12, 7, (i, j) => new THREE.Color(0x8d4a34).lerp(putihKain, i > 9 ? 0.85 : (i + j) % 4 ? 0 : 0.12)); pasang(selimut.g, 'polos', ranjang);
+  const selimut = kain(12, 7, (i, j) => new THREE.Color(0x71858a).lerp(putihKain, i > 9 ? 0.85 : (i + j) % 4 ? 0 : 0.12)); pasang(selimut.g, 'polos', ranjang);
 
   const o = new THREE.Object3D(), T = Array.from({ length: 6 }, () => new V()), S = new V(), D = new V(), N = new V(), E = new V(), P = new V(), Q = new V(), ATAS = new V(0, 1, 0), bidik = new THREE.Vector2();
   const siap = { jarum: 0, perban: 0, lampu: 0 } as Partial<Record<JenisBahaya, number>>, pukul = { jarum: 0, perban: 0, lampu: 0 } as Partial<Record<JenisBahaya, number>>;
@@ -103,7 +103,7 @@ export function suster(pasang: Pasang): Boneka {
 
       // Fase dua: kelopaknya turun sendiri di akhir tiap bar, lalu dipaksa terbuka lagi.
       const kantuk = marah * 0.45 * mulus(0.2, 1, Math.sin(k * PI / 3 + 0.4)); buka = campur(buka, (lelap > 0.5 ? (mati ? 0 : 0.06 + 0.07 * Math.max(0, Math.sin(bar))) : campur(0.78, 0.95, tatap) - kantuk) * muncul, 1 - Math.exp(-dt * (lelap > 0.5 ? 3.5 : 9)));
-      const padam = 1 - mulus(4.4, 5.2, mati), u = m.u; u.buka.value = buka; u.miring.value = 0; u.lihat.value.set(jepit(dx * 0.05, 0.75) * (1 - lelap), campur(jepit(dy * 0.05, 0.6), -0.7, lelap)); u.warna.value.copy(HANGAT).lerp(DEMAM, Math.min(1, tatap * 0.75 + marah * 0.35) * (1 - lelap)); u.terang.value = (1.5 + 0.35 * denyut + tatap) * muncul * padam * (1 - lelap * 0.35);
+      const padam = 1 - mulus(4.4, 5.2, mati), u = m.u; u.kelopak.value.setHex(0xcfc3ad).multiplyScalar(0.25 + 0.75 * padam); u.buka.value = buka; u.miring.value = 0; u.lihat.value.set(jepit(dx * 0.05, 0.75) * (1 - lelap), campur(jepit(dy * 0.05, 0.6), -0.7, lelap)); u.warna.value.copy(HANGAT).lerp(DEMAM, Math.min(1, tatap * 0.75 + marah * 0.35) * (1 - lelap)); u.terang.value = (1.5 + 0.35 * denyut + tatap) * muncul * padam * (1 - lelap * 0.35);
 
       // Pintu dada: tertutup rapat selama terjaga, cuma segaris cahaya yang bocor.
       const lega = rehat * hidup; pintu.forEach((q, i) => { q.rotation.y = (i ? 1 : -1) * lega * 2.2; }); const detak = lega * (1.6 + 1.6 * denyut); inti.color.setRGB(0.1 + 2 * detak, 0.05 + 1.35 * detak, 0.03 + 0.62 * detak);
@@ -111,7 +111,7 @@ export function suster(pasang: Pasang): Boneka {
       // Gaun menyapu terlambat di belakang ayunannya.
       helai.forEach((q, h) => {
         const s = sobek[h]!; for (let j = 0; j < BARIS; j++) for (let i = 0; i < 3; i++) {
-          const t = j / (BARIS - 1), sisi = i - 1, uu = s.u + sisi * s.lebar * (1 - t * 0.35), telat = Math.cos(bar - t * 1.3) * hidup, gel = Math.sin(w * 1.9 + s.f - t * 3.6) * 0.42 * t, r = 0.72 + s.r * t ** 0.75 + gel + (sisi ? 0 : 0.1);
+          const t = j / (BARIS - 1), sisi = i - 1, uu = s.u + sisi * s.lebar * (1 - mulus(0.35, 1, t) * 0.62), telat = Math.cos(bar - t * 1.3) * hidup, gel = Math.sin(w * 1.9 + s.f - t * 3.6) * 0.42 * t, r = 0.72 + s.r * t ** 0.75 + gel + (sisi ? 0 : 0.1);
           q.taruh(i, j, Math.cos(uu) * r - (telat - ayun) * 1.5 * t, -2.5 - s.l * t * (1 - 0.06 * sisi * Math.sin(s.f)) - (sisi ? 0 : 0.35 * t), Math.sin(uu) * r * 0.75 + t * t * 0.9);
         } q.selesai();
       });

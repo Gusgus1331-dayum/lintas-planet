@@ -3,30 +3,33 @@
 import * as THREE from 'three';
 import { titikLampu } from '../../../aturan/bahaya.ts';
 import { BATAS } from '../../../aturan/tetap.ts';
-import { NOL, PI, bagian, bola, cincin, gabung, kerucut, kotak, nyala, tabung } from '../../rakit.ts';
+import { BESI, NOL, PI, bagian, bola, cincin, gabung, kerucut, kotak, nyala, tabung } from '../../rakit.ts';
 import type { Kulit } from '../../rakit.ts';
+import { campur } from '../../boneka.ts';
 import { HIJAU, RUPA, mulus } from '../../tanda.ts';
 import type { KelompokBahaya } from './alat.ts';
 
 const HANGAT = 0xffc46a, DINGIN = 0xbfe4ff, SIAGA = 0xff9a3c;
-const KROM: Kulit = { w: 0xc9ccca, k: 0.35, l: 0.9 }, ENAMEL: Kulit = { w: 0xe4dccb, k: 0.6, l: 0.2 }, KAIN: Kulit = { w: 0xe6d9c0, k: 0.95 }, NODA: Kulit = { w: 0xa98f6e, k: 0.95 };
-/** Tinggi satu helai perban, dan setengah lebar lorong yang ditutupnya. */
-const HELAI = 3.5, TEPI = 26;
+const KROM: Kulit = { w: 0xc9ccca, k: 0.35, l: 0.9 }, ENAMEL: Kulit = { w: 0xe4dccb, k: 0.6, l: 0.2 }, KAIN: Kulit = { w: 0xe6d9c0, k: 0.95 }, NODA: Kulit = { w: 0xcbb693, k: 0.95 }, KUNING: Kulit = { w: 0xc99a4a, k: 0.5, l: 0.8 };
+/** Tinggi satu helai perban, setengah lebar lorong yang ditutupnya, dan ukuran jarumnya. */
+const HELAI = 3.5, TEPI = 26, JARUM = 0.82;
 
 /** Berdiri di sumbu y, ujung jarumnya di 0. Cairannya bagian yang menyala. */
 const jarum = () => gabung(
-  bagian(kerucut(0.1, 0.9, 8), KROM, [0, 0.45, 0], [PI, 0, 0]), bagian(tabung(0.2, 0.1, 8.2, 8), KROM, [0, 5, 0], NOL, 1, true), bagian(tabung(0.62, 0.22, 1.1, 14), KROM, [0, 9.6, 0], NOL, 1, true),
-  bagian(tabung(0.74, 0.74, 5.4, 16), nyala(0xffffff, 1.5), [0, 13, 0], NOL, 1, true),
+  bagian(kerucut(0.12, 0.8, 8), KROM, [0, 0.4, 0], [PI, 0, 0]), bagian(tabung(0.26, 0.12, 4.6, 8), KROM, [0, 3, 0], NOL, 1, true), bagian(tabung(0.7, 0.26, 1, 14), KROM, [0, 5.7, 0], NOL, 1, true),
+  bagian(tabung(0.86, 0.86, 4.2, 18), nyala(0xffffff, 1.5), [0, 8.3, 0], NOL, 1, true),
   // Kaca tabungnya cuma tulang dan garis takaran, supaya cairannya kelihatan dari mana saja.
-  ...[0, 1, 2, 3].map((i) => bagian(kotak(0.16, 7.4, 0.16), ENAMEL, [Math.cos(i * PI / 2 + PI / 4) * 0.98, 13.9, Math.sin(i * PI / 2 + PI / 4) * 0.98])),
-  ...[10.2, 12, 13.8, 15.6, 17.6].map((y, i) => bagian(cincin(1, i % 4 ? 0.07 : 0.2, 20, 6), i % 4 ? ENAMEL : KROM, [0, y, 0], [PI / 2, 0, 0], 1, true)),
-  bagian(kotak(3.6, 0.32, 1.1), KROM, [0, 17.8, 0]), bagian(tabung(0.24, 0.24, 5.4, 10), KROM, [0, 18.6, 0], NOL, 1, true), bagian(tabung(0.95, 0.95, 0.36, 18), ENAMEL, [0, 21.4, 0], NOL, 1, true));
+  ...[0, 1, 2, 3].map((i) => bagian(kotak(0.18, 6.2, 0.18), ENAMEL, [Math.cos(i * PI / 2 + PI / 4) * 1.08, 9.2, Math.sin(i * PI / 2 + PI / 4) * 1.08])),
+  ...[6.2, 7.4, 8.6, 9.8, 12.2].map((y, i) => bagian(cincin(1.1, i % 4 ? 0.07 : 0.24, 20, 6), i % 4 ? ENAMEL : KROM, [0, y, 0], [PI / 2, 0, 0], 1, true)),
+  bagian(kotak(4, 0.36, 1.2), KROM, [0, 12.4, 0]), bagian(tabung(0.28, 0.28, 3.4, 10), KROM, [0, 12.4, 0], NOL, 1, true), bagian(tabung(1.05, 1.05, 0.4, 18), ENAMEL, [0, 14.2, 0], NOL, 1, true),
+  // Lengan panjang ke langit-langit: kolomnya tetap terisi sampai atas waktu jarumnya sudah di lantai.
+  bagian(tabung(0.42, 0.42, 26, 10), BESI, [0, 27.4, 0], NOL, 1, true), ...[16, 19, 22, 25, 28].map((y) => bagian(cincin(0.5, 0.12, 14, 5), KUNING, [0, y, 0], [PI / 2, 0, 0], 1, true)));
 
 /** Satu helai sepanjang x dari 0 sampai 1, bergelombang tipis, pinggirnya berserabut dan sedikit menyala. */
 function helai(): THREE.BufferGeometry {
-  const n = 26, isi = [-1, 1].flatMap((sisi) => Array.from({ length: n }, (_, i) => {
+  const n = 40, isi = [-1, 1].flatMap((sisi) => Array.from({ length: n }, (_, i) => {
     const u = (i + 0.5) / n, z = Math.sin(u * 19) * 0.16 + Math.sin(u * 47) * 0.07;
-    return bagian(new THREE.PlaneGeometry(1.03 / n, HELAI * (0.95 + 0.04 * Math.sin(i * 2.7))), i % 7 === 3 ? NODA : KAIN, [u, Math.sin(i * 1.9) * 0.05, z], [0, sisi > 0 ? 0 : PI, 0]);
+    return bagian(new THREE.PlaneGeometry(1.03 / n, HELAI * (0.95 + 0.04 * Math.sin(i * 2.7))), Math.sin(i * 5.3) > 0.75 ? NODA : KAIN, [u, Math.sin(i * 1.9) * 0.05, z], [0, sisi > 0 ? 0 : PI, 0]);
   }));
   return gabung(...isi, ...[-1, 1].map((s) => bagian(kotak(1, 0.09, 0.12), nyala(0xffd9a0, 0.9), [0.5, s * HELAI * 0.5, 0.2])));
 }
@@ -50,11 +53,11 @@ export const suster: KelompokBahaya = {
     jarum(b, d, s, a) {
       const { q } = s, turun = 1 - mulus(-b.aba, -b.aba + 0.8, q), tarik = mulus(-0.95, -0.3, q), tancap = q < 0 ? mulus(-0.22, 0, q) ** 2 : 1, pulang = mulus(b.lama, b.lama + 0.55, q);
       if (pulang < 1) b.xs.forEach((x, i) => {
-        const ayun = Math.cos((d.ketuk - 2) * PI / 3 + i * 0.7) * 0.05 * (1 - tancap), y = 2.6 + turun * 24 + tarik * 2.2 * (1 - tancap) - tancap * 14.5 + pulang * 34;
-        a.taruh('jarumSuntik', x, y, 11 - 7 * tancap, 1, 0, i * 0.6, ayun, q > -1 ? SIAGA : DINGIN, 1, (q > -1 ? 1.5 : 0.9) + 0.5 * s.denyut + 1.5 * s.nyala);
-        a.tanda.cahaya(x, y + 13, 11 - 7 * tancap, 3.4, q > -1 ? SIAGA : DINGIN, 0.3 * (1 - turun) * (1 - pulang));
+        const ayun = Math.cos((d.ketuk - 2) * PI / 3 + i * 0.7) * 0.05 * (1 - tancap), gantung = d.y * 0.5 + 2.4, y = campur(gantung + turun * 22 + tarik * 1.6, -13, tancap) + pulang * 34, z = 7 - 4 * tancap;
+        a.taruh('jarumSuntik', x, y, z, JARUM, 0, i * 0.6, ayun, q > -1 ? SIAGA : DINGIN, JARUM, (q > -1 ? 1.5 : 0.9) + 0.5 * s.denyut + 1.5 * s.nyala);
+        a.tanda.cahaya(x, y + 8.3 * JARUM, z, 3.4, q > -1 ? SIAGA : DINGIN, 0.3 * (1 - turun) * (1 - pulang));
       });
-      for (const x of b.xs) { a.tanda.tambah(RUPA.jalur, x, 0, 0, [b.r + 2.2, 0, 0], [0, 21, 0], { kuat: s.kuat * 0.75, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r, mundur: 3 }); a.tanda.bayang(x, 11 - 7 * tancap, 1.4, 2.2, s.kuat * (1 - turun)); }
+      for (const x of b.xs) { a.tanda.tambah(RUPA.jalur, x, 0, 0, [b.r + 2.2, 0, 0], [0, 21, 0], { kuat: s.kuat * 0.55, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r, mundur: 3 }); a.tanda.bayang(x, 7 - 4 * tancap, 1.4, 2.2, s.kuat * (1 - turun)); }
     },
     // Digulung keluar dari dua dinding bergantian, sepertiga jalan tiap ketukan, lalu ditarik kencang di ketukan mendarat.
     perban(b, _d, s, a) {
@@ -73,7 +76,7 @@ export const suster: KelompokBahaya = {
       const [nx, ny] = titikLampu(b, Math.floor(d.ketuk) + 1.5), ayun = (nx - x) * 0.05 * (1 - kuat * 0.3), gy = y + r + 3.4 + (1 - kuat) * 12;
       a.taruh('lenteraSuster', x, gy, 3, 0.9, 0, a.w * 0.3, ayun, HANGAT, 0.9, 0.5 + hidup * (0.8 + 0.3 * s.denyut)); a.taruh('rantaiLentera', x, gy, 3, 1, 0, 0, 0, 0xffffff, 1, 1, 24);
       const t = a.tanda;
-      t.cahaya(x, y, 5, r * 1.9, HANGAT, kuat * hidup * (0.42 + 0.1 * s.denyut)); t.cahaya(x, gy - 2.6, 2.6, 4, HANGAT, kuat * hidup);
+      t.cahaya(x, y, 5, r * 2.9, HANGAT, kuat * hidup * (0.6 + 0.1 * s.denyut)); t.cahaya(x, gy - 2.6, 2.6, 4, HANGAT, kuat * hidup);
       t.tambah(RUPA.sorot, x, (gy - 2.6 + y - r) / 2, 4, [r, 0, 0], [0, (gy - 2.6 - y + r) / 2, 0], { w: HANGAT, kuat: kuat * hidup * 0.4, r: 0, ciut: 0.12 });
       t.tambah(RUPA.cahaya, x, -14.4, 6, [r * 1.8, 0, 0], [0, 0, r * 3], { w: HANGAT, kuat: kuat * hidup * 0.7 });
       t.tambah(RUPA.aman, x, y, 0, [20, 0, 0], [0, 20, 0], { w: HIJAU, kuat: kuat * 0.55, maju: s.maju, nyala: 0, r, mundur: 3 });

@@ -30,7 +30,7 @@ export const SEBAB: Record<IdSebab, { nama: string; kiat: string }> = {
   // Mars.
   antena: { nama: 'Antena tumbang', kiat: 'Lihat arah tiangnya miring. Geser ke samping sebelum dia jatuh.' },
   runtuh: { nama: 'Bangkai runtuh', kiat: 'Tameng yang sudah kena badai bakal roboh. Pindah.' },
-  laras: { nama: 'Laras Deimos', kiat: 'Tunggu garisnya berhenti, baru geser. Biar Fobos yang kena.' },
+  laras: { nama: 'Laras Deimos', kiat: 'Tunggu garisnya berhenti, baru geser. Fobos juga bisa kena.' },
   jarum: { nama: 'Jarum suntik', kiat: 'Cari sela di antara jarumnya. Geser sedikit saja.' },
   salvo: { nama: 'Salvo meriam', kiat: 'Naik atau turun dari garisnya.' },
   teriak: { nama: 'Teriakan toa', kiat: 'Naik atau turun, keluar dari teriakannya.' },

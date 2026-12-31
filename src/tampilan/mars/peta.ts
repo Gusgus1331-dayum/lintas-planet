@@ -29,7 +29,7 @@ const JALAN: readonly Jalan[] = [
     const a = RUANG[n - 1]!, c = RUANG[n]!;
     if (a.x === c.x) { const x = a.x + (n === 10 ? 150 : 40); const y = c.y + c.h - 14, z = a.y + 14; return { dari: n, ke: n + 1, jenis: 'tangga' as const, d: `M${x} ${y}V${z}`, poros: [x, y, z] as const, lampu: [[x, a.y + 3], [x, a.y - 13]] as const }; }
     const kiri = c.x < a.x, x = kiri ? c.x + c.w : a.x + a.w, y = Math.min(a.y + a.h, c.y + c.h) - 22, lebar = Math.max(a.x, c.x) - x;
-    return { dari: n, ke: n + 1, jenis: 'pintu' as const, d: `M${x - 10} ${y}h${lebar + 20}`, lampu: [[x + lebar / 2, y - 14]] as const };
+    return { dari: n, ke: n + 1, jenis: 'pintu' as const, d: `M${x - 5} ${y}h${lebar + 10}`, lampu: [[x + lebar / 2, y - 14]] as const };
   }),
 ];
 
@@ -54,8 +54,7 @@ function lubang({ x, y, w, h, bentuk }: Ruang): string {
 }
 function deretTitik(n: number, f: (u: number, i: number) => Titik): Titik[] { return Array.from({ length: n }, (_, i) => f(i / (n - 1), i)); }
 
-const LERENG: readonly Titik[] = [[-700, 600], [-200, 588], [0, 582], [210, 580], [310, 570], [400, 544], [452, 505], [486, 452], [508, 392], [524, 322], [558, 262], [584, 200], [596, 152], [622, 142], [738, 140], [756, 122], [790, 110], [880, 110], [922, 122], [936, 176], [952, 236], [990, 300], [1050, 344], [1240, 392], [1500, 440], [2300, 500]];
-const KUBU: readonly Titik[] = [[1030, 370], [1026, 250], [1040, 192], [1084, 170], [1170, 166], [1220, 188], [1236, 250], [1240, 400]];
+const LERENG: readonly Titik[] = [[-700, 600], [-200, 588], [0, 582], [210, 580], [310, 570], [400, 544], [452, 505], [486, 452], [508, 392], [524, 322], [558, 262], [584, 200], [596, 152], [622, 142], [738, 140], [756, 122], [790, 110], [880, 110], [922, 122], [936, 176], [952, 236], [984, 306], [1014, 316], [1030, 256], [1040, 196], [1084, 170], [1170, 166], [1220, 188], [1236, 250], [1262, 340], [1330, 402], [1500, 440], [2300, 500]];
 const gradien = (id: string, warna: readonly (readonly [number, string])[]) => `<linearGradient id="pm-${id}" x1="0" y1="0" x2="0" y2="1">${warna.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
 const sorot = (id: string, warna: readonly (readonly [number, string, number?])[], lain = '') => `<radialGradient id="pm-${id}" ${lain}>${warna.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</radialGradient>`;
 const TAKRIF = `<defs>
@@ -67,24 +66,24 @@ const TAKRIF = `<defs>
 const bintangLangit = (n: number, benih: number, tebal: number, warna: string) => g(deret(n, (i) => { const y = hash(i, benih + 1) ** 1.4 * 520 - 60; return `M${(hash(i, benih) * 2400 - 400).toFixed(0)} ${y.toFixed(0)}h0`; }), warna, tebal);
 const langit = (senja: boolean) => `${k(-900, -500, 3400, 1500, 'url(#pm-angkasa)')}${bintangLangit(230, 1, 1.4, '#f6cfa0')}${bintangLangit(70, 5, 2.4, '#ffe9c8')}${bintangLangit(14, 9, 3.8, '#fff6e4')}${b(120, 560, 620, 130, 'url(#pm-panas)')}
   ${j('M96 330Q102 226 214 206Q330 192 372 284Q404 370 340 446Q276 512 180 484Q84 446 96 330Z', 'url(#pm-fobos)')}${b(166, 300, 40, 33, '#7a3220')}${b(171, 305, 34, 27, '#93432b')}${[[270, 256, 17, 12], [306, 322, 24, 19], [232, 374, 15, 12], [146, 386, 18, 14], [248, 310, 8, 6], [204, 244, 9, 6], [300, 402, 15, 11], [330, 272, 8, 7]].map(([x, y, r, q]) => b(x!, y!, r!, q!, '#7a3220', 'opacity=".75"') + b(x! + 2, y! + 2, r! * 0.78, q! * 0.74, '#a04c31', 'opacity=".8"')).join('')}${g('M128 262Q190 330 176 440M150 238Q222 318 214 470', '#7a3220', 2.5, 'opacity=".45"')}
-  ${senja ? b(1400, 260, 330, 250, 'url(#pm-biru)') + b(1400, 260, 13, 13, '#fff') : ''}${j('M1306 126Q1310 106 1332 106Q1356 108 1356 130Q1352 150 1330 150Q1306 148 1306 126Z', '#d99a74')}${b(1322, 120, 5, 4, '#a0583c')}${b(1338, 136, 7, 5, '#a0583c')}
+  ${senja ? b(1430, 212, 330, 190, 'url(#pm-biru)') + b(1430, 212, 11, 11, '#fff') : ''}${j('M1306 126Q1310 106 1332 106Q1356 108 1356 130Q1352 150 1330 150Q1306 148 1306 126Z', '#d99a74')}${b(1322, 120, 5, 4, '#a0583c')}${b(1338, 136, 7, 5, '#a0583c')}
   ${j('M-900 560L-60 540 60 524 130 530 190 512 262 520 340 500 440 510 520 540V900H-900Z', '#b04f2c')}`;
 /** Badan gunung yang utuh di belakang potongannya. */
-const BELAKANG = `${j('M-900 590L-160 560Q180 520 330 420 470 320 560 180 600 110 650 96L900 92Q960 110 1010 190 1130 300 1380 340L2500 420V900H-900Z', 'url(#pm-belakang)')}${g('M600 150Q540 290 400 430M572 190Q500 330 330 470M530 260Q450 400 250 520M960 130Q1010 230 1120 290M985 190Q1070 280 1260 340', '#6e2616', 3, 'opacity=".5"')}
+const BELAKANG = `${j('M-900 590L-160 560Q180 520 330 420 470 320 560 180 600 110 650 96Q775 114 900 92 960 110 1010 190 1130 300 1380 340L2500 420V900H-900Z', 'url(#pm-belakang)')}${g('M600 150Q540 290 400 430M572 190Q500 330 330 470M530 260Q450 400 250 520M960 130Q1010 230 1120 290M985 190Q1070 280 1260 340', '#6e2616', 3, 'opacity=".5"')}
   ${j('M-900 560Q-300 520 60 548T330 540Q400 520 430 536L460 560V640H-900Z', '#e58a4c', 'opacity=".55"')}${j('M-900 584Q-100 556 120 570T420 562L440 640H-900Z', '#f0a868', 'opacity=".5"')}`;
 /** Dinding potongan: lapisan batu, kerikil, dan mesin perang yang terkubur. */
 const BATU = (() => {
-  const tepi = kasar(LERENG, 7), badan = `${tepi}V1400H-700Z`, kubu = `${kasar(KUBU, 6)}Z`;
+  const tepi = kasar(LERENG, 7), badan = `${tepi}V1400H-700Z`;
   const lapis = [[470, '#6e2817'], [560, '#8a3820'], [628, '#4c190f'], [700, '#6a2616'], [782, '#3f140c'], [842, '#5a1f12']].map(([y, c], i) => g(`M-700 ${y}${deret(38, (q) => `Q${-660 + q * 80} ${(+y! + (hash(q, i) - 0.5) * 34).toFixed(0)} ${-620 + q * 80} ${(+y! + (hash(q, i + 9) - 0.5) * 16).toFixed(0)}`)}`, c as string, 5 + i % 3 * 5, 'opacity=".55"')).join('');
   const kerikil = ['#8f3c24', '#2e0e09'].map((c, q) => j(deret(110, (i) => { const x = hash(i, 40 + q) * 2100 - 300, y = 330 + hash(i, 44 + q) * 600, r = 2 + hash(i, 48 + q) ** 3 * 9; return `M${x.toFixed(0)} ${y.toFixed(0)}l${r.toFixed(1)} ${(-r * 0.7).toFixed(1)} ${(r * 1.1).toFixed(1)} ${(r * 0.4).toFixed(1)} ${(-r * 0.4).toFixed(1)} ${r.toFixed(1)}Z`; }), c, 'opacity=".7"')).join('');
   const roda = `<g transform="translate(392 862)" opacity=".8">${g(deret(12, (i) => { const a = i * Math.PI / 6; return `M${(Math.cos(a) * 44).toFixed(1)} ${(Math.sin(a) * 44).toFixed(1)}l${(Math.cos(a) * 12).toFixed(1)} ${(Math.sin(a) * 12).toFixed(1)}`; }), '#8a3b24', 13)}${b(0, 0, 44, 44, '#8a3b24')}${b(0, 0, 32, 32, '#4c190f')}${b(0, 0, 11, 11, '#8a3b24')}${g('M0-32V32M-32 0H32', '#8a3b24', 7)}</g>`;
   const helm = `<g transform="translate(150 846) rotate(-14)" opacity=".85">${j('M-62 26Q-66-40 0-44Q66-40 62 26L40 40H-40Z', '#8a3b24')}${j('M8-44Q66-40 62 26L40 40H14Q36 0 8-44Z', '#5e2215')}${j('M-46-4H34L30 14H-42Z', '#2a0c08')}${g('M-20 5h.1M12 5h.1', '#c9693a', 8)}${g('M0-44V-62', '#8a3b24', 6)}${g('M-24 28H18M-20 35H14', '#2a0c08', 3)}</g>`;
-  return `<clipPath id="pm-badan"><path d="${badan}"/></clipPath>${j(badan, 'url(#pm-batu)')}<g clip-path="url(#pm-badan)">${lapis}${kerikil}${helm}${roda}${g(tepi, '#a8482a', 26, 'opacity=".55"')}</g>${g(tepi, '#f0935a', 4)}${j(kubu, 'url(#pm-batu)')}${g(kasar(KUBU, 6), '#f0935a', 4)}`;
+  return `<clipPath id="pm-badan"><path d="${badan}"/></clipPath>${j(badan, 'url(#pm-batu)')}<g clip-path="url(#pm-badan)">${lapis}${kerikil}${helm}${roda}${g(tepi, '#a8482a', 26, 'opacity=".55"')}</g>${g(tepi, '#f0935a', 4)}`;
 })();
 
 /** Barak Sumbu di kaki gunung, tempat Pipit pulang. Kereta talinya selalu jalan ke puncak. */
 const BARAK = `${g('M186 474Q420 390 604 160', '#2a0c08', 3)}${[[302, 420, 506], [430, 332, 420]].map(([x, y, z]) => g(`M${x} ${y! - 4}V${z}M${x! - 9} ${z}L${x} ${y! + 24}L${x! + 9} ${z}`, '#3a120c', 3)).join('')}
-  ${j('M22 582V542Q22 494 82 494T142 542V582Z', '#7a3a24')}${j('M22 582V542Q22 494 82 494Q46 512 46 582Z', '#a8583a')}${g('M44 580V514Q48 506 54 502M82 580V495M120 580V514Q116 506 110 502', '#4a1c10', 2.4)}${k(54, 538, 20, 18, '#ffd27a', 2)}${k(90, 538, 20, 18, '#ffd27a', 2)}${g('M64 538v18M100 538v18M54 547h20M90 547h20', '#5a2414', 2)}${j('M94 582V566H118V582Z', '#2a0c08')}
+  ${j('M22 582V542Q22 494 82 494T142 542V582Z', '#6a2c1a')}${j('M22 582V542Q22 494 82 494Q46 512 46 582Z', '#98472b')}${g('M44 580V514Q48 506 54 502M82 580V495M120 580V514Q116 506 110 502', '#4a1c10', 2.4)}${k(54, 538, 20, 18, '#ffd27a', 2)}${k(90, 538, 20, 18, '#ffd27a', 2)}${g('M64 538v18M100 538v18M54 547h20M90 547h20', '#5a2414', 2)}${j('M94 582V566H118V582Z', '#2a0c08')}
   ${k(126, 484, 10, 34, '#4a1c10')}${j('M142 582V554H178V582Z', '#5a2414')}${j('M138 554L146 540H182L180 554Z', '#c2452d')}${g('M150 540L148 554M162 540L161 554M174 540L174 554', '#f6dfb4', 4)}${k(148, 560, 24, 9, '#ffd27a')}${g('M186 582V470M176 582L186 556L196 582', '#3a120c', 4)}`;
 
 const TINTA = '#1a0806', LAMPU = '#ffd27a', KAPUR = '#fbeed2', PUDAR = '#c79a78';
@@ -109,6 +108,7 @@ function ruang(r: Ruang, nomor: number, n: number, keadaan: Keadaan): string {
 function jalan({ jenis, d, poros }: Jalan, nyala: boolean): string {
   if (jenis === 'tali') return `${g(d, '#2a0c08', 9)}${g(d, nyala ? '#c9693a' : '#5a2414', 5)}${g('M944 250Q1000 278 1056 296', '#2a0c08', 2.5)}`;
   const cat = nyala ? '#f0a050' : '#5e2e1e', [x, y, z] = poros ?? [0, 0, 0];
+  if (jenis === 'pintu') return `<path d="${d}" stroke="${TINTA}" stroke-width="36"/><path d="${d}" stroke="${nyala ? '#c9702f' : '#2a0c08'}" stroke-width="29"/><path d="${d}" transform="translate(0 12)" stroke="${nyala ? '#5e2414' : TINTA}" stroke-width="6"/>`;
   return `${[[34, TINTA], [24, nyala ? '#8a4422' : '#160605']].map(([w, c]) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/>`).join('')}${!poros ? '' : jenis === 'lift' ? g(`M${x - 9} ${y}V${z}M${x + 9} ${y}V${z}M${x} ${y}V${z}`, cat, 1.5) : g(`M${x - 7} ${y}V${z}M${x + 7} ${y}V${z}${deret(Math.floor((z - y) / 9), (i) => `M${x - 7} ${y + 5 + i * 9}h14`)}`, cat, 2)}`;
 }
 
@@ -119,16 +119,16 @@ export function petaMars({ planet, pilih, terbuka, nilai, syarat, lencana }: Bah
   const senja = keadaan.at(-1)! > 0, parkir = terbuka(pilih) ? RUANG[awal(pilih)]! : null;
   const papan = planet.level.map((l, i) => {
     const [x, y] = WILAYAH[l.id]!.nama, buka = terbuka(l);
-    return `<text x="${x}" y="${y}" font-size="21" class="nama">${buka ? '' : `<tspan dx="20"></tspan>`}<tspan fill="${buka ? LAMPU : PUDAR}">${lencana(i)}</tspan><tspan dx="8" fill="${buka ? KAPUR : PUDAR}">${buka ? l.nama : '? ? ?'}</tspan></text>${buka ? '' : gembok(x + 8, y - 6, 0.8)}`;
+    return `<text x="${x}" y="${y}" font-size="21" class="nama"><tspan dx="${buka ? 0 : 20}" fill="${buka ? LAMPU : PUDAR}">${lencana(i)}</tspan><tspan dx="8" fill="${buka ? KAPUR : PUDAR}">${buka ? l.nama : '? ? ?'}</tspan></text>${buka ? '' : gembok(x + 8, y - 6, 0.8)}`;
   }).join('');
   const lampu = (x: number, y: number, kelas: string, tunda = 0) => `<i class="${kelas}" data-gaya="${di(x, y)};--tunda:${tunda}s"></i>`;
   return `<div class="gunung"><svg viewBox="0 0 1600 900" aria-hidden="true">${TAKRIF}${langit(senja)}${BELAKANG}${BATU}${JALAN.filter((q) => !dalam(q)).map((q) => jalan(q, lewat.includes(q) || baru.includes(q))).join('')}${BARAK}${RUANG.map((r, i) => ruang(r, i + 1, bintang[i]!, keadaan[i]!)).join('')}${JALAN.filter(dalam).map((q) => jalan(q, lewat.includes(q) || baru.includes(q))).join('')}
       ${g(lewat.flatMap((q) => q.lampu).map(([x, y]) => `M${x} ${y}h0`).join(''), LAMPU, 5)}${papan}${tulis(28, 482, 'Barak Sumbu', 19, KAPUR, 'class="nama"')}</svg>
-    <div class="hidup" aria-hidden="true"><i class="debu"></i><i class="debu jauh"></i><i class="kereta"></i>${usai(3) ? '<i class="lift"></i>' : ''}${lampu(186, 468, 'api-sumbu')}${lampu(82, 547, 'sinar')}
+    <div class="hidup" aria-hidden="true"><i class="debu"></i><i class="debu jauh"></i><i class="kereta"></i>${usai(3) ? '<i class="lift"></i>' : ''}${lampu(186, 468, 'api-sumbu')}
       ${keadaan.map((q, i) => { const r = RUANG[i]!; return q ? lampu(r.x + r.w / 2, r.y + 16, q === 1 ? 'sinar kedip' : 'sinar', -(i % 5) * 0.7) : ''; }).join('')}${baru.flatMap((q) => q.lampu.map(([x, y], i) => lampu(x, y, 'suluh', i * 0.22))).join('')}
-      <span class="parkir" data-gaya="${parkir ? di(parkir.x + parkir.w / 2, parkir.y + parkir.h - 44) : di(218, 556)}">${PIPIT}</span></div>
+      <span class="parkir" data-gaya="${parkir ? di(parkir.x + parkir.w / 2, parkir.y + parkir.h - 44) : di(246, 552)}">${PIPIT}</span></div>
     <ol>${planet.level.map((l, i) => {
       const [x, y, w, h] = WILAYAH[l.id]!.kotak, a = awal(l), n = l.stage.length, dapat = l.stage.reduce((t, _, q) => t + nilai(l, q), 0), buka = terbuka(l);
-      return `<li><button data-a="pilih:${l.id}" class="wilayah" aria-pressed="${l === pilih}" data-gaya="${di(x, y)};width:${w / 16}%;height:${h / 9}%"><span class="baca">${lencana(i)}. ${buka ? `${l.nama}, ruangan ${a + 1}${n > 1 ? ` sampai ${a + n}` : ''}, bintang ${dapat} dari ${n * 3}` : 'Terkunci.'}</span>${buka ? '' : `<span class="syarat">${syarat(l)}</span>`}</button></li>`;
+      return `<li><button data-a="pilih:${l.id}" class="wilayah" aria-pressed="${l === pilih}" data-gaya="${di(x, y)};width:${w / 16}%;height:${h / 9}%"><span class="baca">${lencana(i)}. ${buka ? `${l.nama}, ruangan ${a + 1}${n > 1 ? ` sampai ${a + n}` : ''}, bintang ${dapat} dari ${n * 3}` : 'Terkunci. '}</span>${buka ? '' : `<span class="syarat">${syarat(l)}</span>`}</button></li>`;
     }).join('')}</ol></div>`;
 }

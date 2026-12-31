@@ -107,8 +107,10 @@ export const BENDA_MUSUH = {
   tiangBeton: () => gabung(bagian(tabung(1.9, 1.9, 58, 8), { w: 0xb4a998, k: 0.95 }), ...kali(7, (i) => bagian(tabung(2.2, 2.2, 0.8, 8), { w: 0x7a7066, k: 0.9 }, [0, -25 + i * 8.5, 0])), ...[-13.5, 3.5, 12].map((y) => bagian(tabung(1.98, 1.98, 2.4, 8), { w: 0x8a4334, k: 0.9 }, [0, y - 2.6, 0])), ...kali(4, (i) => bagian(kotak(0.5, 1.2, 0.16), nyala(0xffe2b0, 2), [Math.sin(i * PI / 2) * 1.84, 5.4, Math.cos(i * PI / 2) * 1.84], [0, i * PI / 2, 0]))),
   tiangBasal: () => gabung(...kali(7, (i) => { const a = i * PI / 3, r = i ? 1.28 : 0, atas = 12 + ((i * 29) % 20); return bagian(tabung(0.76, 0.76, atas + 28, 6), { w: [0x85706e, 0xa08880, 0x6c5a5c][i % 3]!, k: 0.95 }, [Math.sin(a) * r, (atas - 28) / 2, Math.cos(a) * r]); }), ...kali(5, (i) => bagian(tiang(2.12, -24 + i * 10, -23.2 + i * 10, 90 + i, 0.2, 6, 1), { w: 0xa45c44, k: 1 }))),
 
-  pelPalu: () => gabung(bagian(kotak(0.9, 0.5, 0.5), PUTIH), bagian(tabung(0.08, 0.08, 0.9, 6), PUTIH, [0, 0, 0.5], [PI / 2, 0, 0])),
-  pelBalas: () => gabung(bagian(bola(0.5, 10), PUTIH, [0, 0, 0], [0, 0, 0], [1, 1, 1.8])),
+  /** Kepala palu yang lepas dari gagangnya: silinder melintang berbibir tebal, terbang berguling. */
+  pelPalu: () => gabung(bagian(tabung(0.3, 0.3, 0.86, 8), PUTIH, [0, 0, 0], [0, 0, PI / 2]), ...[-1, 1].map((s) => bagian(tabung(0.37, 0.37, 0.16, 8), PUTIH, [s * 0.46, 0, 0], [0, 0, PI / 2])), bagian(tabung(0.07, 0.09, 0.8, 6), PUTIH, [0, 0, 0.6], [PI / 2, 0, 0]), bagian(cincin(0.12, 0.05, 8, 4), PUTIH, [0, 0, 0.98])),
+  /** Amarah yang dilempar balik: inti bulat dengan enam lidah api yang terpilin ke belakang. */
+  pelBalas: () => gabung(bagian(bola(0.42, 12), PUTIH, [0, 0, -0.1], [0, 0, 0], 1, true), bagian(cincin(0.5, 0.05, 18, 5), PUTIH, [0, 0, 0.05]), ...Array.from({ length: 6 }, (_, i) => { const a = i * PI / 3, r = i % 2 ? 0.34 : 0.42; return bagian(kerucut(0.17, i % 2 ? 0.75 : 1.15, 4), PUTIH, [Math.sin(a) * r, Math.cos(a) * r, i % 2 ? 0.35 : 0.5], [PI / 2 - Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32], [0.55, 1, 1]); }), bagian(kerucut(0.3, 1.3, 7), PUTIH, [0, 0, 0.7], [PI / 2, 0, 0])),
 } satisfies Record<string, () => THREE.BufferGeometry>;
 type Benda = keyof typeof BENDA_MUSUH;
 const besi = (maks: number): [string, number, OpsiBahan] => ['musuh', maks, LOGAM_MUSUH], kain = (maks: number): [string, number, OpsiBahan] => ['kain', maks, KAIN], cadas = (): [string, number, OpsiBahan] => ['tiangBatu', 14, BATU], rongsok = (): [string, number, OpsiBahan] => ['karat', 14, { tekstur: 'karat', skala: 0.35 }];

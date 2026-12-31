@@ -17,7 +17,7 @@ import { hembusMars, tanggapiMars } from './mars/efek.ts';
 import type { AlatEfek } from './mars/efek.ts';
 import { LEDAK_MUSUH, RUPA_MUSUH, gambarMusuh } from './mars/musuh.ts';
 import { Pemandangan } from './medan.ts';
-import { BENDA, WARNA, kapal } from './model.ts';
+import { BENDA, WARNA, apiKapal, kapal, kepalaPalu } from './model.ts';
 import type { IdBenda } from './model.ts';
 import { Butir, Garis, Partikel } from './partikel.ts';
 import type { Semburan } from './partikel.ts';
@@ -76,6 +76,7 @@ export class Tampilan {
   readonly #lampu = [0, 1, 2].map(() => new THREE.PointLight(0xffffff, 0, 70, 1.8)); readonly #kilatan = new THREE.PointLight(0xffa050, 0, 90, 1.6);
   readonly #kumpulan = new Map<IdBenda, Kumpulan>(); readonly #bahan = new Map<string, THREE.Material>();
   readonly #kapal: THREE.Group; #badan: THREE.Mesh<THREE.BufferGeometry, ReturnType<PabrikBahan['buat']>>; readonly #api: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  /** Kepala Palu Pawai, dan ketukan saat terakhir memukul. */ readonly #palu: THREE.Mesh; #pukul = -9;
   readonly #bidik: THREE.Mesh; readonly #bos: Bos3D; readonly #bahaya: Bahaya3D;
   readonly #tenang = matchMedia('(prefers-reduced-motion: reduce)'); readonly #tikus = { x: 0, y: 0 };
   #tekstur; #mutuTekstur = setelan.tekstur; #tempat: IdTempat | null = null; #stage = ''; #suasana: Suasana = suasana('dermaga'); /** Rasa di awal stage dan sejauh apa sudah berpindah. */ #asal: Suasana = this.#suasana; #pindah = 0; #detail = -1; #rupa: Rupa | null = null; #kunciRupa = ''; readonly #warnaApi = new THREE.Color(0xff9a3c);
@@ -121,7 +122,8 @@ export class Tampilan {
       vertex: 'uniform float dorong; varying vec2 vU; varying float vR; attribute float jarak; void main(){ vU = uv; vec3 p = position; p.z += jarak * dorong; vR = dot(normalize(normalMatrix*normal), vec3(0.,0.,1.)); gl_Position = projectionMatrix*modelViewMatrix*vec4(p,1.); }',
       fragment: 'uniform vec3 warna; uniform float uWaktu, dorong; varying vec2 vU; varying float vR; void main(){ float t = vU.y, n = derau(vec3(vU.x*8., t*5. - uWaktu*26., uWaktu*5.), 256.); float a = pow(t, 1.7) * (.55+n*.8) * smoothstep(0.,.8,abs(vR)); vec3 c = mix(warna, vec3(1.,.95,.85), pow(t,5.)); gl_FragColor = vec4(c*a*(2.2+dorong), 1.); /*akhir*/ }',
     }));
-    this.#kapal.add(this.#badan, this.#api);
+    this.#palu = new THREE.Mesh(new THREE.BufferGeometry(), this.#badan.material); this.#palu.castShadow = this.#palu.receiveShadow = true;
+    this.#kapal.add(this.#badan, this.#api, this.#palu);
     const tanda = (warna: number, isi: string, jari = 1.3) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(jari * 2, jari * 2), bahanSendiri({ uniforms: { warna: { value: new THREE.Color(warna) }, maju: { value: 0 } }, lain: { transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending },
       vertex: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = layarkan(modelMatrix*vec4(position,1.)); }', fragment: `varying vec2 vP; uniform vec3 warna; uniform float uWaktu, maju; void main(){ float r = length(vP), s = atan(vP.y,vP.x), k = 0.; ${isi} gl_FragColor = vec4(warna*k, 1.); /*akhir*/ }` })); m.visible = false; m.renderOrder = 30; a.add(m); return m; };
     this.#bidik = tanda(0xffe9c0, 'k = smoothstep(.06,.0,abs(r-.95))*step(.55,abs(sin(s*2.)))*.9 + smoothstep(.05,.0,r)*.8;', 1.1);
@@ -230,7 +232,8 @@ export class Tampilan {
   aturKapal(rupa: Rupa) {
     const kunci = JSON.stringify(rupa); if (kunci === this.#kunciRupa) return;
     this.#kunciRupa = kunci; this.#rupa = rupa; this.#badan.geometry.dispose(); this.#badan.geometry = kapal(rupa);
-    this.#warnaApi.set(rupa.bentuk ? WARNA.asing : 0xff9a3c);
+    this.#palu.visible = rupa.senjata === 'palu'; if (this.#palu.visible) { this.#palu.geometry.dispose(); this.#palu.geometry = kepalaPalu(rupa); }
+    this.#warnaApi.set(rupa.bentuk > 2 ? 0xff7a2a : rupa.bentuk ? WARNA.asing : 0xff9a3c);
   }
 
   #nyalakan(x: number, y: number, z: number, warna: number, kuat: number) { this.#kilatan.position.set(x, y, -z + 2); this.#kilatan.color.set(warna); this.#kilatan.intensity = Math.max(this.#kilatan.intensity, kuat); }
@@ -254,7 +257,7 @@ export class Tampilan {
     for (const k of d.kejadian) {
       const { x, y, z } = k; this.#bahaya.tanggapi(k, d); if (d.amarah) tanggapiMars(k, d, this.#alatMars);
       switch (k.jenis) {
-        case 'tembak': for (let i = 0; i < d.kapal.laras; i++) p.sembur(w, { x: x + (i - (d.kapal.laras - 1) / 2) * 0.85, y, z: 2.4, n: 1, warna: MONCONG[d.kapal.senjata], ukuran: d.kapal.senjata === 'paku' ? 1.7 : 1, laju: 0, umur: 0.08, terang: 3, jenis: 3 }); break;
+        case 'tembak': this.#pukul = d.ketuk; for (let i = 0; i < d.kapal.laras; i++) p.sembur(w, { x: x + (i - (d.kapal.laras - 1) / 2) * 0.85, y, z: 2.4, n: 1, warna: MONCONG[d.kapal.senjata], ukuran: d.kapal.senjata === 'paku' ? 1.7 : 1, laju: 0, umur: 0.08, terang: 3, jenis: 3 }); break;
         case 'kena': if (k.bos) this.#bos.kena(k.bos, !!k.teks); else this.#kedipkan(d, k); p.sembur(w, { x, y, z, ...PERCIK[d.kapal.senjata], ...(k.teks ? { warna: 0xfff0a0, n: 6 } : {}) });
           if (d.kapal.senjata === 'stempel') p.sembur(w, { x, y, z: z - 0.6, n: 1, warna: 0xff5a38, ukuran: 1.1, laju: 0, umur: 0.2, terang: 2.2, jenis: 2 }); break;
         case 'mental': p.sembur(w, { x, y, z, n: 3, warna: 0xd8d8d0, ukuran: 0.14, laju: 12, umur: 0.3, terang: 2.5, berat: 8 }); break;
@@ -265,7 +268,7 @@ export class Tampilan {
         case 'pulih': p.sembur(w, { x, y, z: 0, n: 22, warna: WARNA.asing, ukuran: 0.16, laju: 7, umur: 0.8, terang: 4, sebar: 1.4, berat: -4, vz: -12 }); p.sembur(w, { x, y, z: 0, n: 1, warna: WARNA.asing, ukuran: 6, laju: 0, umur: 0.5, terang: 1.6, jenis: 2 }); break;
         case 'pungut': p.sembur(w, { x, y, z: 1, n: 4, warna: WARNA.serpih, ukuran: 0.13, laju: 7, umur: 0.4, terang: 5 }); break;
         case 'bangkai': case 'surat': case 'antar': p.sembur(w, { x, y, z: 1, n: 40, warna: k.jenis === 'bangkai' ? WARNA.asing : 0xffc870, ukuran: 0.2, laju: 16, umur: 0.9, terang: 6, sebar: 1.5, berat: 4 }); p.sembur(w, { x, y, z: 1, n: 1, warna: 0xffd890, ukuran: 9, laju: 0, umur: 0.6, terang: 2, jenis: 2 }); break;
-        case 'hindar': this.#melesat = 1; p.sembur(w, { x, y, z: 0, n: 10, warna: this.#rupa?.bentuk ? WARNA.asing : 0xffc890, ukuran: 0.14, laju: 5, umur: 0.35, terang: 3.5, vx: -d.hx * 16, vy: -d.hy * 16, sebar: 1.2 }); break;
+        case 'hindar': this.#melesat = 1; p.sembur(w, { x, y, z: 0, n: 10, warna: this.#rupa?.bentuk ? apiKapal(this.#rupa.bentuk) : 0xffc890, ukuran: 0.14, laju: 5, umur: 0.35, terang: 3.5, vx: -d.hx * 16, vy: -d.hy * 16, sebar: 1.2 }); break;
         case 'tepat': this.#kilat = 0.55; p.sembur(w, { x, y, z: 0, n: 2, warna: 0x9fe8ff, ukuran: 10, laju: 0, umur: 0.45, terang: 1.1, jenis: 2 }); p.sembur(w, { x, y, z: 0, n: 26, warna: 0xb8f0ff, ukuran: 0.16, laju: 26, umur: 0.6, terang: 7 }); break;
         case 'kilat': this.#kilat = 0.5; this.#melesat = 1; p.sembur(w, { x, y, z: 0, n: 1, warna: 0xffd070, ukuran: 12, laju: 0, umur: 0.5, terang: 1.3, jenis: 2 }); break;
         case 'maling': p.sembur(w, { x, y, z, n: 14, warna: 0x40e8ff, ukuran: 0.18, laju: 14, umur: 0.6, terang: 5 }); break;
@@ -331,6 +334,8 @@ export class Tampilan {
 
     bersama.uWaktu.value = w; bersama.uTempuh.value = this.#tempuh; k.updateMatrixWorld();
     const api = this.#api.material.uniforms.dorong!, { hawa } = this.#alatMars, bara = Math.min(1, hawa.panas); this.#api.material.uniforms.warna!.value.copy(this.#warnaApi).lerp(MARAH, bara); api.value += ((d ? 0.85 + hawa.api + this.#melesat * 1.6 + this.#usai * 3 : this.menu === 'jelajah' ? 0.7 : 0.28) - api.value) * 0.2;
+    // Palu menghantam pas ketukan, lalu ditarik mundur pelan-pelan sampai siap lagi.
+    const pk = d ? d.ketuk - this.#pukul : tenang ? 1 : (w * 1.2) % 1, maju = pk < 0 ? 0 : pk < 0.05 ? pk / 0.05 : Math.max(0, 1 - (pk - 0.05) / 0.7) ** 2; this.#palu.position.z = 0.42 - 0.75 * maju;
     this.#badan.material.userData.kilat.value.setRGB(2.2, 0.35, 0.15).multiplyScalar(this.#kena * 0.6 + bara * 0.1);
     r.info.reset(); hitung.digambar = hitung.dibuang = 0;
     for (const s of this.#kumpulan.values()) s.mulai();
@@ -353,7 +358,7 @@ export class Tampilan {
   #hembuskan(d: Dunia, dt: number, gerak: number, kilat: number) {
     const g = this.#garis, t = Math.abs(this.#tikung.x), kuat = gerak * jepit((t - 0.3) * 0.7 + (Math.abs(d.vx) / d.kapal.laju - 0.8) * 0.5 + this.#melesat * 0.6, 0, 0.7);
     g.lahirkan(dt, d.x, d.y, gerak * (1.5 + this.#melesat * 70 + kilat * 26 + t * 9), [d.angin + d.dorong[0], d.dorong[1]]);
-    const x = d.kapal.bentuk > 1 ? 3 : 2.82;
+    const x = d.kapal.bentuk > 2 ? 3.3 : d.kapal.bentuk > 1 ? 3 : 2.82;
     for (const s of [0, 1] as const) g.catat(s, this.#ujung.set(s ? x : -x, 0.16, 0.5).applyMatrix4(this.#kapal.matrixWorld), kuat * (this.#suasana.kabut.padat < 0.001 ? 0.4 : 1), Math.min(31, Math.round(dt / DT)));
   }
   /** 0 belum ada, 1 utuh. Yang datang dari jauh menebal pelan-pelan, dan tidak pernah lebih cepat dari sedetik walau munculnya dekat. */
@@ -392,8 +397,9 @@ export class Tampilan {
     for (const p of d.peluru) {
       if (p.rupa === 'paket') { this.#ambil('paket').tambah(f, p.x, p.y, p.z, 0.75, w * 9, w * 7); if (Math.random() < 0.6) this.#percik.sembur(w, { x: p.x, y: p.y, z: p.z, n: 1, warna: 0xffb850, ukuran: 0.5, laju: 1, umur: 0.35, terang: 2.4, jenis: 3 }); }
       else if (p.kawan) {
-        const j = p.rupa ?? 'stempel', [id, s, sz, warna, terang] = PELURU[j], putar = j === 'lebah' ? Math.sin(w * 34 + p.x) * 0.5 : j === 'sobek' ? p.z * 0.09 + p.vx : 0;
-        this.#ambil(id).tambah(f, p.x, p.y, p.z, s, Math.atan2(p.vy, p.vz), -Math.atan2(p.vx, p.vz), putar, j === 'stempel' && d.kapal.bentuk ? 0x6affc0 : warna, sz, terang);
+        const j = p.rupa ?? 'stempel', [id, s, sz, warna, terang] = PELURU[j], berat = j === 'palu' || j === 'balas', putar = j === 'balas' ? w * 16 : j === 'lebah' ? Math.sin(w * 34 + p.x) * 0.5 : j === 'sobek' ? p.z * 0.09 + p.vx : 0;
+        this.#ambil(id).tambah(f, p.x, p.y, p.z, s, Math.atan2(p.vy, p.vz) + (j === 'palu' ? p.z * -0.13 : 0), -Math.atan2(p.vx, p.vz), putar, j === 'stempel' && d.kapal.bentuk % 3 ? 0x6affc0 : warna, sz, terang);
+        if (berat) this.#percik.sembur(w, { x: p.x, y: p.y, z: p.z - s, n: 1, warna: j === 'balas' ? 0xff6a24 : 0xffa040, ukuran: s * 0.62, laju: 2.5, umur: j === 'balas' ? 0.5 : 0.22, terang: j === 'balas' ? 3.4 : 1.6, jenis: 3 });
       }
       else this.#ambil('bulat').tambah(f, p.x, p.y, p.z, p.r * 1.1, 0, 0, 0, 0xff3412, undefined, 3.4);
     }

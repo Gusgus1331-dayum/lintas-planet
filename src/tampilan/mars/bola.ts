@@ -26,7 +26,7 @@ export const mars = () => bola(56, (n, c) => {
   c.lerp(ES, mulus(1.2, 1.3, v + (b - 0.5) * 0.3)); c.lerp(ES, mulus(1.28, 1.36, -v + (b - 0.5) * 0.25)); return r;
 });
 
-const KRIM = new THREE.Color(0xd8b494), DEBU = new THREE.Color(0x94705a);
+const KRIM = new THREE.Color(0xdcccba), DEBU = new THREE.Color(0x96887c);
 /** Deimos lebih kecil dan lebih halus dari Fobos: kawahnya dangkal, setengah tertimbun debu. */
 export function deimos(): THREE.BufferGeometry {
   const a = buatAcak(902), kawah = Array.from({ length: 34 }, () => ({ d: new THREE.Vector3(a() * 2 - 1, a() * 2 - 1, a() * 2 - 1).normalize(), r: 0.07 + 0.24 * a() ** 2.4 }));

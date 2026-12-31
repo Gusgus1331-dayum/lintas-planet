@@ -10,10 +10,10 @@ import { dasar } from './dasar.ts';
 
 const LAUT = -34, KULIT = { tekstur: 'batu', skala: 0.12, kasar: 1, logam: 0, lekuk: 0.9 } as const;
 const fobos: Raksasa = { benda: 'fobosJauh', dari: [0.56, 0.34, -0.95], ke: [0.42, 0.33, -0.95], jarak: 900, skala: 17, putar: [0.2, 0.5, 0.3], bahan: KULIT };
-const deimos: Raksasa = { benda: 'deimosJauh', dari: [-0.24, 0.4, -1], ke: [-0.34, 0.42, -1], jarak: 900, skala: 5.5, putar: [0.4, 0.2, -0.3], bahan: KULIT };
+const deimos: Raksasa = { benda: 'deimosJauh', dari: [-0.2, 0.3, -1], ke: [-0.3, 0.32, -1], jarak: 900, skala: 5.5, putar: [0.4, 0.2, -0.3], bahan: KULIT };
 
 export const SUASANA: Suasana = {
-  ...dasar, medan: 'olympus', surya: [-0.84, 0.27, 0.42], suryaWarna: 0xffc898, suryaKuat: 5, piringan: 0.012, bintang: 1.45, galaksi: [0.62, 0.62, 0.42],
+  ...dasar, medan: 'olympus', surya: [0.8, 0.34, 0.42], suryaWarna: 0xffc898, suryaKuat: 5, piringan: 0.012, bintang: 1.45, galaksi: [0.62, 0.62, 0.42],
   langit: { atas: 0x020207, ufuk: 0xd0683a, tanah: 0xa8542c, terang: 0.7, terangTanah: 0.8, campur: 1, tipis: 1 }, pantul: 1.4,
   kabut: { padat: 0.0022, susut: 0.05, dasar: LAUT, batas: 0.96, warna: 0xffd8b8, terang: 0.9 },
   awan: { bawah: -96, atas: -2, tutup: 0.9, padat: 2.4, teduh: 0xa8522c, terang: 0.55, menara: true, kilat: 5 },
@@ -24,7 +24,7 @@ export const SUASANA: Suasana = {
 /** Di dalam badai: jarak pandang pendek, langitnya cuma debu cokelat yang sesekali disambar kilat. */
 const BADAI: Partial<Suasana> = {
   suryaKuat: 1.1, piringan: 0, bintang: 0, langit: { atas: 0x6a2c18, ufuk: 0xa85a30, tanah: 0x6a3018, terang: 0.62, terangTanah: 0.7, campur: 1, serat: 1 }, pantul: 1.7,
-  kabut: { padat: 0.0115, susut: 0, dasar: 0, batas: 1, warna: 0xffffff, terang: 1 }, awan: { bawah: -96, atas: 150, tutup: 0.9, padat: 1.5, teduh: 0x8a4424, terang: 0.62, kilat: 9 },
+  kabut: { padat: 0.0125, susut: 0, dasar: 0, batas: 1, warna: 0xffffff, terang: 1 }, awan: { bawah: -96, atas: 150, tutup: 0.9, padat: 1.5, teduh: 0x8a4424, terang: 0.62, kilat: 9 },
   film: { terang: [1.06, 0.98, 0.9], gelap: [0.03, 0.012, 0.01], jenuh: 1.05 }, butir: { jenis: 'laju', warna: 0xffb070, warna2: 0xffe0b0, ukuran: 0.075, jumlah: 520, terang: 0.8 },
 };
 /** Ruang hampa sebelum masuk atmosfer. Awannya sudah ada tapi kosong, supaya bisa menebal waktu turun. */
@@ -38,7 +38,7 @@ const planet = (benda: 'marsJauh' | 'udaraMars'): Raksasa => ({ benda, dari: [0.
 export const STAGE: Record<string, Partial<Suasana>> = {
   'Masuk Atmosfer': { ...HAMPA, raksasa: [planet('marsJauh'), planet('udaraMars')], menuju: { surya: [-0.7, 0.3, -0.62], kuat: 4.2, jadi: TURUN, antara: [0.3, 0.72] } },
   'Di Atas Badai': { ...BADAI, raksasa: [{ ...fobos, tampak: [0.36, 0.52] }, { ...deimos, tampak: [0.4, 0.56] }], menuju: { surya: SUASANA.surya, kuat: SUASANA.suryaKuat, jadi: SUASANA, antara: [0.24, 0.5] } },
-  'Dua yang Tidak Bicara': { ragam: 1, raksasa: [{ ...fobos, dari: [0.76, 0.3, -0.95], ke: [0.76, 0.3, -0.95] }, { ...deimos, dari: [-0.62, 0.42, -1], ke: [-0.62, 0.42, -1] }] },
+  'Dua yang Tidak Bicara': { ragam: 1, raksasa: [{ ...fobos, dari: [0.76, 0.3, -0.95], ke: [0.76, 0.3, -0.95] }, { ...deimos, dari: [-0.42, 0.27, -1], ke: [-0.42, 0.27, -1] }] },
 };
 
 const BASAL = new THREE.Color(0x4a2820), TANAH = new THREE.Color(0xa85a38), PUCAT = new THREE.Color(0xd49468);

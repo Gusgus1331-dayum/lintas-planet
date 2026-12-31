@@ -77,7 +77,7 @@ export interface OpsiBahan {
   /** Cahaya tipis dari arah kamera, supaya bentuknya terbaca walau membelakangi matahari. */ isi?: number;
   /** Bagian yang menyala berdenyut mengikuti ketukan, 0 sampai 1. */ ikut?: number;
 }
-export type BahanPbr = THREE.MeshStandardMaterial & { userData: { kilat: { value: THREE.Color } } };
+export type BahanPbr = THREE.MeshStandardMaterial & { userData: { kilat: { value: THREE.Color }; /** Jarak belum ada dan utuh. */ samar: { value: THREE.Vector2 } } };
 
 export class PabrikBahan {
   readonly #tekstur: Record<JenisTekstur, Tekstur>;
@@ -100,7 +100,7 @@ export class PabrikBahan {
       uSamar: o.samar === 'ujung' ? bersama.uUjung : { value: !o.samar || o.samar === 'benda' ? new THREE.Vector2(1e6, 1e5) : new THREE.Vector2(255, 190) }, ...bersama };
     this.#isi(o, u); this.#semua.push({ o, u });
     const m = new THREE.MeshStandardMaterial({ color: o.warna ?? 0xffffff, roughness: o.kasar ?? 1, metalness: o.logam ?? 1, vertexColors: true, side: o.dua ? THREE.DoubleSide : THREE.FrontSide }) as BahanPbr;
-    m.userData = { kilat };
+    m.userData = { kilat, samar: u.uSamar as { value: THREE.Vector2 } };
     m.defines = { ...m.defines, ...(o.dunia ? { DUNIA: 1 } : {}), ...(o.landai ? { LANDAI: 1 } : {}), ...(o.bara ? { BARA: 1 } : {}), ...(o.larut === undefined ? {} : { LARUT: o.larut.toFixed(1) }) };
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, u);

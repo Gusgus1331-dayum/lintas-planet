@@ -5,6 +5,7 @@ import { DT, LAJU_MAJU, adalahRintangan, laserMenyala, sasaran } from '../aturan
 import type { Dunia, Kejadian } from '../aturan/simulasi.ts';
 import type { IdSenjata } from '../data/senjata.ts';
 import type { IdTempat, JenisMusuh } from '../data/tipe.ts';
+import { alih } from './alih.ts';
 import { Awan } from './awan.ts';
 import { Bahaya3D } from './bahaya3d.ts';
 import { PabrikBahan, TANJAK, TEKUK, bahanSendiri, bersama, geserJalan, lengkungkan } from './bahan.ts';
@@ -77,7 +78,7 @@ export class Tampilan {
   readonly #kapal: THREE.Group; #badan: THREE.Mesh<THREE.BufferGeometry, ReturnType<PabrikBahan['buat']>>; readonly #api: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
   readonly #bidik: THREE.Mesh; readonly #bos: Bos3D; readonly #bahaya: Bahaya3D;
   readonly #tenang = matchMedia('(prefers-reduced-motion: reduce)'); readonly #tikus = { x: 0, y: 0 };
-  #tekstur; #mutuTekstur = setelan.tekstur; #tempat: IdTempat | null = null; #stage = ''; #suasana: Suasana = suasana('dermaga'); #detail = -1; #rupa: Rupa | null = null; #kunciRupa = ''; readonly #warnaApi = new THREE.Color(0xff9a3c);
+  #tekstur; #mutuTekstur = setelan.tekstur; #tempat: IdTempat | null = null; #stage = ''; #suasana: Suasana = suasana('dermaga'); /** Rasa di awal stage dan sejauh apa sudah berpindah. */ #asal: Suasana = this.#suasana; #pindah = 0; #detail = -1; #rupa: Rupa | null = null; #kunciRupa = ''; readonly #warnaApi = new THREE.Color(0xff9a3c);
   #dunia: Dunia | null = null; #sejak = 0; #usai = 0;
   #guncang = 0; #waktu = 0; #tempuh = 0; #dinamis = 1; #lambat = 0; #lancar = 0; #turun = 0; #melesat = 0; #kena = 0; #kilat = 0; #gelap = 1; #lihatBos = 0; #miring = 0; #redup = 0; #kaya = 0; #hadap = 0; #ketukLalu = 0;
   readonly #tikung = new THREE.Vector2(); readonly #keLangit = new THREE.Matrix4(); readonly #dariLangit = new THREE.Matrix4(); readonly #ujung = new V();
@@ -163,9 +164,9 @@ export class Tampilan {
 
   aturTempat(id: IdTempat, stage = '') {
     if (id === this.#tempat && stage === this.#stage && setelan.detail === this.#detail) return;
-    const s = this.#suasana = suasana(id, stage), pantul = setelan.cahaya > 0;
+    const s = this.#asal = this.#suasana = suasana(id, stage), pantul = setelan.cahaya > 0;
     if (id !== this.#tempat || stage !== this.#stage) { this.#gelap = 1; this.#hadap = 0; }
-    this.#tempat = id; this.#stage = stage; this.#detail = setelan.detail;
+    this.#tempat = id; this.#stage = stage; this.#detail = setelan.detail; this.#pindah = 0;
     bersama.uKabut.value.set(s.kabut.padat, s.kabut.susut, s.kabut.dasar, s.kabut.batas); bersama.uKabutWarna.value.set(s.kabut.warna).multiplyScalar(s.kabut.terang);
     this.#langit.atur(s, this.#adegan);
     if (!pantul) this.#adegan.environment = null;
@@ -176,9 +177,19 @@ export class Tampilan {
     this.#alam.atur(id, setelan.detail, s); this.#bahaya.aturTempat(id, id in TEMPAT_MARS); this.#garis.kosongkan();
     for (const j of ['tiang', 'palang'] as const) this.#ambil(j === 'tiang' ? TIANG[id] ?? 'karang' : 'pipa');
   }
+  /** Langit, kabut, dan awan berpindah pelan ke rasa yang dituju stage ini. Langitnya dilukis ulang sedikit demi sedikit, bukan tiap frame. */
+  #berpindah(bagian: number) {
+    const a = this.#asal, m = a.menuju; if (!m?.jadi) return;
+    const [dari, ke] = m.antara ?? [0, 1], t = Math.round(mulus(dari, ke, bagian) * 60) / 60; if (t === this.#pindah) return;
+    this.#pindah = t; const s = this.#suasana = alih(a, m.jadi, t), env = this.#adegan.environment;
+    bersama.uKabut.value.set(s.kabut.padat, s.kabut.susut, s.kabut.dasar, s.kabut.batas); bersama.uKabutWarna.value.set(s.kabut.warna).multiplyScalar(s.kabut.terang);
+    this.#langit.atur(s, this.#adegan); if (!env) this.#adegan.environment = null;
+    this.#surya.color.set(s.suryaWarna); this.#pasca.warna(s); this.#butir.atur(s.butir, setelan.efek); if (s.awan) this.#awan.rasa(s.awan);
+  }
   /** Cahaya tiap frame: denyut ketukan, gelap mendadak, matahari yang bergerak, dan arah hadap kapal sesudah membelok. */
   #terangi(d: Dunia | null, dt: number) {
-    const s = this.#suasana, w = this.#waktu, ketuk = d ? d.ketuk : w * 1.2, q = ketuk - Math.floor(ketuk), bagian = d && d.stage.panjang ? d.jarak / d.stage.panjang : 0;
+    const w = this.#waktu, ketuk = d ? d.ketuk : w * 1.2, q = ketuk - Math.floor(ketuk), bagian = d && d.stage.panjang ? d.jarak / d.stage.panjang : 0;
+    this.#berpindah(bagian); const s = this.#suasana;
     const denyut = ketuk < 0 ? 0 : Math.exp(-q * 4.2) * (this.#tenang.matches ? 0.35 : d ? 1 : 0.4);
     this.#redup += ((d?.gelap ? 1 : 0) - this.#redup) * (1 - Math.exp(-dt * 7)); this.#kaya += ((d?.lapis ?? 0) / 3 - this.#kaya) * (1 - Math.exp(-dt * 1.5));
     const g = this.#redup, b = d?.belok ?? [0, 0]; bersama.uDenyut.value.set(denyut, ketuk, g < 0.01 ? 0 : g); bersama.uTerang.value = 1 - 0.86 * g; bersama.uAngin.value = d ? d.angin + d.dorong[0] : 0;

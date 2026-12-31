@@ -26,11 +26,13 @@ for (const id of pilih) if (!LAGU[id]) throw new Error(`Lagu "${id}" tidak ada`)
 // ---------- Membaca nadanya ----------
 const NAMA = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'], sebut = (m: number) => `${NAMA[m % 12]}${Math.floor(m / 12) - 1}`;
 interface Bunyi { apa: string; lapis: number; m: number; dari: number; sampai: number }
+/** Bar sampai semua polanya kembali ke awal. */
+const satuPutaran = (L: DefLagu) => Math.max(...[L.akor, ...[...L.bas, ...L.iring, ...L.petik, ...L.nada].map((b) => b[3])].map((p) => p.split(' ').length));
 /** Semua nada satu putaran penuh, dalam seperempat ketukan. */
 function semuaNada(L: DefLagu): Bunyi[] {
   const akor = L.akor.split(' ').map(bacaAkor), per = L.bar * 4, hasil: Bunyi[] = [];
   for (const cara of ['bas', 'iring', 'petik', 'nada'] as const) for (const [l, alat, , pola] of L[cara]) {
-    const bar = pola.split(' '), n = Math.max(akor.length, bar.length) * per, di = (i: number) => { const p = bar[Math.floor(i / per) % bar.length]!; return p[i % per % p.length]!; };
+    const bar = pola.split(' '), n = satuPutaran(L) * per, di = (i: number) => { const p = bar[Math.floor(i / per) % bar.length]!; return p[i % per % p.length]!; };
     for (let i = 0; i < n; i++) {
       const h = di(i); if (h === '.' || h === '-') continue;
       let j = i + 1; while (di(j) === '-' && j < i + 48) j++;
@@ -44,7 +46,7 @@ function tulisNada(id: IdLagu) {
   const L = LAGU[id], per = L.bar * 4, akor = L.akor.split(' '), semua = semuaNada(L);
   console.log(`\n${id}  ${L.bpm} ketukan, ${L.tangga.join(' ')}`);
   for (const apa of new Set(semua.filter((b) => b.apa.startsWith('nada')).map((b) => `${b.lapis} ${b.apa}`))) {
-    const isi = semua.filter((b) => `${b.lapis} ${b.apa}` === apa), bar = Math.max(akor.length, ...isi.map((b) => Math.floor(b.dari / per) + 1)); console.log(` lapis ${apa}`);
+    const isi = semua.filter((b) => `${b.lapis} ${b.apa}` === apa), bar = satuPutaran(L); console.log(` lapis ${apa}`);
     for (let k = 0; k < bar; k += 4) console.log(`   ${Array.from({ length: 4 }, (_, i) => { const n = isi.filter((b) => Math.floor(b.dari / per) === k + i); return `${akor[(k + i) % akor.length]!.padEnd(6)} ${n.map((b) => `${sebut(b.m)}${(b.dari % 4) ? "'" : ''}:${b.sampai - b.dari}`).join(' ')}`.padEnd(52); }).join('| ')}`);
   }
   // Setengah nada, dekat atau selang satu oktaf, yang bunyi bersamaan di ketukan kuat, kecuali memang isi akornya.
@@ -70,13 +72,16 @@ interface Ukuran { lufs: number; ayun: number; puncak: number; lengkung: number;
 /** Berjalan di dalam browser. */
 async function ukurDiBrowser(o: { id: IdLagu; lapis: number; putaran: number; marah: boolean; keras?: number; wav: boolean }): Promise<Ukuran> {
   const jalur = '/src/tampilan/musik.ts', { Mesin } = await import(jalur) as typeof import('../src/tampilan/musik.ts'), { LAGU } = await import('/src/data/lagu.ts' as string) as typeof import('../src/data/lagu.ts');
-  const L = LAGU[o.id], asli = L.keras; if (o.keras) L.keras = o.keras;
+  const L = LAGU[o.id], asli = L.keras;
   const sr = 48000, bar = Math.max(...[L.akor, ...[...L.drum, ...L.bas, ...L.iring, ...L.petik, ...L.nada].map((b) => b[3])].map((p) => p.split(' ').length)), lama = bar * o.putaran * L.bar * 60 / L.bpm;
-  const c = new OfflineAudioContext(2, Math.ceil((lama + 0.1) * sr), sr), m = new Mesin(c, c.destination);
-  const main = m.mulai(o.id, 0.1, { lapis: o.lapis, diam: false, gelap: false, rehat: false, marah: o.marah, genting: false }); L.keras = asli;
-  // Dijadwalkan sedikit demi sedikit seperti di game. Ribuan nada sekaligus membuat Chrome kehabisan memori.
-  main.jadwal(1.2); for (let t = 1; t < lama; t++) void c.suspend(t).then(() => { main.jadwal(Math.min(t + 1.2, lama + 0.1)); void c.resume(); });
-  const b = await c.startRendering(), sisi = [b.getChannelData(0), b.getChannelData(1)], n = b.length;
+  // Dirender per potong 16 detik, dengan 2 detik pemanasan yang dibuang, dan nadanya dijadwalkan sedikit demi sedikit seperti di game. Sekaligus semua membuat Chrome kehabisan memori.
+  const n = Math.ceil(lama * sr), sisi = [new Float32Array(n), new Float32Array(n)], PANAS = 2;
+  for (let awal = 0; awal < lama; awal += 16) {
+    const panjang = Math.min(16, lama - awal) + PANAS, c = new OfflineAudioContext(2, Math.ceil(panjang * sr), sr); L.keras = o.keras ?? asli;
+    const main = new Mesin(c, c.destination).mulai(o.id, PANAS - awal, { lapis: o.lapis, diam: false, gelap: false, rehat: false, marah: o.marah, genting: false }); L.keras = asli;
+    main.jadwal(1.2); for (let t = 1; t < panjang; t++) void c.suspend(t).then(() => { main.jadwal(t + 1.2); void c.resume(); });
+    const b = await c.startRendering(); for (const k of [0, 1]) sisi[k]!.set(b.getChannelData(k).subarray(PANAS * sr, PANAS * sr + n - awal * sr), awal * sr);
+  }
   const tapis = (x: Float32Array, [b0, b1, b2, a1, a2]: readonly number[]) => { const y = new Float32Array(x.length); let x1 = 0, x2 = 0, y1 = 0, y2 = 0; for (let i = 0; i < x.length; i++) { const v = x[i]!, w = b0! * v + b1! * x1 + b2! * x2 - a1! * y1 - a2! * y2; x2 = x1; x1 = v; y2 = y1; y1 = w; y[i] = w; } return y; };
   // Dua tapis baku BS.1770 di 48 kHz: telinga kurang peka nada rendah dan lebih peka nada tinggi.
   const telinga = sisi.map((x) => tapis(tapis(x, [1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585]), [1, -2, 1, -1.99004745483398, 0.99007225036621]));
@@ -92,19 +97,20 @@ async function ukurDiBrowser(o: { id: IdLagu; lapis: number; putaran: number; ma
 const server = await createServer({ server: { port: 0, hmr: false, watch: null }, logLevel: 'error' }); await server.listen();
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
-  const p = await browser.newPage(), kosong = `${server.resolvedUrls!.local[0]}ukur-lagu`;
-  await p.route(kosong, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' })); await p.goto(kosong);
-  const ukur = (id: IdLagu, l: number, keras?: number) => p.evaluate(ukurDiBrowser, { id, lapis: l, putaran, marah, wav: !!wav && !keras, ...(keras ? { keras } : {}) });
+  const kosong = `${server.resolvedUrls!.local[0]}ukur-lagu`;
   const f = (v: number, n = 7, d = 1) => v.toFixed(d).padStart(n);
   console.log(`${'lagu'.padEnd(10)} lapis   LUFS   ayun puncak lengkung%   bas tengah tinggi (dB dari total)  keras`);
   for (const id of pilih) {
+    const p = await browser.newPage(); await p.route(kosong, (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html>' })); await p.goto(kosong);
+    const ukur = (l: number, keras?: number, akhir = true) => p.evaluate(ukurDiBrowser, { id, lapis: l, putaran, marah, wav: !!wav && akhir, ...(keras ? { keras } : {}) });
     let baru: number | undefined;
     // Peredam membuat kerasnya tidak lurus dengan `keras`, jadi didekati beberapa kali.
-    if (samakan) { baru = LAGU[id].keras; for (let i = 0; i < 5; i++) { const beda = sasaran - (await ukur(id, 3, baru)).lufs; if (Math.abs(beda) < 0.1) break; baru = Math.max(0.3, Math.min(3, baru * 10 ** (beda / 16))); } }
+    if (samakan) { baru = LAGU[id].keras; for (let i = 0; i < 5; i++) { const beda = sasaran - (await ukur(3, baru, false)).lufs; if (Math.abs(beda) < 0.1) break; baru = Math.max(0.3, Math.min(3, baru * 10 ** (beda / 16))); } }
     for (const l of lapis) {
-      const u = await ukur(id, l, baru); if (u.pcm) { mkdirSync(wav, { recursive: true }); const d = Buffer.from(u.pcm, 'base64'), k = Buffer.alloc(44); k.write('RIFF', 0); k.writeUInt32LE(36 + d.length, 4); k.write('WAVEfmt ', 8); k.writeUInt32LE(16, 16); k.writeUInt16LE(1, 20); k.writeUInt16LE(2, 22); k.writeUInt32LE(48000, 24); k.writeUInt32LE(192000, 28); k.writeUInt16LE(4, 32); k.writeUInt16LE(16, 34); k.write('data', 36); k.writeUInt32LE(d.length, 40); writeFileSync(join(wav, `${id}-${l}.wav`), Buffer.concat([k, d])); }
+      const u = await ukur(l, baru); if (u.pcm) { mkdirSync(wav, { recursive: true }); const d = Buffer.from(u.pcm, 'base64'), k = Buffer.alloc(44); k.write('RIFF', 0); k.writeUInt32LE(36 + d.length, 4); k.write('WAVEfmt ', 8); k.writeUInt32LE(16, 16); k.writeUInt16LE(1, 20); k.writeUInt16LE(2, 22); k.writeUInt32LE(48000, 24); k.writeUInt32LE(192000, 28); k.writeUInt16LE(4, 32); k.writeUInt16LE(16, 34); k.write('data', 36); k.writeUInt32LE(d.length, 40); writeFileSync(join(wav, `${id}-${l}.wav`), Buffer.concat([k, d])); }
       console.log(`${id.padEnd(10)} ${String(l).padStart(5)}${f(u.lufs)}${f(u.ayun)}${f(u.puncak, 7, 2)}${f(u.lengkung, 10, 2)}${f(u.bas, 6)}${f(u.tengah)}${f(u.tinggi)}${' '.repeat(18)}${baru && l === 3 ? `${LAGU[id].keras} jadi ${baru.toFixed(2)}` : LAGU[id].keras}`);
     }
+    await p.close();
   }
 } finally { await browser.close(); await server.close(); rmSync(kunci, { force: true }); }
 process.exit(0);

@@ -17,6 +17,7 @@ const GAMBAR = Object.assign({}, ...SEMUA.map((k) => k.gambar)) as KelompokBahay
 /** Tiap bahaya: bunyi aba-aba, lalu bunyi mendarat. */
 export const bunyiBahaya = (a: AlatBunyi) => Object.assign({}, ...SEMUA.map((k) => k.bunyi(a))) as ReturnType<KelompokBahaya['bunyi']>;
 
+export function tiapBahaya(d: Dunia | null, dt: number, a: AlatBahaya) { for (const k of SEMUA) k.tiap?.(d, dt, a); }
 export function gambarBahaya(b: BahayaIni, d: Dunia, s: Ini, a: AlatBahaya) { (GAMBAR[b.jenis] ?? polos)(b, d, s, a); }
 export function mendaratMars(b: BahayaIni, d: Dunia, a: AlatBahaya) { (MENDARAT[b.jenis] ?? hambur)(b, d, a); }
 /** Dipakai selama gambarnya sendiri belum ada: cuma tanda. */

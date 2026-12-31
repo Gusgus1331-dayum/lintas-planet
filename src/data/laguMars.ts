@@ -20,7 +20,7 @@ const TEMA = `${TANYA} ${JAWAB} ${LANGIT} ${PULANG}`;
 export const LAGU_MARS: Record<IdLaguMars, DefLagu> = {
   // Petang di warung Uni Bara: gambus bertanya, suling menjawab, piring dan kayu di sela ketukan.
   barak: {
-    bpm: 96, bar: 4, tangga: ['D4', 'harmonis'], keras: 1, gema: 0.22, ayun: 0.16,
+    bpm: 96, bar: 4, tangga: ['D4', 'harmonis'], keras: 1.12, gema: 0.22, ayun: 0.16,
     akor: 'Dm Gm7 Dm A7 Dm Gm7 A7 Dm F C7 F A7 Gm7 Dm Edim A7',
     drum: [
       [0, 'tanah', 0.62, x(7, 'x.....x...x.....', 'x.....x...x..x..')], [0, 'kendang', 0.4, x(3, '....t..k....t.kt', '....t..k..t.tktk')], [0, 'kayu', 0.4, '..x..x....x..x..'], [0, 'kocok', 0.24, 'o.x.'],
@@ -37,7 +37,7 @@ export const LAGU_MARS: Record<IdLaguMars, DefLagu> = {
   },
   // Tema utama Mars. Putaran kedua dipegang gambus, dan sulingnya mengisi ruang kosongnya.
   gurun: {
-    bpm: 112, bar: 4, tangga: ['D3', 'frigia'], keras: 1, gema: 0.36,
+    bpm: 112, bar: 4, tangga: ['D3', 'frigia'], keras: 0.9, gema: 0.36,
     akor: 'Dm Bb Eb Dm Dm Bb Cm D5 Gm F Eb Bb Dm Bb Cm D5',
     drum: [
       [0, 'tanah', 0.86, x(7, 'x.....x.x.......', 'x.....x.x...x.x.')], [0, 'kendang', 0.42, x(3, '..t...t...k.t..k', '..t...t...k.tktk')], [0, 'kocok', 0.26, 'o.x.'],
@@ -55,7 +55,7 @@ export const LAGU_MARS: Record<IdLaguMars, DefLagu> = {
   },
   // Hutan antena: petikan gugur dari atas ke bawah, tidak pernah pas di ketukan. Kait gurun terdengar jauh di balik batang.
   karat: {
-    bpm: 100, bar: 4, tangga: ['A3', 'harmonis'], keras: 1, gema: 0.4, gaung: 0.2,
+    bpm: 100, bar: 4, tangga: ['A3', 'harmonis'], keras: 1.05, gema: 0.4, gaung: 0.2,
     akor: 'Am Am/G FM7 E7 Dm7 Am/C Bdim E7 FM7 C/E Dm7 Am FM7 Dm7 E7sus4 E7',
     drum: [
       [0, 'tanah', 0.72, 'x..x......x..... x..x......x...x.'], [0, 'kayu', 0.4, '......x....x..o.'], [0, 'kocok', 0.26, '..x...x...x..ox.'],
@@ -72,7 +72,7 @@ export const LAGU_MARS: Record<IdLaguMars, DefLagu> = {
   },
   // Ladang kapal mati. Tema gurun tinggal nada-nada panjangnya. Di lapis terakhir, pawainya terdengar lagi dari jauh.
   bangkai: {
-    bpm: 92, bar: 4, tangga: ['D3', 'frigia'], keras: 1, gema: 0.52, gaung: 0.24,
+    bpm: 92, bar: 4, tangga: ['D3', 'frigia'], keras: 0.97, gema: 0.52, gaung: 0.24,
     akor: 'Dm Gm Eb Dm Dm Bb Cm Dm Gm Dm Eb Bb Dm Gm Cm D5',
     drum: [
       [0, 'tanah', 0.62, 'x..o............ x..o......o.....'], [0, 'desir', 0.07, `x............... ${kosong(3)}`], [0, 'gong', 0.36, `x............... ${kosong(7)}`],
@@ -88,7 +88,7 @@ export const LAGU_MARS: Record<IdLaguMars, DefLagu> = {
   },
   // Pawai yang pincang, turun ke Marineris. Tiap empat bar barisannya tambah tebal.
   jurang: {
-    bpm: 118, bar: 4, tangga: ['D3', 'frigia'], keras: 1, gema: 0.26,
+    bpm: 118, bar: 4, tangga: ['D3', 'frigia'], keras: 0.9, gema: 0.26,
     akor: 'Dm Dm Cm Dm Gm F Bb Dm Eb Dm Cm Dm Eb Bb Cm D5',
     drum: [
       [0, 'kick', 1.2, 'x.....x...x.....'], [0, 'snareMars', 0.68, x(3, 'x..oo.x..x..o...', 'x..oo.x.xoxoxxxx')], [0, 'tanah', 0.6, `${kosong(4)} ${x(4, '..........x...x.')} ${x(8, '....x..x..x.x.x.')}`], [0, 'besi', 0.26, `${kosong(8)} ${x(8, '..x.......x.....')}`],
@@ -122,7 +122,7 @@ export const LAGU_MARS: Record<IdLaguMars, DefLagu> = {
   },
   // Tema gurun di atas badai: naik nadanya, naik lajunya, semua ikut.
   puncak: {
-    bpm: 126, bar: 4, tangga: ['F3', 'frigia'], keras: 1, gema: 0.34, pompa: 0.25,
+    bpm: 126, bar: 4, tangga: ['F3', 'frigia'], keras: 0.81, gema: 0.34, pompa: 0.25,
     akor: 'Fm Db Gb Fm Fm Db Ebm F5 Bbm Ab Gb Db Fm Db Ebm F5',
     drum: [
       [0, 'kickKeras', 1, 'x.....x.x.......'], [0, 'snareMars', 0.5, x(3, '....x..o....x..o', '....x..o.o.oxxxx')], [0, 'tanah', 0.6, '..x..x....x..x..'], [0, 'hat', 0.36, '..x.'],
@@ -140,11 +140,11 @@ export const LAGU_MARS: Record<IdLaguMars, DefLagu> = {
   },
   // Tema gurun dengan nada yang sama, tapi akornya sudah pulang ke mayor. Di tengahnya motif Kala dari lagu.ts, dan tetap tidak selesai.
   senja: {
-    bpm: 76, bar: 4, tangga: ['Bb3', 'mayor'], keras: 1, gema: 0.46,
+    bpm: 76, bar: 4, tangga: ['Bb3', 'mayor'], keras: 0.9, gema: 0.46,
     akor: 'BbM7 Gm7 EbM7 F Dm7 Gm7 Cm7 Bb Bb F/A Gm7 EbM7 BbM7 Gm7 Cm7 F7sus4',
     drum: [[0, 'tanah', 0.36, 'x.........o.....'], [3, 'sikat', 0.28, '....x.......x...'], [3, 'kocok', 0.22, 'o.x.'], [3, 'desir', 0.05, `x............... ${kosong(3)}`]],
     bas: [[0, 'basPetik', 0.74, '1-------5---3---']],
-    iring: [[0, 'alas', 0.4, 'x---------------'], [2, 'paduan', 0.18, 'x---------------'], [3, 'biola', 0.24, 'x---------------']],
+    iring: [[0, 'alas', 0.5, 'x---------------'], [2, 'paduan', 0.18, 'x---------------'], [3, 'biola', 0.24, 'x---------------']],
     petik: [[0, 'gambus', 0.72, '1---3---4---3--- 1---3---5---4---'], [2, 'kaca', 0.42, '......5-......6- ..........7-....']],
     nada: [
       [1, 'suling', 0.6, `2---6-----7-6--- 5---6-7-4------- 5---7---9---a--- 9-----8-6------- 2---6-----7-6--- 5---6-7-b------- c---b-a-8------- 9---8-a-9------- ${kosong(4)} 9---d-----e-d--- c---d-e-b------- c---b---a---8--- 7---8----------- ${kosong(12)} 9---d-----e-d--- c---d-e-b------- c---b---a---8--- 7---8-----------`],

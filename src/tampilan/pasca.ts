@@ -12,7 +12,7 @@ export class Pasca {
   readonly #pendar = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.17, 0.55, 1.25);
   readonly #campur: THREE.ShaderMaterial; readonly #halus: THREE.ShaderMaterial; readonly #kuas = new FullScreenQuad();
   #s: Pick<Setelan, 'pasca' | 'cahaya' | 'tepi'> = { pasca: 0, cahaya: 0, tepi: 0 }; #sampel = 0;
-  /** 0..1, diisi tiap frame oleh Tampilan. */ readonly rasa = { melesat: 0, kena: 0, sekarat: 0, kilat: 0, gelap: 0, /** Lapis lagu: makin lengkap makin kaya warnanya. */ kaya: 0 }; #jenuh = 1;
+  /** 0..1, diisi tiap frame oleh Tampilan. */ readonly rasa = { melesat: 0, kena: 0, sekarat: 0, kilat: 0, gelap: 0, /** Amarah Mars: pinggir layar menghangat. */ panas: 0, /** Lapis lagu: makin lengkap makin kaya warnanya. */ kaya: 0 }; #jenuh = 1;
 
   constructor(r: THREE.WebGLRenderer) {
     this.#r = r;
@@ -20,8 +20,8 @@ export class Pasca {
     this.#akhir = new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false });
     this.#campur = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false, vertexShader: LAYAR_PENUH, defines: { PENUH: 0, SINAR: 0 },
-      uniforms: { t: { value: null }, pajanan: { value: 1 }, terang: { value: new THREE.Vector3(1, 1, 1) }, gelapW: { value: new THREE.Vector3() }, jenuh: { value: 1 }, melesat: { value: 0 }, kena: { value: 0 }, sekarat: { value: 0 }, kilat: { value: 0 }, gelap: { value: 0 }, waktu: { value: 0 }, surya: { value: new THREE.Vector3() }, suryaW: { value: new THREE.Color() }, rasio: { value: 1 } },
-      fragmentShader: /* glsl */`varying vec2 vUv; uniform sampler2D t; uniform float pajanan, jenuh, melesat, kena, sekarat, kilat, gelap, waktu, rasio; uniform vec3 terang, gelapW, surya, suryaW;
+      uniforms: { t: { value: null }, pajanan: { value: 1 }, terang: { value: new THREE.Vector3(1, 1, 1) }, gelapW: { value: new THREE.Vector3() }, jenuh: { value: 1 }, melesat: { value: 0 }, kena: { value: 0 }, sekarat: { value: 0 }, kilat: { value: 0 }, gelap: { value: 0 }, panas: { value: 0 }, waktu: { value: 0 }, surya: { value: new THREE.Vector3() }, suryaW: { value: new THREE.Color() }, rasio: { value: 1 } },
+      fragmentShader: /* glsl */`varying vec2 vUv; uniform sampler2D t; uniform float pajanan, jenuh, melesat, kena, sekarat, kilat, gelap, panas, waktu, rasio; uniform vec3 terang, gelapW, surya, suryaW;
         float acak(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
         // Kurva film ACES (Stephen Hill): terang sekali tetap berwarna, tidak langsung putih.
         vec3 film(vec3 c){ c = mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c; c = (c*(c+.0245786)-.000090537)/(c*(.983729*c+.4329510)+.238081); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c, 0., 1.); }
@@ -46,6 +46,7 @@ export class Pasca {
             w *= 1. - smoothstep(.12, .85, v)*.75;
           #endif
           w = mix(w, vec3(.55,.02,.0), clamp((sekarat*(.75+.25*sin(waktu*5.)) + kena*.7)*smoothstep(.1,.55,v), 0., .8)*.8);
+          w = mix(w, vec3(.95,.2,.015), panas * .55 * smoothstep(.17, .62, v + .035*sin(vUv.x*11. + waktu*1.3)*sin(vUv.y*8. - waktu*1.9)));
           w *= 1. - gelap;
           gl_FragColor = vec4(mix(12.92*w, 1.055*pow(max(w,vec3(1e-5)), vec3(1./2.4)) - .055, step(.0031308, w)), 1.);
           #if PENUH
@@ -84,7 +85,7 @@ export class Pasca {
     r.setRenderTarget(this.#adegan); r.clear(); r.render(adegan, kamera);
     if (this.#s.pasca > 0) this.#pendar.render(r, this.#adegan, this.#adegan, 0, false);
     u.t!.value = this.#adegan.texture; u.waktu!.value = waktu % 1000;
-    for (const k of ['melesat', 'kena', 'sekarat', 'kilat', 'gelap'] as const) u[k]!.value = this.rasa[k];
+    for (const k of ['melesat', 'kena', 'sekarat', 'kilat', 'gelap', 'panas'] as const) u[k]!.value = this.rasa[k];
     u.jenuh!.value = this.#jenuh * (1 + 0.1 * this.rasa.kaya); this.#pendar.strength = 0.17 + 0.05 * this.rasa.kaya;
     if (this.#s.cahaya > 1) { // letak matahari di layar; z = seberapa searah dengan kamera
       const depan = surya.dot(kamera.getWorldDirection(new THREE.Vector3())), p = surya.clone().multiplyScalar(500).add(kamera.position).project(kamera);

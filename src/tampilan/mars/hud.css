@@ -5,13 +5,13 @@
 .irama :is(.amarah, .mangkuk, .sumbat) { overflow: visible; will-change: transform; }
 .amarah .alas { stroke: #1a0a07b8; stroke-width: 9; stroke-linecap: round; }
 .alur { stroke: var(--gading); stroke-width: 3.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.15s, stroke-width 0.15s; }
-.batas { stroke: var(--gelap); stroke-width: 7; paint-order: stroke; fill: var(--gading); } path.batas:first-child { stroke: var(--gading); stroke-width: 2.5; }
-.amarah :is(.lidah, .hitung) path { fill: var(--bara); stroke: var(--gelap); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; opacity: 0; transform-box: fill-box; transform-origin: 100% 100%; scale: 0.2; transition: opacity 0.12s, scale 0.18s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.ambang path { stroke: var(--gelap); stroke-width: 4; paint-order: stroke; fill: var(--gading); } .ambang path:first-child { stroke: var(--gading); stroke-width: 2.5; }
+.amarah :is(.lidah, .hitung) path { fill: var(--api); stroke: var(--gelap); stroke-width: 3.5; stroke-linejoin: round; paint-order: stroke; opacity: 0; transform-box: fill-box; transform-origin: 100% 100%; scale: 0.2; transition: opacity 0.12s, scale 0.18s cubic-bezier(0.3, 1.8, 0.5, 1); }
 .amarah :is(.lidah, .hitung) path.ada { opacity: 1; scale: 1; }
 .amarah[data-tingkat=Panas] .alur { stroke: var(--bara); stroke-width: 7; }
-.amarah[data-tingkat=Meledak] :is(.alur, .alas, .batas) { opacity: 0; }
-.amarah .hitung path { fill: #fff3d0; stroke: #c42a08; stroke-width: 5; }
-.rasa { position: absolute; right: 16.5vh; top: 2.6vh; display: grid; justify-items: end; white-space: nowrap; line-height: 1; text-shadow: 0 0 3px #1a0a07, 0 0 6px #1a0a07, 0 2px 0 #1a0a07; }
+.amarah[data-tingkat=Meledak] :is(.alur, .alas, .ambang) { opacity: 0; }
+.amarah .hitung path { fill: #fff3d0; stroke: #b32405; stroke-width: 6; }
+.rasa { position: absolute; right: 18.6vh; top: 2.6vh; display: grid; justify-items: end; white-space: nowrap; line-height: 1; text-shadow: 0 0 3px #1a0a07, 0 0 6px #1a0a07, 0 2px 0 #1a0a07; }
 .rasa b { font: 600 1.7rem/1 var(--judul); color: #ffcf7a; } .rasa[data-tingkat=Meledak] b { font-size: 3.6rem; line-height: 0.85; color: #fff3d0; } .rasa span { font-weight: 700; }
 
 /* ---------- Pasir: mengisi mangkuk di dalam busur irama ---------- */
@@ -19,17 +19,17 @@
 .mangkuk [data-h=pasir] { transition: transform 0.2s; }
 .macet .muka { stroke: #fff; }
 .lampu { fill: #fff; stroke: var(--gelap); stroke-width: 2; }
-.gumpal { stroke: var(--pasir); stroke-width: 13; stroke-dasharray: 4 1.5; } .silang path:last-child { stroke: var(--gelap); stroke-width: 4.5; }
+.gumpal { stroke: var(--pasir); stroke-width: 13; stroke-dasharray: 4 1.5; } .silang path:last-child { stroke: var(--gelap); stroke-width: 5.5; stroke-linecap: round; }
 .kini .lampu { visibility: hidden; } .kini .gumpal { stroke: #fff; stroke-width: 16; }
 .obat { position: absolute; top: 11vh; translate: -50%; display: flex; align-items: center; gap: 0.35rem; padding: 0 0.6rem 0.1rem; white-space: nowrap; font-weight: 700; font-size: 1.15rem; line-height: 1.5; background: #1a0a07c8; }
 .obat i { width: 1.7rem; height: 0.55rem; border: 1px solid var(--gading); } .obat u { display: block; height: 100%; background: var(--gading); transform: scaleX(0); transform-origin: left; }
 
 /* ---------- Pelat, gema, dan sel yang terkunci ---------- */
 .pelat { display: flex; align-items: center; gap: 0.3rem; width: fit-content; padding: 0.1rem 0.6rem 0.15rem 0.35rem; background: #1a0a07a8; } .pelat span { margin-left: 0.2rem; }
-.pelat svg { width: 1.35rem; height: 1.35rem; fill: #fbeed2; stroke: #2f5f86; stroke-width: 2; } .pelat path { display: none; } .pelat .pecah { fill: none; stroke: #b9a184; } .pecah path { display: block; } .pecah circle:nth-child(2) { display: none; } .pelat .pecah ~ span { color: var(--redup); }
-.gema { position: absolute; left: 16.5vh; top: 9.4vh; display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; font-weight: 700; font-size: 1.15rem; line-height: 1; color: #fff3c0; text-shadow: 0 0 3px #1a0a07, 0 0 6px #1a0a07, 0 2px 0 #1a0a07; }
+.pelat svg { width: 1.35rem; height: 1.35rem; fill: #fbeed2; stroke: #2f5f86; stroke-width: 2; } .pelat path { display: none; } .pelat .pecah { fill: none; stroke: #b9a184; } .pecah path { display: block; } .pecah circle:nth-child(2) { display: none; } .pelat.habis span { color: var(--redup); }
+.gema { position: absolute; left: 17.5vh; top: 9.4vh; display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; font-weight: 700; font-size: 1.15rem; line-height: 1; color: #fff3c0; text-shadow: 0 0 3px #1a0a07, 0 0 6px #1a0a07, 0 2px 0 #1a0a07; }
 .irama .gema svg { position: static; width: 1.7rem; height: 1.4rem; stroke: #fff3c0; stroke-width: 3; stroke-linecap: round; }
-.mars .seru { left: 16.5vh; }
+.mars .seru { left: 17.5vh; }
 .sel.kunci { color: #ffcf7a; } .sel.kunci i { border-color: #8d7a6c; background: linear-gradient(45deg, #0000 40%, #ffcf7a 40% 60%, #0000 60%); }
 
 /* ---------- Boss berdua: tiap batang punya nama sendiri, yang tersisa pindah ke tengah ---------- */

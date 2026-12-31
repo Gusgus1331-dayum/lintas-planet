@@ -3,26 +3,15 @@
 import * as THREE from 'three';
 import { buatAcak } from '../aturan/acak.ts';
 import type { Rupa } from '../aturan/kapal.ts';
-import { HIAS_MODUL, PUCUK_PALU } from './mars/kapal.ts';
+import { BAJA, KARET, KAYU, KUNINGAN, TEMBAGA, kali, pipaZ, selang, taruh, tutupPanci } from './bagianKapal.ts';
+import type { Potong } from './bagianKapal.ts';
+import { HIAS_MODUL, KARATAN, KEPALA_PALU, PUCUK_PALU, badanBaja, lambungJauh, meriamJauh, reaktorJauh, siripJauh } from './mars/kapal.ts';
 import { BENDA_MARS } from './mars/model.ts';
 import { BESI, KARAT, KULIT_MUSUH, LOGAM, NOL, PI, PUTIH, WARNA, bagian, batu, bola, bubut, cincin, gabung, kerucut, kotak, nyala, papan, tabung, tiang } from './rakit.ts';
 import type { Kulit, Tiga } from './rakit.ts';
 export * from './rakit.ts';
 
 // ---------- Pipit ----------
-type Potong = THREE.BufferGeometry;
-const KUNINGAN: Kulit = { w: 0xd2a044, k: 0.4, l: 1 }, KAYU: Kulit = { w: 0x7a4422, k: 0.7 }, BAJA: Kulit = { w: 0xb4bec2, k: 0.42, l: 1 }, TEMBAGA: Kulit = { w: 0xc06a3a, k: 0.4, l: 1 }, KARET: Kulit = { w: 0x2a2320, k: 0.8 };
-const kali = <T>(n: number, f: (i: number) => T) => Array.from({ length: n }, (_, i) => f(i));
-/** Menaruh rakitan kecil yang sudah jadi di badan kapal. */
-const taruh = (b: Potong[], p: Tiga, r: Tiga = NOL, s = 1) => gabung(...b).applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(s, s, s)));
-/** Tabung sepanjang z. `a` ujung belakang, `b` ujung depan. */
-const pipaZ = (a: number, b: number, t: number, n = 12) => tabung(a, b, t, n).rotateX(PI / 2);
-const selang = (t: readonly Tiga[], r: number, n = 14) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(t.map((q) => new THREE.Vector3(...q))), n, r, 6);
-/** Tutup panci Mbok Obeng, menghadap +y. */
-const tutupPanci = (r: number, k: Kulit, gagang: Kulit = KARET) => [
-  bagian(new THREE.SphereGeometry(r * 1.35, 20, 5, 0, PI * 2, 0, 0.8), k, [0, r * -0.94, 0], NOL, 1, true), bagian(cincin(r, r * 0.09, 22, 6), k, [0, r * 0.02, 0], [PI / 2, 0, 0], 1, true),
-  bagian(tabung(r * 0.09, r * 0.09, r * 0.22, 6), BESI, [0, r * 0.48, 0]), bagian(bola(r * 0.2, 9), gagang, [0, r * 0.62, 0], NOL, [1, 0.75, 1], true)];
-
 /** Satu pucuk senjata, pangkalnya di titik nol dan mengarah ke -z. Tiap tingkat meriam menambah panjang dan satu gelang menyala. */
 const PUCUK: Record<Rupa['senjata'], (m: number, api: number, ganda: boolean) => Potong[]> = {
   palu: PUCUK_PALU,
@@ -51,9 +40,19 @@ const PUCUK: Record<Rupa['senjata'], (m: number, api: number, ganda: boolean) =>
 };
 /** Tempat tiap pucuk. Jarak mendatarnya sama dengan jarak peluru di `tembak()`. */
 function pucuk(senjata: Rupa['senjata'], laras: number): { x: number; putar: number }[] {
-  const [n, jarak, kipas] = senjata === 'stempel' ? [laras, 0.85, 0] : senjata === 'sobek' ? [laras, 0.46, 0.2] : [laras > 2 ? 2 : 1, senjata === 'paku' ? 1.4 : 1.6, 0];
+  const [n, jarak, kipas] = senjata === 'stempel' ? [laras, 0.85, 0] : senjata === 'sobek' ? [laras, 0.46, 0.2] : [laras > 2 ? 2 : 1, { paku: 1.4, lebah: 1.6, palu: 1.8 }[senjata], 0];
   return kali(n, (i) => { const k = i - (n - 1) / 2; return { x: k * jarak, putar: -k * kipas }; });
 }
+
+/** Ujung laras, jari-jarinya, dan tepi tempat tabung pendingin menempel. Dipakai tingkat 6 dan 7. */
+const UJUNG: Record<Rupa['senjata'], (m: number) => [z: number, r: number, tepi: number]> = { stempel: (m) => [-1.24 - m * 0.16, 0.22 + m * 0.014, 0.19], sobek: (m) => [-0.8 - m * 0.09, 0.28 + m * 0.018, 0.2], paku: (m) => [-1.55 - m * 0.2, 0.34, 0.3], lebah: () => [-0.72, 0.5, 0.5], palu: () => [-0.95, 0.2, 0.27] };
+/** Letak semua pucuk di hidung dan sayap. */
+const dudukan = ({ senjata, laras }: Rupa) => pucuk(senjata, laras).map(({ x, putar }) => {
+  const jauh = Math.abs(x) > 0.65;
+  return { x, putar, jauh, y: (senjata === 'lebah' ? 0.84 : senjata === 'paku' ? 0.78 : 0.64) - Math.abs(x) * (senjata === 'lebah' ? 0.4 : 0.24), z: jauh ? 0 : Math.abs(x) > 0.3 && senjata === 'stempel' ? -0.95 : -1.3 };
+});
+/** Kepala Palu Pawai, terpisah dari badan karena maju mundur tiap ketukan. */
+export const kepalaPalu = (rupa: Rupa) => gabung(...dudukan(rupa).map(({ x, y, z }) => taruh(KEPALA_PALU(rupa.stat.meriam), [x, y, z])));
 
 /** Hiasan kecil tiap modul. Tempatnya berbeda-beda, jadi tiga modul mana pun tidak bertabrakan. */
 const HIAS: Record<Rupa['modul'][number], () => Potong[]> = {
@@ -71,16 +70,22 @@ const HIAS: Record<Rupa['modul'][number], () => Potong[]> = {
   cermin: () => [-1, 1].flatMap((s) => [bagian(selang([[s * 0.42, 0.5, -0.45], [s * 0.66, 0.6, -0.5], [s * 0.74, 0.86, -0.55]], 0.025, 6), BAJA), taruh([bagian(pipaZ(0.2, 0.17, 0.07, 16), BAJA), bagian(pipaZ(0.165, 0.165, 0.02, 16), nyala(0x9fe4ff, 0.9), [0, 0, 0.035]), bagian(kotak(0.03, 0.2, 0.01), nyala(0xffffff, 1.6), [-0.04, 0.02, 0.05], [0, 0, -0.6])], [s * 0.74, 0.98, -0.55], [-0.1, s * -0.15, 0])]),
 };
 
+/** Warna mesin dan semua yang menyala. Baja membuatnya hangat lagi. */
+export const apiKapal = (bentuk: number) => bentuk > 2 ? 0xff8a38 : bentuk ? 0x42da98 : 0xffa040;
 /** Wujud Pipit menurut upgrade, senjata, dan modul yang terpasang. */
-export function kapal({ bentuk, stat, senjata, laras, modul }: Rupa): THREE.BufferGeometry {
-  const { lambung: L, reaktor: R, meriam: M, sirip: S } = stat, asing = bentuk > 1, api = bentuk ? 0x42da98 : 0xffa040, tubuh: Tiga = asing ? [0.88, 0.78, 1] : [1, 0.86, 1];
+export function kapal(rupa: Rupa): THREE.BufferGeometry {
+  const { bentuk, stat, senjata, laras, modul } = rupa;
+  const { lambung: L, reaktor: R, meriam: M, sirip: S } = stat, asing = bentuk === 2, baja = bentuk > 2, sapu = bentuk > 1, api = apiKapal(bentuk), tubuh: Tiga = asing ? [0.88, 0.78, 1] : baja ? [1.02, 0.86, 1] : [1, 0.86, 1];
   const kuning: Kulit = { w: WARNA.kapal, k: 0.55, l: 0.25 }, krem: Kulit = { w: WARNA.krem, k: 0.6, l: 0.15 }, merah: Kulit = { w: WARNA.pos, k: 0.55, l: 0.2 }, daging: Kulit = { w: 0x1d3f39, k: 0.4, l: 0.5 }, akar: Kulit = { w: 0x24523f, k: 0.55, n: 0.15 }, trim = L > 4 ? KUNINGAN : LOGAM;
   const g: Potong[] = [], dua = (f: (s: number) => Potong[]) => g.push(...f(-1), ...f(1)), putar = (t: Parameters<typeof bubut>[0], k: Kulit) => g.push(bagian(bubut(t), k, NOL, NOL, tubuh, true));
   if (asing) { putar([[-3, 0], [-2.7, 0.14], [-2.3, 0.3]], nyala(WARNA.asing, 0.7)); g.push(bagian(bubut([[-2.35, 0.2], [-1.9, 0.44], [-1.3, 0.6], [-0.5, 0.69], [0.4, 0.69], [1, 0.62]]), daging, [0, -0.17, 0], NOL, [0.86, 0.68, 1], true)); }
-  else putar([[-2.5, 0], [-2.46, 0.16], [-2.3, 0.3]], LOGAM);
+  else if (!baja) putar([[-2.5, 0], [-2.46, 0.16], [-2.3, 0.3]], LOGAM);
   putar([[-2.3, 0.3], [-1.9, 0.46], [-1.3, 0.6], [-0.5, 0.68], [0.35, 0.66]], kuning);
-  putar([[0.35, 0.68], [0.55, 0.665]], krem); putar([[0.55, 0.67], [0.78, 0.635]], merah); putar([[0.78, 0.64], [0.98, 0.6]], krem);
-  putar([[0.98, 0.6], [1.6, 0.44], [2.0, 0.34]], asing ? daging : kuning);
+  if (baja) g.push(...badanBaja(tubuh));
+  else {
+    putar([[0.35, 0.68], [0.55, 0.665]], krem); putar([[0.55, 0.67], [0.78, 0.635]], merah); putar([[0.78, 0.64], [0.98, 0.6]], krem);
+    putar([[0.98, 0.6], [1.6, 0.44], [2.0, 0.34]], asing ? daging : kuning);
+  }
   g.push(
     // Kokpit terbuka: bibir, kaca depan, dan Sena dengan syalnya.
     bagian(cincin(0.4, 0.07, 18, 6), { w: 0x5a3620, k: 0.7 }, [0, 0.5, -0.35], [PI / 2, 0, 0], [0.95, 1.3, 1], true),
@@ -99,9 +104,9 @@ export function kapal({ bentuk, stat, senjata, laras, modul }: Rupa): THREE.Buff
   );
   // Wajah di hidung dan ekor bercabang seperti burung. Mata yang tersentuh inti asing berganti warna.
   dua((s) => [
-    taruh([bagian(pipaZ(0.2, 0.19, 0.16, 16), { w: 0x5a3620, k: 0.6 }), bagian(pipaZ(0.155, 0.155, 0.02, 16), nyala(bentuk > +(s < 0) ? 0xb8ffe0 : 0xfff0b0, 1), [0, 0, -0.085]), bagian(pipaZ(0.065, 0.065, 0.02, 10), { w: 0x3b2413 }, [s * -0.03, 0, -0.098]), bagian(kotak(0.4, 0.07, 0.1), { w: 0x9a6a18, k: 0.6 }, [0, 0.2, -0.05], [0, 0, s * -0.25])], [s * 0.36 * tubuh[0], 0.22, -1.78], [0.3, s * -0.7, 0]),
-    bagian(papan([[0, 0], [0.14, 0], [0.95, 0.75], [1.05, 1.15], [0.8, 1.15], [0, 0.72]], 0.07), asing ? daging : kuning, [s * 0.12, 0.12, 1.25], [0, 0, s * 0.62], [s, 1, 1]),
-    bagian(papan([[0.72, 0.72], [0.95, 0.75], [1.07, 1.17], [0.86, 1.17]], 0.085), asing ? nyala(WARNA.asing, 1.2) : merah, [s * 0.12, 0.125, 1.25], [0, 0, s * 0.62], [s, 1, 1]),
+    taruh([bagian(pipaZ(0.2, 0.19, 0.16, 16), { w: 0x5a3620, k: 0.6 }), bagian(pipaZ(0.155, 0.155, 0.02, 16), nyala(bentuk > +(s < 0) ? 0xb8ffe0 : 0xfff0b0, 1), [0, 0, -0.085]), bagian(pipaZ(0.065, 0.065, 0.02, 10), { w: 0x3b2413 }, [s * -0.03, 0, -0.098]), bagian(baja ? kotak(0.5, 0.12, 0.17) : kotak(0.4, 0.07, 0.1), baja ? BESI : { w: 0x9a6a18, k: 0.6 }, [0, baja ? 0.19 : 0.2, -0.05], [0, 0, s * (baja ? -0.36 : -0.25)])], [s * 0.36 * tubuh[0], 0.22, -1.78], [0.3, s * -0.7, 0]),
+    bagian(papan([[0, 0], [0.14, 0], [0.95, 0.75], [1.05, 1.15], [0.8, 1.15], [0, 0.72]], baja ? 0.11 : 0.07), baja ? KARATAN : asing ? daging : kuning, [s * 0.12, 0.12, 1.25], [0, 0, s * 0.62], [s, 1, 1]),
+    bagian(papan([[0.72, 0.72], [0.95, 0.75], [1.07, 1.17], [0.86, 1.17]], baja ? 0.125 : 0.085), baja ? kuning : asing ? nyala(WARNA.asing, 1.2) : merah, [s * 0.12, 0.125, 1.25], [0, 0, s * 0.62], [s, 1, 1]),
   ]);
 
   if (asing) {
@@ -117,7 +122,7 @@ export function kapal({ bentuk, stat, senjata, laras, modul }: Rupa): THREE.Buff
       ];
     });
     for (const z of [1.1, 1.4, 1.7]) g.push(bagian(cincin(0.585 - (z - 1) * 0.31, 0.024, 20, 5), nyala(WARNA.asing, 1.5), [0, 0, z], NOL, tubuh, true));
-  } else {
+  } else if (!baja) {
     dua((s) => {
       const p: Tiga = [s * 0.5, -0.06, 0], r: Tiga = [0, 0, s * 0.09], t: Tiga = [s, 1, 1];
       return [
@@ -150,27 +155,28 @@ export function kapal({ bentuk, stat, senjata, laras, modul }: Rupa): THREE.Buff
   if (R > 4) g.push(bagian(cincin(0.86, 0.042, 32, 6), nyala(api, 1.8), [0, 0, 1.72], NOL, 1, true), bagian(cincin(0.86, 0.035, 32, 6), TEMBAGA, [0, 0, 1.6], NOL, 1.03, true));
 
   // ---------- Lambung: pelat tempelan dan tutup panci ----------
-  if (L > 0) g.push(taruh(tutupPanci(0.4, BAJA), [1.3, asing ? 0.26 : 0.2, 0.12], [0.35, 0, -0.09]));
-  if (L > 1) dua((s) => [taruh([bagian(kotak(0.07, 0.56, 1), BAJA), ...[-1, 1].map((y) => bagian(kotak(0.1, 0.06, 1.04), trim, [0, y * 0.28, 0])), ...[-0.38, 0, 0.38].flatMap((z) => [-0.17, 0.17].map((y) => bagian(bola(0.045, 6), trim, [s * 0.04, y, z])))], [s * 0.84, 0.06, 0.25], [0, s * 0.34, s * -0.28])]);
+  if (L > 0) g.push(taruh(tutupPanci(0.4, BAJA), [1.3, baja ? 0.36 : asing ? 0.26 : 0.2, 0.12], [0.35, 0, -0.09]));
+  if (L > 1) dua((s) => [taruh([bagian(kotak(0.07, 0.56, 1), BAJA), ...[-1, 1].map((y) => bagian(kotak(0.1, 0.06, 1.04), trim, [0, y * 0.28, 0])), ...[-0.38, 0, 0.38].flatMap((z) => [-0.17, 0.17].map((y) => bagian(bola(0.045, 6), trim, [s * 0.04, y, z])))], [s * (baja ? 0.92 : 0.84), baja ? 0.16 : 0.06, 0.25], [0, s * 0.34, s * -0.28])]);
   if (L > 2) dua((s) => [bagian(bubut([[-0.62, 0.28], [-0.58, 0.35], [0.42, 0.35], [0.48, 0.3]], 14), BAJA, [s * 1.35, -0.2, 0.15], NOL, 1, true), bagian(cincin(0.35, 0.045, 16, 6), trim, [s * 1.35, -0.2, 0.6], NOL, 1, true), bagian(cincin(0.35, 0.045, 16, 6), trim, [s * 1.35, -0.2, -0.42], NOL, 1, true)]);
   if (L > 3) dua((s) => [taruh(tutupPanci(0.29, BAJA), [s * 0.93, 0, 0.98], [PI / 2 - 0.25, 0, 0])]);
   if (L > 4) g.push(taruh([...tutupPanci(0.44, KUNINGAN, { w: WARNA.pos, k: 0.4, n: 0.5 }), ...kali(5, (i) => bagian(kerucut(0.07, 0.24, 4), nyala(0xffe2a0, 0.8), [Math.sin(i * PI * 0.4) * 0.22, 0.14, Math.cos(i * PI * 0.4) * -0.22], [-Math.cos(i * PI * 0.4) * 1.25, 0, -Math.sin(i * PI * 0.4) * 1.25], [1, 1, 0.5]))], [0, 0.66, 1.1], [PI / 2 - 0.2, 0, 0]));
 
+  g.push(...lambungJauh(L, bentuk), ...reaktorJauh(R, api), ...siripJauh(S, bentuk, baja ? KARATAN : asing ? daging : kuning, api));
+
   // ---------- Sirip: satu bulu per tingkat di ujung sayap ----------
   dua((s) => [
     ...kali(S, (i) => {
-      const p = asing ? 0.55 + S * 0.03 : 0.5 + S * 0.05 - i * 0.03, naik = asing ? 0.5 - i * 0.08 : i * 0.25 - 0.02, lebar = 0.13 + S * 0.008;
-      const pos: Tiga = asing ? [s * (3 - i * 0.44), 0.44 - i * 0.07, 1.3 - i * 0.12] : [s * (2.74 - i * 0.05), 0.12 + i * 0.05, 0.02 + i * 0.09], r: Tiga = [0, s * -(asing ? 0.95 : 0.2 + i * 0.1), s * naik];
-      return [bagian(papan([[-0.05, -lebar], [p * 0.78, -lebar], [p * 0.78, lebar], [-0.05, lebar]], 0.05), asing ? daging : [kuning, krem, merah][i % 3]!, pos, r, [s, 1, 1]), bagian(papan([[p * 0.78, -lebar], [p * 0.95, -lebar * 0.5], [p, lebar * 0.2], [p * 0.9, lebar * 0.9], [p * 0.78, lebar]], 0.055), nyala(api, 0.9 + S * 0.2), pos, r, [s, 1, 1])];
+      const p = sapu ? 0.55 + S * 0.03 : 0.5 + S * 0.05 - i * 0.03, naik = sapu ? 0.5 - i * 0.08 : i * 0.25 - 0.02, lebar = 0.13 + S * 0.008;
+      const pos: Tiga = sapu ? [s * (3 - i * 0.44), 0.44 - i * 0.07, 1.3 - i * 0.12] : [s * (2.74 - i * 0.05), 0.12 + i * 0.05, 0.02 + i * 0.09], r: Tiga = [0, s * -(sapu ? 0.95 : 0.2 + i * 0.1), s * naik];
+      return [bagian(papan([[-0.05, -lebar], [p * 0.78, -lebar], [p * 0.78, lebar], [-0.05, lebar]], 0.05), baja ? [BAJA, KARATAN][i % 2]! : asing ? daging : [kuning, krem, merah][i % 3]!, pos, r, [s, 1, 1]), bagian(papan([[p * 0.78, -lebar], [p * 0.95, -lebar * 0.5], [p, lebar * 0.2], [p * 0.9, lebar * 0.9], [p * 0.78, lebar]], 0.055), nyala(api, 0.9 + S * 0.2), pos, r, [s, 1, 1])];
     }).flat(),
-    ...(S > 2 && !asing ? [bagian(papan([[0.95, 0.6], [2.2, 0.43], [2.2, 0.48], [0.95, 0.66]], 0.04), nyala(api, 0.5 + S * 0.2), [s * 0.5, -0.08, 0], [0, 0, s * 0.09], [s, 1, 1])] : []),
-    ...(S > 4 ? [bagian(papan([[0, -0.2], [0.62, 0.12], [0.7, 0.3], [0, 0.2]], 0.05), asing ? daging : kuning, [s * 0.44, 0.08, -1.55], [0, 0, s * 0.3], [s, 1, 1]), bagian(papan([[0.5, 0.06], [0.62, 0.12], [0.7, 0.3], [0.52, 0.27]], 0.06), nyala(api, 2.6), [s * 0.44, 0.085, -1.55], [0, 0, s * 0.3], [s, 1, 1])] : []),
+    ...(S > 2 && !sapu ? [bagian(papan([[0.95, 0.6], [2.2, 0.43], [2.2, 0.48], [0.95, 0.66]], 0.04), nyala(api, 0.5 + S * 0.2), [s * 0.5, -0.08, 0], [0, 0, s * 0.09], [s, 1, 1])] : []),
+    ...(S > 4 ? [bagian(papan([[0, -0.2], [0.62, 0.12], [0.7, 0.3], [0, 0.2]], 0.05), baja ? BAJA : asing ? daging : kuning, [s * 0.44, 0.08, -1.55], [0, 0, s * 0.3], [s, 1, 1]), bagian(papan([[0.5, 0.06], [0.62, 0.12], [0.7, 0.3], [0.52, 0.27]], 0.06), nyala(api, 2.6), [s * 0.44, 0.085, -1.55], [0, 0, s * 0.3], [s, 1, 1])] : []),
   ]);
 
   // ---------- Senjata dan modul ----------
-  const satu = gabung(...PUCUK[senjata](M, api, laras % 2 === 0));
-  for (const { x, putar: ry } of pucuk(senjata, laras)) {
-    const jauh = Math.abs(x) > 0.65, y = (senjata === 'lebah' ? 0.84 : senjata === 'paku' ? 0.78 : 0.64) - Math.abs(x) * (senjata === 'lebah' ? 0.4 : 0.24), z = jauh ? 0 : Math.abs(x) > 0.3 && senjata === 'stempel' ? -0.95 : -1.3;
+  const satu = gabung(...PUCUK[senjata](M, api, laras % 2 === 0), ...meriamJauh(M, api, ...UJUNG[senjata](M)));
+  for (const { x, y, z, putar: ry, jauh } of dudukan(rupa)) {
     g.push(taruh([satu], [x, y, z], [0, ry, 0]));
     if (jauh) g.push(bagian(kotak(0.09, y, 0.5), BESI, [x, y / 2, -0.35]));
   }

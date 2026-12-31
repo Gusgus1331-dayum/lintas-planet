@@ -2,6 +2,7 @@
 import type { IdTempat } from '../data/tipe.ts';
 import { STAGE_MARS, TEMPAT_MARS } from './mars/tempat.ts';
 import type { IdMedanMars } from './mars/medan.ts';
+import type { OpsiBahan } from './bahan.ts';
 import type { IdBenda } from './model.ts';
 
 type V3 = [number, number, number];
@@ -10,7 +11,10 @@ export interface Suasana {
   /** campur 0 = hamburan atmosfer murni, 1 = warna atas dan ufuk saja. */
   langit: { atas: number; ufuk: number; tanah: number; terang: number; terangTanah?: number; campur: number; hambur?: number; debu?: number; serat?: number };
   /** Kekuatan cahaya pantul dari langit. */ pantul: number;
-  bintang?: number; bumi?: [number, number, number, number]; bulan?: V3;
+  bintang?: number; /** Bintang besar yang berkelip dan tembus langit terang. */ kelip?: number; bumi?: [number, number, number, number]; bulan?: V3;
+  /** Cahaya warna lain di sekitar matahari. Lebar dalam radian. */ halo?: { warna: number; lebar: number; kuat: number };
+  /** Gunung samar di cakrawala. Arah dan lebar dalam radian, arah 0 di depan dan positif ke kanan. */ gunung?: { arah: number; lebar: number; tinggi: number; tebal: number };
+  /** Puting debu yang berputar di cakrawala, 0 sampai 1. */ puting?: number;
   kabut: { padat: number; susut: number; dasar: number; batas: number; warna: number; terang: number };
   pajanan: number; /** Warna film: pengali terang, warna bayangan, kejenuhan. */ film: { terang: V3; gelap: V3; jenuh: number };
   awan?: { bawah: number; atas: number; tutup: number; padat: number; teduh: number; terang: number; menara?: boolean };
@@ -20,7 +24,8 @@ export interface Suasana {
   /** Butiran di udara. */ butir: { jenis: 'debu' | 'spora' | 'bara' | 'percik' | 'lampion' | 'laju'; warna: number; warna2: number; ukuran: number; jumlah: number; terang: number; /** Menyala bergantian pas ketukan, 0 sampai 1. */ ketukan?: number };
   /** Lampu tambahan yang lewat di sepanjang jalan. */ lampu?: { warna: readonly number[]; kuat: number; jarak: number; /** Berdenyut mengikuti ketukan, 0 sampai 1. */ ikut?: number };
   /** Matahari bergerak sepanjang stage, dari `surya` ke sini. */ menuju?: { surya: V3; kuat: number };
-  /** Benda raksasa yang diam di langit, bergeser dari arah pertama ke arah kedua sepanjang stage. */ raksasa?: { benda: IdBenda; dari: V3; ke: V3; jarak: number; skala: V3 | number; putar: V3 };
+  /** Benda raksasa yang diam di langit, bergeser dari arah pertama ke arah kedua sepanjang stage. */ raksasa?: { benda: IdBenda; dari: V3; ke: V3; jarak: number; skala: V3 | number; putar: V3; /** Tanpa ini bendanya berkulit pelat logam. */ bahan?: OpsiBahan };
+  /** Petak pertama jalan. Stage di tempat yang sama bisa mulai di petak berbeda, jadi pemandangannya tidak berulang. */ mulai?: number;
 }
 
 export const TEMPAT: Record<IdTempat, Suasana> = {

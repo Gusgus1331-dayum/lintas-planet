@@ -45,13 +45,14 @@ export class Langit {
     this.#pmrem = new THREE.PMREMGenerator(r);
     this.#kuas = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false, vertexShader: LAYAR_PENUH,
-      uniforms: { s: { value: this.surya }, atas: { value: new THREE.Color() }, ufuk: { value: new THREE.Color() }, tanah: { value: new THREE.Color() }, campur: { value: 0 }, terang: { value: 1 }, debu: { value: 1 }, serat: { value: 0 }, pantul: { value: 0 }, cahaya: bersama.uSuryaWarna },
-      fragmentShader: `varying vec2 vUv; uniform vec3 s, atas, ufuk, tanah, cahaya; uniform float campur, terang, debu, serat, pantul; ${DERAU} ${HAMBURAN}
+      uniforms: { s: { value: this.surya }, atas: { value: new THREE.Color() }, ufuk: { value: new THREE.Color() }, tanah: { value: new THREE.Color() }, campur: { value: 0 }, terang: { value: 1 }, debu: { value: 1 }, serat: { value: 0 }, pantul: { value: 0 }, halo: { value: new THREE.Vector2() }, haloWarna: { value: new THREE.Color() }, cahaya: bersama.uSuryaWarna },
+      fragmentShader: `varying vec2 vUv; uniform vec3 s, atas, ufuk, tanah, cahaya, haloWarna; uniform vec2 halo; uniform float campur, terang, debu, serat, pantul; ${DERAU} ${HAMBURAN}
         void main(){
           float a = (vUv.x-.5)*6.2831853, b = (vUv.y-.5)*3.1415927; vec3 d = vec3(cos(a)*cos(b), sin(b), sin(a)*cos(b)), h = normalize(vec3(d.x, max(d.y, .02), d.z));
           vec3 w = campur < 1. ? hambur(h, normalize(vec3(s.x, max(s.y,.01), s.z)), debu) * terang : vec3(0.);
           w = mix(w, mix(ufuk, atas, pow(clamp(h.y,0.,1.), .45)), campur);
           if(campur < 1.) w = mix(w, ufuk * (.75 + 1.1*pow(max(0., dot(h, s)), 5.)), exp(-h.y*7.)*.85); // hamburan sekali membuat ufuk kehijauan
+          if(halo.x > 0.){ float r = acos(clamp(dot(h, s), -1., 1.))/halo.x; w = mix(w, haloWarna*(.4 + .8*exp(-r*r*5.)), min(1., halo.y)*exp(-r*r)); }
           if(serat > 0. && h.y > .01){
             vec2 q = h.xz / (h.y + .12); float n = fbm(vec3(q*vec2(1.1,2.6), 4.), 256., 6), m = fbm(vec3(q*.5, 9.), 256., 4);
             float k = smoothstep(.5,.78, n*.7 + m*.42) * smoothstep(.01,.2,h.y) * serat; float dekat = pow(max(0., dot(h, s)), 6.);
@@ -67,10 +68,10 @@ export class Langit {
       uniforms: {
         ...bersama, balik: { value: new THREE.Matrix4() }, tBumi: { value: null }, tAwan: { value: null },
         surya: { value: this.surya }, jari: { value: 0 }, piringanWarna: { value: new THREE.Color() },
-        bintang: { value: 0 }, bumi: { value: new THREE.Vector4() }, pakaiAwan: { value: 0 }, bulan: { value: new THREE.Vector4(0, 1, 0, 0) },
+        bintang: { value: 0 }, bumi: { value: new THREE.Vector4() }, pakaiAwan: { value: 0 }, /** kelip bintang, puting debu */ mars: { value: new THREE.Vector2() }, gunung: { value: new THREE.Vector4(0, 1, 0, 0) }, halo: { value: new THREE.Vector2() }, haloWarna: { value: new THREE.Color() }, bulan: { value: new THREE.Vector4(0, 1, 0, 0) },
       },
       vertexShader: 'uniform mat4 balik; varying vec3 vArah; varying vec2 vUv; void main(){ vUv = uv; vec4 p = balik * vec4(position.xy, 1., 1.); vArah = p.xyz / p.w; gl_Position = vec4(position.xy, 1., 1.); }',
-      fragmentShader: `varying vec3 vArah; varying vec2 vUv; uniform sampler2D uLangit, tBumi, tAwan; uniform vec4 bumi, bulan; uniform vec3 piringanWarna, surya; uniform float bintang, uWaktu, pakaiAwan, jari, uTerang;
+      fragmentShader: `varying vec3 vArah; varying vec2 vUv; uniform sampler2D uLangit, tBumi, tAwan; uniform vec4 bumi, bulan, gunung; uniform vec3 piringanWarna, surya, haloWarna; uniform vec2 halo, mars; uniform float bintang, uWaktu, pakaiAwan, jari, uTerang;
         ${DERAU} ${ARAH_LANGIT}
         void main(){
           vec3 d = normalize(vArah), w = textureLod(uLangit, titikLangit(d), 0.).rgb; float tutup = 0.;
@@ -94,12 +95,29 @@ export class Langit {
               w += vec3(.18,.45,1.)*(exp(-j*95.)*1.7 + exp(-j*24.)*.22)*siang;
             }
           }
+          if(gunung.w > 0. && d.y < gunung.z*1.1){ // gunung perisai: lereng landai, kaldera di puncak, dan tebing di kakinya
+            float u = (atan(d.x, -d.z) - gunung.x)/gunung.y, a = abs(u), t = step(a, 1.)*gunung.z*(.13 + .87*pow(max(0., 1.-pow(a, 1.3)), .85))*(1. - .05*smoothstep(.13,.09,abs(u-.02))) + .0016*(derau(vec3(u*70., 3., 3.), 256.) - .5);
+            tutup = smoothstep(.0012, -.0012, d.y - t); w = mix(w, w*vec3(.5,.42,.48) + haloWarna*halo.y*.02, tutup*gunung.w*smoothstep(-.01, gunung.z*.7, d.y));
+          }
           if(bintang > 0. && tutup < .5){
             vec3 q = d*150., i = floor(q); vec3 a = acak3(i); float jr = length(fract(q)-.5-(a-.5)*.5), ada = step(.965, a.x);
             float kedip = .75 + .25*sin(uWaktu*(1.+a.y*3.)+a.z*40.);
             w += ada*smoothstep(.17,.0,jr)*mix(vec3(1.,.72,.5),vec3(.65,.8,1.),a.y)*(1.+7.*pow(a.z,7.))*kedip*bintang*smoothstep(-.02,.2,d.y + step(1.5,bintang));
             vec3 g = normalize(vec3(.35,.75,-.55)); float pita = exp(-pow(dot(d,g)*3.6,2.)), n = fbm(d*4.+7.,256.,5), z = fbm(d*9.+2.,256.,5);
             w += pita*(smoothstep(.35,.8,n)*vec3(.09,.075,.12) + smoothstep(.45,.85,z)*vec3(.13,.07,.06))*(1.-.75*smoothstep(.45,.6,fbm(d*6.+20.,256.,4)))*bintang;
+          }
+          if(mars.x > 0. && tutup < .5 && d.y > .01){ // satu bintang besar per petak langit: inti, pendar, dan dua garis kilau yang ikut berkelip
+            vec3 q = d*24., i = floor(q), a = acak3(i + 57.), t = abs(fract(q) - .5), p = normalize(i + .5 + (a - .5)*.5), e = d - p, u = normalize(cross(vec3(0,1,0), p)); float ada = step(.87, fract(a.x*7.3 + a.z*3.1));
+            if(ada > 0.){
+              float k = .5 + .5*sin(uWaktu*(1.7 + 4.*a.x) + a.z*60.)*sin(uWaktu*(1.1 + 2.3*a.y) + a.x*31.), b = .25 + 1.75*pow(a.y, 2.5), j = .0011 + .0013*b, r = length(e), x = abs(dot(e, u)), y = abs(dot(e, cross(p, u)));
+              float g = exp(-r*r/(j*j))*3.2 + .09*j*j*9./(r*r + j*j*5.) + (exp(-x/(j*(2. + 5.*k)))*exp(-y*y/(j*j*.13)) + exp(-y/(j*(2. + 5.*k)))*exp(-x*x/(j*j*.13)))*k*.9;
+              w += mix(vec3(1.,.74,.46), vec3(.74,.87,1.), step(.45, a.z))*g*b*(.45 + .9*k)*mars.x*smoothstep(.02,.26,d.y)*smoothstep(.5,.4,max(t.x, max(t.y, t.z)));
+            }
+          }
+          if(mars.y > 0. && d.y > -.02 && d.y < .24) for(int i=0;i<3;i++){ // corong debu yang meliuk, makin lebar ke atas
+            float n = float(i), y = d.y/(.1 + .045*n), f = atan(d.x, -d.z) - (-.62 + n*.55 + .12*sin(uWaktu*.021 + n*2.4)) - .011*sin(y*4.2 - uWaktu*.55 + n*2.)*(.3 + y);
+            float l = .0035 + .013*y*y + .004*y, x = f/l, s = .55 + .45*sin(asin(clamp(x, -1., 1.))*2. + y*(26. - 9.*y) - uWaktu*4.5), k = smoothstep(1.25, .3, abs(x))*smoothstep(1., .35, y)*mix(.65, 1., s) + .7*exp(-f*f*2200.)*exp(-max(0.,y)*13.);
+            w = mix(w, w*.62 + piringanWarna*(.05 + .16*smoothstep(-1., 1., x*sign(surya.x)))*(.6 + .6*s), clamp(k, 0., 1.)*mars.y*.75);
           }
           if(bulan.w > 0.){
             float c = dot(d, bulan.xyz), r = sqrt(max(0.,1.-c*c))/bulan.w;
@@ -109,6 +127,7 @@ export class Langit {
           }
           float c = dot(d, surya);
           if(tutup < .5){ float r = acos(clamp(c,-1.,1.))/max(jari,1e-4); w += piringanWarna*(smoothstep(1.,.82,r)*26. + .25/(1.+r*r*.6)*step(1e-3,jari)); }
+          if(halo.x > 0. && tutup < .5){ float r = acos(clamp(c,-1.,1.))/halo.x; w += haloWarna*halo.y*(.9*exp(-r*r*70.) + .28*exp(-r*r*16.)); }
           if(pakaiAwan > .5){ vec4 a = texture2D(tAwan, vUv); w = w*(1.-a.a) + a.rgb; }
           gl_FragColor = vec4(w * uTerang, 1.);
           #include <tonemapping_fragment>
@@ -138,6 +157,7 @@ export class Langit {
     u.atas!.value.set(s.langit.atas).multiplyScalar(s.langit.terang); u.ufuk!.value.set(s.langit.ufuk).multiplyScalar(s.langit.terang);
     u.tanah!.value.set(s.langit.tanah).multiplyScalar(s.langit.terangTanah ?? 0.5);
     u.campur!.value = s.langit.campur; u.terang!.value = s.langit.hambur ?? 1; u.debu!.value = s.langit.debu ?? 1; u.serat!.value = s.langit.serat ?? 0;
+    for (const k of [u, v]) { k.halo!.value.set(s.halo?.lebar ?? 0, s.halo?.kuat ?? 0); k.haloWarna!.value.set(s.halo?.warna ?? 0); }
     u.pantul!.value = 0; this.#r.setRenderTarget(this.#gambar); q.render(this.#r);
     u.pantul!.value = 1; this.#r.setRenderTarget(this.#pantul); q.render(this.#r);
     this.#r.setRenderTarget(null); q.dispose();
@@ -147,7 +167,8 @@ export class Langit {
     if (s.bumi) this.#bakarBumi();
     v.tBumi!.value = this.#bumi?.texture ?? null;
     v.bumi!.value.set(...(s.bumi ?? [0, 0, 0, 0]));
-    v.bintang!.value = s.bintang ?? 0;
+    v.bintang!.value = s.bintang ?? 0; v.mars!.value.set(s.kelip ?? 0, s.puting ?? 0);
+    const g = s.gunung; v.gunung!.value.set(g?.arah ?? 0, g?.lebar ?? 1, g?.tinggi ?? 0, g?.tebal ?? 0);
     v.jari!.value = s.piringan ?? 0; v.piringanWarna!.value.set(s.suryaWarna);
     const b = new THREE.Vector3(...(s.bulan ?? [0, 1, 0])).normalize();
     v.bulan!.value.set(b.x, b.y, b.z, s.bulan ? 0.075 : 0);

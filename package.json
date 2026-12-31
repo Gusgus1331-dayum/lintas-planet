@@ -12,7 +12,6 @@
     "tes": "node --test uji/*.test.ts",
     "seimbang": "node uji/seimbang.ts",
     "layar": "node uji/layar.ts",
-    "peta": "graphify update .",
     "cek": "node uji/cek.ts"
   },
   "dependencies": {

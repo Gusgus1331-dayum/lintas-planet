@@ -17,7 +17,7 @@ Berkas ini dan entri teratas `CHANGELOG.md` cukup untuk mulai. Sisanya dibaca ha
 
 Tidak perlu dibaca untuk bekerja: `docs/arsip/`, `docs/PRD.md`, dan entri lama `CHANGELOG.md`.
 
-Mencari kode: `graphify explain "langkah"` atau `graphify path src_main_terbang rakitKapal` lebih murah daripada membuka banyak berkas. `prototipe/<planet>/planet.ts` panjang, jadi cari bagiannya dulu.
+Mencari kode: pakai pencarian biasa (`rg`). Graphify dimatikan pemilik proyek: jangan dibaca, dijalankan, atau diperbarui. `prototipe/<planet>/planet.ts` panjang, jadi cari bagiannya dulu.
 
 ## Perintah
 
@@ -28,7 +28,6 @@ Mencari kode: `graphify explain "langkah"` atau `graphify path src_main_terbang 
 | `npm run seimbang` | Tabel kesulitan semua stage |
 | `node uji/seimbang-prototipe.ts mars` | Tabel kesulitan satu planet prototipe |
 | `node uji/foto-prototipe.ts mars kompor@8` | Memotret planet prototipe di ketukan tertentu |
-| `npm run peta` | Perbarui graphify |
 | `node uji/foto.ts boss:panen@8` | Memotret game tanpa menekan apa pun, pilihan lengkap di kepala berkasnya |
 
 `?bot=jago` membuat game main sendiri, `&cepat=8` mempercepatnya. Di konsol browser, `lintas.masuk('bumi-kaldera', 2)` langsung masuk ke stage ketiga Kaldera.
@@ -53,7 +52,7 @@ Mekanik khas planet ditulis di foldernya sendiri lewat `babak.khas`, dan gambar 
 
 1. Naikkan versi di `package.json` dan tulis di `CHANGELOG.md`. `npm run cek` menolak kalau keduanya beda.
 2. Perbarui `SPEC.md` atau `SPEC-PROTOTIPE.md` kalau aturannya berubah.
-3. Jalankan `npm run cek`, lalu `npm run peta`, dan ikutkan `graphify-out` di commit.
+3. Jalankan `npm run cek` sampai hijau, baru commit.
 
 Push ke `main` langsung menerbitkan game ke https://gusgus1331-dayum.github.io/lintas-planet/ lewat `.github/workflows/terbit.yml`. Pemilik proyek bermain di Firefox, dari tautan itu.
 

@@ -4,7 +4,7 @@ import { rakitKapal, rupaKapal } from './aturan/kapal.ts';
 import { DT, LAGU_TEMPAT, buatDunia, langkah } from './aturan/simulasi.ts';
 import type { Dunia, Kejadian, Masukan } from './aturan/simulasi.ts';
 import { KUNCI, bacaSimpanan } from './aturan/simpanan.ts';
-import { cariLevel } from './data/planet.ts';
+import { PLANET, cariLevel } from './data/planet.ts';
 import { SEBAB } from './data/sebab.ts';
 import type { Baris, DefStage, IdLagu, IdSebab, IdTempat } from './data/tipe.ts';
 import { UCAP_BOS } from './data/tokoh.ts';
@@ -45,7 +45,7 @@ function simpan(baru: Simpanan) {
 // ---------- Alur ----------
 function keJudul() {
   tampilan!.menu = 'judul'; tampilan!.latar = 'dermaga'; aturMusik('menu');
-  L.judul(adaSimpanan, kabarSimpan, {
+  L.judul(adaSimpanan, kabarSimpan, s, {
     main: () => !s.prolog ? prolog() : s.perjalanan ? teruskan() : keHangar(),
     baru: () => { simpan(P.simpananBaru()); sudahBaca.clear(); prolog(); },
   });
@@ -73,9 +73,9 @@ function keHangar(tab: 'peta' | 'toko' | 'kapal' = 'peta') {
   L.sapaan(); atur(tab); aturMusik(markas.lagu);
   L.hangar(s, tab, { ubah: simpan, terbang: (id) => { simpan(P.mulaiLevel(s, id)); masukStage(); }, keluar: keJudul, tab: atur, pindah: (id) => { simpan(P.pindahPlanet(s, id)); keHangar(); } });
 }
-function kePos() {
+function kePos(hasil: Parameters<typeof L.pos>[2] = null) {
   const j = s.perjalanan!; tampilan!.latar = cariLevel(j.level).stage[j.stage - 1]!.tempat; tampilan!.menu = 'jelajah'; aturMusik(P.planetLevel(j.level).markas.lagu);
-  L.pos(s, { ubah: simpan, lanjut: masukStage, pulang: () => { simpan(P.pulang(s)); keHangar('toko'); } });
+  L.pos(s, { ubah: simpan, lanjut: masukStage, pulang: () => { simpan(P.pulang(s)); keHangar('toko'); } }, hasil);
 }
 
 function masukStage() {
@@ -89,13 +89,13 @@ function masukStage() {
   const bangkai = j.bangkai?.stage === j.stage ? j.bangkai : null;
   kisah(baris, st.tempat, () => terbang(st, { bangkai, tanpaSurat: s.surat.includes(lv.id), nyawa: P.nyawaAwal(s, lv.id, j.stage) }, (d) => {
     if (d.hasil === 'kalah') { simpan(P.hancur(s, d.serpih, d.jarak)); keMati(); return; }
-    const sebelum = s, pertama = !s.selesai.includes(lv.id);
-    simpan(P.catatNilai(P.selesaiStage(s, d.serpih), lv.id, j.stage, P.hitungNilai(d.nyawa / d.kapal.nyawaMaks, d.lapis)));
-    if (s.perjalanan) { kePos(); return; }
+    const sebelum = s, pertama = !s.selesai.includes(lv.id), nyawa = d.nyawa / d.kapal.nyawaMaks, hasil = planet.id === 'bumi' ? null : { nyawa, lapis: d.lapis, lama: s.nilai[kunci] ?? 0 };
+    simpan(P.catatNilai(P.selesaiStage(s, d.serpih), lv.id, j.stage, P.hitungNilai(nyawa, d.lapis)));
+    if (s.perjalanan) { kePos(hasil); return; }
     const penuh = P.siapTamat(s, planet), bos = planet.level.find((l) => l.bos)!;
     if (penuh) simpan(P.catatUsai(s, planet.id));
     const akhir = [...(lv.bos ? [] : pertama ? [...lv.tamat, ...P.tamatPilihan(s, lv.id)] : []), ...(penuh ? bos.tamat : lv.bos && pertama ? planet.tamatTanpaRekaman : [])];
-    kisah(akhir, st.tempat, () => L.tamat(lv, s.bank - sebelum.bank, s.inti - sebelum.inti, s.modul.slice(sebelum.modul.length), planet.markas.nama, () => keHangar()), planet.laguKisah[lv.epilog ? 1 : 0]);
+    kisah(akhir, st.tempat, () => L.tamat(lv, s.bank - sebelum.bank, s.inti - sebelum.inti, s.modul.slice(sebelum.modul.length), planet.markas.nama, () => keHangar(), hasil, penuh ? PLANET[PLANET.indexOf(planet) + 1]?.nama : ''), planet.laguKisah[lv.epilog ? 1 : 0]);
   }));
 }
 function keMati() {

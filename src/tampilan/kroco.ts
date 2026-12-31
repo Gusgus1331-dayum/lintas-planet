@@ -60,6 +60,9 @@ export const BENDA_KROCO = {
   nyamuk: () => gabung(
     bagian(bola(0.36, 12), NILA, [0, 0, 0.25], NOL, 1, true), bagian(bubut([[-1.15, 0.04], [-0.7, 0.22], [0, 0.28], [0.2, 0.1]], 10), BATA, NOL, [-0.35, 0, 0], 1, true), ...[-0.3, -0.62].map((z, i) => bagian(cincin(0.25 - i * 0.05, 0.045, 12, 5), KREM, [0, z * 0.36, z], [-0.35, 0, 0], 1, true)), bagian(tabung(0.015, 0.06, 0.8, 6), LOGAM, [0, -0.16, 0.85], [PI / 2 + 0.25, 0, 0]),
     ...dua((s) => [bagian(kotak(0.26, 0.26, 0.08), nyala(0xffe8c0, 2.2), [s * 0.17, 0.1, 0.55], [0, s * 0.3, 0]), bagian(kotak(0.1, 0.13, 0.06), PUPIL, [s * 0.14, 0.05, 0.6], [0, s * 0.3, 0]), bagian(kotak(0.3, 0.1, 0.12), BATA, [s * 0.17, 0.22, 0.55], [0, s * 0.3, s * -0.2]), bagian(papan([[0, 0], [1.15, -0.28], [1.3, 0.05], [0.9, 0.3], [0, 0.16]], 0.02), { w: 0xcfeaf0, k: 0.25, l: 0.2, n: 0.3 }, [s * 0.12, 0.26, 0], [0, 0, s * 0.35], c(s))])),
+
+  /** Lembar ringan yang terbawa angin: daun di Bumi, sobekan selebaran di Mars. Warnanya dari warna instance. */
+  lembar: () => gabung(bagian(papan([[-1, 0], [-0.45, 0.34], [0.4, 0.3], [1, 0], [0.4, -0.3], [-0.45, -0.34]], 0.03), { w: 0xffffff, k: 0.9, n: 0.25 }, NOL, [0.25, 0, 0]), bagian(papan([[-0.9, 0.02], [0.9, 0.02], [0.9, -0.02], [-0.9, -0.02]], 0.05), { w: 0x8a7a70, k: 0.9 }, [0, 0, 0.02])),
 } satisfies Record<string, () => THREE.BufferGeometry>;
 export type BendaKroco = keyof typeof BENDA_KROCO;
 

@@ -16,7 +16,7 @@ export const bersama = {
   /** Arah hadap kapal di langit, dalam bagian gambar langit. */ uHadap: { value: new THREE.Vector2() },
   /** x = denyut ketukan 1 ke 0, y = nomor ketukan dengan pecahannya, z = seberapa gelap (0 sampai 1) */ uDenyut: { value: new THREE.Vector3() },
   /** Terang langit dan kabut, turun saat gelap. */ uTerang: { value: 1 },
-  /** Arah angin ke samping. */ uAngin: { value: 0 },
+  /** Arah angin ke samping. */ uAngin: { value: 0 }, /** Sejauh apa udara sudah terbawa angin. */ uHanyut: { value: new THREE.Vector2() },
   /** Ujung jarak pandang: belum ada, lalu utuh. */ uUjung: { value: new THREE.Vector2(700, 560) },
 };
 

@@ -1,4 +1,4 @@
-// Semua tanda serangan yang datar: jalur, garis, lingkaran, air, aliran. Satu bahan dan satu perintah gambar untuk semuanya.
+// Semua tanda serangan yang datar: jalur, garis, lingkaran, air. Satu bahan dan satu perintah gambar untuk semuanya.
 // Yang dilihat pemain bendanya, tandanya cuma membantu. Jadi tengahnya tembus pandang, dan tepinya persis di batas kena.
 // Bahasanya tetap di mana-mana: bahaya = garis bergigi, giginya menunjuk ke sisi yang kena. Aman = garis hijau polos dengan panah.
 // Hitung mundurnya juga selalu sama: busurnya menutup atau tepinya merapat, dan pas bertemu, serangannya mendarat.
@@ -20,7 +20,7 @@ const HANGAT = [1.1, 0.8] as const;
 const REDUP = 5;
 
 /** Nomornya dibaca shader di bawah. */
-export const RUPA = { jalur: 0, lantai: 1, garis: 2, sorot: 3, aman: 4, luar: 5, sasar: 6, air: 7, muka: 8, alir: 9, layar: 10, cahaya: 11, jalan: 12, pintu: 13, bayang: 14 } as const;
+export const RUPA = { jalur: 0, lantai: 1, garis: 2, sorot: 3, aman: 4, luar: 5, sasar: 6, air: 7, muka: 8, layar: 10, cahaya: 11, jalan: 12, pintu: 13, bayang: 14 } as const;
 /** MERAH berarti "warna bahaya". Di gaya Ramah dia digambar kuning gading, lalu oranye di ketukan terakhir. */
 export const MERAH = 0xff2418, HIJAU = 0x34ff94;
 type Tiga = readonly [number, number, number];
@@ -164,8 +164,7 @@ void main(){
   } else if(j == 8){ // permukaan air yang menjorok ke depan
     float u = smoothstep(1., .1, vS.y)*smoothstep(1., .7, abs(vS.x));
     a = .6*u; k = u*(c*(.13 + .2*w1) + (c*.7 + PUTIH*.25)*(pow(max(0., 1. - abs(n - .5)*7.), 3.) + .5*pow(max(0., 1. - abs(n2 - .5)*7.), 3.)));
-  } else if(j == 9){ float t = vS.y*.5 + .5; k = c*1.5*t*t*smoothstep(1., .9, t)*smoothstep(1., .1, abs(vS.x)); a = max(k.r, k.b)*.2; }
-  else if(j == 10){ // pinggir layar: diam = balok tebal, jalan = panah berlari. Bingkainya penuh saat perintah mulai berlaku, lalu habis pas selesai
+  } else if(j == 10){ // pinggir layar: diam = balok tebal, jalan = panah berlari. Bingkainya penuh saat perintah mulai berlaku, lalu habis pas selesai
     vec2 p = vec2(vS.x*r, vS.y), e = vec2(r, 1.) - abs(p); d = min(e.x, e.y); float s = e.y < e.x ? (p.y > 0. ? abs(p.x) : 2. + r*2. - abs(p.x)) : r + 1. - p.y, S = 2. + 2.*r, ada = smoothstep(maju*S + .01, maju*S - .01, s);
     float pola = kilat > .5 ? belang((s - abs(d - .034)*1.6)*7. - uWaktu*2.2) : step(.1, fract(s*5.5)), pita = smoothstep(.014, .017, d)*smoothstep(.054, .051, d);
     a = .55*smoothstep(.0, .004, d)*smoothstep(.068, .062, d); k = c*pita*pola*mix(.1, 1.15, ada) + PUTIH*.35*pita*pola*ada*nyala; k += c*mix(.15, 1., uTegas)*(.1 + .14*uKetukan + .2*nyala)*exp(-d*(7.5 - 2.5*nyala));

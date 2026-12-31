@@ -12,6 +12,7 @@ import { PabrikBahan, TANJAK, TEKUK, bahanSendiri, bersama, geserJalan, lengkung
 import type { OpsiBahan } from './bahan.ts';
 import { Bos3D } from './bos3d.ts';
 import { Kumpulan, hitung } from './instan.ts';
+import { Angin } from './angin.ts';
 import { gambarKroco, tandaLemah } from './kroco.ts';
 import { Langit } from './langit.ts';
 import { hembusMars, tanggapiMars } from './mars/efek.ts';
@@ -41,7 +42,7 @@ const TIANG: Partial<Record<IdTempat, IdBenda>> = { hutan: 'batang', ngarai: 'ca
 const LOGAM: OpsiBahan = { tekstur: 'logam', skala: 0.32, lekuk: 0.9, isi: 0.3 }, PUNGUT: OpsiBahan = { tekstur: 'polos' }, ENERGI = 'energi';
 const KROCO = (maks: number): [string, number, OpsiBahan] => ['musuh', maks, LOGAM];
 const RUPA: Partial<Record<IdBenda, [bahan: string, maks: number, opsi?: OpsiBahan]>> = {
-  puing: ['karat', 90, { tekstur: 'karat', skala: 0.35 }], drone: KROCO(40), droneKipas: KROCO(80), droneCapek: KROCO(40), droneSebal: KROCO(40), turet: KROCO(40), penyergap: KROCO(40), nyamuk: KROCO(60), regu: KROCO(64), reguMata: KROCO(64), reguKelopak: KROCO(128), reguBaling: KROCO(64), maling: ['musuh', 8, LOGAM], ranjau: ['musuh', 40, LOGAM],
+  puing: ['karat', 90, { tekstur: 'karat', skala: 0.35 }], drone: KROCO(40), droneKipas: KROCO(80), droneCapek: KROCO(40), droneSebal: KROCO(40), turet: KROCO(40), penyergap: KROCO(40), nyamuk: KROCO(60), regu: KROCO(64), reguMata: KROCO(64), reguKelopak: KROCO(128), reguBaling: KROCO(64), lembar: ['lembar', 64, { tekstur: 'polos', logam: 0, kalikan: true, isi: 0.45 }], maling: ['musuh', 8, LOGAM], ranjau: ['musuh', 40, LOGAM],
   laron: ['laron', 60, { tekstur: 'polos', skala: 0.6, dua: true }], laser: ['musuh', 12, LOGAM], pintu: ['dinding', 6, { tekstur: 'logam', skala: 0.09, lekuk: 1.3 }], pipa: ['pipa', 8, { tekstur: 'karat', skala: 0.14 }],
   karang: ['tiangBatu', 14, { tekstur: 'batu', skala: 0.11, logam: 0, lekuk: 1.8 }], cadas: ['tiangBatu', 14, { tekstur: 'batu', skala: 0.11, logam: 0, lekuk: 1.8 }], taring: ['tiangBatu', 14, { tekstur: 'batu', skala: 0.11, logam: 0, lekuk: 1.8 }],
   batang: ['kulitKayu', 14, { tekstur: 'tanah', skala: 0.16, logam: 0, lekuk: 1.8 }], menara: ['tembok', 14, { tekstur: 'tembok', skala: 0.14 }], bongkah: ['bara', 24, { tekstur: 'batu', skala: 0.2, logam: 0 }],
@@ -73,7 +74,7 @@ const bahanEnergi = () => bahanSendiri({
 export class Tampilan {
   readonly #r: THREE.WebGLRenderer; readonly #adegan = new THREE.Scene(); readonly #kamera = new THREE.PerspectiveCamera(62, 1, 0.3, 3000);
   readonly #pandangan = new THREE.Frustum(); readonly #m4 = new THREE.Matrix4();
-  readonly #pabrik: PabrikBahan; readonly #langit: Langit; readonly #awan: Awan; readonly #pasca: Pasca; readonly #alam: Pemandangan; readonly #percik = new Partikel(); readonly #butir = new Butir(); readonly #garis = new Garis();
+  readonly #pabrik: PabrikBahan; readonly #langit: Langit; readonly #awan: Awan; readonly #pasca: Pasca; readonly #alam: Pemandangan; readonly #percik = new Partikel(); readonly #butir = new Butir(); readonly #garis = new Garis(); readonly #angin = new Angin();
   readonly #surya = new THREE.DirectionalLight(0xffffff, 1); readonly #hemi = new THREE.HemisphereLight(0xffffff, 0x333333, 0);
   readonly #lampu = [0, 1, 2].map(() => new THREE.PointLight(0xffffff, 0, 70, 1.8)); readonly #kilatan = new THREE.PointLight(0xffa050, 0, 90, 1.6);
   readonly #kumpulan = new Map<IdBenda, Kumpulan>(); readonly #bahan = new Map<string, THREE.Material>();
@@ -146,7 +147,7 @@ export class Tampilan {
     this.#r.shadowMap.enabled = this.#surya.castShadow = s.bayangan > 0;
     const uk = [512, 1024, 2048, 4096][s.bayangan]!;
     if (this.#surya.shadow.mapSize.x !== uk) { this.#surya.shadow.mapSize.set(uk, uk); this.#surya.shadow.map?.dispose(); this.#surya.shadow.map = null; }
-    this.#percik.banyak = [0.4, 1, 1.8][s.efek]!; this.#garis.banyak = [0.5, 1, 1.4][s.efek]!;
+    this.#percik.banyak = [0.4, 1, 1.8][s.efek]!; this.#garis.banyak = this.#angin.banyak = [0.5, 1, 1.4][s.efek]!;
     this.#pasca.atur(s);
     if (this.#tempat) { const t = this.#tempat; this.#tempat = null; this.aturTempat(t, this.#stage); }
     this.#ukur();
@@ -178,7 +179,7 @@ export class Tampilan {
     this.#surya.color.set(s.suryaWarna);
     this.#awan.atur(setelan.awan, s); this.#butir.atur(s.butir, setelan.efek); this.#pasca.warna(s);
     this.#lampu.forEach((l, i) => l.color.set(s.lampu?.warna[i] ?? 0xffffff));
-    this.#alam.atur(id, setelan.detail, s); this.#bahaya.aturTempat(id, id in TEMPAT_MARS); this.#garis.kosongkan();
+    this.#alam.atur(id, setelan.detail, s); this.#bahaya.aturTempat(id, id in TEMPAT_MARS); this.#garis.kosongkan(); this.#angin.aturTempat(id, id in TEMPAT_MARS); this.#garis.rona = this.#angin.rona;
     for (const j of ['tiang', 'palang'] as const) this.#ambil(j === 'tiang' ? TIANG[id] ?? 'karang' : 'pipa');
   }
   /** Langit, kabut, dan awan berpindah pelan ke rasa yang dituju stage ini. Langitnya dilukis ulang sedikit demi sedikit, bukan tiap frame. */
@@ -341,10 +342,10 @@ export class Tampilan {
     this.#badan.material.userData.kilat.value.setRGB(2.2, 0.35, 0.15).multiplyScalar(this.#kena * 0.6 + bara * 0.1);
     r.info.reset(); hitung.digambar = hitung.dibuang = 0;
     for (const s of this.#kumpulan.values()) s.mulai();
-    if (d) { this.#gambarIsi(d); if (dt > 0) { this.#ramaikan(d); this.#hembuskan(d, dt, tenang ? 0 : 1, kilat); if (d.amarah) hembusMars(d, dt, this.#alatMars); } }
+    if (d) { this.#gambarIsi(d); if (dt > 0) { this.#ramaikan(d); this.#hembuskan(d, dt, tenang ? 0 : 1, kilat); if (d.amarah) hembusMars(d, dt, this.#alatMars); } const daun = this.#ambil('lembar'); this.#angin.gambar((lx, ly, z, s, rx, ry, rz, warna, sy, ada) => daun.tambah(this.#pandangan, lx, ly, z, s, rx, ry, rz, warna, s, 1, s * sy, ada)); }
     for (const s of this.#kumpulan.values()) s.selesai();
     this.#bos.gambar(d, dt); this.#bahaya.gambar(d, dt);
-    this.#alam.maju(this.#tempuh, bagian, this.#dariLangit); this.#garis.maju(dt); this.#butir.ngebut = d ? 1.1 + this.#melesat * 5 + kilat * 2 : 0; this.#percik.kirim();
+    this.#alam.maju(this.#tempuh, bagian, this.#dariLangit); this.#garis.maju(dt, this.#angin.pita); this.#butir.ngebut = d ? 1.1 + this.#melesat * 5 + kilat * 2 : 0; this.#percik.kirim();
 
     const s = d && d.hasil === 'jalan' ? sasaran(d) : null;
     this.#bidik.visible = !!s;
@@ -360,6 +361,7 @@ export class Tampilan {
   #hembuskan(d: Dunia, dt: number, gerak: number, kilat: number) {
     const g = this.#garis, t = Math.abs(this.#tikung.x), kuat = gerak * jepit((t - 0.3) * 0.7 + (Math.abs(d.vx) / d.kapal.laju - 0.8) * 0.5 + this.#melesat * 0.6, 0, 0.7);
     g.lahirkan(dt, d.x, d.y, gerak * (1.5 + this.#melesat * 70 + kilat * 26 + t * 9), [d.angin + d.dorong[0], d.dorong[1]]);
+    const [ax, ay] = this.#angin.arah; this.#angin.maju(dt, d.x, d.y, [d.angin + d.dorong[0], d.dorong[1]], !gerak); bersama.uHanyut.value.x += ax * dt * 1.6; bersama.uHanyut.value.y += ay * dt * 1.6;
     const x = d.kapal.bentuk > 2 ? 3.3 : d.kapal.bentuk > 1 ? 3 : 2.82;
     for (const s of [0, 1] as const) g.catat(s, this.#ujung.set(s ? x : -x, 0.16, 0.5).applyMatrix4(this.#kapal.matrixWorld), kuat * (this.#suasana.kabut.padat < 0.001 ? 0.4 : 1), Math.min(31, Math.round(dt / DT)));
   }

@@ -75,7 +75,7 @@ export class Bahaya3D {
   readonly grup = new THREE.Group(); readonly #tanda = new Tanda(); readonly #percik = new Partikel(); readonly #kumpulan = {} as Record<Benda, Kumpulan>; readonly #jauh = new Map<Benda, { value: number }>();
   readonly #pabrik: PabrikBahan; readonly #mars = new Map<string, Kumpulan>();
   readonly #ombak: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[]; readonly #tenang = matchMedia('(prefers-reduced-motion: reduce)'); readonly #v = new THREE.Vector3();
-  #tempat: IdTempat = 'laut'; #gelap = 0; #pudar = 0; #debu = 0; #dorong = [0, 0]; #alir = 0;
+  #gelap = 0; #pudar = 0; #debu = 0;
   constructor(pabrik: PabrikBahan) {
     this.#pabrik = pabrik; const dari = new Map<string, ReturnType<typeof samar>>();
     for (const id of Object.keys(BENTUK) as Benda[]) {
@@ -112,7 +112,7 @@ export class Bahaya3D {
     if (!this.#mars.size) for (const [id, [maks, o, buat]] of Object.entries(BENTUK_BAHAYA)) { const jadi = typeof o === 'function', k = new Kumpulan(this.grup, buat(), jadi ? o() : this.#pabrik.buat(o), maks, !jadi); k.mulai(); k.selesai(); this.#mars.set(id, k); }
   }
   aturTempat(id: IdTempat, mars = false) {
-    this.#tempat = id; if (mars) this.#siapkanMars(); const a = TEMPAT[id].air;
+    if (mars) this.#siapkanMars(); const a = TEMPAT[id].air;
     if (a) for (const o of this.#ombak) { o.material.uniforms.dalam!.value.set(a.dalam); o.material.uniforms.dangkal!.value.set(a.dangkal); }
   }
 
@@ -133,7 +133,6 @@ export class Bahaya3D {
         const s: Ini = { q, maju, nyala, kilat, kuat: terang * muncul * giliran * (q > b.lama ? 1 - mulus(b.lama, b.lama + 0.4, q) : 1), denyut, dt };
         t.sisa = -q; if (b.jenis === 'ombak') { const o = this.#ombak[ombak++]; if (o) this.#gambarOmbak(o, b, d, s); } else if (bahayaMars(b.jenis)) gambarBahaya(b as Bahaya & { jenis: JenisMars }, d, s, this.#alat); else this.#JENIS[b.jenis]?.(b, d, s);
       }
-      this.#aliran(d, dt, terang);
     }
     if (this.#mars.size) tiapBahaya(d, dt, this.#alat);
     t.selesai(); for (const q of Object.values(this.#kumpulan)) q.selesai(); for (const q of this.#mars.values()) q.selesai();
@@ -236,12 +235,6 @@ export class Bahaya3D {
     const l = [x - X, -8 - 24.4, z - Z] as const; for (const [lebar, n] of [[b.r, 0.5], [b.r * 0.55, 0.5]] as const) this.#tanda.tambah(RUPA.sorot, X + l[0] / 2, 24.4 + l[1] / 2, Z + l[2] / 2, [lebar, 0, 0], [-l[0] / 2, -l[1] / 2, -l[2] / 2], { w: kuning, kuat: kuat * n, ciut: 0.12, r: 0 });
     this.#tanda.tambah(RUPA.jalan, x, -10.4, z / 2 + 4, [b.r + 1.5, 0, 0], [0, 0, Math.max(2, z / 2 + 6)], { w: HIJAU, kuat: kuat * 0.85, r: b.r }); this.#tanda.cahaya(x, -3, z - 2, 10, HIJAU, kuat * 0.28);
     if (s.q > -2 && s.q < 0) this.#tanda.tambah(RUPA.jalan, x, 0, 0, [b.r + 1.5, 0, 0], [0, 16, 0], { w: HIJAU, kuat: kuat * 0.4 * mulus(-2, -1.2, s.q), r: b.r, mundur: 3 });
-  }
-  /** Garis-garis yang mengalir searah gaya dorong, supaya kelihatan ke mana kapal terseret. */
-  #aliran(d: Dunia, dt: number, terang: number) {
-    const h = 1 - Math.exp(-dt * 5), a = this.#dorong; a[0]! += (d.dorong[0] + d.angin - a[0]!) * h; a[1]! += (d.dorong[1] - a[1]!) * h; const g = Math.hypot(a[0]!, a[1]!), kuat = mulus(1, 5, g) * Math.max(0.35, terang); if (kuat < 0.02) return;
-    this.#alir += dt * g * (this.#tenang.matches ? 0.12 : 0.3); const x = a[0]! / g, y = a[1]! / g, w = this.#tempat === 'kawah' ? 0xffb060 : this.#tempat === 'bulan' ? 0xa8b8ff : 0xffffff;
-    for (let i = 0; i < 36; i++) { const s = ((i * 0.618 + this.#alir * (0.05 + (i % 5) * 0.008)) % 1) * 2 - 1, l = ((i * 0.381) % 1 * 2 - 1) * 15, z = 1 + (i * 7 % 10) * 3.4, p = 2.6 + g * 0.3, j = s * (22 + z * 0.5); this.#tanda.tambah(RUPA.alir, d.x * 0.6 + x * j - y * l * (1 + z * 0.03), d.y * 0.6 + y * j + x * l * (1 + z * 0.03), z, [-y * 0.2, x * 0.2, 0], [x * p, y * p, 0], { w, kuat: kuat * (1 - Math.abs(s) ** 3) }); }
   }
   #hambur(o: Parameters<Partikel['sembur']>[1]) { this.#debu = 2.2; this.#percik.sembur(bersama.uWaktu.value, o); }
 

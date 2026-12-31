@@ -1,4 +1,5 @@
 import type { Baris, Pembicara } from './tipe.ts';
+import { TOKOH_MARS, UCAP_MARS } from './tokohMars.ts';
 
 /** Cara bicara tokoh. Kalimat yang sama selalu berbunyi sama, karena nadanya dipilih dari hurufnya. */
 export interface SuaraTokoh {
@@ -8,8 +9,9 @@ export interface SuaraTokoh {
   /** Detik tiap bunyi. */ lama: number; /** Berbunyi tiap sekian huruf. */ tiap: number; kuat: number; /** Bagian yang bergema. */ gema?: number;
   /** Naik turun tetap dari nada dasar lagu, menggantikan nada dari huruf. */ alun?: readonly number[]; /** Tekanan tiap bunyi, berulang. */ tekan?: readonly number[];
 }
+export interface DefTokoh { panggilan: string; warna: string; tempo: number; suara: SuaraTokoh }
 /** Nama panggung, warna, dan suara tiap tokoh. `tempo` milidetik per huruf. */
-export const TOKOH: Record<Exclude<Pembicara, ''>, { panggilan: string; warna: string; tempo: number; suara: SuaraTokoh }> = {
+export const TOKOH: Record<Exclude<Pembicara, ''>, DefTokoh> = {
   Sena: { panggilan: 'Sena Dua Roti', warna: '#ffb25e', tempo: 32, suara: { bunyi: 'mulut', rongga: 1.12, dasar: 57, rentang: 5, lama: 0.07, tiap: 2, kuat: 0.5 } },
   Pipit: { panggilan: 'Pipit Kapal Pos', warna: '#ffd970', tempo: 30, suara: { bunyi: 'bip', dasar: 74, rentang: 7, lama: 0.035, tiap: 2, kuat: 0.62 } },
   Kala: { panggilan: 'Kala Sang Navigator', warna: '#cdbcff', tempo: 50, suara: { bunyi: 'mulut', rongga: 1.18, dasar: 50, rentang: 0, lama: 0.17, tiap: 3, kuat: 0.46, gema: 0.6, alun: [7, 9, 16, 14, 11, 12, 7] } },
@@ -21,6 +23,7 @@ export const TOKOH: Record<Exclude<Pembicara, ''>, { panggilan: string; warna: s
   Purnama: { panggilan: 'Purnama, Penjaga Bumi', warna: '#f3ead0', tempo: 62, suara: { bunyi: 'mulut', rongga: 0.72, dasar: 36, rentang: 4, lama: 0.34, tiap: 4, kuat: 0.5, gema: 0.8 } },
   Sipir: { panggilan: 'Sipir Gembok', warna: '#a9bcc6', tempo: 42, suara: { bunyi: 'cap', dasar: 50, rentang: 0, lama: 0.06, tiap: 3, kuat: 0.6 } },
   Panen: { panggilan: 'Panen-07', warna: '#9be37f', tempo: 46, suara: { bunyi: 'gerigi', dasar: 38, rentang: 3, lama: 0.09, tiap: 2, kuat: 0.5 } },
+  ...TOKOH_MARS,
 };
 
 /** Celetukan tokoh di dermaga. Diganti tiap kunjungan. */
@@ -65,9 +68,14 @@ export const BISIK_KALAH: string[] = [
   'Aku masih mau terbang, kok. Asal kamu yang nyetir.',
 ];
 
+export interface UcapBos {
+  datang: Baris[]; marah: Baris[]; rehat: Baris[]; hampir: Baris[]; kalah: Baris[];
+  /** Boss berdua: ucapan waktu id ini jatuh, dan ucapan rehat selama yang tersisa id ini. */ tumbang?: Record<string, Baris[]>; sisa?: Record<string, Baris[]>;
+}
 /** Ucapan boss selama bertarung. `rehat` diputar bergantian tiap dia berhenti menyerang, jadi pendek. `hampir`: nyawanya di bawah 15%.
  * Kalimat bertanda (*) adalah petunjuk cerita besar. Jangan diubah tanpa membaca docs/CERITA.md. */
-export const UCAP_BOS: Record<string, { datang: Baris[]; marah: Baris[]; rehat: Baris[]; hampir: Baris[]; kalah: Baris[] }> = {
+export const UCAP_BOS: Record<string, UcapBos> = {
+  ...UCAP_MARS,
   panen: {
     datang: [['Panen', 'PEKERJA BARU TERDETEKSI. ANDA TERLAMBAT 11 TAHUN.'], ['Pipit', 'Dia kira kita anak magang.']],
     marah: [['Panen', 'SIF DIPERPANJANG. DILARANG PULANG.'], ['Pipit', 'Istirahatnya bakal dipotong. Nembaknya jangan ditunda.']],

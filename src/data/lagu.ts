@@ -1,5 +1,6 @@
 // Semua lagu. Aturan game cuma memakai `bpm`. Selebihnya dibaca src/tampilan/musik.ts.
 // Pola ditulis per seperempat ketukan. Satu kata satu bar, diulang sampai lagunya diganti. '.' diam, '-' menahan nada sebelumnya.
+import { LAGU_MARS } from './laguMars.ts';
 import type { IdLagu } from './tipe.ts';
 
 export type IdAlat = 'kick' | 'kickKeras' | 'kickPecah' | 'snare' | 'snareMars' | 'sikat' | 'tepuk' | 'jentik' | 'hat' | 'hatBuka' | 'kocok' | 'tamborin' | 'kayu' | 'jam' | 'kendang' | 'tom' | 'besi' | 'uap' | 'krash' | 'gong' | 'desir' | 'cap'
@@ -32,6 +33,7 @@ const MELODI_BULAN = '4-5-9----------- 8---6---7---4--- 5-------7---8--- 9------
 const kosong = (n: number) => x(n, '.');
 
 export const LAGU: Record<IdLagu, DefLagu> = {
+  ...LAGU_MARS,
   // Tema utama: petikan gitar, kotak musik, lalu suling. Hangat, tapi ada yang belum pulang.
   menu: {
     bpm: 92, bar: 4, tangga: ['D4', 'mayor'], keras: 1.05, gema: 0.34, ayun: 0.08,

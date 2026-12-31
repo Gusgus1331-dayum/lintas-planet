@@ -1,8 +1,9 @@
 import { BUMI } from './bumi.ts';
-import type { DefLevel } from './tipe.ts';
+import { MARS } from './mars.ts';
+import type { DefLevel, DefPlanet } from './tipe.ts';
 
 /** Planet yang sudah bisa dimainkan. Planet baru: buat berkasnya, lalu tambahkan di sini. */
-export const PLANET = [BUMI] as const;
+export const PLANET: readonly [DefPlanet, ...DefPlanet[]] = [BUMI, MARS];
 
 /** Busur cerita penuh. Rinciannya di docs/CERITA.md. */
 export const RUTE = [

@@ -5,6 +5,7 @@ import { PANEN, PURNAMA, SIPIR } from './bos.ts';
 // Radio dibaca sambil terbang: paling panjang 70 huruf, satu pikiran per baris. `jarak` 40 sama dengan satu detik.
 export const BUMI: DefPlanet = {
   id: 'bumi', nama: 'Bumi', rasa: 'Menyangkal',
+  markas: { nama: 'Dermaga', tempat: 'dermaga', lagu: 'dermaga', penjual: 'Togar' }, laguKisah: ['sendu', 'kota'],
   prolog: {
     stage: { nama: 'Balik Bulan', tujuan: 'Tembus penjaga Suar Bumi', panjang: 0, tempat: 'bulan', benih: 1, isi: {}, kuat: 1, bos: PURNAMA },
     sebelum: [

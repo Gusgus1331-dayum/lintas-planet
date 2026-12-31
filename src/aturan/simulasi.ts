@@ -5,7 +5,9 @@ import { LAGU } from '../data/lagu.ts';
 import type { IdSenjata } from '../data/senjata.ts';
 import type { DefBos, DefStage, IdLagu, IdSebab, IdTempat, JenisMusuh, JenisRintangan } from '../data/tipe.ts';
 import { buatAcak } from './acak.ts';
-import { SIFAT, adalahBahaya, ambilFrasa, buatBahaya, dalamBidang, jalurTinju, kenaBahaya, lamaFrasa, zLempar } from './bahaya.ts';
+import { AMARAH, amarahBaru, kaliHindar, kaliRusak, sedangMacet, tambahAmarah, urusAmarah } from './amarah.ts';
+import type { Amarah } from './amarah.ts';
+import { SIFAT, adalahBahaya, ambilFrasa, buatBahaya, dalamBidang, jalurTinju, kenaBahaya, lamaFrasa, menetap, zLempar } from './bahaya.ts';
 import type { Bahaya } from './bahaya.ts';
 import type { Kapal } from './kapal.ts';
 import { BATAS, DT, LAJU_MAJU, MULAI_LAGU, R_KAPAL, jepit } from './tetap.ts';
@@ -31,12 +33,16 @@ const LASER = { putaran: 4, mulai: 2, aba: 0.8 };
 export const KRITIS = 2;
 /** Rongsokan yang dipantulkan sesakit sekian tembakan. */
 const PANTUL = 7;
+/** Tembakan balas sesakit sekian tembakan. */
+const BALAS = 9;
+/** Laras Deimos yang mengenai Fobos: bagian dari nyawa penuhnya. */
+const LARAS_KAWAN = 0.06;
 /** Irama yang dibutuhkan tiap lapis lagu. */
 export const LAPIS = [0, 4, 8, 13] as const;
 export const IRAMA_PENUH = 16;
 
 /** Lagu bawaan tiap tempat. Stage dan boss boleh memilih lagunya sendiri. */
-export const LAGU_TEMPAT: Record<IdTempat, IdLagu> = { dermaga: 'dermaga', laut: 'laut', awan: 'awan', orbit: 'orbit', stasiun: 'stasiun', hutan: 'hutan', ngarai: 'ngarai', kawah: 'kawah', bulan: 'bulan', kota: 'kota' };
+export const LAGU_TEMPAT: Record<IdTempat, IdLagu> = { dermaga: 'dermaga', laut: 'laut', awan: 'awan', orbit: 'orbit', stasiun: 'stasiun', hutan: 'hutan', ngarai: 'ngarai', kawah: 'kawah', bulan: 'bulan', kota: 'kota', barak: 'barak', gurun: 'gurun', karat: 'karat', bangkai: 'bangkai', jurang: 'jurang', benteng: 'benteng', puncak: 'puncak' };
 
 export interface Masukan { x: number; y: number; tembak: boolean; hindar: boolean; pulih: boolean; kilat: boolean }
 export const DIAM: Masukan = { x: 0, y: 0, tembak: false, hindar: false, pulih: false, kilat: false };
@@ -51,18 +57,19 @@ export interface Musuh {
 }
 export interface Peluru {
   x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number; rusak: number; kawan: boolean;
-  /** Mengejar sasaran. */ pandu?: boolean; rupa?: IdSenjata | 'paket'; /** Hilang setelah sejauh ini. */ jangkau?: number;
-  /** Menembus: id musuh yang sudah kena, 0 untuk boss. */ lewat?: number[];
+  /** Mengejar sasaran. */ pandu?: boolean; rupa?: IdSenjata | 'paket' | 'balas'; /** Hilang setelah sejauh ini. */ jangkau?: number;
+  /** Menembus: id musuh yang sudah kena, 0 untuk boss dan -1 untuk kembarannya. */ lewat?: number[];
 }
 export interface Pungutan { jenis: 'serpih' | 'bangkai' | 'surat' | 'antar'; x: number; y: number; z: number; serpih: number; teks?: string }
-export interface Bos { def: DefBos; x: number; y: number; z: number; nyawa: number; keadaan: 'datang' | 'tempur' | 'rehat'; t: number; marah: boolean }
+export interface Bos { def: DefBos; x: number; y: number; z: number; nyawa: number; keadaan: 'datang' | 'tempur' | 'rehat'; t: number; marah: boolean; /** Urutan di `def.fase`. */ fase: number }
 /** Kalimat serangan boss yang sedang berjalan dan yang mengantre. */
-export interface Antrean { daftar: { nama: string; awal: number; akhir: number }[]; /** Ketukan akhir kalimat terakhir. */ ujung: number; kocok: string[]; /** Kalimat tersisa sebelum celah menyerang. */ sisa: number; akhir: string }
+export interface Antrean { daftar: { nama: string; awal: number; akhir: number; ejek: boolean }[]; /** Ketukan akhir kalimat terakhir. */ ujung: number; kocok: string[]; /** Kalimat tersisa sebelum celah menyerang. */ sisa: number; akhir: string }
 export interface Perintah { jenis: 'diam' | 'jalan'; /** Ketukan sebelum berlaku. Nol berarti sedang berlaku. */ sisa: number }
 export type JenisKejadian = 'tembak' | 'kena' | 'mental' | 'terluka' | 'hancur' | 'ledak' | 'pungut' | 'bangkai' | 'surat' | 'antar' | 'hindar' | 'tepat' | 'pulih' | 'lelah' | 'marah' | 'maling' | 'kilat' | 'datang'
-  | 'pas' | 'lapis' | 'aba' | 'kunci' | 'mendarat' | 'balik' | 'pantul';
-/** Untuk aba, kunci, dan mendarat, `teks` berisi jenis bahayanya. */
-export interface Kejadian { jenis: JenisKejadian; x: number; y: number; z: number; nilai: number; teks?: string }
+  | 'pas' | 'lapis' | 'aba' | 'kunci' | 'mendarat' | 'balik' | 'pantul'
+  /** Mars. `tumbang`: salah satu dari dua boss jatuh, `teks` id-nya. `salahTembak`: Deimos mengenai Fobos. */ | 'perisai' | 'balas' | 'meledak' | 'habis' | 'macet' | 'bersih' | 'ejek' | 'tumbang' | 'salahTembak' | 'lagu';
+/** Untuk aba, kunci, dan mendarat, `teks` berisi jenis bahayanya. Untuk kena, `bos` berisi id boss yang kena. */
+export interface Kejadian { jenis: JenisKejadian; x: number; y: number; z: number; nilai: number; teks?: string; bos?: string }
 
 /** `jarak` adalah jarak stage saat dia sampai di kapal, `muncul` saat dia mulai terlihat. */
 interface Jadwal { jenis: JenisMusuh; jarak: number; muncul: number; x: number; y: number; tiba: number }
@@ -71,11 +78,12 @@ export interface Dunia {
   x: number; y: number; vx: number; vy: number; nyawa: number; tenaga: number; sel: number; lelah: boolean;
   jedaPulihTenaga: number; /** Seperempat ketukan terakhir yang sudah menembak. */ slot: number; mauTembak: boolean; hindar: number; hx: number; hy: number; kebal: number; memulihkan: number;
   /** Isi Paket Kilat, 0 sampai 100. */ kilat: number; antreKilat: number; jedaKilat: number; angin: number;
-  musuh: Musuh[]; peluru: Peluru[]; pungutan: Pungutan[]; bos: Bos | null;
+  musuh: Musuh[]; peluru: Peluru[]; pungutan: Pungutan[]; bos: Bos | null; /** Boss kedua yang bertarung bersamaan. */ kembar: Bos | null;
+  /** null di luar Mars. */ amarah: Amarah | null; /** Pukulan yang masih bisa ditahan. */ perisai: number; /** Tembakan berikutnya dua kali lebih sakit. */ gema: boolean;
   lagu: IdLagu; /** Detik stage saat ketukan 0. */ mulaiLagu: number; /** Detik per ketukan. */ spb: number; ketuk: number;
   /** 0 sampai 16. Naik kalau main bersih, membuka lapis lagu. */ irama: number; lapis: number;
   bahaya: Bahaya[]; antre: Antrean; /** Arah belokan jalan sekarang. */ belok: readonly [number, number]; dorong: readonly [number, number];
-  /** Tulisan saat boss berhenti menyerang. */ rehat: string; gelap: boolean; perintah: Perintah | null; /** Yang terakhir melukai. */ sebab: IdSebab | null;
+  /** Tulisan saat boss berhenti menyerang. */ rehat: string; /** Ketukan terakhir boss masih berhenti menyerang. */ tutup: number; gelap: boolean; perintah: Perintah | null; /** Yang terakhir melukai. */ sebab: IdSebab | null;
   jadwal: Jadwal[]; berikut: number; titipan: (Pungutan & { jarak: number })[];
   serpih: number; hasil: 'jalan' | 'menang' | 'kalah'; kejadian: Kejadian[]; idBaru: number; prolog: boolean;
 }
@@ -88,6 +96,10 @@ const JENIS: Record<JenisMusuh, { nyawa: number; r: number; serpih: number; tabr
   nyamuk: { nyawa: 8, r: 1, serpih: 2, tabrak: 10, tenaga: 5 },
   maling: { nyawa: 45, r: 1.4, serpih: 20, tabrak: 8, tenaga: 10 },
   ranjau: { nyawa: 8, r: 1.5, serpih: 4, tabrak: 26, tenaga: 0 },
+  tameng: { nyawa: 80, r: 1.9, serpih: 18, tabrak: 22, tenaga: 10 },
+  penembak: { nyawa: 60, r: 2.1, serpih: 18, tabrak: 22, tenaga: 9 },
+  toa: { nyawa: 34, r: 1.6, serpih: 14, tabrak: 16, tenaga: 9 },
+  seragam: { nyawa: 40, r: 1.5, serpih: 16, tabrak: 24, tenaga: 9 },
   tiang: { nyawa: Infinity, r: 2.1, serpih: 0, tabrak: 18, tenaga: 0 },
   palang: { nyawa: Infinity, r: 1.3, serpih: 0, tabrak: 18, tenaga: 0 },
   pintu: { nyawa: Infinity, r: 4.8, serpih: 0, tabrak: 20, tenaga: 0 },
@@ -101,6 +113,11 @@ export function laserMenyala(m: Pick<Musuh, 'fase'>, ketuk: number): 'mati' | 'a
   const f = (ketuk + Math.floor(m.fase) + LASER.putaran) % LASER.putaran;
   return f >= LASER.mulai ? 'nyala' : f >= LASER.mulai - LASER.aba ? 'aba' : 'mati';
 }
+const ketukanKe = (ketuk: number, n: number) => ((Math.floor(ketuk) % n) + n) % n;
+/** Prajurit Tameng menurunkan tamengnya di dua ketukan terakhir dari empat. */
+export const tamengTurun = (ketuk: number) => ketukanKe(ketuk, 4) >= 2;
+/** Seragam Kosong cuma kelihatan di ketukan genap, dan waktu menerjang. */
+export const seragamTampak = (m: Pick<Musuh, 'pola'>, ketuk: number) => m.pola === 2 || ketukanKe(ketuk, 2) === 0;
 /** Jarak dari titik ke badan rintangan. Nol atau kurang berarti kena. */
 export function selaRintangan(m: Pick<Musuh, 'jenis' | 'x' | 'y' | 'r' | 'pola'>, x: number, y: number): number {
   if (m.jenis === 'tiang') return Math.abs(x - m.x) - m.r;
@@ -148,7 +165,7 @@ function susunPola(st: DefStage): { jadwal: Jadwal[]; bahaya: Bahaya[] } {
   return { jadwal, bahaya };
 }
 
-export interface OpsiDunia { bangkai?: { jarak: number; serpih: number } | null; prolog?: boolean; benih?: number; /** Surat Telat sudah pernah diambil. */ tanpaSurat?: boolean }
+export interface OpsiDunia { bangkai?: { jarak: number; serpih: number } | null; prolog?: boolean; benih?: number; /** Surat Telat sudah pernah diambil. */ tanpaSurat?: boolean; /** Bagian nyawa di awal stage. */ nyawa?: number }
 export function buatDunia(stage: DefStage, kapal: Kapal, opsi: OpsiDunia = {}): Dunia {
   const titipan: Dunia['titipan'] = [];
   // Bangkai ditaruh minimal 200 di depan titik mulai dan sebelum garis akhir, supaya selalu bisa diambil.
@@ -158,12 +175,12 @@ export function buatDunia(stage: DefStage, kapal: Kapal, opsi: OpsiDunia = {}): 
   const lagu = laguStage(stage), pola = susunPola(stage);
   return {
     stage, kapal, acak: buatAcak(opsi.benih ?? stage.benih + 1000), waktu: 0, jarak: 0,
-    x: 0, y: 0, vx: 0, vy: 0, nyawa: kapal.nyawaMaks, tenaga: kapal.tenagaMaks, sel: kapal.sel, lelah: false,
+    x: 0, y: 0, vx: 0, vy: 0, nyawa: kapal.nyawaMaks * (opsi.nyawa ?? 1), tenaga: kapal.tenagaMaks, sel: kapal.sel, lelah: false,
     jedaPulihTenaga: 0, slot: -1, mauTembak: false, hindar: 0, hx: 0, hy: 0, kebal: 0, memulihkan: 0,
     kilat: 0, antreKilat: 0, jedaKilat: 0, angin: 0,
-    musuh: [], peluru: [], pungutan: [], bos: null, jadwal: urutkan([...susunJadwal(stage), ...pola.jadwal]), berikut: 0,
+    musuh: [], peluru: [], pungutan: [], bos: null, kembar: null, amarah: stage.amarah ? amarahBaru(kapal) : null, perisai: kapal.perisai, gema: false, jadwal: urutkan([...susunJadwal(stage), ...pola.jadwal]), berikut: 0,
     lagu, mulaiLagu: MULAI_LAGU, spb: 60 / LAGU[lagu].bpm, ketuk: 0, irama: 0, lapis: 0, bahaya: pola.bahaya, antre: { daftar: [], ujung: 0, kocok: [], sisa: 0, akhir: '' },
-    belok: [0, 0], dorong: [0, 0], rehat: '', gelap: false, perintah: null, sebab: null,
+    belok: [0, 0], dorong: [0, 0], rehat: '', tutup: -99, gelap: false, perintah: null, sebab: null,
     titipan: titipan.sort((a, b) => a.jarak - b.jarak),
     serpih: 0, hasil: 'jalan', kejadian: [], idBaru: pola.bahaya.length + 1, prolog: opsi.prolog ?? false,
   };
@@ -183,7 +200,8 @@ const keKetukan = (d: Dunia, detik: number, pecah = 1) => d.mulaiLagu + Math.rou
 
 function lukai(d: Dunia, rusak: number, sebab: IdSebab) {
   if (d.kebal > 0 || d.hasil !== 'jalan') return;
-  d.sebab = sebab;
+  if (d.perisai > 0) { d.perisai--; d.kebal = 0.9; tambahAmarah(d, AMARAH.kena / 2); catat(d, 'perisai', d.x, d.y, 0, d.perisai); return; }
+  d.sebab = sebab; tambahAmarah(d, AMARAH.kena);
   if (!d.kapal.kaset) aturIrama(d, -Math.ceil(d.irama / 2));
   d.nyawa -= rusak * d.kapal.tahan;
   d.kebal = 0.7;
@@ -211,7 +229,19 @@ function nyarisKena(d: Dunia): boolean {
   return d.musuh.some((m) => m.jenis === 'penyergap' && m.t > 1.15 && m.z > 0 && m.z < 95 * lebar && Math.hypot(m.x - d.x, m.y - d.y) < m.r + 2);
 }
 
-function hadiahTepat(d: Dunia) { isiKilat(d, 22); aturIrama(d, 2); catat(d, 'tepat', d.x, d.y, 0); }
+/** Hindaran tepat. Kalau sedang Panas, sebagian amarahnya dilempar balik sebagai satu tembakan yang menembus zirah. */
+function hadiahTepat(d: Dunia) {
+  isiKilat(d, 22); aturIrama(d, 2); catat(d, 'tepat', d.x, d.y, 0);
+  if (d.amarah?.tingkat !== 'Panas') return;
+  tambahAmarah(d, -AMARAH.balas);
+  d.peluru.push({ x: d.x, y: d.y, z: 1.5, vx: 0, vy: 0, vz: 120, r: 1.4, rusak: d.kapal.kerusakan * BALAS, kawan: true, pandu: true, rupa: 'balas' });
+  catat(d, 'balas', d.x, d.y, 0);
+}
+/** Tembakan yang memantul. Marahnya cuma dihitung sekali tiap ketukan. */
+function luput(d: Dunia, x: number, y: number, z: number) {
+  catat(d, 'mental', x, y, z, 0);
+  const a = d.amarah, k = Math.floor(d.ketuk); if (a && a.mental !== k) { a.mental = k; tambahAmarah(d, AMARAH.mental); }
+}
 
 function gerakKapal(d: Dunia, m: Masukan) {
   const k = d.kapal, panjang = Math.hypot(m.x, m.y), ax = panjang > 1 ? m.x / panjang : m.x, ay = panjang > 1 ? m.y / panjang : m.y;
@@ -222,15 +252,15 @@ function gerakKapal(d: Dunia, m: Masukan) {
     const tepat = d.kebal <= 0 && nyarisKena(d);
     const pas = Math.abs(d.ketuk - Math.round(d.ketuk)) * d.spb < JENDELA_PAS * k.pas;
     if (tepat) hadiahTepat(d);
-    else { d.tenaga -= k.biayaHindar * (pas ? 0.5 : 1); d.jedaPulihTenaga = 0.45; }
-    if (pas) { aturIrama(d, 1); isiKilat(d, 3); catat(d, 'pas', d.x, d.y, 0); }
+    else { d.tenaga -= k.biayaHindar * kaliHindar(d) * (pas ? 0.5 : 1); d.jedaPulihTenaga = 0.45; }
+    if (pas) { aturIrama(d, 1); isiKilat(d, 3); tambahAmarah(d, -AMARAH.pas); d.gema ||= k.gema; catat(d, 'pas', d.x, d.y, 0); }
     d.hindar = LAMA_HINDAR;
     d.kebal = Math.max(d.kebal, k.kebal + (tepat ? 0.12 : 0));
     [d.hx, d.hy] = panjang > 0.1 ? [ax / Math.min(1, panjang), ay / Math.min(1, panjang)] : [d.x > 0 ? -1 : 1, 0];
     if (k.sapu) d.peluru = d.peluru.filter((p) => p.kawan || Math.hypot(p.x - d.x, p.y - d.y, p.z) > 14);
     catat(d, 'hindar', d.x, d.y, 0);
   }
-  if (m.pulih && d.sel > 0 && d.memulihkan <= 0 && d.hindar <= 0 && d.nyawa < k.nyawaMaks) {
+  if (m.pulih && d.sel > 0 && !d.amarah?.ledak && d.memulihkan <= 0 && d.hindar <= 0 && d.nyawa < k.nyawaMaks) {
     d.sel--;
     d.memulihkan = LAMA_PULIH;
   }
@@ -254,7 +284,7 @@ function gerakKapal(d: Dunia, m: Masukan) {
   const slot = Math.floor(d.ketuk * 4);
   d.mauTembak ||= m.tembak;
   if (slot !== d.slot) {
-    if (d.mauTembak && !d.lelah && d.memulihkan <= 0 && d.hindar <= 0) {
+    if (d.mauTembak && !d.lelah && d.memulihkan <= 0 && d.hindar <= 0 && !sedangMacet(d)) {
       d.tenaga -= BIAYA_TEMBAK * d.spb / 4 / JEDA_DASAR;
       d.jedaPulihTenaga = 0.35;
       tembak(d, slot);
@@ -281,27 +311,31 @@ export function sasaran(d: Dunia): { x: number; y: number; z: number } | null {
     if (o.z > 6 && o.z < 120 && sela < terbaik) { terbaik = sela; pilih = o; }
   };
   if (d.bos) coba(d.bos, d.bos.def.radius);
+  if (d.kembar) coba(d.kembar, d.kembar.def.radius);
   // Musuh yang menyerang didahulukan; benda diam hanya kalau tidak ada yang lain.
-  for (const m of d.musuh) if (!diam(m.jenis)) coba(m, m.r);
+  for (const m of d.musuh) if (!diam(m.jenis) && (m.jenis !== 'seragam' || seragamTampak(m, d.ketuk))) coba(m, m.r);
   for (const b of d.bahaya) if (bisaDitembak(d, b)) coba({ x: b.xs[0]!, y: b.ys[0]!, z: zLempar(b, d.ketuk, d.bos?.z ?? 90) }, b.r);
   if (!pilih) for (const m of d.musuh) if (diam(m.jenis) && !adalahRintangan(m.jenis)) coba(m, m.r);
   return pilih;
 }
 
 function tembak(d: Dunia, slot: number) {
-  const s = sasaran(d), k = d.kapal, kuat = k.kerusakan * d.spb / 4 / JEDA_DASAR * (1 + k.perLapis * d.lapis) * (k.kerupuk && slot % 4 === 0 ? 2 : 1);
+  const s = sasaran(d), k = d.kapal, kuat = k.kerusakan * d.spb / 4 / JEDA_DASAR * (1 + k.perLapis * d.lapis) * (k.kerupuk && slot % 4 === 0 ? k.senjata === 'palu' ? 1.25 : 2 : 1) * kaliRusak(d) * (d.gema ? 2 : 1);
   const lepas = (geser: number, sebar: number, rusak: number, laju: number, lain: Partial<Peluru> = {}) => {
     const x = d.x + geser, t = s ? s.z / laju : 0;
     d.peluru.push({ x, y: d.y, z: 1.5, vx: (s ? (s.x - x) / t : 0) + sebar, vy: s ? (s.y - d.y) / t : 0, vz: laju, r: 0.4, rusak, kawan: true, rupa: k.senjata, ...lain });
   };
   const jajar = (n: number, f: (i: number) => void) => { for (let i = 0; i < n; i++) f(i - (n - 1) / 2); };
-  if (k.senjata === 'paku') { // dua kali lebih jarang, menembus semuanya
+  if (k.senjata === 'palu') { // sekali tiap ketukan, jadi yang meleset terasa
+    if (slot % 4) return;
+    const n = k.laras > 2 ? 2 : 1; jajar(n, (i) => lepas(i * 1.8, 0, kuat * 4.1 / n, 165, { r: 1 }));
+  } else if (k.senjata === 'paku') { // dua kali lebih jarang, menembus semuanya
     if (slot % 2) return;
     const n = k.laras > 2 ? 2 : 1; jajar(n, (i) => lepas(i * 1.4, 0, kuat * 1.9 / n, 190, { r: 0.7, lewat: [] }));
   } else if (k.senjata === 'sobek') { const n = 2 + k.laras; jajar(n, (i) => lepas(i * 0.3, i * 52 / n, kuat * 1.6 / n, 140, { r: 0.55, jangkau: 72 })); }
   else if (k.senjata === 'lebah') { const n = k.laras > 2 ? 2 : 1; jajar(n, (i) => lepas(i * 1.6, (i || (slot % 2 ? 0.5 : -0.5)) * 34, kuat * 0.8 / n, 105, { r: 0.6, pandu: true })); }
   else jajar(k.laras, (i) => lepas(i * 0.85, 0, kuat / k.laras, LAJU_PELURU));
-  catat(d, 'tembak', d.x, d.y, 1.5, slot);
+  d.gema = false; catat(d, 'tembak', d.x, d.y, 1.5, slot);
 }
 
 function hancurkan(d: Dunia, m: Musuh) {
@@ -345,6 +379,35 @@ function gerakNyamuk(d: Dunia, m: Musuh) {
   m.x += (jepit(m.tx + ox, BATAS.x) - m.x) * h; m.y += (jepit(m.ty + oy, BATAS.y) - m.y) * h;
 }
 
+/** Yang datang, berjaga di tempatnya sebelas detik, lalu pergi. `jeda` menyimpan bar terakhir yang sudah dipakai menyerang. */
+function gerakJaga(d: Dunia, m: Musuh) {
+  const jauh = m.jenis === 'tameng' ? 44 : m.jenis === 'toa' ? 58 : 92;
+  if (m.t === 0 && m.z > jauh) { m.z -= 60 * DT; m.jeda = Math.floor(d.ketuk / 4); return; }
+  m.t += DT;
+  if (m.t > 11) { m.y += 16 * DT; m.z -= 30 * DT; return; }
+  const ayunX = Math.sin(m.t * 0.9 + m.fase) * 5, ayunY = Math.cos(m.t * 1.2 + m.fase) * 2.5, h = (m.jenis === 'tameng' ? 0.9 : 0.6) * DT;
+  m.x += (jepit((m.jenis === 'tameng' ? d.x : m.tx) + ayunX, BATAS.x) - m.x) * h; m.y += (jepit((m.jenis === 'tameng' ? d.y : m.ty) + ayunY, BATAS.y) - m.y) * h;
+  if (m.jenis === 'toa') { tambahAmarah(d, AMARAH.toa * DT / d.spb); return; }
+  const bar = Math.floor(d.ketuk / 4);
+  if (m.jenis === 'penembak') {
+    if (m.aba > 0) m.aba -= DT;
+    if (bar > m.jeda) { m.jeda = bar; m.aba = 0.5; d.bahaya.push(buatBahaya(d.idBaru++, 'mortir', Math.floor(d.ketuk), 3, { x: 'kamu', y: 'kamu' })); }
+  } else if (m.aba > 0) { if ((m.aba -= DT) <= 0) tembakKe(d, m.x, m.y, m.z, d.x + d.vx * 0.5, d.y + d.vy * 0.5, 52, 16 * d.stage.kuat); }
+  else if (bar > m.jeda && tamengTurun(d.ketuk)) { m.jeda = bar; m.aba = 0.4; }
+}
+/** Mendekat waktu tidak kelihatan. `pola` 0 mendekat, 1 mengincar satu ketukan, 2 menerjang dan sampai pas ketukan berikutnya. */
+function gerakSeragam(d: Dunia, m: Musuh) {
+  if (m.t === 0 && m.z > 62) { m.z -= 70 * DT; return; }
+  m.t += DT; const tampak = ketukanKe(d.ketuk, 2) === 0, dk = DT / d.spb;
+  if (m.pola === 0) {
+    if (!tampak) { m.z -= 13 * dk; m.x += jepit(d.x - m.x, 9 * dk); m.y += jepit(d.y - m.y, 6 * dk); }
+    else if (m.z <= 26) { m.pola = 1; m.jeda = m.z; }
+  } else if (m.pola === 1) {
+    if (tampak) { m.aba = Math.max(0.01, (1 - (d.ketuk - Math.floor(d.ketuk))) * d.spb); if (d.ketuk - Math.floor(d.ketuk) < 0.6) { m.tx = d.x; m.ty = d.y; } }
+    else { m.pola = 2; m.aba = 0; m.jeda = m.z; }
+  } else { m.z -= m.jeda * dk; const h = Math.min(1, 4 * dk); if (m.z > 1) { m.x += (m.tx - m.x) * h; m.y += (m.ty - m.y) * h; } }
+}
+
 function gerakMusuh(d: Dunia) {
   while (d.berikut < d.jadwal.length && d.jadwal[d.berikut]!.muncul <= d.jarak) munculkan(d, d.jadwal[d.berikut++]!);
   while (d.titipan.length && d.titipan[0]!.jarak <= d.jarak + JARAK_MUNCUL) d.pungutan.push(d.titipan.shift()!);
@@ -356,6 +419,8 @@ function gerakMusuh(d: Dunia) {
       continue;
     }
     if (m.jenis === 'puing' || m.jenis === 'ranjau') m.z -= LAJU_MAJU * DT;
+    else if (m.jenis === 'tameng' || m.jenis === 'penembak' || m.jenis === 'toa') gerakJaga(d, m);
+    else if (m.jenis === 'seragam') gerakSeragam(d, m);
     else if (m.jenis === 'nyamuk') gerakNyamuk(d, m);
     else if (m.jenis === 'turet') {
       m.z -= LAJU_MAJU * DT;
@@ -401,7 +466,7 @@ function gerakMusuh(d: Dunia) {
 
 /** Menyiapkan kalimat boss beberapa ketukan di depan. Isinya tetap, urutannya dikocok tanpa berulang. */
 function isiAntrean(d: Dunia, b: Bos) {
-  const a = d.antre, fase = b.def.fase[b.marah ? 1 : 0];
+  const a = d.antre, fase = b.def.fase[b.fase] ?? b.def.fase[1];
   a.daftar = a.daftar.filter((f) => f.akhir > d.ketuk);
   while (a.ujung < d.ketuk + 6.5) {
     let id = fase.tutup;
@@ -412,40 +477,75 @@ function isiAntrean(d: Dunia, b: Bos) {
     } else a.sisa = b.marah ? 2 : 3;
     const f = ambilFrasa(id), cermin = d.acak() < 0.5 ? -1 : 1;
     for (const [jenis, t, o] of f.isi) if (adalahBahaya(jenis)) d.bahaya.push(buatBahaya(d.idBaru++, jenis, a.ujung, t, o, cermin));
-    a.daftar.push({ nama: f.nama, awal: a.ujung, akhir: a.ujung + lamaFrasa(f) });
+    a.daftar.push({ nama: f.nama, awal: a.ujung, akhir: a.ujung + lamaFrasa(f), ejek: !!f.ejek });
     a.ujung += lamaFrasa(f);
   }
+}
+
+const jarakBos = (b: Bos) => b.def.jarak ?? (b.def.radius > 5 ? 58 : 50);
+function ayunkan(d: Dunia, b: Bos) {
+  const h = 1.5 * DT, tenang = d.rehat ? 0.25 : 1;
+  // Fobos selalu telat sedikit mengejar. Itu yang membuatnya bisa dipancing ke jalur tembak saudaranya.
+  if (b.def.gerak === 'kejar') { b.x += jepit(jepit(d.x + Math.sin(d.waktu * 1.3) * 4, 13) - b.x, 9 * tenang * DT); b.y += (1.5 + Math.sin(d.waktu * 1.6) * 1.5 - b.y) * h; }
+  else if (b.def.gerak === 'jauh') { b.x += (Math.sin(d.waktu * 0.35) * 11 * tenang - b.x) * h; b.y += (5 + Math.sin(d.waktu * 0.5) - b.y) * h; }
+  else { b.x += (Math.sin(d.waktu * 0.7) * 8 * tenang - b.x) * h; b.y += (Math.cos(d.waktu * 0.9) * 3.5 * tenang - b.y) * h; }
+  b.z += (jarakBos(b) - b.z) * 4 * DT;
+}
+/** Lagu baru langsung mulai dari ketukan nol, jadi semua yang sudah dijadwalkan dibuang. */
+function gantiLagu(d: Dunia, lagu: IdLagu) {
+  if (d.lagu === lagu) return;
+  d.lagu = lagu; d.mulaiLagu = d.waktu + MULAI_LAGU; d.spb = 60 / LAGU[lagu].bpm; d.ketuk = -MULAI_LAGU / d.spb; d.slot = -9;
+  d.bahaya = []; d.rehat = ''; d.tutup = -99; d.antre = { daftar: [], ujung: LAGU[lagu].bar, kocok: [], sisa: 2, akhir: '' };
+  for (const m of d.musuh) if (m.jenis === 'tameng' || m.jenis === 'penembak') m.jeda = -1;
+  if (d.amarah) d.amarah.mental = -99;
+  catat(d, 'lagu', d.x, d.y, 0);
+}
+/** Salah satu dari dua boss jatuh. Yang tersisa meniru jurus saudaranya. */
+function tumbangSatu(d: Dunia, b: Bos, k: Bos) {
+  const jatuh = b.nyawa <= 0 ? b : k, sisa = jatuh === b ? k : b;
+  catat(d, 'tumbang', jatuh.x, jatuh.y, jatuh.z, jatuh.def.radius, jatuh.def.id);
+  d.bos = sisa; d.kembar = null; sisa.fase = jatuh === b ? 1 : 2; sisa.marah = true;
+  const lagu = sisa.def.fase[sisa.fase]?.lagu; if (lagu) gantiLagu(d, lagu);
 }
 
 function gerakBos(d: Dunia) {
   const b = d.bos;
   if (!b) return;
-  const jauh = b.def.radius > 5 ? 58 : 50;
+  const jauh = jarakBos(b), k = d.kembar;
   if (b.keadaan === 'datang') {
-    b.z += (jauh - b.z) * 2 * DT;
+    b.z += (jauh - b.z) * 2 * DT; if (k) k.z += (jarakBos(k) - k.z) * 2 * DT;
     if ((b.t -= DT) > 0) return;
     const bar = LAGU[d.lagu].bar;
     b.keadaan = 'tempur'; d.antre.ujung = Math.ceil(d.ketuk / bar) * bar; d.antre.sisa = 3;
   }
-  b.keadaan = d.rehat ? 'rehat' : 'tempur';
-  const h = 1.5 * DT, ayun = d.rehat ? 0.25 : 1;
-  b.x += (Math.sin(d.waktu * 0.7) * 8 * ayun - b.x) * h; b.y += (Math.cos(d.waktu * 0.9) * 3.5 * ayun - b.y) * h; b.z += (jauh - b.z) * 4 * DT;
-  if (!b.marah && b.nyawa < b.def.hp / 2) {
-    b.marah = true;
+  b.keadaan = d.rehat ? 'rehat' : 'tempur'; ayunkan(d, b);
+  if (k) { k.keadaan = b.keadaan; ayunkan(d, k); }
+  if (!b.marah && !b.def.kembar && b.nyawa < b.def.hp / 2) {
+    b.marah = true; b.fase = 1;
     catat(d, 'marah', b.x, b.y, b.z);
     // Kalimat yang belum mulai dibuang, supaya fase kedua langsung terasa.
     const a = d.antre, batas = d.ketuk + 1;
     a.ujung = Math.min(a.ujung, ...a.daftar.filter((f) => f.awal > batas).map((f) => f.awal));
     a.daftar = a.daftar.filter((f) => f.awal <= batas); d.bahaya = d.bahaya.filter((q) => q.awal <= batas);
     a.kocok = []; a.sisa = 2;
+    const lagu = b.def.fase[1].lagu; if (lagu) gantiLagu(d, lagu);
   }
+  for (const f of d.antre.daftar) if (f.ejek && d.ketuk >= f.awal) { f.ejek = false; tambahAmarah(d, AMARAH.ejek); catat(d, 'ejek', b.x, b.y, b.z); }
   isiAntrean(d, b);
 }
 
-function lukaiBos(d: Dunia, b: Bos, n: number, x: number, y: number) {
-  const kritis = b.keadaan === 'rehat', rusak = n * (kritis ? KRITIS : 1); // celah: serang saat boss berhenti
-  b.nyawa -= rusak;
-  catat(d, 'kena', x, y, b.z - b.def.radius, rusak, kritis ? 'kritis' : undefined);
+/** Celah: serang saat boss berhenti. Di luar itu zirahnya menahan, kecuali yang `tembus`. */
+function lukaiBos(d: Dunia, b: Bos, n: number, x: number, y: number, tembus = false) {
+  const kritis = b.keadaan === 'rehat', tahan = kritis || tembus ? 1 : b.def.zirah ?? 1, resah = !kritis && d.amarah && d.amarah.tingkat !== 'Tenang' ? b.def.gelisah ?? 1 : 1, z = b.z - b.def.radius;
+  if (tahan * resah < 1) catat(d, 'mental', x, y, z, 0, 'zirah');
+  if (tahan === 0) return;
+  const rusak = n * (kritis ? KRITIS : 1) * tahan * resah; b.nyawa -= rusak;
+  d.kejadian.push({ jenis: 'kena', x, y, z, nilai: rusak, bos: b.def.id, ...(kritis ? { teks: 'kritis' } : {}) });
+}
+/** Tembakan ke Kompor yang toanya tertutup kembali ke penembaknya. Sedetik setelah menutup masih dianggap masuk. */
+function pantulkan(d: Dunia, x: number, y: number, z: number) {
+  luput(d, x, y, z);
+  if (!d.bahaya.some((b) => b.jenis === 'pantul')) d.bahaya.push(buatBahaya(d.idBaru++, 'pantul', Math.ceil(d.ketuk), 2, { x: 'kamu', y: 'kamu' }));
 }
 
 /** Naik dan turun halus di kedua ujungnya, supaya dorongannya tidak menyentak. */
@@ -465,7 +565,10 @@ function urusBahaya(d: Dunia) {
       b.kejarY.forEach((v, i) => { if (v) b.ys[i] = py; });
       if (q >= -s.kunci) { b.terkunci = true; if (b.kejarX.some(Boolean) || b.kejarY.some(Boolean)) catat(d, 'kunci', b.xs[0] ?? 0, b.ys[0] ?? 0, 0, b.id, b.jenis); }
     }
-    if (q >= 0 && !b.mendarat) { b.mendarat = true; if (!b.balik) catat(d, 'mendarat', b.xs[0] ?? 0, b.ys[0] ?? 0, 0, b.id, b.jenis); }
+    if (q >= 0 && !b.mendarat) {
+      b.mendarat = true; if (!b.balik) catat(d, 'mendarat', b.xs[0] ?? 0, b.ys[0] ?? 0, 0, b.id, b.jenis);
+      const f = d.bos; if (b.jenis === 'laras' && f && d.kembar && b.xs.some((v) => Math.abs(f.x - v) < b.r + 2.4)) { lukaiBos(d, f, f.def.hp * LARAS_KAWAN, f.x, f.y, true); catat(d, 'salahTembak', f.x, f.y, f.z); }
+    }
     const aktif = q >= 0 && q < b.lama;
     if (b.jenis === 'gelap') { d.gelap ||= q < b.lama; continue; }
     if (b.jenis === 'diam' || b.jenis === 'jalan') {
@@ -480,10 +583,10 @@ function urusBahaya(d: Dunia) {
     if (b.jenis === 'rehat') d.rehat = b.teks;
     else if (b.jenis === 'tikung') { const n = halus(q, b.lama); bx += b.f[0] * n; by += b.f[1] * n; tx -= b.f[0] * 6 * n; ty -= b.f[1] * 3 * n; }
     else if (b.jenis === 'dorong') { const n = halus(q, b.lama); tx += b.f[0] * 9 * n; ty += b.f[1] * 6 * n; }
-    else if (!b.sudah && kenaBahaya(b, d.x, d.y)) {
+    else if (!b.sudah && kenaBahaya(b, d.x, d.y, 0, k)) {
       // Kereta panjang: menembusnya cuma aman selama masih kebal.
-      if (d.hindar > 0) { if (b.jenis !== 'kereta') { b.sudah = true; aturIrama(d, 1); } }
-      else if (d.kebal <= 0) { if (b.jenis !== 'kereta') b.sudah = true; lukai(d, s.rusak * kuat, b.jenis === 'kereta' && d.stage.tempat === 'hutan' ? 'pohon' : b.jenis); }
+      if (d.hindar > 0) { if (!menetap(b.jenis)) { b.sudah = true; aturIrama(d, 1); } }
+      else if (d.kebal <= 0) { if (!menetap(b.jenis)) b.sudah = true; lukai(d, s.rusak * kuat, b.jenis === 'kereta' && d.stage.tempat === 'hutan' ? 'pohon' : b.jenis); }
     }
   }
   d.belok = [bx, by]; d.dorong = [tx, ty];
@@ -492,7 +595,7 @@ function urusBahaya(d: Dunia) {
       if (k - b.balik < 1) return true;
       const n = d.kapal.kerusakan * PANTUL * d.kapal.balik, o = d.bos, m = d.musuh.find((q) => !diam(q.jenis) && q.nyawa > 0);
       catat(d, 'pantul', b.xs[0]!, b.ys[0]!, o?.z ?? 90, n);
-      if (o) lukaiBos(d, o, n, o.x, o.y);
+      if (o) lukaiBos(d, o, n, o.x, o.y, true);
       else if (m && (m.nyawa -= n) <= 0) hancurkan(d, m);
       return false;
     }
@@ -505,6 +608,7 @@ function urusBahaya(d: Dunia) {
 function panduPeluru(d: Dunia, p: Peluru) {
   const b = d.bos && d.bos.keadaan !== 'datang' ? d.bos : null;
   let sasar: { x: number; y: number; z: number } | null = b && b.z > p.z ? b : null, dekat = Infinity;
+  if (b && d.kembar && Math.hypot(d.kembar.x - p.x, d.kembar.y - p.y) < Math.hypot(b.x - p.x, b.y - p.y)) sasar = d.kembar;
   for (const m of d.musuh) if (m.nyawa > 0 && m.z > p.z + 2 && !adalahRintangan(m.jenis) && m.jenis !== 'puing') { const j = Math.hypot(m.x - p.x, m.y - p.y, m.z - p.z); if (j < dekat) { dekat = j; if (!b) sasar = m; } }
   if (!sasar) return;
   const t = Math.max(0.05, (sasar.z - p.z) / p.vz), h = 1 - Math.exp(-9 * DT);
@@ -524,11 +628,16 @@ function gerakPeluru(d: Dunia) {
       continue;
     }
     const b = d.bos;
-    if (b && b.keadaan !== 'datang' && !p.lewat?.includes(0) && p.z >= b.z - b.def.radius && zLama <= b.z + b.def.radius && Math.hypot(p.x - b.x, p.y - b.y) < b.def.radius) {
-      if (p.lewat) p.lewat.push(0); else p.r = 0;
-      if (p.rupa !== 'paket') isiKilat(d, 0.55 * p.rusak / d.kapal.kerusakan);
-      lukaiBos(d, b, p.rusak, p.x, p.y);
-      continue;
+    if (b && b.keadaan !== 'datang') {
+      let kena = false;
+      for (const [o, id] of [[b, 0], [d.kembar, -1]] as const) if (o && p.r > 0 && !p.lewat?.includes(id) && p.z >= o.z - o.def.radius && zLama <= o.z + o.def.radius && Math.hypot(p.x - o.x, p.y - o.y) < o.def.radius) {
+        kena = true;
+        if (p.rupa !== 'balas' && o.def.zirah === 0 && !d.rehat && d.ketuk - d.tutup > 1) { p.r = 0; pantulkan(d, p.x, p.y, o.z - o.def.radius); continue; }
+        if (p.lewat) p.lewat.push(id); else p.r = 0;
+        if (p.rupa !== 'paket' && p.rupa !== 'balas') isiKilat(d, 0.55 * p.rusak / d.kapal.kerusakan);
+        lukaiBos(d, o, p.rusak, p.x, p.y, p.rupa === 'balas' || o.def.zirah === 0);
+      }
+      if (kena) continue;
     }
     for (const h of d.bahaya) {
       if (!bisaDitembak(d, h)) continue;
@@ -542,6 +651,8 @@ function gerakPeluru(d: Dunia) {
         continue;
       }
       if (m.nyawa > 0 && !p.lewat?.includes(m.id) && p.z >= m.z - m.r && zLama <= m.z + m.r && Math.hypot(p.x - m.x, p.y - m.y) < m.r + p.r) {
+        if (m.jenis === 'seragam' && !seragamTampak(m, d.ketuk)) continue;
+        if (m.jenis === 'tameng' && !tamengTurun(d.ketuk) && p.rupa !== 'paket' && p.rupa !== 'balas') { p.r = 0; luput(d, p.x, p.y, m.z - m.r); break; }
         m.nyawa -= p.rusak; if (p.lewat) p.lewat.push(m.id); else p.r = 0;
         catat(d, 'kena', p.x, p.y, m.z, p.rusak);
         if (m.nyawa <= 0) hancurkan(d, m);
@@ -572,6 +683,9 @@ export function langkah(d: Dunia, m: Masukan): void {
   if (d.hasil !== 'jalan') return;
   d.waktu += DT;
   d.ketuk = (d.waktu - d.mulaiLagu) / d.spb;
+  if (d.rehat) d.tutup = d.ketuk;
+  const badai = d.bahaya.find((b) => b.jenis === 'badai' && d.ketuk >= b.t && d.ketuk < b.t + b.lama), kabar = urusAmarah(d, m.tembak && !d.lelah, badai ? kenaBahaya(badai, d.x, d.y, 0, d.ketuk) : null);
+  if (kabar) catat(d, kabar, d.x, d.y, 0);
   gerakKapal(d, m);
   d.jarak = Math.min(d.stage.panjang, d.jarak + LAJU_MAJU * DT);
   gerakMusuh(d);
@@ -584,14 +698,17 @@ export function langkah(d: Dunia, m: Masukan): void {
   const b = d.bos;
   if (b) {
     if (d.prolog && b.marah) { d.hasil = 'menang'; return; } // di prolog Purnama berhenti bermain-main di sini
-    if (b.nyawa <= 0) { d.serpih += b.def.serpih; catat(d, 'hancur', b.x, b.y, b.z, b.def.radius, 'bos'); d.bos = null; d.hasil = 'menang'; }
+    const k = d.kembar;
+    if (k && (b.nyawa <= 0) !== (k.nyawa <= 0)) tumbangSatu(d, b, k);
+    else if (b.nyawa <= 0) { d.serpih += b.def.serpih; catat(d, 'hancur', b.x, b.y, b.z, b.def.radius, 'bos'); d.bos = d.kembar = null; d.hasil = 'menang'; }
   } else if (d.jarak >= d.stage.panjang) {
     const def = d.stage.bos;
     if (!def) d.hasil = 'menang';
     else if (d.musuh.length === 0) {
-      if (d.lagu !== def.lagu) { d.lagu = def.lagu; d.mulaiLagu = d.waktu + MULAI_LAGU; d.spb = 60 / LAGU[def.lagu].bpm; d.ketuk = -MULAI_LAGU / d.spb; d.slot = -9; }
+      gantiLagu(d, def.lagu);
       d.bahaya = [];
-      d.bos = { def, x: 0, y: 0, z: 150, nyawa: def.hp, keadaan: 'datang', t: 2.6, marah: false };
+      d.bos = { def, x: 0, y: 0, z: 150, nyawa: def.hp, keadaan: 'datang', t: 2.6, marah: false, fase: 0 };
+      if (def.kembar) { const { kembar, ...sama } = def; d.kembar = { ...d.bos, def: { ...sama, ...kembar }, x: 9, y: 4, z: 175, nyawa: kembar.hp }; d.bos.x = -7; }
       catat(d, 'datang', 0, 0, 150);
     }
   }

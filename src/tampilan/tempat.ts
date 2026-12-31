@@ -1,5 +1,7 @@
 // Rasa tiap tempat: matahari, langit, kabut, warna akhir, dan apa yang memenuhi pemandangan. Ubah warna game di sini.
 import type { IdTempat } from '../data/tipe.ts';
+import { STAGE_MARS, TEMPAT_MARS } from './mars/tempat.ts';
+import type { IdMedanMars } from './mars/medan.ts';
 import type { IdBenda } from './model.ts';
 
 type V3 = [number, number, number];
@@ -12,9 +14,9 @@ export interface Suasana {
   kabut: { padat: number; susut: number; dasar: number; batas: number; warna: number; terang: number };
   pajanan: number; /** Warna film: pengali terang, warna bayangan, kejenuhan. */ film: { terang: V3; gelap: V3; jenuh: number };
   awan?: { bawah: number; atas: number; tutup: number; padat: number; teduh: number; terang: number; menara?: boolean };
-  medan?: 'pulau' | 'puncak' | 'hutan' | 'ngarai' | 'kawah' | 'bulan' | 'dermaga' | 'kota';
+  medan?: 'pulau' | 'puncak' | 'hutan' | 'ngarai' | 'kawah' | 'bulan' | 'dermaga' | 'kota' | IdMedanMars;
   air?: { dalam: number; dangkal: number; ombak: number; lampu: number; /** Buih yang menyala di tiap ketukan. */ nyala?: number };
-  lorong?: boolean;
+  /** Lorong tertutup menggantikan medan. */ lorong?: boolean | 'benteng';
   /** Butiran di udara. */ butir: { jenis: 'debu' | 'spora' | 'bara' | 'percik' | 'lampion' | 'laju'; warna: number; warna2: number; ukuran: number; jumlah: number; terang: number; /** Menyala bergantian pas ketukan, 0 sampai 1. */ ketukan?: number };
   /** Lampu tambahan yang lewat di sepanjang jalan. */ lampu?: { warna: readonly number[]; kuat: number; jarak: number; /** Berdenyut mengikuti ketukan, 0 sampai 1. */ ikut?: number };
   /** Matahari bergerak sepanjang stage, dari `surya` ke sini. */ menuju?: { surya: V3; kuat: number };
@@ -22,6 +24,7 @@ export interface Suasana {
 }
 
 export const TEMPAT: Record<IdTempat, Suasana> = {
+  ...TEMPAT_MARS,
   dermaga: {
     surya: [-0.62, 0.075, -0.9], suryaWarna: 0xffa25c, suryaKuat: 3.2, piringan: 0.02,
     langit: { atas: 0x24386e, ufuk: 0xff9a66, tanah: 0x2a2f3e, terang: 0.55, campur: 0.35, hambur: 1.5, debu: 1.6, serat: 1 }, pantul: 1.15, bintang: 0.5,
@@ -151,4 +154,4 @@ const STAGE: Record<string, Partial<Suasana>> = {
   },
 };
 /** Rasa untuk satu stage. Tanpa nama stage, rasa asli tempatnya. */
-export const suasana = (id: IdTempat, stage?: string): Suasana => ({ ...TEMPAT[id], ...(stage ? STAGE[stage] : undefined) });
+export const suasana = (id: IdTempat, stage?: string): Suasana => ({ ...TEMPAT[id], ...(stage ? STAGE[stage] ?? STAGE_MARS[stage] : undefined) });

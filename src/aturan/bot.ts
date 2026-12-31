@@ -1,6 +1,7 @@
 // Pemain otomatis untuk uji keseimbangan dan uji layar. Reaksinya sengaja ditunda seperti manusia.
-import { kenaBahaya } from './bahaya.ts';
-import { BATAS, DIAM, DT, adalahRintangan, laserMenyala, mengancam, sasaran, selaRintangan } from './simulasi.ts';
+import { batasPanas } from './amarah.ts';
+import { kenaBahaya, menetap } from './bahaya.ts';
+import { BATAS, DIAM, DT, adalahRintangan, laserMenyala, mengancam, sasaran, selaRintangan, tamengTurun } from './simulasi.ts';
 import type { Dunia, Masukan } from './simulasi.ts';
 import { buatAcak } from './acak.ts';
 
@@ -12,6 +13,8 @@ export const PROFIL = {
   jago: { reaksi: 0.2, sigap: 0.8, pikir: 0.1 },
 } as const;
 
+/** Laju Sirip tingkat 3. Di atas ini tangan santai mulai kewalahan. */
+const GESIT = 26.6;
 export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Dunia) => Masukan {
   const { reaksi, sigap, pikir } = PROFIL[profil];
   const acak = buatAcak(benih), antre: Masukan[] = [], tunda = Math.round(reaksi / DT);
@@ -33,7 +36,7 @@ export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Du
         const sela = selaRintangan(m, jepit(x + ax * gerak, BATAS.x), jepit(y + ay * gerak, BATAS.y)) - 0.9;
         if (sela < 1.2) n += (1.2 - Math.max(-6, sela)) * (2 - t);
       } else if (m.jenis === 'penyergap' && m.aba <= 0.1 && m.t > 1) nilai(m.tx, m.ty, m.z / 95, m.r);
-      else if (m.z > 0 && m.z < 45 && m.jenis !== 'drone' && m.jenis !== 'maling') nilai(m.x, m.y, m.z / (m.jenis === 'nyamuk' ? 66 : 40), m.jenis === 'ranjau' ? 4 : m.r);
+      else if (m.z > 0 && m.z < 45 && m.jenis !== 'drone' && m.jenis !== 'maling' && m.jenis !== 'tameng') nilai(m.x, m.y, m.z / (m.jenis === 'nyamuk' ? 66 : 40), m.jenis === 'ranjau' ? 4 : m.r);
     }
     return n;
   };
@@ -50,11 +53,23 @@ export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Du
     let x0 = tx, y0 = ty, terbaik = Infinity;
     for (let x = -15; x <= 15; x += 1.5) for (let y = -8; y <= 8; y += 1.6) {
       let n = Math.hypot(x - d.x, y - d.y) + Math.hypot(x - tx, y - ty) * 0.15;
-      for (const b of dekat) if (kenaBahaya(b, x, y, 0.9)) n += 90 / (1 + Math.max(0, b.t - d.ketuk));
+      for (const b of dekat) if (kenaBahaya(b, x, y, 0.9, Math.max(b.t, d.ketuk + 0.6))) n += 90 / (1 + Math.max(0, b.t - d.ketuk));
       for (const m of batu) if (selaRintangan(m, x, y) < 1.6) n += 25;
       if (n < terbaik) { terbaik = n; x0 = x; y0 = y; }
     }
     return [x0, y0];
+  };
+
+  /** Jago menahan tembakan waktu itu merugikan. Santai kadang tetap terpancing, seperti orang. */
+  const sabar = (d: Dunia): boolean => {
+    const a = d.amarah, b = d.bos, gatal = profil === 'santai' && Math.floor(d.ketuk / 2) % 6 === 0;
+    if (b?.def.zirah === 0 && b.keadaan !== 'datang' && !d.rehat) return gatal;
+    if (!a) return true;
+    if (a.macet) return gatal;
+    if (b?.def.gelisah && !d.rehat && !a.ledak && a.nilai > batasPanas(d.kapal) - 8) return gatal;
+    if (profil === 'santai') return true;
+    if (!b && !tamengTurun(d.ketuk)) { const s = sasaran(d); if (s && d.musuh.some((m) => m === s && m.jenis === 'tameng')) return false; }
+    return a.nilai <= 85 || a.ledak > 0 || !!d.rehat;
   };
 
   return (d) => {
@@ -84,17 +99,19 @@ export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Du
     const gawat = d.kebal <= 0 && (
       d.peluru.some((p) => !p.kawan && p.z > 0 && -p.z / p.vz < 0.3 + reaksi * 0.4 && Math.hypot(p.x + p.vx * 0.3 - d.x, p.y + p.vy * 0.3 - d.y) < p.r + 1.6) ||
       d.musuh.some((m) => m.z > 0 && m.z < 14 && Math.hypot(m.x - d.x, m.y - d.y) < m.r + 1.4) ||
-      d.bahaya.some((q) => mengancam(q) && q.t - d.ketuk > -q.lama && (q.t - d.ketuk) * d.spb < 0.12 + reaksi && kenaBahaya(q, d.x, d.y)));
+      d.bahaya.some((q) => mengancam(q) && (!menetap(q.jenis) || q.jenis === 'kereta') && q.t - d.ketuk > -q.lama && (q.t - d.ketuk) * d.spb < 0.12 + reaksi && kenaBahaya(q, d.x, d.y)));
     // Kalau aman, setir halus ke sasaran seperti orang membidik.
     const setir = (v: number, dorong: number) => Math.max(-1, Math.min(1, v / 4 - dorong / d.kapal.laju));
-    let x = aman ? setir(incar[0]! - d.x, d.dorong[0]) : arah[0], y = aman ? setir(incar[1]! - d.y, d.dorong[1]) : arah[1];
+    // Kapal yang sangat gesit disetir lebih halus. Kalau tidak, reaksi yang telat bikin dia kebablasan terus.
+    const halus = profil === 'santai' ? Math.min(1, GESIT / d.kapal.laju) : 1;
+    let x = halus * (aman ? setir(incar[0]! - d.x, d.dorong[0]) : arah[0]), y = halus * (aman ? setir(incar[1]! - d.y, d.dorong[1]) : arah[1]);
     // Perintah Sipir dihitung mundur, jadi bisa ditaati tepat waktu walau reaksinya lambat.
     const p = d.perintah, taat = p !== null && (p.sisa * d.spb < reaksi + 0.12);
     if (taat && p.jenis === 'diam') x = y = 0;
     if (taat && p.jenis === 'jalan') { if (Math.abs(d.y) > 5) turun = -Math.sign(d.y); y = 0.8 * turun; }
     antre.push({
       x, y, hindar: gawat && !(taat && p.jenis === 'diam') && acak() < sigap,
-      tembak: sasaran(d) !== null && d.tenaga > d.kapal.biayaHindar + 12,
+      tembak: sasaran(d) !== null && d.tenaga > d.kapal.biayaHindar + 12 && sabar(d),
       pulih: d.nyawa < d.kapal.nyawaMaks * 0.45 && !gawat,
       kilat: d.kilat >= 100 && (d.bos ? d.bos.keadaan === 'rehat' : d.musuh.filter((m) => m.z > 10 && !adalahRintangan(m.jenis) && m.jenis !== 'puing').length > 2),
     });

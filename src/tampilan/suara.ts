@@ -3,6 +3,8 @@ import type { IdAlat } from '../data/lagu.ts';
 import type { IdLagu, Pembicara } from '../data/tipe.ts';
 import type { IdSenjata } from '../data/senjata.ts';
 import { TOKOH } from '../data/tokoh.ts';
+import { bahayaMars, efekMars } from './mars/suara.ts';
+import type { AlatBunyi } from './mars/bahaya/alat.ts';
 import { Mesin, TUNDA_TEKAN, contoh, hertz, lunak, rongga, siapkan, tahan } from './musik.ts';
 import type { Putaran, RasaLagu } from './musik.ts';
 import { saatBerubah, setelan } from './setelan.ts';
@@ -86,6 +88,7 @@ function peluit(lama: number, nanti = 0) {
   const b = contoh('peluit', ctx!.sampleRate, () => { const sr = ctx!.sampleRate, x = new Float32Array(sr * 0.7); let p = 0; for (let i = 0; i < x.length; i++) { const g = Math.sin(i / sr * 220); p += (2380 + 90 * g) / sr * Math.PI * 2; x[i] = Math.sin(p) * (0.7 + 0.3 * g) + (Math.random() - 0.5) * 0.12; } return x; });
   mesin.putar(b, saat + nanti, saluran, 0.8, 1, lama, 0.01, 0.015);
 }
+const ALAT: AlatBunyi = { nada, angin, alat, akor, tunduk, peluit };
 /** Bunyi tiap bahaya: aba-aba, saat incarannya terkunci, dan saat mendarat. */
 const BAHAYA: Record<string, readonly [() => void, () => void]> = {
   tinju: [() => { nada(110, 320, 0.36, 0.5, 'sawtooth', 0, 2600); nada(784, 784, 0.08, 0.55, 'square', 0, 3400); nada(784, 784, 0.08, 0.55, 'square', 0.13, 3400); }, () => { alat('besi', 0, 0, 1); alat('kickPecah', 0, 0, 1); nada(120, 34, 0.5, 0.6); angin(1600, 90, 0.4, 0.45); }],
@@ -98,11 +101,13 @@ const BAHAYA: Record<string, readonly [() => void, () => void]> = {
   pintuIrama: [() => { alat('kayu', 0, 0, 1); alat('jam', 0, 0, 1, 0.1); alat('kayu', 0, 0, 1, 0.2); }, () => { alat('besi', 0, 0, 0.5); alat('cap', 0, 0, 0.6, 0.02); }],
   kereta: [() => { for (const [d, l] of [[0, 0.16], [0.24, 0.5]] as const) for (const f of [311, 370, 466]) nada(f, f * 0.985, l, 0.36, 'sawtooth', d, 3000); }, () => { angin(150, 95, 2, 0.6, 0.6, 'lowpass', 0, 0.08); for (let i = 0; i < 8; i++) alat('tom', 0, 0, i % 2 ? 0.28 : 0.4, i * 0.22); nada(58, 42, 1.6, 0.35, 'triangle'); }],
   lengan: [() => { nada(300, 170, 0.36, 0.5, 'sawtooth', 0, 2600); alat('besi', 0, 0, 1); angin(700, 2600, 0.4, 0.7, 1.4, 'bandpass', 0, 0.25); }, () => { angin(700, 3200, 0.16, 1, 1.4, 'bandpass', 0, 0.1); angin(3000, 500, 0.26, 1, 1.4, 'bandpass', 0.14); nada(140, 60, 0.3, 0.4); }],
+  ...bahayaMars(ALAT),
   ombak: [() => { angin(400, 1900, 1.5, 0.9, 0.7, 'lowpass', 0, 1); alat('lonceng', akor(0, 74), 0.7, 1.3); alat('lonceng', akor(0, 74), 0.7, 1.2, 0.26); }, () => { angin(3200, 300, 1.2, 0.6); nada(80, 38, 0.6, 0.4); }],
 };
 let untai = 0;
 const naik = (id: IdAlat, n: number, jarak: number, kuat: number, lama = 0.7, rendah = 74) => { for (let i = 0; i < n; i++) alat(id, akor(i, rendah), lama, kuat, i * jarak); };
 const EFEK = {
+  ...efekMars(ALAT),
   tembak: () => alat('gambang', akor(0, 60), 0.1, 0.3), kena: (j: string) => { if (j === 'kritis') { alat('besi', 0, 0, 0.22); alat('kaca', akor(1, 76), 0.12, 0.3); } else nada(420, 250, 0.05, 0.18, 'triangle'); }, mental: () => alat('kayu', 0, 0, 0.25),
   hancur: (j: string) => {
     if (j !== 'bos') { angin(1900, 130, 0.4, 0.42); nada(180, 42, 0.34, 0.42); alat('besi', 0, 0, 0.3, 0.03); return; }

@@ -12,6 +12,9 @@ import type { OpsiBahan } from './bahan.ts';
 import { Bos3D } from './bos3d.ts';
 import { Kumpulan, hitung } from './instan.ts';
 import { Langit } from './langit.ts';
+import { hembusMars, tanggapiMars } from './mars/efek.ts';
+import type { AlatEfek } from './mars/efek.ts';
+import { LEDAK_MUSUH, RUPA_MUSUH, gambarMusuh } from './mars/musuh.ts';
 import { Pemandangan } from './medan.ts';
 import { BENDA, WARNA, kapal } from './model.ts';
 import type { IdBenda } from './model.ts';
@@ -20,6 +23,7 @@ import type { Semburan } from './partikel.ts';
 import { Pasca } from './pasca.ts';
 import { saatBerubah, setelan } from './setelan.ts';
 import { suasana } from './tempat.ts';
+import { TEMPAT_MARS } from './mars/tempat.ts';
 import type { Suasana } from './tempat.ts';
 import { panaskan } from './panaskan.ts';
 import { bahanTekstur, buatTekstur } from './tekstur.ts';
@@ -27,7 +31,7 @@ import { bahanTekstur, buatTekstur } from './tekstur.ts';
 const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), mulus = (a: number, b: number, x: number) => { const t = jepit((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const V = THREE.Vector3, TAU = Math.PI * 2;
 /** Tiang di tiap tempat punya wujud sendiri. Area kenanya sama. */
-const TIANG: Partial<Record<IdTempat, IdBenda>> = { hutan: 'batang', ngarai: 'cadas', kawah: 'cadas', bulan: 'taring', kota: 'menara' };
+const TIANG: Partial<Record<IdTempat, IdBenda>> = { hutan: 'batang', ngarai: 'cadas', kawah: 'cadas', bulan: 'taring', kota: 'menara', barak: 'cadas', gurun: 'cadas', karat: 'cadas', bangkai: 'cadas', jurang: 'cadas', benteng: 'cadas', puncak: 'cadas' };
 const LOGAM: OpsiBahan = { tekstur: 'logam', skala: 0.32, lekuk: 0.9, isi: 0.3 }, PUNGUT: OpsiBahan = { tekstur: 'polos' }, ENERGI = 'energi';
 const RUPA: Partial<Record<IdBenda, [bahan: string, maks: number, opsi?: OpsiBahan]>> = {
   puing: ['karat', 90, { tekstur: 'karat', skala: 0.35 }], drone: ['musuh', 40, LOGAM], turet: ['musuh', 40, LOGAM], penyergap: ['musuh', 40, LOGAM], nyamuk: ['musuh', 60, LOGAM], maling: ['musuh', 8, LOGAM], ranjau: ['musuh', 40, LOGAM],
@@ -36,18 +40,21 @@ const RUPA: Partial<Record<IdBenda, [bahan: string, maks: number, opsi?: OpsiBah
   batang: ['kulitKayu', 14, { tekstur: 'tanah', skala: 0.16, logam: 0, lekuk: 1.8 }], menara: ['tembok', 14, { tekstur: 'tembok', skala: 0.14 }], bongkah: ['bara', 24, { tekstur: 'batu', skala: 0.2, logam: 0 }],
   serpih: ['pungut', 80, PUNGUT], bangkai: ['pungut', 2, PUNGUT], surat: ['pungut', 2, PUNGUT], gelang: ['pungut', 8, PUNGUT], paket: ['pungut', 12, PUNGUT],
   bulat: [ENERGI, 400], sinar: [ENERGI, 24], pelStempel: [ENERGI, 200], pelSobek: [ENERGI, 200], pelPaku: [ENERGI, 60], pelLebah: [ENERGI, 120],
+  ...RUPA_MUSUH,
 };
-const WARNA_LEDAK: Partial<Record<JenisMusuh, number>> = { nyamuk: 0xff9040, maling: 0x50d8ff, ranjau: 0xff4a20 };
+const WARNA_LEDAK: Partial<Record<JenisMusuh, number>> = { nyamuk: 0xff9040, maling: 0x50d8ff, ranjau: 0xff4a20, ...LEDAK_MUSUH };
 /** Percikan tiap senjata: cap merah, sobekan kertas, bunga api, dan tetes madu. */
 const PERCIK: Record<IdSenjata, Omit<Semburan, 'x' | 'y' | 'z'>> = {
   stempel: { n: 3, warna: 0xffb060, ukuran: 0.2, laju: 16, umur: 0.35, terang: 6 }, sobek: { n: 4, warna: 0xfff0d2, ukuran: 0.3, laju: 11, umur: 0.7, terang: 1.6, berat: 9 },
   paku: { n: 6, warna: 0xc4e4ff, ukuran: 0.13, laju: 34, umur: 0.25, terang: 9, vz: 24 }, lebah: { n: 3, warna: 0xffcf3a, ukuran: 0.26, laju: 8, umur: 0.45, terang: 4, berat: 3 },
+  palu: { n: 12, warna: 0xffa24a, ukuran: 0.22, laju: 26, umur: 0.4, terang: 6, berat: 14 },
 };
 /** Peluru tiap senjata: bentuk, besar, panjang, warna, terang. */
-const PELURU: Record<IdSenjata, [IdBenda, number, number, number, number]> = {
+const PELURU: Record<IdSenjata | 'balas', [IdBenda, number, number, number, number]> = {
   stempel: ['pelStempel', 0.45, 1.7, 0xffb03a, 4], sobek: ['pelSobek', 0.75, 1, 0x4a90ff, 3], paku: ['pelPaku', 0.7, 3.4, 0xff8a3c, 5], lebah: ['pelLebah', 0.8, 0.9, 0xffae00, 4],
+  palu: ['pelPalu', 1.15, 1.15, 0xff9a3c, 4], balas: ['pelBalas', 1.5, 2.6, 0xff5a20, 6],
 };
-const MONCONG: Record<IdSenjata, number> = { stempel: 0xffc060, sobek: 0x8ab8ff, paku: 0xa8d8ff, lebah: 0xffd84a };
+const MONCONG: Record<IdSenjata, number> = { stempel: 0xffc060, sobek: 0x8ab8ff, paku: 0xa8d8ff, lebah: 0xffd84a, palu: 0xffb060 };
 
 /** Peluru dan sinar: intinya putih panas, tepinya berwarna. */
 const bahanEnergi = () => bahanSendiri({
@@ -162,7 +169,7 @@ export class Tampilan {
     this.#surya.color.set(s.suryaWarna);
     this.#awan.atur(setelan.awan, s); this.#butir.atur(s.butir, setelan.efek); this.#pasca.warna(s);
     this.#lampu.forEach((l, i) => l.color.set(s.lampu?.warna[i] ?? 0xffffff));
-    this.#alam.atur(id, setelan.detail, s); this.#bahaya.aturTempat(id); this.#garis.kosongkan();
+    this.#alam.atur(id, setelan.detail, s); this.#bahaya.aturTempat(id, id in TEMPAT_MARS); this.#garis.kosongkan();
     for (const j of ['tiang', 'palang'] as const) this.#ambil(j === 'tiang' ? TIANG[id] ?? 'karang' : 'pipa');
   }
   /** Cahaya tiap frame: denyut ketukan, gelap mendadak, matahari yang bergerak, dan arah hadap kapal sesudah membelok. */
@@ -230,10 +237,10 @@ export class Tampilan {
   tanggapi(d: Dunia) {
     const p = this.#percik, w = this.#waktu;
     for (const k of d.kejadian) {
-      const { x, y, z } = k; this.#bahaya.tanggapi(k, d);
+      const { x, y, z } = k; this.#bahaya.tanggapi(k, d); if (d.amarah) tanggapiMars(k, d, this.#alatMars);
       switch (k.jenis) {
         case 'tembak': for (let i = 0; i < d.kapal.laras; i++) p.sembur(w, { x: x + (i - (d.kapal.laras - 1) / 2) * 0.85, y, z: 2.4, n: 1, warna: MONCONG[d.kapal.senjata], ukuran: d.kapal.senjata === 'paku' ? 1.7 : 1, laju: 0, umur: 0.08, terang: 3, jenis: 3 }); break;
-        case 'kena': if (d.bos) this.#bos.kena(!!k.teks); else this.#kedipkan(d, k); p.sembur(w, { x, y, z, ...PERCIK[d.kapal.senjata], ...(k.teks ? { warna: 0xfff0a0, n: 6 } : {}) });
+        case 'kena': if (k.bos) this.#bos.kena(k.bos, !!k.teks); else this.#kedipkan(d, k); p.sembur(w, { x, y, z, ...PERCIK[d.kapal.senjata], ...(k.teks ? { warna: 0xfff0a0, n: 6 } : {}) });
           if (d.kapal.senjata === 'stempel') p.sembur(w, { x, y, z: z - 0.6, n: 1, warna: 0xff5a38, ukuran: 1.1, laju: 0, umur: 0.2, terang: 2.2, jenis: 2 }); break;
         case 'mental': p.sembur(w, { x, y, z, n: 3, warna: 0xd8d8d0, ukuran: 0.14, laju: 12, umur: 0.3, terang: 2.5, berat: 8 }); break;
         case 'hancur': if (k.teks === 'bos') { for (let i = 0; i < 9; i++) this.#ledak(x + (Math.random() - 0.5) * k.nilai * 2, y + (Math.random() - 0.5) * k.nilai * 2, z + (Math.random() - 0.5) * k.nilai, 4); this.#guncang = 1.6; this.#kilat = 1; } else this.#ledak(x, y, z, k.nilai * (k.teks === 'nyamuk' ? 0.4 : 1), WARNA_LEDAK[k.teks as JenisMusuh]); break;
@@ -251,6 +258,7 @@ export class Tampilan {
       }
     }
   }
+  readonly #alatMars: AlatEfek = { sembur: (o) => this.#percik.sembur(this.#waktu, o), ledak: (x, y, z, r, w) => this.#ledak(x, y, z, r, w), guncang: (n) => { this.#guncang = Math.max(this.#guncang, n); }, kilat: (n) => { this.#kilat = Math.max(this.#kilat, n); } };
   /** Yang ikut hidup di sekitar jalan: uap dari pipa dan cerobong, dan kembang api pas ketukan di malam perayaan. */
   #ramaikan(d: Dunia) {
     const p = this.#percik, w = this.#waktu, ketuk = Math.floor(d.ketuk), pas = ketuk !== this.#ketukLalu; this.#ketukLalu = ketuk;
@@ -265,7 +273,7 @@ export class Tampilan {
   /** d null berarti di menu: kapal dipamerkan di dermaga. */
   gambar(d: Dunia | null, langkah: number) {
     const dt = langkah * DT, kam = this.#kamera, k = this.#kapal, r = this.#r, w = this.#waktu += dt, tenang = this.#tenang.matches;
-    if (d !== this.#dunia) { this.#dunia = d; this.#sejak = 0; this.#usai = 0; this.#tempuh = 0; this.#gelap = 1; this.#guncang = this.#melesat = this.#kena = this.#lihatBos = 0; this.aturTempat(d?.stage.tempat ?? this.latar, d?.stage.nama); this.#garis.kosongkan(); }
+    if (d !== this.#dunia) { this.#dunia = d; this.#sejak = 0; this.#usai = 0; this.#tempuh = 0; this.#gelap = 1; this.#guncang = this.#melesat = this.#kena = this.#lihatBos = 0; this.aturTempat(d?.stage.tempat ?? this.latar, d?.stage.nama); this.#bos.siapkan(d?.stage.bos); this.#garis.kosongkan(); }
     if (!d && this.#latarKini !== this.latar + this.menu) { this.aturTempat(this.latar); this.#latarKini = this.latar + this.menu; this.#sejak = 0; }
     this.#sejak += dt; this.#tempuh += (d ? LAJU_MAJU : this.menu === 'jelajah' ? 14 : 0) * dt;
     this.#guncang = Math.max(0, this.#guncang - dt * 2.6); this.#melesat = Math.max(0, this.#melesat - dt * 2.8); this.#kena = Math.max(0, this.#kena - dt * 3); this.#kilat = Math.max(0, this.#kilat - dt * 5); this.#gelap = Math.max(0, this.#gelap - Math.max(dt, 0.016) * 1.8); this.#kilatan.intensity *= Math.exp(-dt * 9);
@@ -311,7 +319,7 @@ export class Tampilan {
     this.#badan.material.userData.kilat.value.setRGB(2.2, 0.35, 0.15).multiplyScalar(this.#kena * 0.6);
     r.info.reset(); hitung.digambar = hitung.dibuang = 0;
     for (const s of this.#kumpulan.values()) s.mulai();
-    if (d) { this.#gambarIsi(d); if (dt > 0) { this.#ramaikan(d); this.#hembuskan(d, dt, tenang ? 0 : 1, kilat); } }
+    if (d) { this.#gambarIsi(d); if (dt > 0) { this.#ramaikan(d); this.#hembuskan(d, dt, tenang ? 0 : 1, kilat); if (d.amarah) hembusMars(d, dt, this.#alatMars); } }
     for (const s of this.#kumpulan.values()) s.selesai();
     this.#bos.gambar(d, dt); this.#bahaya.gambar(d, dt);
     this.#alam.maju(this.#tempuh, bagian, this.#dariLangit); this.#garis.maju(dt); this.#butir.ngebut = d ? 1.1 + this.#melesat * 5 + kilat * 2 : 0; this.#percik.kirim();
@@ -345,6 +353,7 @@ export class Tampilan {
       const siaga = m.aba > 0 && kedip, W = siaga ? 0xfff0c0 : 0xffffff, T = siaga ? 2.6 : 1, a = m.jenis === 'puing' || m.jenis === 'ranjau' || adalahRintangan(m.jenis) ? this.#ada(m, m.z, 258, 150) : this.#ada(m, m.z, 176, 128);
       const P = jepit(1 - (w - (this.#kenaSaat.get(m) ?? -9)) / 0.11, 0, 1) * 0.75;
       const taruh = (id: IdBenda, x: number, y: number, s: number, rx = 0, ry = 0, rz = 0, warna = 0xffffff, sz = s, terang = 1, sy = s) => this.#ambil(id).tambah(f, x, y, m.z, s, rx, ry, rz, warna, sz, terang, sy, a, P);
+      if (gambarMusuh(m, d, w, +siaga, taruh)) continue;
       if (m.jenis === 'tiang') taruh(TIANG[tempat] ?? 'karang', m.x, 0, 1, 0, m.fase);
       else if (m.jenis === 'palang') taruh('pipa', m.x * 0.5, m.y, 1);
       else if (m.jenis === 'pintu') taruh('pintu', m.x, m.y, 1);

@@ -1,74 +1,13 @@
-// Semua bentuk benda, dirakit dari potongan sederhana. Tiap potongan membawa warna, kekasaran, logam, dan nyalanya sendiri,
+// Semua bentuk benda, dirakit dari potongan sederhana di rakit.ts. Tiap potongan membawa warna, kekasaran, logam, dan nyalanya sendiri,
 // jadi satu benda utuh cukup satu perintah gambar. Moncong kapal menghadap -z, wajah musuh menghadap +z (ke pemain).
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buatAcak } from '../aturan/acak.ts';
 import type { Rupa } from '../aturan/kapal.ts';
-
-export const WARNA = { kapal: 0xf0ab2a, krem: 0xf3e6cb, asing: 0x5dffb4, bahaya: 0xff5a36, serpih: 0xffc95a, gelap: 0x1c2529, pos: 0xc8332b };
-type Tiga = readonly [number, number, number];
-/** w warna, k kekasaran, l logam, n nyala */
-export interface Kulit { w: number; k?: number; l?: number; n?: number }
-const NOL: Tiga = [0, 0, 0], warna = new THREE.Color(), PI = Math.PI;
-
-/** Skala minus membalik arah segitiga, jadi sisi luarnya hilang kalau tidak dibalik lagi. */
-function balik(g: THREE.BufferGeometry) {
-  for (const a of Object.values(g.attributes) as THREE.BufferAttribute[]) for (let i = 0, k = a.itemSize, r = a.array; i < r.length; i += k * 3) for (let j = i + k; j < i + k * 2; j++) { const t = r[j]!; r[j] = r[j + k]!; r[j + k] = t; }
-}
-export function bagian(g: THREE.BufferGeometry, k: Kulit, p: Tiga = NOL, r: Tiga = NOL, s: Tiga | number = 1, halus = false): THREE.BufferGeometry {
-  for (const a of Object.keys(g.attributes)) if (a !== 'position' && a !== 'normal') g.deleteAttribute(a);
-  // Dipindah selagi titiknya masih berbagi, jadi hitungannya jauh lebih sedikit.
-  g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), typeof s === 'number' ? new THREE.Vector3(s, s, s) : new THREE.Vector3(...s)));
-  const h = g.index ? g.toNonIndexed() : g;
-  if (typeof s !== 'number' && s[0] * s[1] * s[2] < 0) balik(h);
-  if (!halus) h.computeVertexNormals();
-  const n = h.attributes.position!.count, w = new Float32Array(n * 3), m = new Float32Array(n * 3);
-  warna.set(k.w);
-  const kasar = k.k ?? 0.8, logam = k.l ?? 0, terang = k.n ?? 0;
-  for (let i = 0; i < n * 3; i += 3) { w[i] = warna.r; w[i + 1] = warna.g; w[i + 2] = warna.b; m[i] = kasar; m[i + 1] = logam; m[i + 2] = terang; }
-  h.setAttribute('color', new THREE.BufferAttribute(w, 3));
-  h.setAttribute('aMat', new THREE.BufferAttribute(m, 3));
-  return h;
-}
-export const gabung = (...g: THREE.BufferGeometry[]) => mergeGeometries(g)!;
-
-export const kotak = (x: number, y: number, z: number) => new THREE.BoxGeometry(x, y, z);
-export const tabung = (a: number, b: number, t: number, n = 12) => new THREE.CylinderGeometry(a, b, t, n);
-export const bola = (r: number, n = 12) => new THREE.SphereGeometry(r, n, Math.max(6, n - 4));
-export const kerucut = (r: number, t: number, n = 8) => new THREE.ConeGeometry(r, t, n);
-export const cincin = (r: number, t: number, n = 24, m = 8, busur = PI * 2) => new THREE.TorusGeometry(r, t, m, n, busur);
-/** Benda putar sepanjang z. Titik: [z, jari-jari]. */
-export const bubut = (t: readonly (readonly [number, number])[], n = 18) => new THREE.LatheGeometry(t.map(([z, r]) => new THREE.Vector2(r, z)), n).rotateX(PI / 2);
-export const papan = (titik: readonly (readonly [number, number])[], tebal: number) => new THREE.ExtrudeGeometry(new THREE.Shape(titik.map(([x, y]) => new THREE.Vector2(x, y))), { depth: tebal, bevelEnabled: true, bevelSize: tebal * 0.35, bevelThickness: tebal * 0.35, bevelSegments: 1 }).rotateX(PI / 2);
-
-/** Batu: bola yang ditarik-tarik derau. */
-export function batu(r: number, benih: number, kasar = 0.35, detail = 2, sk: Tiga = [1, 1, 1]): THREE.BufferGeometry {
-  const g = mergeVertices(new THREE.IcosahedronGeometry(r, detail).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position!, a = buatAcak(benih), v = new THREE.Vector3();
-  const arah = Array.from({ length: 14 }, () => ({ d: new THREE.Vector3(a() - 0.5, a() - 0.5, a() - 0.5).normalize(), t: 0.55 + a() * 0.35 }));
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i); const n = v.clone().normalize();
-    for (const q of arah) { const x = n.dot(q.d); if (x > q.t) v.addScaledVector(q.d, -(x - q.t) * r * (kasar * 2.4)); } // dipapas bidang
-    v.multiplyScalar(1 + (a() - 0.5) * kasar * 0.35);
-    p.setXYZ(i, v.x * sk[0], v.y * sk[1], v.z * sk[2]);
-  }
-  return g;
-}
-/** Tiang tegak bergelombang untuk rintangan. Jari-jari rata-rata sama dengan area kenanya. */
-function tiang(r: number, bawah: number, atas: number, benih: number, kasar: number, nx = 14, ny = 22, bentuk: (t: number) => number = () => 1): THREE.BufferGeometry {
-  const g = mergeVertices(new THREE.CylinderGeometry(r, r, atas - bawah, nx, ny).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position!, a = buatAcak(benih);
-  const gel = Array.from({ length: 5 }, () => [a() * 6.3, 0.2 + a() * 0.5, Math.floor(1 + a() * 4)] as const);
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), sudut = Math.atan2(z, x), t = (y + (atas - bawah) / 2) / (atas - bawah);
-    let k = 1; for (const [f, q, n] of gel) k += Math.sin(y * q + f + sudut * n) * kasar * 0.22;
-    k *= (1 + (a() - 0.5) * kasar * 0.4) * bentuk(t);
-    p.setXYZ(i, x * k, y + (atas + bawah) / 2, z * k);
-  }
-  return g;
-}
-
-export const LOGAM: Kulit = { w: 0x8d979c, k: 0.7, l: 1 }, BESI: Kulit = { w: 0x3a4348, k: 0.75, l: 0.9 }, KULIT_MUSUH: Kulit = { w: 0x4a2a2c, k: 0.6, l: 0.8 }, KARAT: Kulit = { w: 0x8a4a2a, k: 0.95, l: 0.5 };
-export const nyala = (w: number, n = 4): Kulit => ({ w, k: 0.4, n });
-const PUTIH = nyala(0xffffff, 1);
+import { HIAS_MODUL, PUCUK_PALU } from './mars/kapal.ts';
+import { BENDA_MARS } from './mars/model.ts';
+import { BESI, KARAT, KULIT_MUSUH, LOGAM, NOL, PI, PUTIH, WARNA, bagian, batu, bola, bubut, cincin, gabung, kerucut, kotak, nyala, papan, tabung, tiang } from './rakit.ts';
+import type { Kulit, Tiga } from './rakit.ts';
+export * from './rakit.ts';
 
 // ---------- Pipit ----------
 type Potong = THREE.BufferGeometry;
@@ -86,6 +25,7 @@ const tutupPanci = (r: number, k: Kulit, gagang: Kulit = KARET) => [
 
 /** Satu pucuk senjata, pangkalnya di titik nol dan mengarah ke -z. Tiap tingkat meriam menambah panjang dan satu gelang menyala. */
 const PUCUK: Record<Rupa['senjata'], (m: number, api: number, ganda: boolean) => Potong[]> = {
+  palu: PUCUK_PALU,
   stempel: (m, api) => {
     const p = 0.95 + m * 0.16, emas = m > 4, r = 0.2 + m * 0.014;
     return [bagian(bubut([[-0.02, 0.1], [0.06, 0.07], [0.16, 0.13], [0.27, 0.15], [0.36, 0.1], [0.4, 0]], 12), KAYU, NOL, NOL, 1, true), bagian(pipaZ(0.115, 0.09, p), KUNINGAN, [0, 0, -p / 2], NOL, 1, true),
@@ -117,6 +57,7 @@ function pucuk(senjata: Rupa['senjata'], laras: number): { x: number; putar: num
 
 /** Hiasan kecil tiap modul. Tempatnya berbeda-beda, jadi tiga modul mana pun tidak bertabrakan. */
 const HIAS: Record<Rupa['modul'][number], () => Potong[]> = {
+  ...HIAS_MODUL,
   magnet: () => [taruh([bagian(cincin(0.2, 0.085, 14, 8, PI), { w: WARNA.pos, k: 0.45, n: 0.25 }, NOL, [0, 0, PI], 1, true), ...[-0.2, 0.2].flatMap((x) => [bagian(tabung(0.085, 0.085, 0.16, 10), { w: WARNA.pos, k: 0.45, n: 0.25 }, [x, 0.08, 0]), bagian(tabung(0.088, 0.088, 0.13, 10), { ...BAJA, n: 0.35 }, [x, 0.22, 0])])], [0, 0.74, 1.5])],
   kapasitor: () => [-1, 1].map((s) => taruh([bagian(pipaZ(0.12, 0.12, 0.56, 12), { w: 0x2a5fb0, k: 0.35, l: 0.3, n: 0.2 }, NOL, NOL, 1, true), bagian(pipaZ(0.125, 0.125, 0.1, 12), { w: WARNA.krem }, [0, 0, 0.1]), bagian(pipaZ(0.085, 0.085, 0.06, 12), nyala(0x7fd0ff, 3), [0, 0, 0.29]), bagian(cincin(0.115, 0.025, 12, 5), BAJA, [0, 0, 0.28])], [s * 0.52, 0.6, 0.78])),
   baterai: () => [taruh([bagian(kotak(0.36, 0.42, 0.5), { w: 0x2b3236, k: 0.5, l: 0.3 }), bagian(kotak(0.38, 0.14, 0.52), { w: 0xf2c230, k: 0.5, n: 0.15 }, [0, 0.15, 0]), ...[-0.1, 0.1].map((x) => bagian(tabung(0.045, 0.045, 0.1, 8), x < 0 ? { w: WARNA.pos, n: 0.4 } : BAJA, [x, 0.26, 0.1])), ...kali(3, (i) => bagian(kotak(0.24, 0.05, 0.03), nyala(0x9dff5a, 2.6), [0, -0.15 + i * 0.075, 0.25]))], [-2.02, 0.36, 0.2], [0, 0, -0.1])],
@@ -316,6 +257,7 @@ export const BENDA = {
   lampion: () => gabung(...Array.from({ length: 11 }, (_, i) => { const t = i / 10, x = -26 + t * 52, y = -Math.sin(t * PI) * 5; return gabung(bagian(bola(0.62, 10), nyala([0xff8a34, 0xff5a38, 0xffb850][i % 3]!, 2.6), [x, y - 0.9, 0], NOL, [1, 1.15, 1], true), bagian(kotak(5.3, 0.05, 0.05), { w: 0x2a2018 }, [x + 2.6, y - Math.cos((t + 0.05) * PI) * 0.8, 0], [0, 0, -Math.cos((t + 0.05) * PI) * 0.29])); })),
   orang: () => orang(0xc8442f, false), orangTopi: () => orang(0x2f7a78, true), orangLain: () => orang(0xe0b040, false),
   jembatan: () => gabung(...Array.from({ length: 8 }, (_, i) => bagian(kotak(5, 0.3, 1.2), { w: i % 2 ? 0x7a5c3c : 0x6a4e32, k: 1 }, [0, 0, i * 1.3 - 4.6])), ...[-2.4, 2.4].flatMap((x) => [-4, 3].map((z) => bagian(tabung(0.2, 0.24, 8, 6), { w: 0x54402a, k: 1 }, [x, -2.6, z])))),
+  ...BENDA_MARS,
 } satisfies Record<string, () => THREE.BufferGeometry>;
 export type IdBenda = keyof typeof BENDA;
 

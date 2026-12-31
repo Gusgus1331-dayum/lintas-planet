@@ -1,32 +1,10 @@
 // Potret tokoh. Semua digambar lewat kode (SVG), jadi ringan, tajam di ukuran apa pun, dan tidak ada berkas gambar.
 import type { Pembicara } from '../data/tipe.ts';
 import { TOKOH } from '../data/tokoh.ts';
+import { alis, b, BAHU, deret, g, j, k, KEPALA, leher, mata, mulut, nganga, nomorBaru, teduh, telinga } from './lukis.ts';
+import { GAMBAR_MARS, LATAR_MARS } from './mars/potret.ts';
 
 type Tokoh = Exclude<Pembicara, ''>;
-const j = (d: string, isi: string, lain = '') => `<path d="${d}" fill="${isi}" ${lain}/>`;
-const g = (d: string, warna: string, tebal = 3, lain = '') => `<path d="${d}" fill="none" stroke="${warna}" stroke-width="${tebal}" stroke-linecap="round" stroke-linejoin="round" ${lain}/>`;
-const b = (x: number, y: number, rx: number, ry: number, isi: string, lain = '') => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${isi}" ${lain}/>`;
-const k = (x: number, y: number, w: number, h: number, isi: string, r = 0, lain = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${isi}" ${lain}/>`;
-const deret = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i)).join('');
-
-let nomor = 0;
-/** Bentuk dengan sisi kanan teduh, seolah lampu ada di kiri. */
-function teduh(d: string, isi: string, batas = 128, gelap = 0.28): string {
-  const id = `t${++nomor}`;
-  return `<clipPath id="${id}"><path d="${d}"/></clipPath>${j(d, isi)}<path clip-path="url(#${id})" d="M${batas} -20 Q${batas + 16} 120 ${batas - 4} 300 H300 V-20Z" fill="#1a0a1e" opacity="${gelap}"/>`;
-}
-/** Dua bentuk mulut yang bergantian saat bicara. Yang tampil diatur kelas `bicara` di pembungkusnya. */
-const mulut = (diam: string, buka: string) => `<g class="mulut-diam">${diam}</g><g class="mulut-buka">${buka}</g>`;
-/** Mulut terbuka biasa: rongga, gigi atas, dan lidah. */
-const nganga = (x: number, y: number, w: number, h: number, isi = '#5a1c22') => j(`M${x - w} ${y} Q${x} ${y + h * 0.22} ${x + w} ${y - 1} Q${x + w * 0.9} ${y + h} ${x} ${y + h} Q${x - w * 0.9} ${y + h} ${x - w} ${y}Z`, isi) + j(`M${x - w * 0.8} ${y + h * 0.1} Q${x} ${y + h * 0.24} ${x + w * 0.8} ${y + h * 0.06} L${x + w * 0.74} ${y + h * 0.3} Q${x} ${y + h * 0.46} ${x - w * 0.74} ${y + h * 0.32}Z`, '#fff7ea') + b(x, y + h * 0.84, w * 0.5, h * 0.13, '#c25a58');
-/** Alis naik sedikit waktu bertanya atau berseru. */
-const alis = (isi: string) => `<g class="alis">${isi}</g>`;
-const mata = (x: number, y: number, w: number, warna = '#2a1712', buka = 1) => `${b(x, y, w, w * 0.78 * buka, '#fff7ea')}${b(x + 1, y + 0.5, w * 0.52, w * 0.66 * buka, warna)}${b(x - 0.8, y - w * 0.24, w * 0.18, w * 0.18, '#fff')}`;
-const KEPALA = 'M78 108 Q74 60 120 58 Q166 60 162 108 L160 134 Q155 172 120 178 Q85 172 80 134Z';
-const leher = (kulit: string) => teduh('M102 160 H138 V206 Q120 218 102 206Z', kulit, 118, 0.38);
-const telinga = (kulit: string) => `${b(77, 122, 8, 13, kulit)}${b(163, 122, 8, 13, kulit)}${b(163, 122, 8, 13, '#1a0a1e', 'opacity=".25"')}`;
-const BAHU = 'M12 290 Q16 222 74 204 L104 194 H136 L166 204 Q224 222 228 290Z';
-
 const GAMBAR: Record<Tokoh, () => string> = {
   Sena: () => {
     const kulit = '#c98a5c', rambut = '#21161a';
@@ -144,11 +122,13 @@ const GAMBAR: Record<Tokoh, () => string> = {
       + g('M64 104 L98 96 M176 104 L142 98', '#c98a4a', 5) + mulut(k(76, 172, 88, 36, '#1f1713', 4) + deret(6, (i) => j(`M${80 + i * 14} 172 l7 18 l7 -18Z`, '#d8d0bc') + j(`M${80 + i * 14} 208 l7 -17 l7 17Z`, '#b3ab98')), k(74, 168, 92, 60, '#14100d', 6) + b(120, 198, 34, 13, '#9be37f', 'opacity=".55"') + deret(6, (i) => j(`M${80 + i * 14} 169 l7 15 l7 -15Z`, '#d8d0bc') + j(`M${80 + i * 14} 227 l7 -15 l7 15Z`, '#b3ab98')))
       + g('M120 54 V28', '#4a3a30', 6) + b(120, 24, 9, 9, '#9be37f') + `<g opacity=".35">${b(120, 24, 17, 17, '#9be37f')}</g>`;
   },
+  ...GAMBAR_MARS,
 };
 /** Latar tiap potret: satu warna tua dari dunia si tokoh. */
 const LATAR: Record<Tokoh, [string, string]> = {
   Sena: ['#d98a4a', '#5a2a3a'], Pipit: ['#4f8aa6', '#1f3550'], Kala: ['#5a4a9a', '#1a1438'], Elang: ['#7a93a8', '#232f42'], Dara: ['#f0b478', '#8a4a6a'], Togar: ['#a8302a', '#360a10'],
   'Mbok Obeng': ['#c98a4a', '#3f3020'], Jali: ['#4ec0cc', '#1b4a66'], Purnama: ['#2a3350', '#07090f'], Sipir: ['#4a5560', '#0f1418'], Panen: ['#a8441c', '#260c08'],
+  ...LATAR_MARS,
 };
 
 const jadi = new Map<string, string>();
@@ -157,7 +137,7 @@ export function potret(siapa: Tokoh, latar = true): string {
   const kunci = `${siapa}${latar}`;
   let s = jadi.get(kunci);
   if (!s) {
-    const id = `l${++nomor}`, [a, c] = LATAR[siapa];
+    const id = `l${nomorBaru()}`, [a, c] = LATAR[siapa];
     s = `<svg class="potret" viewBox="0 0 240 280" role="img" aria-label="${TOKOH[siapa].panggilan}">${latar ? `<defs><radialGradient id="${id}" cx=".28" cy=".3" r=".95"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${c}"/></radialGradient></defs><rect width="240" height="280" fill="url(#${id})"/>` : ''}${GAMBAR[siapa]()}</svg>`;
     jadi.set(kunci, s);
   }

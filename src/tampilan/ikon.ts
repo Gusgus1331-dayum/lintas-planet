@@ -4,6 +4,9 @@ import type { IdBekal, IdSenjata } from '../data/senjata.ts';
 
 export type IdIkon = IdToko | IdStat | IdModul | IdSenjata | IdBekal | 'kantong' | 'palu' | 'laci';
 const BENTUK: Record<IdIkon, string> = {
+  // Mars.
+  radiator: 'M4 5h16v14H4Z M8 5v14M12 5v14M16 5v14', saringan: 'M5 4h14l-5 8v7l-4 2v-9Z', sumbu: 'M12 21v-9 Q12 7 16 6 M16 3v6M13 4.500l6 3', piring: 'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M12 12m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0', gema: 'M4 10v4h4l6 5V5l-6 5Z M17 9q2 3 0 6M20 6q4 6 0 12',
+  eslilin: 'M8 3h8v12H8Z M12 15v6', sambal: 'M7 8h10l-1 13H8Z M9 8V4h6v4', kelambu: 'M12 3 L4 20 H20Z M12 3v17M7 14h10',
   kantong: 'M8 8 L6 4 H18 L16 8 M8 8 Q2 14 5 19 Q7 22 12 22 Q17 22 19 19 Q22 14 16 8Z M12 12v6M10 13.500h3.500M10 16.500h3.500', palu: 'M4 7 L10 3 L19 9 L17 12 L13 9.500 L6 21 L3 19 L10 8Z', laci: 'M3 5H21V20H3Z M3 12.500H21 M10 8.500h4 M10 16h4 M18 8.700v.1',
   sel: 'M9 3h6v4h-6Z M7 7h10v14H7Z M12 10.500v6M9 13.500h6', asuransi: 'M12 2.500 L20 5.500 V12 Q20 18.500 12 21.500 Q4 18.500 4 12 V5.500Z M8.500 12l2.500 2.500 4.500-5', kacamata: 'M2 9 Q4 7 6 9 M22 9 Q20 7 18 9 M10 13 Q12 11 14 13 M10 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M22 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0', slot: 'M4 4h7v7H4Z M13 4h7v7h-7Z M4 13h7v7H4Z M16.500 13.500v6M13.500 16.500h6',
   lambung: 'M12 2 Q18 7 18 14 L15 21 H9 L6 14 Q6 7 12 2Z M6.500 11h11M12 2v19', reaktor: 'M12 12m-2.500 0a2.500 2.500 0 1 0 5 0a2.500 2.500 0 1 0-5 0 M12 2a10 10 0 0 1 8.600 5 M20.600 17A10 10 0 0 1 12 22 M3.400 17a10 10 0 0 1 0-10 M12 5v2.500M18 15.500l-2-1.200M6 15.500l2-1.200', meriam: 'M2 15 L15 6 L18 10 L6 19Z M16 5l4-2M19.500 8.500L23 8M18.500 5.500l3 .3', sirip: 'M3 20 Q6 8 21 4 Q18 9 19 13 Q14 12 12 17 Q8 16 3 20Z M7 16l9-8',

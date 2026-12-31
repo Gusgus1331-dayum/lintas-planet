@@ -1,7 +1,7 @@
 // Semua serangan dan kejadian berketukan di Dunia.bahaya. Letaknya dihitung src/aturan/bahaya.ts, jadi yang terlihat selalu sama dengan yang kena.
 import * as THREE from 'three';
-import { BATAS_PASANG, SIFAT, sudutLengan, xPintu, zJalan } from '../aturan/bahaya.ts';
-import type { Bahaya } from '../aturan/bahaya.ts';
+import { BATAS_PASANG, SIFAT, bahayaMars, sudutLengan, xPintu, zJalan } from '../aturan/bahaya.ts';
+import type { Bahaya, JenisMars } from '../aturan/bahaya.ts';
 import { LAJU_MAJU } from '../aturan/simulasi.ts';
 import { BATAS } from '../aturan/tetap.ts';
 import type { Dunia, Kejadian } from '../aturan/simulasi.ts';
@@ -10,6 +10,8 @@ import { bahanSendiri, bersama } from './bahan.ts';
 import type { OpsiBahan, PabrikBahan } from './bahan.ts';
 import { letakLempar, letakPemancar } from './bos3d.ts';
 import { Kumpulan } from './instan.ts';
+import { BENTUK_BAHAYA, gambarBahaya, mendaratMars } from './mars/bahaya.ts';
+import type { AlatBahaya, Ini } from './mars/bahaya.ts';
 import { BENDA, BESI, KARAT, LOGAM, bagian, batu, bola, cincin, gabung, kerucut, kotak, nyala, tabung } from './model.ts';
 import type { Kulit } from './model.ts';
 import { Partikel } from './partikel.ts';
@@ -70,10 +72,11 @@ function ombak() {
 
 export class Bahaya3D {
   readonly grup = new THREE.Group(); readonly #tanda = new Tanda(); readonly #percik = new Partikel(); readonly #kumpulan = {} as Record<Benda, Kumpulan>; readonly #jauh = new Map<Benda, { value: number }>();
+  readonly #pabrik: PabrikBahan; readonly #mars = new Map<string, Kumpulan>();
   readonly #ombak: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>[]; readonly #tenang = matchMedia('(prefers-reduced-motion: reduce)'); readonly #v = new THREE.Vector3();
   #tempat: IdTempat = 'laut'; #gelap = 0; #pudar = 0; #debu = 0; #dorong = [0, 0]; #alir = 0;
   constructor(pabrik: PabrikBahan) {
-    const dari = new Map<string, ReturnType<typeof samar>>();
+    this.#pabrik = pabrik; const dari = new Map<string, ReturnType<typeof samar>>();
     for (const id of Object.keys(BENTUK) as Benda[]) {
       const [maks, o, buat] = BENTUK[id], jauh = ['baja', 'gapura', 'lengan', 'mercusuar', 'pohon', 'loko', 'gerbong'].includes(id);
       let b: THREE.Material; if (jauh) { const s = samar(pabrik, o); dari.set(id, s); this.#jauh.set(id, s.uJauh); b = s.b; } else b = pabrik.buat(o);
@@ -99,8 +102,16 @@ export class Bahaya3D {
     });
     this.#percik.mesh.visible = false; this.grup.add(this.#tanda.mesh, this.#percik.mesh);
   }
-  aturTempat(id: IdTempat) {
-    this.#tempat = id; const a = TEMPAT[id].air;
+  readonly #alat: AlatBahaya = {
+    tanda: this.#tanda, tenang: false, w: 0, hambur: (o) => this.#hambur(o),
+    taruh: (id, x, y, z, s = 1, rx = 0, ry = 0, rz = 0, w = 0xffffff, sz = s, terang = 1, sy = s) => this.#mars.get(id)!.tambah(SEMUA, x, y, z, s, rx, ry, rz, w, sz, terang, sy),
+  };
+  /** Benda serangan Mars baru dirakit waktu pemain sampai di sana, jadi layar memuat tidak ikut lama. */
+  #siapkanMars() {
+    if (!this.#mars.size) for (const [id, [maks, o, buat]] of Object.entries(BENTUK_BAHAYA)) { const k = new Kumpulan(this.grup, buat(), this.#pabrik.buat(o), maks); k.mulai(); k.selesai(); this.#mars.set(id, k); }
+  }
+  aturTempat(id: IdTempat, mars = false) {
+    this.#tempat = id; if (mars) this.#siapkanMars(); const a = TEMPAT[id].air;
     if (a) for (const o of this.#ombak) { o.material.uniforms.dalam!.value.set(a.dalam); o.material.uniforms.dangkal!.value.set(a.dangkal); }
   }
 
@@ -110,7 +121,8 @@ export class Bahaya3D {
     this.#pudar = d?.hasil === 'menang' ? Math.max(0, this.#pudar - dt * 7) : 1; // boss tumbang: serangannya ikut padam
     // Di tempat gelap semuanya cuma berpendar di ketukannya, tapi tidak pernah hilang sama sekali.
     this.#gelap += ((d?.gelap ? 1 : 0) - this.#gelap) * (1 - Math.exp(-dt * 5)); const terang = this.#pudar * (1 - this.#gelap * 0.82 * (1 - denyut / (tenang ? 0.4 : 1)));
-    t.mulai(denyut); for (const q of Object.values(this.#kumpulan)) q.mulai(); for (const o of this.#ombak) o.visible = false;
+    t.mulai(denyut); for (const q of Object.values(this.#kumpulan)) q.mulai(); for (const q of this.#mars.values()) q.mulai(); for (const o of this.#ombak) o.visible = false;
+    this.#alat.tenang = tenang; this.#alat.w = bersama.uWaktu.value;
     if (d && this.#pudar > 0) {
       for (const b of d.bahaya) {
         if (!b.tampil) continue;
@@ -118,11 +130,11 @@ export class Bahaya3D {
         // Dua serangan sejenis yang bertumpuk: yang belakangan redup dulu, supaya jelas mana yang harus dihindari sekarang.
         let giliran = 1; for (const o of d.bahaya) if (o.jenis === b.jenis && o.t < b.t - 0.2 && o.t > k - 0.3) giliran = Math.min(giliran, 0.3 + 0.7 * mulus(0, 0.3, k - o.t));
         const s: Ini = { q, maju, nyala, kilat, kuat: terang * muncul * giliran * (q > b.lama ? 1 - mulus(b.lama, b.lama + 0.4, q) : 1), denyut, dt };
-        if (b.jenis === 'ombak') { const o = this.#ombak[ombak++]; if (o) this.#gambarOmbak(o, b, d, s); } else this.#JENIS[b.jenis]?.(b, d, s);
+        if (b.jenis === 'ombak') { const o = this.#ombak[ombak++]; if (o) this.#gambarOmbak(o, b, d, s); } else if (bahayaMars(b.jenis)) gambarBahaya(b as Bahaya & { jenis: JenisMars }, d, s, this.#alat); else this.#JENIS[b.jenis]?.(b, d, s);
       }
       this.#aliran(d, dt, terang);
     }
-    t.selesai(); for (const q of Object.values(this.#kumpulan)) q.selesai();
+    t.selesai(); for (const q of Object.values(this.#kumpulan)) q.selesai(); for (const q of this.#mars.values()) q.selesai();
     this.#debu = Math.max(0, this.#debu - dt); this.#percik.mesh.visible = this.#debu > 0; this.#percik.kirim();
   }
 
@@ -233,11 +245,11 @@ export class Bahaya3D {
     if (k.jenis === 'balik') { const { x, y, z } = k; this.#hambur({ x, y, z, n: 1, warna: 0xfff0c0, ukuran: 9, laju: 0, umur: 0.35, terang: 3, jenis: 2 }); this.#hambur({ x, y, z, n: 16, warna: 0xffd070, ukuran: 0.25, laju: 24, umur: 0.5, terang: 6 }); return; }
     if (k.jenis !== 'mendarat') return;
     const b = d.bahaya.find((q) => q.id === k.nilai); if (!b) return;
-    if (b.jenis === 'tinju') for (const x of b.xs) { for (const s of [-1, 1]) this.#hambur({ x: x + s * 3, y: -8, z: 5, n: 7, warna: 0xa08070, ukuran: 2.2, laju: 9, umur: 0.7, terang: 0.7, jenis: 1, vx: s * 14, sebar: 2 }); this.#hambur({ x, y: -6, z: 3, n: 34, warna: 0xffa050, ukuran: 0.24, laju: 34, umur: 0.6, terang: 7, berat: 16 }); }
+    if (bahayaMars(b.jenis)) mendaratMars(b as Bahaya & { jenis: JenisMars }, d, this.#alat);
+    else if (b.jenis === 'tinju') for (const x of b.xs) { for (const s of [-1, 1]) this.#hambur({ x: x + s * 3, y: -8, z: 5, n: 7, warna: 0xa08070, ukuran: 2.2, laju: 9, umur: 0.7, terang: 0.7, jenis: 1, vx: s * 14, sebar: 2 }); this.#hambur({ x, y: -6, z: 3, n: 34, warna: 0xffa050, ukuran: 0.24, laju: 34, umur: 0.6, terang: 7, berat: 16 }); }
     else if (b.jenis === 'lempar') this.#hambur({ x: b.xs[0]!, y: b.ys[0]!, z: 0, n: 18, warna: 0xff9040, ukuran: 0.2, laju: 20, umur: 0.45, terang: 6, vz: -20 });
     else if (b.jenis === 'cincin') this.#hambur({ x: b.xs[0]!, y: b.ys[0]!, z: 0, n: 36, warna: 0xffe2a8, ukuran: 0.2, laju: 30, umur: 0.5, terang: 5, sebar: 5 });
     else if (b.jenis === 'ombak') this.#hambur({ x: b.xs[0]!, y: -5, z: 2, n: 30, warna: 0xf4f8ff, ukuran: 0.5, laju: 14, umur: 0.7, terang: 1.6, berat: 10, sebar: 5 });
   }
 }
-/** Keadaan satu bahaya di frame ini. `q` ketukan sejak mendarat, negatif berarti belum. */
-interface Ini { q: number; maju: number; nyala: number; kilat: number; kuat: number; denyut: number; dt: number }
+

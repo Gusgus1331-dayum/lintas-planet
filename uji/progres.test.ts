@@ -93,7 +93,7 @@ test('simpanan rusak tidak membuat game macet', () => {
   for (const t of ['', '{', 'null', '[]', '{"versi":99}']) assert.equal(bacaSimpanan(t), null);
   const aneh = bacaSimpanan('{"versi":1,"bank":-5,"bentuk":99,"stat":{"lambung":1e99},"modul":["palsu","magnet","constructor"],"dipasang":["pelat"],"toko":null,"perjalanan":{"level":"bumi-1","stage":77}}')!;
   assert.equal(aneh.bank, 0);
-  assert.equal(aneh.bentuk, 2);
+  assert.equal(aneh.bentuk, 3); // wujud terakhir
   assert.equal(aneh.stat.lambung, 5);
   assert.deepEqual(aneh.modul, ['magnet']);
   assert.deepEqual(aneh.dipasang, []);

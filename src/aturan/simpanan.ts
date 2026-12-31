@@ -1,10 +1,11 @@
 // Membaca dan menulis simpanan. Data dari browser tidak dipercaya: semuanya diperiksa ulang.
-import { BENTUK, MODUL, STAT_MAKS, TOKO } from '../data/barang.ts';
+import { BENTUK, MODUL, TOKO } from '../data/barang.ts';
 import type { IdModul, IdToko } from '../data/barang.ts';
 import { PLANET, cariLevel } from '../data/planet.ts';
 import { BEKAL, SENJATA } from '../data/senjata.ts';
+import type { DefLevel } from '../data/tipe.ts';
 import type { IdBekal, IdSenjata } from '../data/senjata.ts';
-import { daftarStat, simpananBaru } from './progres.ts';
+import { batasStat, daftarStat, simpananBaru } from './progres.ts';
 import type { Simpanan } from './progres.ts';
 
 export const KUNCI = 'lintas-planet';
@@ -22,9 +23,11 @@ export function bacaSimpanan(teks: string): Simpanan | null {
   const m = objek(mentah);
   if (m.versi !== 1) return null;
   const s = simpananBaru(), stat = objek(m.stat), toko = objek(m.toko);
-  s.bank = angka(m.bank); s.inti = angka(m.inti, 8); s.mati = angka(m.mati);
+  s.bank = angka(m.bank); s.inti = angka(m.inti, 12); s.mati = angka(m.mati);
   s.bentuk = angka(m.bentuk, BENTUK.length - 1);
-  for (const id of daftarStat) s.stat[id] = angka(stat[id], STAT_MAKS);
+  s.prolog = m.prolog === true;
+  s.tamat = m.tamat === true;
+  for (const id of daftarStat) s.stat[id] = angka(stat[id], batasStat(s));
   for (const id of Object.keys(TOKO) as IdToko[]) s.toko[id] = angka(toko[id], TOKO[id].harga.length);
   s.modul = modul(m.modul);
   s.dipasang = modul(m.dipasang).filter((x) => s.modul.includes(x)).slice(0, 2 + s.toko.slot);
@@ -35,8 +38,12 @@ export function bacaSimpanan(teks: string): Simpanan | null {
   const daftarSurat = PLANET.flatMap((p) => p.level.filter((l) => l.surat).map((l) => l.id));
   s.surat = Array.isArray(m.surat) ? daftarSurat.filter((id) => (m.surat as unknown[]).includes(id)) : [];
   s.diantar = Array.isArray(m.diantar) ? s.surat.filter((id) => (m.diantar as unknown[]).includes(id)) : [];
-  s.prolog = m.prolog === true;
-  s.tamat = m.tamat === true;
+  const jauh = Object.fromEntries(PLANET.slice(1).map((q) => [q.id, 1])); s.tiba = pilihan(m.tiba, jauh); s.usai = pilihan(m.usai, jauh);
+  const pilih = objek(m.pilih), nilai = objek(m.nilai);
+  for (const l of PLANET.flatMap((q): readonly DefLevel[] => q.level)) {
+    const o = l.pilihan?.opsi.find((q) => q.id === pilih[l.pilihan!.id]); if (o) s.pilih[l.pilihan!.id] = o.id;
+    l.stage.forEach((_, i) => { const n = angka(nilai[`${l.id}/${i}`], 3); if (n) s.nilai[`${l.id}/${i}`] = n; });
+  }
   const p = objek(m.perjalanan);
   if (typeof p.level === 'string' && semua.includes(p.level)) {
     const palka = objek(p.palka), b = objek(p.bangkai), akhir = cariLevel(p.level).stage.length - 1;
@@ -48,5 +55,8 @@ export function bacaSimpanan(teks: string): Simpanan | null {
       matiDi: typeof p.matiDi === 'number' ? angka(p.matiDi) : null,
     };
   }
+  // Simpanan lama belum punya planet. Perjalanan yang sedang jalan menentukan tempatnya.
+  const di = s.perjalanan ? PLANET.find((q) => q.level.some((l) => l.id === s.perjalanan!.level))!.id : m.planet;
+  if (typeof di === 'string' && (s.tiba.includes(di) || s.perjalanan)) s.planet = di;
   return s;
 }

@@ -1,5 +1,6 @@
 // Kalimat serangan, ditulis dalam ketukan. Angka kedua adalah ketukan MENDARAT, aba-abanya muncul lebih dulu.
 // Isi tiap frasa tetap supaya bisa dipelajari. Yang diacak cuma urutannya. Jalur tinju: -10.5, 0, 10.5.
+import { FRASA_MARS } from './polaMars.ts';
 import type { Frasa } from './tipe.ts';
 
 const KIRI = -10.5, KANAN = 10.5;
@@ -78,4 +79,5 @@ export const FRASA: Record<string, Frasa> = {
   // Kota: jalan berkelok, tanpa ancaman.
   gangKiri: { nama: 'Gang kiri', isi: [['tikung', 0, { lama: 7.5, f: [-0.5, 0.1] }]] },
   gangKanan: { nama: 'Gang kanan', isi: [['tikung', 0, { lama: 7.5, f: [0.5, -0.1] }]] },
+  ...FRASA_MARS,
 };

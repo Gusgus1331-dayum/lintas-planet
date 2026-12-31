@@ -6,16 +6,18 @@ import { buatAcak } from '../aturan/acak.ts';
 import { zLempar } from '../aturan/bahaya.ts';
 import type { Bahaya } from '../aturan/bahaya.ts';
 import type { Bos, Dunia } from '../aturan/simulasi.ts';
+import type { DefBos } from '../data/tipe.ts';
 import { PURNAMA, SIPIR } from '../data/bos.ts';
-import { bahanNyala, bahanSendiri } from './bahan.ts';
+import { bahanNyala } from './bahan.ts';
+import { BESAR, BIRU, JINGGA, campur, grupBaru, jepit, mata, rontok } from './boneka.ts';
+import type { Boneka, Pasang } from './boneka.ts';
+import { BONEKA_MARS } from './mars/bos/daftar.ts';
 import type { BahanPbr, PabrikBahan } from './bahan.ts';
 import { BESI, KARAT, LOGAM, bagian, batu, bola, bubut, cincin, gabung, kerucut, kotak, nyala, tabung } from './model.ts';
 import type { Kulit } from './model.ts';
 import { HIJAU, MERAH, RUPA, Tanda, mulus } from './tanda.ts';
 
-const NOL = [0, 0, 0] as const, PI = Math.PI, V = THREE.Vector3, jepit = (v: number, b: number) => Math.max(-b, Math.min(b, v)), campur = (a: number, b: number, t: number) => a + (b - a) * t;
-/** Badannya digambar sedikit lebih besar dari area kenanya supaya terasa mengancam. */
-const BESAR = 1.25;
+const NOL = [0, 0, 0] as const, PI = Math.PI, V = THREE.Vector3;
 
 // ---------- Letak yang dipakai bersama bahaya3d.ts ----------
 /** Rongsokan lemparan: diangkat dulu sampai sejajar dengan sasarannya, lalu terbang lurus. */
@@ -34,33 +36,7 @@ export function letakPemancar(h: Bahaya, n: number, d: Dunia, hasil: THREE.Vecto
   return siap;
 }
 
-// ---------- Boneka ----------
-const JINGGA = new THREE.Color(1, 0.62, 0.18), BIRU = new THREE.Color(0.3, 0.6, 1);
-interface Rasa { d: Dunia; b: Bos; dt: number; w: number; k: number; /** 1 pas ketukan, lalu meluruh. */ denyut: number; /** Semuanya 0 sampai 1 dan berubah halus. */ rehat: number; marah: number; muncul: number; /** Detik sejak kalah. */ mati: number; tanda: Tanda; tenang: boolean }
-interface Boneka { grup: THREE.Group; gambar(r: Rasa): void; /** Kembali utuh untuk pertarungan baru. */ ulang(): void }
-type Pasang = (geo: THREE.BufferGeometry, t: 'batu' | 'logam' | 'karat' | 'polos', induk: THREE.Object3D) => THREE.Mesh;
-
-/** Mata: bola gelap, iris menyala yang bisa melirik, dan kelopak yang bisa menyipit, sedih, atau terpejam. */
-function mata(jari: number, warna: number, kelopak: number, sisi = 1) {
-  const u = { lihat: { value: new THREE.Vector2() }, buka: { value: 1 }, miring: { value: 0 }, terang: { value: 1 }, warna: { value: new THREE.Color(warna) }, kelopak: { value: new THREE.Color(kelopak) }, sisi: { value: sisi } };
-  const m = new THREE.Mesh(new THREE.CircleGeometry(jari, 40), bahanSendiri({ uniforms: u, vertex: `varying vec2 vP; void main(){ vP = position.xy/${jari.toFixed(2)}; gl_Position = layarkan(modelMatrix*vec4(position,1.)); }`,
-    fragment: `varying vec2 vP; uniform vec2 lihat; uniform float buka, miring, terang, sisi; uniform vec3 warna, kelopak;
-      void main(){ float r = length(vP); vec2 m = vP - lihat*.4; float i = length(m);
-        vec3 k = vec3(.01,.012,.014) + warna*terang*(.05*(1.-r) + smoothstep(.6,.54,i)*(.5 + .9*smoothstep(.16,.5,i))*smoothstep(.2,.25,i) + .5*smoothstep(.06,.0,abs(i-.68)));
-        k += vec3(2.2)*min(1.,terang)*smoothstep(.15,.1,length(m - vec2(-.2,.24)));
-        float l = .32*vP.x*vP.x - .2, atas = mix(l, 1.12, buka) - miring*vP.x*sisi, bawah = mix(l, -1.25, buka), t = max(vP.y - atas, bawah - vP.y), f = fwidth(vP.y)*1.2;
-        vec3 q = kelopak*(.35 + .4*(vP.y*.5+.5) + .12*smoothstep(.1,.0,abs(fract(vP.y*2.5)-.5))); q = mix(warna*terang*.8, q, smoothstep(.0, .07, t));
-        k = mix(k, q, smoothstep(-f, f, t)); k *= smoothstep(1., .93, r)*.85 + .15;
-        gl_FragColor = vec4(k, 1.); /*akhir*/ }` }));
-  return { m, u };
-}
-const grupBaru = (induk: THREE.Object3D, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.userData.asal = g.position.clone(); induk.add(g); return g; };
-/** Bagian yang terlepas saat kalah: melayang menjauh, jatuh, dan berputar. */
-function rontok(g: THREE.Object3D, i: number, t: number) {
-  const a: THREE.Vector3 = g.userData.asal, s = Math.sin(i * 12.9) * 0.5 + 0.5, u = i * 2.4;
-  g.position.set(a.x + Math.cos(u) * (5 + s * 7) * t, a.y + (6 + s * 7) * t - 17 * t * t, a.z + Math.sin(u) * 6 * t); g.rotation.set(t * (2 + s * 3), t * (s * 4 - 2), t * (3 - s * 5));
-}
-
+// ---------- Boneka Bumi. Yang Mars di mars/bos/ ----------
 /** Panen-07: mesin panen bermata beda sebelah. Lengannya selang besi, tangannya sebesar badannya. */
 function panen(pasang: Pasang): Boneka {
   const g = new THREE.Group(), badan = grupBaru(g); badan.scale.setScalar(BESAR);
@@ -243,28 +219,36 @@ function purnama(pasang: Pasang): Boneka {
   };
 }
 
+/** Satu boneka yang pernah dipakai, dengan perasaannya sendiri. Boss berdua berarti dua panggung sekaligus. */
+interface Panggung { boneka: Boneka; bahan: BahanPbr[]; bos: Bos | null; waktu: number; kedip: number; rehat: number; marah: number; mati: number }
+/** Detik setelah kalah sampai bangkainya tidak digambar lagi, kalau pertarungannya belum selesai. */
+const LENYAP = 4;
+
 export class Bos3D {
-  readonly grup = new THREE.Group(); readonly #boneka: Record<string, Boneka>; readonly #bahan = new Map<Boneka, BahanPbr[]>(); readonly #tanda = new Tanda(); readonly #tenang = matchMedia('(prefers-reduced-motion: reduce)');
-  #kini: Boneka | null = null; #bos: Bos | null = null; #waktu = 0; #kedip = 0; #rehat = 0; #marah = 0; #mati = 0;
-  constructor(pabrik: PabrikBahan) {
-    // Bahannya sendiri untuk tiap boss, supaya kedipnya tidak menular.
-    const rakit = (buat: (p: Pasang) => Boneka) => {
-      const milik = new Map<string, BahanPbr>(), pasang: Pasang = (geo, t, induk) => { let m = milik.get(t); if (!m) milik.set(t, m = pabrik.buat({ tekstur: t, skala: 0.13, lekuk: 1.3 })); const j = new THREE.Mesh(geo, m); j.castShadow = j.receiveShadow = true; j.frustumCulled = false; induk.add(j); return j; };
-      const b = buat(pasang); this.#bahan.set(b, [...milik.values()]); b.grup.visible = false; this.grup.add(b.grup); return b;
-    };
-    this.#boneka = { panen: rakit(panen), sipir: rakit(sipir), purnama: rakit(purnama) }; this.grup.add(this.#tanda.mesh);
+  readonly grup = new THREE.Group(); readonly #pabrik: PabrikBahan; readonly #panggung = new Map<string, Panggung>(); readonly #tanda = new Tanda(); readonly #tenang = matchMedia('(prefers-reduced-motion: reduce)'); #dunia: Dunia | null = null;
+  constructor(pabrik: PabrikBahan) { this.#pabrik = pabrik; for (const [id, buat] of Object.entries({ panen, sipir, purnama })) this.#rakit(id, buat); this.grup.add(this.#tanda.mesh); }
+  /** Bahannya sendiri untuk tiap boss, supaya kedipnya tidak menular. */
+  #rakit(id: string, buat: (p: Pasang) => Boneka) {
+    const milik = new Map<string, BahanPbr>(), boneka = buat((geo, t, induk) => { let m = milik.get(t); if (!m) milik.set(t, m = this.#pabrik.buat({ tekstur: t, skala: 0.13, lekuk: 1.3 })); const j = new THREE.Mesh(geo, m); j.castShadow = j.receiveShadow = true; j.frustumCulled = false; induk.add(j); return j; });
+    boneka.grup.visible = false; this.grup.add(boneka.grup); this.#panggung.set(id, { boneka, bahan: [...milik.values()], bos: null, waktu: 0, kedip: 0, rehat: 0, marah: 0, mati: 0 });
   }
+  /** Merakit boneka yang belum ada. Dipanggil di awal stage, selagi layarnya masih gelap. */
+  siapkan(def: DefBos | undefined) { for (const id of [def?.id, def?.kembar?.id]) if (id && !this.#panggung.has(id) && BONEKA_MARS[id]) this.#rakit(id, BONEKA_MARS[id]); }
   /** Boss kena tembak: badannya berkedip. */
-  kena(kritis: boolean) { this.#kedip = kritis ? 1 : 0.5; }
+  kena(id: string | undefined, kritis: boolean) { const p = id ? this.#panggung.get(id) : undefined; if (p) p.kedip = kritis ? 1 : 0.5; }
   gambar(d: Dunia | null, dt: number) {
-    const b = d?.bos ?? (d?.hasil === 'menang' ? this.#bos : null), n = b ? this.#boneka[b.def.id]! : null;
-    if (n !== this.#kini) { if (this.#kini) this.#kini.grup.visible = false; this.#kini = n; if (n) { n.grup.visible = true; n.ulang(); } this.#rehat = this.#marah = this.#mati = 0; }
-    this.#bos = b; this.#tanda.mulai(0);
-    if (d && b && n) {
+    if (d !== this.#dunia) { this.#dunia = d; for (const p of this.#panggung.values()) { p.bos = null; p.boneka.grup.visible = false; } }
+    this.#tanda.mulai(0);
+    if (d) {
+      for (const b of [d.bos, d.kembar]) { const p = b && this.#panggung.get(b.def.id); if (p && p.bos !== b) { p.bos = b; p.rehat = p.marah = p.mati = p.kedip = 0; p.boneka.grup.visible = true; p.boneka.ulang(); } }
       const h = 1 - Math.exp(-dt * 6), k = d.ketuk, denyut = Math.exp(-(((k % 1) + 1) % 1) * 3.4);
-      this.#waktu += dt; this.#kedip = Math.max(0, this.#kedip - dt * 7); this.#rehat += ((b.keadaan === 'rehat' ? 1 : 0) - this.#rehat) * h; this.#marah += ((b.marah ? 1 : 0) - this.#marah) * h * 0.6; if (!d.bos) this.#mati += dt;
-      n.gambar({ d, b, dt, w: this.#waktu, k, denyut, rehat: this.#rehat, marah: this.#marah, muncul: b.keadaan === 'datang' ? mulus(1.6, 0.3, b.t) : 1, mati: this.#mati, tanda: this.#tanda, tenang: this.#tenang.matches });
-      for (const m of this.#bahan.get(n)!) m.userData.kilat.value.setRGB(this.#kedip * 0.5 + this.#marah * 0.05, this.#kedip * 0.4, this.#kedip * 0.3);
+      for (const p of this.#panggung.values()) {
+        const b = p.bos; if (!b) continue;
+        const hidup = b === d.bos || b === d.kembar; if (!hidup && (d.hasil === 'kalah' || p.mati > LENYAP && d.hasil !== 'menang')) { p.boneka.grup.visible = false; p.bos = null; continue; }
+        p.waktu += dt; p.kedip = Math.max(0, p.kedip - dt * 7); p.rehat += ((b.keadaan === 'rehat' ? 1 : 0) - p.rehat) * h; p.marah += ((b.marah ? 1 : 0) - p.marah) * h * 0.6; if (!hidup) p.mati += dt;
+        p.boneka.gambar({ d, b, dt, w: p.waktu, k, denyut, rehat: p.rehat, marah: p.marah, muncul: b.keadaan === 'datang' ? mulus(1.6, 0.3, b.t) : 1, mati: p.mati, tanda: this.#tanda, tenang: this.#tenang.matches });
+        for (const m of p.bahan) m.userData.kilat.value.setRGB(p.kedip * 0.5 + p.marah * 0.05, p.kedip * 0.4, p.kedip * 0.3);
+      }
     }
     this.#tanda.selesai();
   }

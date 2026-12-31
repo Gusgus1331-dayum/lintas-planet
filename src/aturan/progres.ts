@@ -1,8 +1,9 @@
 // Kemajuan pemain: uang, upgrade, toko, dan aturan gagal. Semua fungsi mengembalikan simpanan baru.
-import { BENTUK, MODUL, STAT, STAT_MAKS, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
+import { BENTUK, MODUL, STAT, STAT_MAKS, STAT_MAKS_JAUH, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
 import type { IdModul, IdStat, IdToko } from '../data/barang.ts';
 import { PLANET, cariLevel } from '../data/planet.ts';
-import { BEKAL, SENJATA } from '../data/senjata.ts';
+import { BEKAL, BEKAL_MARS, SENJATA } from '../data/senjata.ts';
+import type { DefPilihan, DefPlanet } from '../data/tipe.ts';
 import type { IdBekal, IdSenjata } from '../data/senjata.ts';
 
 /** Bagian kargo yang selamat saat gagal. Sisanya (75%) hilang. */
@@ -25,12 +26,15 @@ export interface Simpanan {
   selesai: string[]; prolog: boolean;
   /** Akhir cerita penuh sudah ditonton. */ tamat: boolean;
   /** Id level yang Surat Telat-nya sudah ditemukan dan sudah diantar. */ surat: string[]; diantar: string[]; mati: number; perjalanan: Perjalanan | null;
+  /** Planet yang sedang ditinggali. */ planet: string; /** Planet selain Bumi yang pembukanya sudah ditonton, dan yang akhir ceritanya sudah. Bumi memakai `prolog` dan `tamat`. */ tiba: string[]; usai: string[];
+  /** Jawaban tiap pilihan cerita. Ikut menentukan akhir game. */ pilih: Record<string, string>; /** Bintang tiap stage, kuncinya `level/stage`. */ nilai: Record<string, number>;
 }
 
 export const simpananBaru = (): Simpanan => ({
   versi: 1, bank: 0, inti: 0, stat: { lambung: 0, reaktor: 0, meriam: 0, sirip: 0 }, bentuk: 0,
   modul: [], dipasang: [], toko: { sel: 0, asuransi: 0, kacamata: 0, slot: 0 }, senjata: 'stempel', gudang: ['stempel'],
   selesai: [], prolog: false, tamat: false, surat: [], diantar: [], mati: 0, perjalanan: null,
+  planet: 'bumi', tiba: [], usai: [], pilih: {}, nilai: {},
 });
 
 function ubah(s: Simpanan, f: (b: Simpanan) => void): Simpanan {
@@ -47,7 +51,8 @@ function jalan(s: Simpanan): Perjalanan {
 export const totalUpgrade = (s: Simpanan) => Object.values(s.stat).reduce((a, b) => a + b, 0);
 export const jumlahSlot = (s: Simpanan) => 2 + s.toko.slot;
 
-export const bisaUpgrade = (s: Simpanan, id: IdStat) => s.stat[id] < STAT_MAKS && s.bank >= hargaUpgrade(totalUpgrade(s));
+export const batasStat = (s: Pick<Simpanan, 'tamat'>) => s.tamat ? STAT_MAKS_JAUH : STAT_MAKS;
+export const bisaUpgrade = (s: Simpanan, id: IdStat) => s.stat[id] < batasStat(s) && s.bank >= hargaUpgrade(totalUpgrade(s));
 export const upgrade = (s: Simpanan, id: IdStat) => !bisaUpgrade(s, id) ? s : ubah(s, (b) => {
   b.bank -= hargaUpgrade(totalUpgrade(s));
   b.stat[id]++;
@@ -89,8 +94,8 @@ export const pilihSenjata = (s: Simpanan, id: IdSenjata) => s.gudang.includes(id
 });
 
 /** Tiga bekal yang belum dibawa. */
-export function tawarkanBekal(punya: readonly IdBekal[], acak: () => number = Math.random): IdBekal[] {
-  const sisa = (Object.keys(BEKAL) as IdBekal[]).filter((b) => !punya.includes(b)), pilih: IdBekal[] = [];
+export function tawarkanBekal(punya: readonly IdBekal[], acak: () => number = Math.random, amarah = false): IdBekal[] {
+  const sisa = (Object.keys(BEKAL) as IdBekal[]).filter((b) => !punya.includes(b) && (amarah || !BEKAL_MARS.includes(b))), pilih: IdBekal[] = [];
   while (pilih.length < 3 && sisa.length) pilih.push(...sisa.splice(Math.floor(acak() * sisa.length), 1));
   return pilih;
 }
@@ -109,12 +114,39 @@ export const pasangModul = (s: Simpanan, id: IdModul) => ubah(s, (b) => {
   else if (b.modul.includes(id) && b.dipasang.length < jumlahSlot(b)) b.dipasang.push(id);
 });
 
+// ---------- Planet ----------
+export const cariPlanet = (id: string): DefPlanet => PLANET.find((p) => p.id === id) ?? PLANET[0];
+export const planetLevel = (level: string): DefPlanet => PLANET.find((p) => p.level.some((l) => l.id === level)) ?? PLANET[0];
+/** Pembuka planet itu sudah ditonton. */
+export const sudahTiba = (s: Simpanan, planet: string) => planet === 'bumi' ? s.prolog : s.tiba.includes(planet);
+export const catatTiba = (s: Simpanan, planet: string) => ubah(s, (b) => { b.planet = planet; if (planet === 'bumi') b.prolog = true; else if (!b.tiba.includes(planet)) b.tiba.push(planet); });
+/** Akhir cerita penuh planet itu sudah ditonton. */
+export const sudahUsai = (s: Simpanan, planet: string) => planet === 'bumi' ? s.tamat : s.usai.includes(planet);
+export const catatUsai = (s: Simpanan, planet: string) => ubah(s, (b) => { if (planet === 'bumi') b.tamat = true; else if (!b.usai.includes(planet)) b.usai.push(planet); });
+/** Planet berikutnya terbuka setelah cerita planet sebelumnya selesai. */
+export function planetTerbuka(s: Simpanan, planet: string): boolean { const i = PLANET.findIndex((p) => p.id === planet); return i === 0 || i > 0 && (sudahTiba(s, planet) || sudahUsai(s, PLANET[i - 1]!.id)); }
+export const pindahPlanet = (s: Simpanan, planet: string) => !planetTerbuka(s, planet) || s.perjalanan ? s : ubah(s, (b) => { b.planet = planet; });
+
+/** Pilihan yang harus dijawab sebelum stage ini, kalau ada. */
+export function pilihanDi(s: Simpanan, level: string, stage: number): DefPilihan | null { const p = cariLevel(level).pilihan; return p && p.sebelum === stage && !s.pilih[p.id] ? p : null; }
+export const jawab = (s: Simpanan, p: DefPilihan, opsi: string) => !p.opsi.some((o) => o.id === opsi) ? s : ubah(s, (b) => { b.pilih[p.id] = opsi; });
+const jawaban = (s: Simpanan, level: string) => { const p = cariLevel(level).pilihan; return p?.opsi.find((o) => o.id === s.pilih[p.id]); };
+/** Bagian nyawa di awal stage. Akibat pilihan cuma berlaku sampai levelnya selesai. */
+export const nyawaAwal = (s: Simpanan, level: string, stage: number) => cariLevel(level).pilihan?.sebelum === stage && !s.selesai.includes(level) ? jawaban(s, level)?.nyawa ?? 1 : 1;
+/** Kalimat tambahan di akhir level, menurut pilihannya. */
+export const tamatPilihan = (s: Simpanan, level: string) => jawaban(s, level)?.tamat ?? [];
+
+/** Bintang satu stage: selesai, nyawa tersisa minimal 60%, dan lagunya penuh. */
+export const hitungNilai = (nyawa: number, lapis: number) => 1 + +(nyawa >= 0.6) + +(lapis >= 3);
+export const catatNilai = (s: Simpanan, level: string, stage: number, n: number) => (s.nilai[`${level}/${stage}`] ?? 0) >= n ? s : ubah(s, (b) => { b.nilai[`${level}/${stage}`] = n; });
+
 // ---------- Level dan stage ----------
 export function terbuka(s: Simpanan, id: string): boolean {
-  const l = cariLevel(id), planet = PLANET.find((p) => p.level.includes(l))!;
-  if (!s.prolog) return false;
+  const l = cariLevel(id), planet = planetLevel(id);
+  if (!sudahTiba(s, planet.id)) return false;
   if (l.bos) return true; // boss boleh dicoba kapan saja, siap atau tidak
   if (l.epilog) return planet.level.some((q) => q.bos && s.selesai.includes(q.id));
+  if (l.butuh) return s.selesai.includes(id) || l.butuh.some((q) => s.selesai.includes(q));
   const urut = planet.level.filter((q) => !q.bos && !q.epilog).map((q) => q.id), i = urut.indexOf(id);
   // Level yang pernah ditamatkan tetap terbuka, walau versi baru menyisipkan level sebelum dia.
   return i === 0 || s.selesai.includes(id) || s.selesai.includes(urut[i - 1]!);
@@ -138,7 +170,7 @@ export const selesaiStage = (s: Simpanan, dapat: number, acak?: () => number) =>
   const p = jalan(b), lv = cariLevel(p.level);
   p.palka.serpih += dapat;
   p.bangkai = null;
-  if (p.stage < lv.stage.length - 1) { p.stage++; p.tawaran = tawarkanBekal(p.bekal, acak); return; }
+  if (p.stage < lv.stage.length - 1) { p.stage++; p.tawaran = tawarkanBekal(p.bekal, acak, !!lv.stage[p.stage]!.amarah); return; }
   const pertama = !b.selesai.includes(lv.id);
   b.bank += p.palka.serpih + Math.round(lv.bonus * (pertama ? 1 : BONUS_ULANG));
   b.modul.push(...p.palka.modul);
@@ -184,6 +216,6 @@ export const pulang = (s: Simpanan) => ubah(s, (b) => {
 });
 
 /** Boss kalah dan semua rekaman ditemukan, tapi akhir cerita penuh belum ditonton. */
-export const siapTamat = (s: Simpanan, planet: typeof PLANET[number]) => !s.tamat && planet.level.every((l) => l.epilog || s.selesai.includes(l.id));
+export const siapTamat = (s: Simpanan, planet: DefPlanet) => !sudahUsai(s, planet.id) && planet.level.every((l) => l.epilog || s.selesai.includes(l.id));
 
 export const daftarStat = Object.keys(STAT) as IdStat[];

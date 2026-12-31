@@ -11,7 +11,7 @@ import { iramaBicara, jedaHuruf, nadaBicara } from '../src/tampilan/suara.ts';
 /** Lagu planet prototipe ikut diperiksa. */
 const LAGU = Object.assign({ ...BUMI }, ...DAFTAR.map((p) => p.lagu)) as Record<IdLagu, DefLagu>, ids = Object.keys(LAGU) as IdLagu[], siapa = Object.keys(TOKOH) as Exclude<Pembicara, ''>[];
 test('tiap lagu lengkap: ada dasar yang enak sendirian, melodi, hiasan, dan bagian ramai', () => {
-  assert.equal(Object.keys(BUMI).length, 18);
+  assert.equal(Object.keys(BUMI).length, 35); // 18 lagu Bumi dan 17 lagu Mars
   for (const id of ids) {
     const L = LAGU[id], semua = [...L.drum, ...L.bas, ...L.iring, ...L.petik, ...L.nada];
     assert.ok(L.bas.some((b) => b[0] === 0) && [...L.iring, ...L.petik, ...L.nada].some((b) => b[0] === 0), `${id}: lapis dasarnya kosong`);

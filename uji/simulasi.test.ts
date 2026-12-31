@@ -100,11 +100,11 @@ test('surat hanya muncul kalau belum pernah ketemu', () => {
 const semuaBos: DefBos[] = [...new Map(PLANET.flatMap((p) => p.level.flatMap((l) => l.stage.flatMap((q: DefStage) => q.bos ? [[q.bos.id, q.bos] as const] : [])))).values()];
 test('tiap boss punya jurus sendiri, dan semua kalimatnya ada', () => {
   const punya = new Map<string, string>();
-  for (const b of semuaBos) for (const id of new Set(b.fase.flatMap((f) => [...f.acak, f.tutup]))) {
+  for (const b of semuaBos) for (const id of new Set(b.fase.flatMap((f) => f ? [...f.acak, f.tutup] : []))) {
     assert.ok(FRASA[id], `${b.nama}: ${id} belum ditulis`); assert.ok(!punya.has(id), `${id} dipakai ${punya.get(id)} dan ${b.nama}`); punya.set(id, b.nama);
     assert.ok(FRASA[id]!.isi.every(([j]) => adalahBahaya(j)), `${id}: boss cuma boleh memakai bahaya`);
   }
-  for (const b of semuaBos) for (const f of b.fase) assert.ok(FRASA[f.tutup]!.isi.some(([j]) => j === 'rehat'), `${b.nama}: tidak ada celah menyerang`);
+  for (const b of semuaBos) for (const f of b.fase) if (f) assert.ok(FRASA[f.tutup]!.isi.some(([j]) => j === 'rehat'), `${b.nama}: tidak ada celah menyerang`);
 });
 test('semua serangan punya aba-aba, dan selalu menyisakan tempat aman yang terjangkau', () => {
   for (const [id, f] of Object.entries(FRASA)) for (const cermin of [1, -1] as const) {

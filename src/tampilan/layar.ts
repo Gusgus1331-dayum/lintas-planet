@@ -1,11 +1,11 @@
 // Semua menu dan dialog. Tiap layar adalah teks HTML dari data game sendiri plus daftar aksi.
-import { BENTUK, MODUL, STAT, STAT_MAKS, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
+import { BENTUK, MODUL, STAT, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
 import type { IdModul, IdStat, IdToko } from '../data/barang.ts';
 import { PLANET, RUTE, cariLevel } from '../data/planet.ts';
 import { SEBAB } from '../data/sebab.ts';
 import { BEKAL, SENJATA } from '../data/senjata.ts';
 import type { IdBekal, IdSenjata } from '../data/senjata.ts';
-import type { Baris, DefLevel, IdSebab } from '../data/tipe.ts';
+import type { Baris, DefLevel, DefPilihan, IdSebab } from '../data/tipe.ts';
 import { BISIK_KALAH, CELETUKAN, TOKOH } from '../data/tokoh.ts';
 import * as P from '../aturan/progres.ts';
 import type { Simpanan } from '../aturan/progres.ts';
@@ -81,6 +81,7 @@ const PERAN: Record<Exclude<Baris[0], ''>, string> = {
   Sena: 'Tukang pos yang selalu membawa dua roti. Yang satu tidak pernah dimakan.', Pipit: 'Kapal pos tua yang terlalu jujur. Catnya kuning, sindirannya kering.', Kala: 'Navigator terbaik Bumi. Setahun lalu berangkat, belum pulang.',
   Elang: 'Kepala Dewan Suar. Satu-satunya yang masih percaya pada Sena, katanya.', Dara: 'Menguping radio Dewan dari atap rumah. Sudah lewat jam tidurnya.', Togar: 'Pedagang yang ada di setiap pos. Harganya selalu tiga.',
   'Mbok Obeng': 'Bisa memperbaiki apa saja pakai tutup panci. Baut sisa itu wajar.', Jali: 'Kurir tercepat di teluk, menurut Jali.', Purnama: 'Penjaga Bumi. Dia pernah berjanji kepada seseorang.', Sipir: 'Memegang gerbang Bulan dan satu perintah lama.', Panen: 'Mesin di perut gunung. Lupa dimatikan.',
+  Kompor: 'Drone yang tugasnya bikin orang marah.', Komando: 'Masih memimpin pawai yang sudah selesai.', Suster: 'Masih mencari pasien.', Fobos: 'Yang mendekat.', Deimos: 'Yang menjauh.', 'Uni Bara': 'Juru masak yang tahu perangnya sudah selesai.',
 };
 function tokoh(kembali: () => void) {
   buka('tokoh', `<header class="atas"><h2>Orang-orang dermaga</h2>${tombol('kembali', 'Kembali', { batal: true, utama: true })}</header><ul data-gulung>${(Object.keys(PERAN) as (keyof typeof PERAN)[]).map((t) => `<li>${potret(t)}<h3>${TOKOH[t].panggilan}</h3><p>${PERAN[t]}</p></li>`).join('')}</ul>`, { kembali });
@@ -118,7 +119,7 @@ export function cerita(baris: readonly Baris[], selesai: () => void) {
 
 // ---------- Dermaga ----------
 type Tab = 'peta' | 'toko' | 'kapal' | 'surat';
-export interface AksiHangar { ubah: (s: Simpanan) => void; terbang: (id: string) => void; keluar: () => void; tab: (t: Tab) => void }
+export interface AksiHangar { ubah: (s: Simpanan) => void; terbang: (id: string) => void; keluar: () => void; tab: (t: Tab) => void; /** Pindah ke planet lain yang sudah terbuka. */ pindah: (planet: string) => void }
 let dipilih = '', sapa: { togar: string; mbok: string } = { togar: '', mbok: '' }, balasan = '';
 const LILIN = (nyala: boolean) => `<svg class="lilin" viewBox="0 0 40 64" aria-hidden="true">${nyala ? '<ellipse class="cahaya" cx="20" cy="16" rx="19" ry="16"/><path class="api" d="M20 3 Q28 14 24 21 Q20 25 16 21 Q12 14 20 3Z"/><path class="inti" d="M20 11 Q23 17 21.500 21 Q20 22.500 18.500 21 Q17 17 20 11Z"/>' : ''}<path d="M20 26V20" stroke="#2a150a" stroke-width="2"/><path d="M12 28 Q14 24 20 26 Q26 23 28 28 V54 H12Z" fill="${nyala ? '#f6e6c0' : '#c9ac7a'}"/><path d="M12 28 Q14 24 20 26 Q26 23 28 28 V34 Q26 40 24 34 Q22 30 20 36 Q17 42 15 34 Q14 31 12 35Z" fill="${nyala ? '#fff6dc' : '#dcc08c'}"/><path d="M6 54 H34 Q32 62 20 62 Q8 62 6 54Z" fill="#6b3a1c"/><path d="M4 53 H36" stroke="#a86f34" stroke-width="3" stroke-linecap="round"/></svg>`;
 const bintang = (n: number, bos = false) => `<span class="bintang" role="img" aria-label="Kesulitan ${n + +bos} dari 4">${'★'.repeat(n + +bos)}<i>${'★'.repeat(4 - n - +bos)}</i></span>`;
@@ -135,29 +136,30 @@ const NAMPAK: Record<Exclude<IdStat, 'meriam'>, readonly string[]> = {
   sirip: ['Bulu di ujung sayap', 'Bulu sayap kedua', 'Bulu sayap ketiga', 'Bulu sayap keempat', 'Sayap kecil di depan'],
 };
 function wujudBaru(s: Simpanan, id: IdStat): string {
-  if (id !== 'meriam') return NAMPAK[id][s.stat[id]]!;
+  if (id !== 'meriam') return NAMPAK[id][s.stat[id]] ?? 'Dilas lagi, lebih tebal';
   const n = laras(naik(s, id));
   return n > laras(s) ? `Laras ${['', '', 'kedua', 'ketiga', 'keempat'][n]}` : s.senjata === 'lebah' ? 'Sarang lebih besar' : 'Moncong lebih panjang';
 }
 /** Angka kapal yang diubah tiap upgrade. */
 const UKURAN: Record<IdStat, [string, (k: Kapal) => number]> = { lambung: ['Nyawa', (k) => k.nyawaMaks], reaktor: ['Tenaga', (k) => k.tenagaMaks], meriam: ['Tembakan', (k) => k.kerusakan], sirip: ['Kecepatan', (k) => k.laju] };
-const takik = (s: Simpanan, id: IdStat) => `<small class="takik" role="img" aria-label="Tingkat ${s.stat[id]} dari ${STAT_MAKS}">${'<i class="ada"></i>'.repeat(s.stat[id])}${'<i></i>'.repeat(STAT_MAKS - s.stat[id])}</small>`;
+const takik = (s: Simpanan, id: IdStat) => `<small class="takik" role="img" aria-label="Tingkat ${s.stat[id]} dari ${P.batasStat(s)}">${'<i class="ada"></i>'.repeat(s.stat[id])}${'<i></i>'.repeat(P.batasStat(s) - s.stat[id])}</small>`;
 
 export function sapaan() { sapa = { togar: pilih(CELETUKAN.Togar), mbok: pilih(CELETUKAN['Mbok Obeng']) }; dipilih = ''; balasan = ''; }
 export function hangar(s: Simpanan, tab: Tab, a: AksiHangar) {
-  const p = PLANET[0], total = P.totalUpgrade(s), hu = hargaUpgrade(total), belumAntar = s.surat.filter((l) => !s.diantar.includes(l)).length;
+  const p = P.cariPlanet(s.planet), lain = PLANET.filter((q) => q !== p && P.planetTerbuka(s, q.id)), total = P.totalUpgrade(s), hu = hargaUpgrade(total), belumAntar = s.surat.filter((l) => !s.diantar.includes(l)).length;
   const lagi = (baru: Simpanan) => { if (baru !== s) a.ubah(baru); hangar(baru, tab, a); };
-  const atas = `<header class="atas"><nav aria-label="Dermaga">${([['peta', 'Peta'], ['toko', 'Lapak Togar'], ['kapal', 'Kapal'], ['surat', 'Surat Telat']] as const).map(([t, n]) => `<button data-a="tab:${t}"${t === tab ? ' aria-current="page"' : ''}>${n}${t === 'surat' && belumAntar ? ` <em>${belumAntar}</em>` : ''}</button>`).join('')}</nav><p class="bank"><strong>${s.bank}</strong><i class="serpih"></i><span>serpih di bank</span></p>${tombol('keluar', 'Menu utama', { batal: true })}</header>`;
-  const umum = { tab: (t: string) => { a.tab(t as Tab); hangar(s, t as Tab, a); }, keluar: a.keluar };
+  const atas = `<header class="atas"><nav aria-label="${p.markas.nama}">${([['peta', 'Peta'], ['toko', p.markas.penjual === 'Togar' ? 'Lapak Togar' : `Warung ${p.markas.penjual}`], ['kapal', 'Kapal'], ['surat', 'Surat Telat']] as const).map(([t, n]) => `<button data-a="tab:${t}"${t === tab ? ' aria-current="page"' : ''}>${n}${t === 'surat' && belumAntar ? ` <em>${belumAntar}</em>` : ''}</button>`).join('')}</nav><p class="bank"><strong>${s.bank}</strong><i class="serpih"></i><span>serpih di bank</span></p>${tombol('keluar', 'Menu utama', { batal: true })}</header>`;
+  const umum = { tab: (t: string) => { a.tab(t as Tab); hangar(s, t as Tab, a); }, keluar: a.keluar, pindah: a.pindah };
   if (tab === 'peta') {
     const tersedia = (l: DefLevel) => P.terbuka(s, l.id) && !s.selesai.includes(l.id), arah = p.level.find((l) => tersedia(l) && !l.bos) ?? p.level.find(tersedia) ?? p.level[0]!;
     const l = p.level.find((q) => q.id === dipilih) ?? arah, bukaL = P.terbuka(s, l.id), sudah = s.selesai.includes(l.id), nomorL = p.level.indexOf(l);
-    const syarat = !bukaL ? (l.epilog ? 'Kalahkan Purnama dulu.' : `Tamatkan ${p.level[nomorL - 1]!.nama} dulu.`) : '';
+    const syarat = !bukaL ? (l.epilog ? `Kalahkan ${p.level.find((q) => q.bos)!.nama} dulu.` : `Tamatkan ${l.butuh ? l.butuh.map((id) => cariLevel(id).nama).join(' atau ') : p.level[nomorL - 1]!.nama} dulu.`) : '';
     buka('hangar peta pekat', `${atas}<div class="jalan"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${p.level.slice(1).map((q, i) => { const d = p.level[i]!.peta, e = q.peta, mx = (d.x + e.x) / 2 + (e.y - d.y) * 0.16, my = (d.y + e.y) / 2 - (e.x - d.x) * 0.1; return `<path class="${s.selesai.includes(p.level[i]!.id) ? 'lewat' : ''}" d="M${d.x} ${d.y} Q${mx} ${my} ${e.x} ${e.y}"/>`; }).join('')}</svg>
       <ol>${p.level.map((q, i) => { const bk = P.terbuka(s, q.id), sd = s.selesai.includes(q.id); return `<li data-gaya="left:${q.peta.x}%;top:${q.peta.y}%"><button data-a="pilih:${q.id}" class="titik${bk ? '' : ' kunci'}${q.bos ? ' bos' : ''}" aria-pressed="${q === l}">${LILIN(sd)}<span class="kartu"><b>${lencana(i)}</b><span>${bk || q.bos ? q.nama : '? ? ?'}</span>${bintang(q.bintang, q.bos)}</span></button></li>`; }).join('')}</ol></div>
       <aside class="catatan"><p class="nomor">${l.bos ? 'Penjaga planet' : l.epilog ? 'Malam festival' : `Perhentian ${lencana(nomorL)}`}</p><h2>${bukaL || l.bos ? l.nama : 'Belum terpetakan'}</h2>${bintang(l.bintang, l.bos)}<p>${bukaL ? `${l.tujuan}.` : syarat}</p>
         ${bukaL ? `<ol class="stage">${l.stage.map((q) => `<li>${q.nama}</li>`).join('')}</ol>${saranUpgrade(Math.max(0, ...l.stage.map((q) => q.saran ?? 0)), total)}${sudah ? `<p class="sudah">Sudah tamat. Boleh diulang untuk cari serpih${l.surat && !s.surat.includes(l.id) ? ' dan surat yang belum ketemu' : ''}.</p>` : ''}` : ''}
         ${tombol(`terbang:${l.id}`, bukaL ? 'Berangkat' : 'Terkunci', { utama: true, mati: !bukaL })}
+        ${lain.map((q) => tombol(`pindah:${q.id}`, `Terbang ke ${q.nama}`)).join('')}
         <p class="rute">${RUTE.map(([n], i) => i ? n : `<strong>${n}</strong>`).join(', ')}</p></aside>`, { ...umum, terbang: a.terbang, pilih: (id) => { dipilih = id; hangar(s, 'peta', a); el.querySelector<HTMLElement>('[data-utama]')?.focus(); } }, false);
     el.querySelector('.jalan')!.prepend(kertasPeta());
     return;
@@ -168,7 +170,7 @@ export function hangar(s: Simpanan, tab: Tab, a: AksiHangar) {
       <div class="togar">${potret('Togar', false)}</div>
       <div class="rak">
         <section><h3>${ikon('kantong')}Perbekalan</h3><ul>${(Object.keys(TOKO) as IdToko[]).map((id) => { const h = P.hargaToko(s, id); return `<li>${tombol(`beli:${id}`, `${ikon(id)}<b>${TOKO[id].nama}</b><small>Punya ${s.toko[id]}</small>${h === null ? '<span class="harga">Habis</span>' : serpih(h)}`, { kelas: 'barang', mati: !P.bisaBeliToko(s, id), ket: ket(TOKO[id].nama, TOKO[id].ket, TOKO[id].rahasia) })}</li>`; }).join('')}</ul></section>
-        <section><h3>${ikon('palu')}Meja Mbok Obeng</h3><ul>${P.daftarStat.map((id) => `<li>${tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b>${takik(s, id)}${s.stat[id] < STAT_MAKS ? `<small class="baru">${wujudBaru(s, id)}</small>${serpih(hu)}` : '<span class="harga">Penuh</span>'}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id), ket: ket(STAT[id].nama, `${STAT[id].ket} ${STAT[id].satuan}.`, `Mbok Obeng: "${sapa.mbok}"`) })}</li>`).join('')}</ul></section>
+        <section><h3>${ikon('palu')}Meja Mbok Obeng</h3><ul>${P.daftarStat.map((id) => `<li>${tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b>${takik(s, id)}${s.stat[id] < P.batasStat(s) ? `<small class="baru">${wujudBaru(s, id)}</small>${serpih(hu)}` : '<span class="harga">Penuh</span>'}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id), ket: ket(STAT[id].nama, `${STAT[id].ket} ${STAT[id].satuan}.`, `Mbok Obeng: "${sapa.mbok}"`) })}</li>`).join('')}</ul></section>
         <section><h3>${ikon('meriam')}Senjata</h3><ul>${daftarSenjata.map((id) => { const punya = s.gudang.includes(id), pakai = s.senjata === id; return `<li>${tombol(`senjata:${id}`, `${ikon(id)}<b>${SENJATA[id].nama}</b><small>${pakai ? 'Sedang dipakai' : punya ? 'Punyamu, tekan untuk pakai' : 'Belum punya'}</small>${punya ? '' : serpih(SENJATA[id].harga)}`, { kelas: `barang${pakai ? ' pakai' : ''}`, mati: !punya && !P.bisaBeliSenjata(s, id), ket: ket(SENJATA[id].nama, SENJATA[id].ket, SENJATA[id].rahasia) })}</li>`; }).join('')}</ul></section>
         <section><h3>${ikon('laci')}Laci Rahasia</h3>${bekas.length ? `<ul>${bekas.map((m) => { const punya = s.modul.includes(m); return `<li>${tombol(`asing:${m}`, `${ikon(m)}<b>${MODUL[m].nama}</b><small>${punya ? 'Punyamu' : 'Harga orang asing'}</small>${punya ? '<span class="harga">Lunas</span>' : serpih(hargaAsing(m))}`, { kelas: 'barang', mati: !P.bisaBeliAsing(s, m), ket: ket(MODUL[m].nama, MODUL[m].ket, MODUL[m].rahasia) })}</li>`; }).join('')}</ul>` : '<p>Lacinya masih kosong. Tamatkan satu perhentian, nanti Togar menjual modul bekas dari sana.</p>'}</section>
       </div>
@@ -178,7 +180,7 @@ export function hangar(s: Simpanan, tab: Tab, a: AksiHangar) {
   if (tab === 'kapal') {
     const kini = BENTUK[s.bentuk]!, nanti = BENTUK[s.bentuk + 1], k = rakitKapal(s), syarat = (ada: number, butuh: number, n: string) => `<li class="${ada >= butuh ? 'cukup' : ''}">${n} ${ada}/${butuh}</li>`;
     buka('hangar kapal', `${atas}<div class="lembar" data-gulung><h2>${kini.nama}</h2><p>${kini.ket} Bawa ${k.sel} Sel Pulih tiap stage.</p>
-      <ul class="rakitan">${P.daftarStat.map((id) => { const [n, isi] = UKURAN[id], penuh = s.stat[id] >= STAT_MAKS; return `<li>${tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b>${takik(s, id)}<span class="ukuran">${n} <strong>${angka(isi(k))}</strong>${penuh ? '' : `<span class="baca">jadi</span><em>${angka(isi(rakitKapal(naik(s, id))))}</em>`}</span>${penuh ? '<span class="harga">Penuh</span>' : `<small class="baru">${wujudBaru(s, id)}</small>${serpih(hu)}`}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id) })}</li>`; }).join('')}</ul>
+      <ul class="rakitan">${P.daftarStat.map((id) => { const [n, isi] = UKURAN[id], penuh = s.stat[id] >= P.batasStat(s); return `<li>${tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b>${takik(s, id)}<span class="ukuran">${n} <strong>${angka(isi(k))}</strong>${penuh ? '' : `<span class="baca">jadi</span><em>${angka(isi(rakitKapal(naik(s, id))))}</em>`}</span>${penuh ? '<span class="harga">Penuh</span>' : `<small class="baru">${wujudBaru(s, id)}</small>${serpih(hu)}`}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id) })}</li>`; }).join('')}</ul>
       <section class="senjata"><h3>${SENJATA[s.senjata].nama}, ${laras(s)} laras</h3><p>${SENJATA[s.senjata].ket}</p>${s.gudang.length > 1 ? `<div class="pilihan" role="group" aria-label="Ganti senjata">${s.gudang.map((id) => `<button data-a="senjata:${id}" aria-pressed="${id === s.senjata}">${ikon(id)}${SENJATA[id].nama}</button>`).join('')}</div>` : '<p class="redup">Togar menjual tiga senjata lain di lapaknya.</p>'}</section>
       ${nanti ? `<section class="wujud"><h3>Wujud berikutnya: ${nanti.nama}</h3><p>${nanti.ket}</p><ul>${syarat(total, nanti.butuhTotal, 'Upgrade')}${syarat(s.inti, nanti.butuhInti, 'Inti asing')}${syarat(s.bank, nanti.harga, 'Serpih')}</ul>${tombol('berubah', 'Ubah wujud kapal', { mati: !P.bisaBerubah(s) })}</section>` : ''}
       <h3>Modul terpasang ${s.dipasang.length}/${P.jumlahSlot(s)}</h3>
@@ -232,8 +234,12 @@ export function jeda(bisaPulang: string | null, a: { lanjut: () => void; pulang:
     <div class="aksi">${tombol('lanjut', 'Lanjut terbang', { utama: true, batal: true })}${tombol('setelan', 'Pengaturan')}${bisaPulang ? tombol('pulang', 'Pulang ke dermaga') : ''}</div>`, { ...a, setelan: () => pengaturan(() => jeda(bisaPulang, a, bekal)) });
 }
 
-export function tamat(l: DefLevel, dapat: number, inti: number, modul: IdModul[], lanjut: () => void) {
+/** Pilihan cerita. Tidak ada tombol batal: jawabannya tersimpan dan ikut menentukan akhir. */
+export function pilihan(p: DefPilihan, jawab: (id: string) => void) {
+  buka('kotak pilihan-cerita', `<h2>${p.tanya}</h2><ul class="daftar">${p.opsi.map((o, i) => `<li>${tombol(`jawab:${o.id}`, `<b>${o.nama}</b><span>${o.risiko}</span>`, { kelas: 'baris', utama: !i })}</li>`).join('')}</ul>`, { jawab });
+}
+export function tamat(l: DefLevel, dapat: number, inti: number, modul: IdModul[], markas: string, lanjut: () => void) {
   bunyi('hadiah');
-  buka('kotak tamat', `${LILIN(true)}<h2>${l.nama} tamat</h2><p class="bank"><strong>${dapat}</strong><i class="serpih"></i><span>masuk bank</span></p>${modul.length ? `<p>${modul.map((m) => MODUL[m].nama).join(' dan ')} sekarang milikmu.</p>` : ''}${inti ? '<p>Kamu mendapat satu inti asing. Tunjukkan ke Mbok Obeng di tab Kapal.</p>' : ''}<div class="aksi">${tombol('lanjut', 'Kembali ke dermaga', { utama: true })}</div>`, { lanjut });
+  buka('kotak tamat', `${LILIN(true)}<h2>${l.nama} tamat</h2><p class="bank"><strong>${dapat}</strong><i class="serpih"></i><span>masuk bank</span></p>${modul.length ? `<p>${modul.map((m) => MODUL[m].nama).join(' dan ')} sekarang milikmu.</p>` : ''}${inti ? '<p>Kamu mendapat satu inti asing. Tunjukkan ke Mbok Obeng di tab Kapal.</p>' : ''}<div class="aksi">${tombol('lanjut', `Kembali ke ${markas}`, { utama: true })}</div>`, { lanjut });
 }
 export function galat(teks: string) { buka('kotak', `<h2>Game tidak bisa dibuka</h2><p>${teks}</p>`, {}); }

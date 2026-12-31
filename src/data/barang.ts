@@ -9,6 +9,8 @@ export const STAT = {
 } as const;
 export type IdStat = keyof typeof STAT;
 export const STAT_MAKS = 5;
+/** Batas tingkat setelah Bumi tamat. */
+export const STAT_MAKS_JAUH = 7;
 
 /** Harga naik dari jumlah semua upgrade, seperti level di game soul. */
 export const hargaUpgrade = (total: number) => 50 + 24 * total + 2 * total * total;
@@ -17,6 +19,7 @@ export const BENTUK = [
   { nama: 'Pipit', ket: 'Kapal pos tua peninggalan Kala.', butuhTotal: 0, butuhInti: 0, harga: 0 },
   { nama: 'Pipit Retak', ket: 'Inti asing numbuh di sayapnya. Laras nambah satu, tembakan 25% lebih sakit.', butuhTotal: 4, butuhInti: 1, harga: 150 },
   { nama: 'Pipit Asing', ket: 'Setengah kapal, setengah entah apa. Ngindar sekalian nyapu peluru di dekatmu.', butuhTotal: 10, butuhInti: 2, harga: 500 },
+  { nama: 'Pipit Baja', ket: 'Berlapis pelat perang dari Mars. Satu pukulan tiap stage ditahan penuh, tembakan 12% lebih sakit.', butuhTotal: 16, butuhInti: 4, harga: 900 },
 ] as const;
 
 export const MODUL = {
@@ -29,6 +32,12 @@ export const MODUL = {
   vampir: { nama: 'Sel Serap', ket: 'Tiap musuh hancur, nyawa balik 4.', harga: 130, rahasia: 'Dibuat Dewan sebelum Malam Padam. Tidak ada yang bertanya apa yang diserapnya.' },
   jangkar: { nama: 'Jangkar Waktu', ket: 'Kebal pas ngindar jadi lebih lama.', harga: 130, rahasia: 'Jamnya selalu berhenti di jam dua pagi.' },
   cermin: { nama: 'Cermin Refleks', ket: 'Hindaran tepat jadi lebih gampang.', harga: 120, rahasia: 'Bayangan Pipit di cermin ini terlambat sekejap.' },
+  // Dari Mars.
+  radiator: { nama: 'Radiator Bekas', ket: 'Amarah turun 60% lebih cepat waktu kamu berhenti nembak.', harga: 150, rahasia: 'Airnya nggak pernah habis. Nggak ada yang pernah ngisi.' },
+  saringan: { nama: 'Saringan Pasir', ket: 'Pasir badai dua kali lebih lama masuk mesin.', harga: 140, rahasia: 'Yang tersaring bukan cuma pasir. Ada serbuk sayap.' },
+  sumbu: { nama: 'Sumbu Pendek', ket: 'Lebih gampang panas, dan panasnya lebih sakit buat musuh.', harga: 170, rahasia: 'Labelnya: "jangan dipasang kalau lagi marah".' },
+  piring: { nama: 'Pelat Piring', ket: 'Satu pukulan tiap stage ditahan penuh.', harga: 190, rahasia: 'Piring nomor 1.000. Yang makan cuma satu orang.' },
+  gema: { nama: 'Gema Toa', ket: 'Habis ngindar pas ketukan, tembakan berikutnya dua kali lebih sakit.', harga: 160, rahasia: 'Kalau didengar pelan-pelan, isinya nama-nama.' },
 } as const;
 export type IdModul = keyof typeof MODUL;
 /** Togar menjual ulang modul di dermaga dengan harga orang asing. Lebih mahal, tapi langsung aman. */

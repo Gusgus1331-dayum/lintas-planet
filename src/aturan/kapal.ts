@@ -9,6 +9,8 @@ export interface Kapal {
   senjata: IdSenjata; /** Jumlah peluru sekali tembak, 1 sampai 4. Kerusakan totalnya tetap `kerusakan`. */ laras: number;
   /** Pengali lebar waktu hindaran pas ketukan. */ pas: number; /** Pengali sakit rongsokan yang dipantulkan. */ balik: number;
   /** Tambahan kerusakan per lapis lagu. */ perLapis: number; /** Tembakan pertama tiap ketukan dua kali lebih sakit. */ kerupuk: boolean; /** Irama tidak turun saat kena. */ kaset: boolean;
+  /** Pukulan yang ditahan penuh tiap stage. */ perisai: number; /** Tembakan setelah hindaran pas ketukan dua kali lebih sakit. */ gema: boolean;
+  /** Mars. Pengali amarah turun, pengali amarah naik, dan pengali lama pasir masuk. */ reda: number; amarahNaik: number; saring: number; sumbu: boolean; mulaiPanas: boolean; kelambu: boolean;
 }
 
 /** Yang menentukan wujud kapal di layar. */
@@ -26,7 +28,7 @@ export function rakitKapal(s: BahanKapal): Kapal {
     nyawaMaks: 100 + 28 * s.stat.lambung,
     tenagaMaks: 100 + 14 * s.stat.reaktor + (bawa('termos') ? 25 : 0),
     pulihTenaga: 32 * (1 + 0.07 * s.stat.reaktor) * (pakai('kapasitor') ? 1.25 : 1) * (bawa('termos') ? 1.2 : 1),
-    kerusakan: 10 * (1 + 0.25 * s.stat.meriam) * (s.bentuk >= 1 ? 1.25 : 1) * (bawa('kopi') ? 1.2 : 1),
+    kerusakan: 10 * (1 + 0.25 * s.stat.meriam) * (s.bentuk >= 3 ? 1.4 : s.bentuk >= 1 ? 1.25 : 1) * (bawa('kopi') ? 1.2 : 1),
     laju: 22 * (1 + 0.07 * s.stat.sirip) * (bawa('sandal') ? 1.12 : 1),
     kebal: 0.32 + 0.025 * s.stat.sirip + (pakai('jangkar') ? 0.15 : 0),
     biayaHindar: 26 - s.stat.sirip,
@@ -43,5 +45,7 @@ export function rakitKapal(s: BahanKapal): Kapal {
     kacamata: s.toko.kacamata > 0,
     senjata: s.senjata, laras: jumlahLaras(s),
     pas: bawa('senter') ? 1.8 : 1, balik: bawa('karet') ? 2 : 1, perLapis: bawa('radio') ? 0.08 : 0, kerupuk: bawa('kerupuk'), kaset: bawa('kaset'),
+    perisai: +(s.bentuk >= 3) + +pakai('piring'), gema: pakai('gema'),
+    reda: pakai('radiator') ? 1.6 : 1, amarahNaik: bawa('eslilin') ? 0.7 : 1, saring: pakai('saringan') ? 2 : 1, sumbu: pakai('sumbu'), mulaiPanas: bawa('sambal'), kelambu: bawa('kelambu'),
   };
 }

@@ -1,6 +1,6 @@
 # Adegan cerita (berisi bocoran)
 
-Bahan adegan untuk planet setelah Bumi: dua twist, perjalanan Sena, Bumi Padam, dan tiga akhir. Kalau berbeda dengan `CERITA.md` atau `PLANET.md`, ikuti kedua berkas itu. Ide lama lain ada di `arsip/IDE-lama.md`.
+Bahan adegan untuk planet setelah Bumi: dua twist, perjalanan Sena, Bumi Padam, dan tiga akhir. Kalau berbeda dengan `CERITA.md` atau `PLANET.md`, ikuti kedua berkas itu.
 
 ## 1. Cerita
 

@@ -15,7 +15,7 @@ Berkas ini dan entri teratas `CHANGELOG.md` cukup untuk mulai. Sisanya dibaca ha
 | Memilih di antara dua cara | `PRINCIPLES.md`, dan `GOALS.md` untuk angka target |
 | Mencari fitur untuk dicoba | `docs/PETA-FITUR.md` |
 
-Tidak perlu dibaca untuk bekerja: `docs/arsip/`, `docs/PRD.md`, dan entri lama `CHANGELOG.md`.
+Tidak perlu dibaca untuk bekerja: `docs/PRD.md`, dan entri lama `CHANGELOG.md`.
 
 Mencari kode: pakai pencarian biasa (`rg`). Graphify dimatikan pemilik proyek: jangan dibaca, dijalankan, atau diperbarui. `prototipe/<planet>/planet.ts` panjang, jadi cari bagiannya dulu.
 

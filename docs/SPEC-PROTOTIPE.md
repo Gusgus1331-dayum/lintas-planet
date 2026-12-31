@@ -41,6 +41,11 @@ Halaman sendiri di `/prototipe/`, terpisah dari game utama. Tiap folder `prototi
 
 **Alat ukur.** `node uji/seimbang-prototipe.ts <planet>` mengukur semua babak dengan bot dan bisa mencoba banyak angka sekaligus. `node uji/foto-prototipe.ts <planet> <babak>@<ketukan>` memotretnya.
 
+## Sentakan saat bermain
+
+- Buat bahan 3D baru di `tambah`, bukan belakangan. Panel dan shader dipanaskan di balik layar memuat, dan yang terlambat dibuat bisa menyentak permainan.
+- Saat mengukur sentakan, buka browser baru tiap percobaan. Halaman kedua di browser yang sama selalu tampak mulus.
+
 ## Mars
 
 Angkanya di `AMARAH` dalam `prototipe/mars/amarah.ts`.

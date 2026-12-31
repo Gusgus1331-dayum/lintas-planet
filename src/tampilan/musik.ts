@@ -147,7 +147,7 @@ export function* siapkan(sr: number, ids = Object.keys(ALAT) as IdAlat[]) { for 
 
 // ---------- Mesin ----------
 /** Keadaan yang mengubah lagu. Dikirim tiap frame selama terbang. */
-export interface RasaLagu { /** 0 sampai 3: lapis yang terbuka. */ lapis: number; /** Musik berhenti, tinggal detak. */ diam: boolean; gelap: boolean; rehat: boolean; marah: boolean; /** Nyawa hampir habis. */ genting: boolean; /** Ketukan mulai dan selesainya diam. Kalau diisi, berhenti dan masuknya persis di ketukan itu. */ hening?: readonly [number, number] }
+export interface RasaLagu { /** 0 sampai 3: lapis yang terbuka. */ lapis: number; /** Musik berhenti, tinggal detak. */ diam: boolean; gelap: boolean; rehat: boolean; marah: boolean; /** Nyawa hampir habis. */ genting: boolean; /** Ketukan mulai dan selesainya diam. Kalau diisi, berhenti dan masuknya persis di ketukan itu. */ hening?: readonly [number, number]; /** Kalimat serangan boss dan ketukan mulainya, untuk `DefLagu.aba`. */ kalimat?: readonly { nama: string; awal: number }[] }
 const BIASA: RasaLagu = { lapis: 3, diam: false, gelap: false, rehat: false, marah: false, genting: false };
 /** Peredam menunda bunyi sekian detik di Chrome maupun Firefox. */
 export const TUNDA_TEKAN = 0.006;
@@ -241,9 +241,10 @@ export class Putaran {
     if (r.genting && (n % 8 === 0 || n % 8 === 2)) M.bunyikan('kick', t, 0, 0, n % 8 ? 0.14 : 0.24, M.kering);
     if (r.rehat && (i === 0 || detak && !this.rehat)) for (const m of susun(akor, 60)) M.bunyikan('alas', t, m + +this.marah, (per - i) * this.seper, 0.14, this.pompa);
     if (detak) this.rehat = r.rehat;
-    const naik = +this.marah;
+    const naik = +this.marah, aba = !L.aba || !r.kalimat ? [] : r.kalimat.flatMap((f) => (L.aba![f.nama] ?? []).map(([id, kuat, p]) => ({ id, kuat, h: p[n - f.awal * 4] ?? '_' }))).filter((q) => q.h !== '_');
+    for (const { id, kuat, h } of aba) if (h !== '.') { const s = susun(akor, ALAT[id].rendah ?? 0); M.bunyikan(id, t, s[(parseInt(h, 36) - 1) % s.length]! + naik, this.seper * 2, h === 'o' ? kuat / 2 : kuat, this.redup); }
     for (const { cara, id, ke, bar: pola } of this.jalur) {
-      const p = pola[bar % pola.length]!, h = p[i % p.length]!; if (h === '.' || h === '-') continue;
+      const p = pola[bar % pola.length]!, h = p[i % p.length]!; if (h === '.' || h === '-' || aba.some((q) => q.id === id)) continue;
       const lemah = h === 'o' ? 0.5 : 1, a = ALAT[id];
       if (cara === 'drum') {
         if (id === 'kendang' && h !== 'x') M.putar(contohKendang(M.c.sampleRate, h), t, ke, 1); else M.bunyikan(id, t, 0, 0, lemah * (1 - 0.12 * (n * 7 % 5) / 4), ke);

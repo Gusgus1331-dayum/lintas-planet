@@ -25,7 +25,7 @@ let bot: ((d: Dunia) => Masukan) | null = null;
 const sudahBaca = new Set<string>();
 let cepat = Number(opsi.get('cepat')) || 1;
 let sebab: IdSebab | null = null;
-let ucap = { rehat: false, hampir: false, giliran: 0 }; // yang sudah diucapkan boss di pertarungan ini
+let ucap = { rehat: false, hampir: false, giliran: 0, ejek: 0 }; // yang sudah diucapkan boss di pertarungan ini
 
 // ---------- Simpanan ----------
 try {
@@ -110,7 +110,7 @@ function terbang(st: DefStage, o: Parameters<typeof buatDunia>[2], selesai: (d: 
   L.tutup(); lepasSemua();
   dunia = buatDunia(st, rakitKapal(s), o);
   jeda = false; usai = 0; henti = 0; radio = [...(st.radio ?? [])]; setelah = selesai;
-  lagu = ''; ucap = { rehat: false, hampir: false, giliran: 0 };
+  lagu = ''; ucap = { rehat: false, hampir: false, giliran: 0, ejek: 0 };
   tampilkanHud(true, !!o?.prolog || (s.perjalanan?.level === 'bumi-teluk' && s.mati < 4));
   beriKabar(st.nama, 2.5);
 }
@@ -142,6 +142,7 @@ function ucapkan(d: Dunia) {
   for (const k of d.kejadian) {
     if (k.jenis === 'datang') putar(u.datang);
     if (k.jenis === 'marah' && !d.prolog) putar(u.marah);
+    if (k.jenis === 'ejek' && u.ejek) putar([u.ejek[ucap.ejek++ % u.ejek.length]!]);
     if (k.jenis === 'tumbang') putar(u.tumbang?.[k.teks!] ?? []);
     if (k.jenis === 'hancur' && k.teks === 'bos') putar(u.kalah);
   }

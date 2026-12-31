@@ -71,6 +71,7 @@ export const BISIK_KALAH: string[] = [
 export interface UcapBos {
   datang: Baris[]; marah: Baris[]; rehat: Baris[]; hampir: Baris[]; kalah: Baris[];
   /** Boss berdua: ucapan waktu id ini jatuh, dan ucapan rehat selama yang tersisa id ini. */ tumbang?: Record<string, Baris[]>; sisa?: Record<string, Baris[]>;
+  /** Diucapkan bergantian tiap kalimat serangan yang mengejek mulai. */ ejek?: Baris[];
 }
 /** Ucapan boss selama bertarung. `rehat` diputar bergantian tiap dia berhenti menyerang, jadi pendek. `hampir`: nyawanya di bawah 15%.
  * Kalimat bertanda (*) adalah petunjuk cerita besar. Jangan diubah tanpa membaca docs/CERITA.md. */

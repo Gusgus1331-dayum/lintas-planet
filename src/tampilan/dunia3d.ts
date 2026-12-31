@@ -29,6 +29,8 @@ import { panaskan } from './panaskan.ts';
 import { bahanTekstur, buatTekstur } from './tekstur.ts';
 
 const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), mulus = (a: number, b: number, x: number) => { const t = jepit((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+/** Serangan berat mengguncang kamera waktu mendarat. */
+const BERAT: Record<string, number> = { tinju: 0.8, runtuh: 0.7, antena: 0.6, badai: 0.5 };
 /** Warna api mesin waktu amarahnya penuh. */
 const MARAH = new THREE.Color(0xff4a12);
 const V = THREE.Vector3, TAU = Math.PI * 2;
@@ -248,7 +250,7 @@ export class Tampilan {
         case 'hancur': if (k.teks === 'bos') { for (let i = 0; i < 9; i++) this.#ledak(x + (Math.random() - 0.5) * k.nilai * 2, y + (Math.random() - 0.5) * k.nilai * 2, z + (Math.random() - 0.5) * k.nilai, 4); this.#guncang = 1.6; this.#kilat = 1; } else this.#ledak(x, y, z, k.nilai * (k.teks === 'nyamuk' ? 0.4 : 1), WARNA_LEDAK[k.teks as JenisMusuh]); break;
         case 'ledak': this.#ledak(x, y, z, 4, 0xff5a20); this.#guncang = Math.max(this.#guncang, z < 30 ? 0.7 : 0.2); break;
         case 'terluka': p.sembur(w, { x, y, z: 0.5, n: 16, warna: 0xff6a30, ukuran: 0.18, laju: 18, umur: 0.5, terang: 7 }); p.sembur(w, { x, y, z: 0, n: 3, warna: 0x908880, ukuran: 0.7, laju: 3, umur: 0.5, terang: 0.35, jenis: 1 }); this.#guncang = 1; this.#kena = 1; break;
-        case 'mendarat': if (k.teks === 'tinju') this.#guncang = Math.max(this.#guncang, 0.8); break;
+        case 'mendarat': this.#guncang = Math.max(this.#guncang, BERAT[k.teks!] ?? 0); break;
         case 'pulih': p.sembur(w, { x, y, z: 0, n: 22, warna: WARNA.asing, ukuran: 0.16, laju: 7, umur: 0.8, terang: 4, sebar: 1.4, berat: -4, vz: -12 }); p.sembur(w, { x, y, z: 0, n: 1, warna: WARNA.asing, ukuran: 6, laju: 0, umur: 0.5, terang: 1.6, jenis: 2 }); break;
         case 'pungut': p.sembur(w, { x, y, z: 1, n: 4, warna: WARNA.serpih, ukuran: 0.13, laju: 7, umur: 0.4, terang: 5 }); break;
         case 'bangkai': case 'surat': case 'antar': p.sembur(w, { x, y, z: 1, n: 40, warna: k.jenis === 'bangkai' ? WARNA.asing : 0xffc870, ukuran: 0.2, laju: 16, umur: 0.9, terang: 6, sebar: 1.5, berat: 4 }); p.sembur(w, { x, y, z: 1, n: 1, warna: 0xffd890, ukuran: 9, laju: 0, umur: 0.6, terang: 2, jenis: 2 }); break;

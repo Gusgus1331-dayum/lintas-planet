@@ -21,7 +21,7 @@ export function lembar(jenis: 'berkas' | 'jatuh' | 'kabut', lebar: number, tingg
 export const selubung = (jari: number, warna: number, kuat: number) => titip(new THREE.IcosahedronGeometry(jari, 24), 'udara', warna, kuat, () => 0, () => 0);
 
 export const bahanTirai = (derau: THREE.Texture) => bahanSendiri({
-  uniforms: { tDerau: { value: derau } },
+  uniforms: { tDerau: { value: derau }, /** Jarak belum ada dan utuh, hanya untuk udara planet. */ uSamar: { value: new THREE.Vector2(1e6, 1e5) } },
   lain: { transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor },
   vertex: /* glsl */`attribute vec3 color, aMat; varying vec3 vU, vW, vP, vN; varying float vB;
     void main(){ vec4 d = vec4(position, 1.); vN = normal; vB = 0.; vW = color;
@@ -32,7 +32,7 @@ export const bahanTirai = (derau: THREE.Texture) => bahanSendiri({
         vW *= instanceColor;
       #endif
       d = modelMatrix * d; vN = mat3(modelMatrix) * vN; vU = aMat; vP = d.xyz; vP.xy += geserJalan(-d.z); gl_Position = layarkan(d); }`,
-  fragment: /* glsl */`uniform sampler2D tDerau; uniform vec2 uUjung; uniform float uWaktu; varying vec3 vU, vW, vP, vN; varying float vB;
+  fragment: /* glsl */`uniform sampler2D tDerau; uniform vec2 uUjung, uSamar; uniform float uWaktu; varying vec3 vU, vW, vP, vN; varying float vB;
     void main(){
       float jenis = floor(vU.z), kuat = fract(vU.z), u = vU.x, v = vU.y, t = uWaktu, z = -vP.z, a = 0.; vec3 w = vec3(0.), pandang = normalize(vP - cameraPosition);
       // Menipis di dekat kapal, jadi tidak pernah menutupi yang sedang datang.
@@ -52,7 +52,7 @@ export const bahanTirai = (derau: THREE.Texture) => bahanSendiri({
         w = vW * (uSuryaWarna*(.1 + .9*pow(searah, 5.)) + atas*1.3) * (.7 + .5*m);
       } else { // udara menebal di pinggir bola, dan hanya di sisi yang kena matahari
         vec3 n = normalize(vN); float h = abs(dot(n, pandang)), siang = smoothstep(-.35, .55, dot(n, uSurya));
-        w = vW * (pow(1. - h, 2.2)*smoothstep(0., .3, h)*2.6 + .1) * siang * kuat * uTerang; ada = 1.;
+        w = vW * (pow(1. - h, 2.2)*smoothstep(0., .3, h)*2.6 + .1) * siang * kuat * uTerang; ada = 1. - smoothstep(uSamar.y, uSamar.x, z);
       }
       gl_FragColor = jenis > .5 && jenis < 2.5 ? vec4(beriKabut(w, vP)*a, a) : vec4(w*ada, 0.); /*akhir*/
     }`,

@@ -11,7 +11,7 @@ import { dasar, pasir } from './dasar.ts';
 
 export const SUASANA: Suasana = {
   ...dasar, medan: 'jurang', surya: [0.52, 0.4, -0.76], suryaWarna: 0xffc48a, suryaKuat: 5, piringan: 0.016, bintang: 0.3,
-  langit: { atas: 0x8a2a1a, ufuk: 0xf0a060, tanah: 0x8a4424, terang: 0.8, terangTanah: 0.8, campur: 0.85, debu: 1.4, serat: 0.7 }, pantul: 1.25,
+  langit: { atas: 0x8a2a1a, ufuk: 0xf0a060, tanah: 0x8a4424, terang: 0.8, terangTanah: 0.8, campur: 0.85, debu: 1.4, serat: 0.7 }, pantul: 1.7,
   kabut: { padat: 0.0026, susut: 0.032, dasar: -14, batas: 0.97, warna: 0xffe6cc, terang: 0.92 },
   pajanan: 0.95, film: { terang: [1.06, 0.99, 0.9], gelap: [0.026, 0.012, 0.018], jenuh: 1.02 },
   butir: { jenis: 'debu', warna: 0xffb878, warna2: 0xffe0b0, ukuran: 0.055, jumlah: 340, terang: 0.7 },
@@ -20,11 +20,11 @@ export const SUASANA: Suasana = {
 export const STAGE: Record<string, Partial<Suasana>> = {
   'Tangga Marineris': { ragam: 0, menuju: { surya: [0.5, 0.3, -0.8], kuat: 4.4 } },
   'Jembatan Seribu Regu': {
-    ragam: 1, surya: [0.1, 0.17, -0.98], suryaWarna: 0xff9a50, suryaKuat: 4.6, piringan: 0.026, langit: { atas: 0x7a2214, ufuk: 0xff9040, tanah: 0x7a3418, terang: 0.78, terangTanah: 0.9, campur: 0.85, debu: 2, serat: 0.8 }, pantul: 1.35,
+    ragam: 1, surya: [0.1, 0.17, -0.98], suryaWarna: 0xff9a50, suryaKuat: 4.6, piringan: 0.026, langit: { atas: 0x7a2214, ufuk: 0xff9040, tanah: 0x7a3418, terang: 0.78, terangTanah: 0.9, campur: 0.85, debu: 2, serat: 0.8 }, pantul: 1.75,
     kabut: { padat: 0.0036, susut: 0.034, dasar: -16, batas: 0.97, warna: 0xffd8b0, terang: 0.95 }, menuju: { surya: [0.04, 0.1, -0.99], kuat: 4 },
   },
   'Perintah Terakhir': {
-    ragam: 2, surya: [-0.72, 0.24, -0.5], suryaWarna: 0xff8a50, suryaKuat: 4.2, piringan: 0, bintang: 1, langit: { atas: 0x3a141a, ufuk: 0xd8642e, tanah: 0x5a2a1c, terang: 0.8, terangTanah: 0.8, campur: 0.95, debu: 1.4, serat: 0.9 }, pantul: 1.6,
+    ragam: 2, surya: [-0.72, 0.24, -0.5], suryaWarna: 0xff8a50, suryaKuat: 4.2, piringan: 0, bintang: 1, langit: { atas: 0x3a141a, ufuk: 0xd8642e, tanah: 0x5a2a1c, terang: 0.8, terangTanah: 0.8, campur: 0.95, debu: 1.4, serat: 0.9 }, pantul: 1.9,
     kabut: { padat: 0.0034, susut: 0.034, dasar: -14, batas: 0.97, warna: 0xffc8b0, terang: 0.95 }, pajanan: 1.05, film: { terang: [1.04, 0.99, 0.97], gelap: [0.024, 0.008, 0.02], jenuh: 1 },
   },
 };
@@ -32,7 +32,7 @@ export const STAGE: Record<string, Partial<Suasana>> = {
 /** Tinggi tiap teras, dan letak tepinya di satu sisi. */
 const TERAS = [-10, 48, 128] as const;
 const tepi = (n: number, sisi: number, s: number) => 38 + 12 * fbm(s * 0.011 + (sisi > 0 ? 40 : 0), 3, 2) + (n > 0 ? 30 + 9 * fbm(s * 0.009 + sisi * 20 + 60, 7, 2) : 0) + (n > 1 ? 31 + 12 * fbm(s * 0.007 + sisi * 30 + 90, 11, 2) : 0);
-const LAPIS = [0x7c3524, 0xc07050, 0xf0cfa4, 0x9c4c34, 0xdca074, 0x5e241c, 0xe8bc90, 0xb0603e].map((n) => new THREE.Color(n)), SERBUK = new THREE.Color(0xc87848), warnaLapis = (y: number) => LAPIS[Math.floor(hash(Math.floor(y), 71) * LAPIS.length)]!;
+const LAPIS = [0x7c3524, 0xc07050, 0xf0cfa4, 0x9c4c34, 0xdca074, 0x74301f, 0xf2cba0, 0xb0603e].map((n) => new THREE.Color(n)), SERBUK = new THREE.Color(0xc87848), warnaLapis = (y: number) => LAPIS[Math.floor(hash(Math.floor(y), 71) * LAPIS.length)]!;
 export const MEDAN: DefMedan = {
   ...pasir, bahan: { tekstur: 'batu', landai: 'tanah', dunia: true, skala: 0.05, kasar: 1, logam: 0, lekuk: 1.3 },
   tinggi: (x, s) => {
@@ -59,7 +59,7 @@ function tebing(benih: number): THREE.BufferGeometry {
     const a = (k / nx - 0.5) * L, b = ((k + 1) / nx - 0.5) * L;
     for (const i of lapis) {
       const d = y[i]!, e = y[i + 1]!;
-      titik(a, d, i, 0.8); titik(b, d, i, 0.8); titik(b, e, i); titik(a, d, i, 0.8); titik(b, e, i); titik(a, e, i);
+      titik(a, d, i, 0.88); titik(b, d, i, 0.88); titik(b, e, i); titik(a, d, i, 0.88); titik(b, e, i); titik(a, e, i);
       if (i + 1 < lapis.length) { datar(a, e, i); datar(b, e, i); datar(b, e, i + 1); datar(a, e, i); datar(b, e, i + 1); datar(a, e, i + 1); }
     }
     const n = lapis.length - 1; datar(a, T, n); datar(b, T, n); datar(b, T, n, -20); datar(a, T, n); datar(b, T, n, -20); datar(a, T, n, -20);

@@ -22,10 +22,10 @@ export class Awan {
         float padat(vec3 p, bool rinci){
           vec3 q = vec3(p.x*arah.z - p.z*arah.w + arah.x + uWaktu*1.5, p.y, p.x*arah.w + p.z*arah.z + arah.y); float atas = lapis.y, tutup = lapis.z;
           if(menara > 0.){ float m = texture(tDerau, vec3(q.x*.0011, .37, q.z*.0011)).r; float sisi = smoothstep(45., 150., abs(p.x));
-            atas = mix(lapis.x + 46., lapis.y, smoothstep(.42, .72, m) * sisi); }
+            atas = mix(lapis.y, mix(lapis.x + 46., lapis.y, smoothstep(.42, .72, m) * sisi), menara); }
           float h = (p.y - lapis.x) / (atas - lapis.x); if(h < 0. || h > 1.) return 0.;
           float b = texture(tDerau, q * vec3(.0052,.0066,.0052)).r;
-          float bentuk = menara > 0. ? smoothstep(1., .55, h) : smoothstep(0., .18, h) * smoothstep(1., .35, h);
+          float bentuk = mix(smoothstep(0., .18, h) * smoothstep(1., .35, h), smoothstep(1., .55, h), menara);
           float d = b * bentuk - (1. - tutup); if(d <= 0.) return 0.;
           if(rinci){ vec3 e = texture(tDerau, q * .021 + vec3(0., uWaktu*.004, 0.)).rgb; d -= (1. - (e.g*.65 + e.b*.35)) * .32 * (1. - clamp(d*1.6, 0., 1.)); }
           return max(0., d) * lapis.w;
@@ -75,7 +75,7 @@ export class Awan {
   /** Ubah tebal, letak, dan warna awan yang sedang tampil tanpa merakit ulang programnya. */
   rasa(a: NonNullable<Suasana['awan']>) {
     const u = this.#bahan.uniforms; this.#kilat = a.kilat ?? 0;
-    u.lapis!.value.set(a.bawah, a.atas, a.tutup, a.padat); u.menara!.value = a.menara ? 1 : 0; u.teduh!.value.set(a.teduh).multiplyScalar(a.terang);
+    u.lapis!.value.set(a.bawah, a.atas, a.tutup, a.padat); u.menara!.value = Number(a.menara ?? 0); u.teduh!.value.set(a.teduh).multiplyScalar(a.terang);
   }
   /** Sebagian ketukan menyalakan kilat di satu tempat di dalam awan. */
   #sambar() {

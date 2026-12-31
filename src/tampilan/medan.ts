@@ -180,7 +180,7 @@ export class Pemandangan {
   readonly grup = new THREE.Group();
   readonly #pabrik: PabrikBahan; readonly #tekstur: () => Record<JenisTekstur, Tekstur>;
   readonly #bahan = new Map<string, BahanPbr>(); readonly #geo = new Map<string, THREE.BufferGeometry>();
-  #petak: Petak[] = []; #id: IdTempat = 'dermaga'; #detail = 2; #lorong: THREE.InstancedMesh[] = []; #siluet: THREE.InstancedMesh | null = null; #suasana!: Suasana; #raksasa: { o: Raksasa; m: THREE.Mesh<THREE.BufferGeometry, BahanPbr> }[] = []; #tirai: THREE.ShaderMaterial | null = null;
+  #petak: Petak[] = []; #id: IdTempat = 'dermaga'; #detail = 2; #lorong: THREE.InstancedMesh[] = []; #siluet: THREE.InstancedMesh | null = null; #suasana!: Suasana; #raksasa: { o: Raksasa; m: THREE.Mesh; samar: { value: THREE.Vector2 } }[] = []; #tirai: THREE.ShaderMaterial | null = null;
   #air: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial> | null = null;
   constructor(pabrik: PabrikBahan, tekstur: () => Record<JenisTekstur, Tekstur>) { this.#pabrik = pabrik; this.#tekstur = tekstur; }
 
@@ -206,14 +206,14 @@ export class Pemandangan {
     if (s.medan || HIAS[id]) for (let i = 0; i < banyak; i++) this.#petak.push(this.#petakBaru());
     if (s.lorong) {
       const mars = typeof s.lorong === 'string', geo = this.#geo.get('lorong') ?? lorong(); if (!mars) this.#geo.set('lorong', geo);
-      const bahan = mars ? this.#ambilBahan('lorongMars', { tekstur: 'tembok', skala: 0.09, lekuk: 1.3 }) : this.#ambilBahan('lorong', { tekstur: 'logam', skala: 0.09, lekuk: 1.2, ikut: 0.8 });
+      const bahan = mars ? this.#ambilBahan('lorongMars', { tekstur: 'tembok', skala: 0.09, lekuk: 0.55 }) : this.#ambilBahan('lorong', { tekstur: 'logam', skala: 0.09, lekuk: 1.2, ikut: 0.8 });
       const pasang = (g: THREE.BufferGeometry, n: number) => { const m = new THREE.InstancedMesh(g, bahan, n); m.frustumCulled = false; m.receiveShadow = true; this.grup.add(m); if (mars) m.setColorAt(0, warna.set(0xffffff)); return m; };
       this.#lorong = (mars ? LORONG[s.lorong as keyof typeof LORONG].map((k) => this.#ambilGeo(k)) : [geo]).map((g) => pasang(g, 9)); if (mars) this.#siluet = pasang(this.#ambilGeo('siluetLorong'), 1);
     }
     if (s.air) this.#buatAir(s.air);
     this.#raksasa = [s.raksasa ?? []].flat().map((o: Raksasa) => {
-      const m = new THREE.Mesh(this.#ambilGeo(o.benda), this.#ambilBahan(`raksasa-${o.benda}`, { tekstur: 'logam', skala: 0.5, samar: false, ...o.bahan }));
-      m.frustumCulled = false; m.rotation.set(...o.putar); this.grup.add(m); return { o, m };
+      const tirai = o.bahan === 'tirai' ? this.#bahanHias('tirai') as THREE.ShaderMaterial : null, pbr = tirai ? null : this.#ambilBahan(`raksasa-${o.benda}`, { tekstur: 'logam', skala: 0.5, samar: false, ...o.bahan as OpsiBahan });
+      const m = new THREE.Mesh(this.#ambilGeo(o.benda), tirai ?? pbr!); m.frustumCulled = false; m.rotation.set(...o.putar); this.grup.add(m); return { o, m, samar: (tirai?.uniforms.uSamar ?? pbr!.userData.samar) as { value: THREE.Vector2 } };
     });
     this.maju(0);
   }
@@ -272,11 +272,11 @@ export class Pemandangan {
 
   /** Geser semua petak sejauh perjalanan. Petak yang sudah lewat dibuat ulang di ujung depan. `bagian` kemajuan stage 0 sampai 1, `putar` arah langit dilihat dari kapal. */
   maju(tempuh: number, bagian = 0, putar?: THREE.Matrix4) {
-    for (const { o, m } of this.#raksasa) { // menempel di langit, jadi lengkung jalan di jarak itu ditiadakan
+    for (const { o, m, samar } of this.#raksasa) { // menempel di langit, jadi lengkung jalan di jarak itu ditiadakan
       v.set(...o.dari).lerp(e3.set(...o.ke), bagian).normalize().multiplyScalar(o.jarak); if (putar) v.applyMatrix4(putar);
       const [x, y] = geserJalan(-v.z), besar = 1 + ((o.tumbuh ?? 1) - 1) * bagian; m.position.set(v.x - x, v.y - y, v.z);
       if (typeof o.skala === 'number') m.scale.setScalar(o.skala * besar); else m.scale.set(...o.skala).multiplyScalar(besar);
-      if (o.tampak) { const p = Math.max(0, Math.min(1, (bagian - o.tampak[0]) / (o.tampak[1] - o.tampak[0]))); m.visible = p > 0; m.material.userData.samar.value.set(p * 1e6 + 1e4, (p - 1) * 1e6 + 1e4); }
+      if (o.tampak) { const p = Math.max(0, Math.min(1, (bagian - o.tampak[0]) / (o.tampak[1] - o.tampak[0]))); m.visible = p > 0; samar.value.set(p * 1e6 + 1e4, (p - 1) * 1e6 + 1e4); }
     }
     const awal = Math.floor((tempuh - 50) / PETAK), n = this.#petak.length;
     for (let i = 0; i < n; i++) {

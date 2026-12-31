@@ -45,12 +45,12 @@ export class Langit {
     this.#pmrem = new THREE.PMREMGenerator(r);
     this.#kuas = new THREE.ShaderMaterial({
       depthTest: false, depthWrite: false, vertexShader: LAYAR_PENUH,
-      uniforms: { s: { value: this.surya }, atas: { value: new THREE.Color() }, ufuk: { value: new THREE.Color() }, tanah: { value: new THREE.Color() }, campur: { value: 0 }, terang: { value: 1 }, debu: { value: 1 }, serat: { value: 0 }, pantul: { value: 0 }, cahaya: bersama.uSuryaWarna },
-      fragmentShader: `varying vec2 vUv; uniform vec3 s, atas, ufuk, tanah, cahaya; uniform float campur, terang, debu, serat, pantul; ${DERAU} ${HAMBURAN}
+      uniforms: { s: { value: this.surya }, atas: { value: new THREE.Color() }, ufuk: { value: new THREE.Color() }, tanah: { value: new THREE.Color() }, campur: { value: 0 }, terang: { value: 1 }, debu: { value: 1 }, serat: { value: 0 }, tipis: { value: 0 }, pantul: { value: 0 }, cahaya: bersama.uSuryaWarna },
+      fragmentShader: `varying vec2 vUv; uniform vec3 s, atas, ufuk, tanah, cahaya; uniform float campur, terang, debu, serat, tipis, pantul; ${DERAU} ${HAMBURAN}
         void main(){
           float a = (vUv.x-.5)*6.2831853, b = (vUv.y-.5)*3.1415927; vec3 d = vec3(cos(a)*cos(b), sin(b), sin(a)*cos(b)), h = normalize(vec3(d.x, max(d.y, .02), d.z));
           vec3 w = campur < 1. ? hambur(h, normalize(vec3(s.x, max(s.y,.01), s.z)), debu) * terang : vec3(0.);
-          w = mix(w, mix(ufuk, atas, pow(clamp(h.y,0.,1.), .45)), campur);
+          w = mix(w, mix(ufuk, atas, mix(pow(clamp(h.y,0.,1.), .45), 1. - exp(-h.y*13.), tipis)), campur);
           if(campur < 1.) w = mix(w, ufuk * (.75 + 1.1*pow(max(0., dot(h, s)), 5.)), exp(-h.y*7.)*.85); // hamburan sekali membuat ufuk kehijauan
           if(serat > 0. && h.y > .01){
             vec2 q = h.xz / (h.y + .12); float n = fbm(vec3(q*vec2(1.1,2.6), 4.), 256., 6), m = fbm(vec3(q*.5, 9.), 256., 4);
@@ -137,7 +137,7 @@ export class Langit {
     bersama.uSuryaWarna.value.set(s.suryaWarna).multiplyScalar(s.suryaKuat);
     u.atas!.value.set(s.langit.atas).multiplyScalar(s.langit.terang); u.ufuk!.value.set(s.langit.ufuk).multiplyScalar(s.langit.terang);
     u.tanah!.value.set(s.langit.tanah).multiplyScalar(s.langit.terangTanah ?? 0.5);
-    u.campur!.value = s.langit.campur; u.terang!.value = s.langit.hambur ?? 1; u.debu!.value = s.langit.debu ?? 1; u.serat!.value = s.langit.serat ?? 0;
+    u.campur!.value = s.langit.campur; u.terang!.value = s.langit.hambur ?? 1; u.debu!.value = s.langit.debu ?? 1; u.serat!.value = s.langit.serat ?? 0; u.tipis!.value = s.langit.tipis ?? 0;
     u.pantul!.value = 0; this.#r.setRenderTarget(this.#gambar); q.render(this.#r);
     u.pantul!.value = 1; this.#r.setRenderTarget(this.#pantul); q.render(this.#r);
     this.#r.setRenderTarget(null); q.dispose();

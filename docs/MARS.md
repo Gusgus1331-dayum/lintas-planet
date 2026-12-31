@@ -95,6 +95,18 @@ Tiap boss punya lagu, tempo, dan kelemahan sendiri. Ganti fase boleh ganti lagu,
 | `penembak` | Mortir Tua | Diam di jauh, tiap empat ketukan melempar `mortir` ke letakmu |
 | `toa` | Toa Kecil | Tidak menyerang. Selama hidup, amarahmu naik |
 | `seragam` | Seragam Kosong | Cuma kelihatan dan bisa kena di ketukan genap. Mendekat waktu tidak kelihatan |
+| `regu` | Regu Pesawat | Barisan `baji`, `ular`, `pagar`, atau `cincin`. Menyusul dari belakang selama 8 ketukan, berkedip seketukan, lalu menukik bergiliran. `ular` cuma menyeberang |
+
+Aturannya di `src/aturan/regu.ts`. Kroco kecil (`regu`, `drone`, `penyergap`) mati sekali tembak. Yang besar punya titik lemah, dan tembakan ke situ `LEMAH` (3) kali lebih sakit:
+
+| Jenis | Terbuka waktu |
+|---|---|
+| `turet` | Berkedip sebelum menembak |
+| `penembak` | Ketukan terakhir dari empat |
+| `toa` | Dua ketukan terakhir dari delapan, sebelum memanggil regu |
+| `seragam` | Mengincar dan menerjang |
+
+Nyawa musuh besar dikali `tebal()`: pangkat 0,4 dari kerusakan kapal, jadi kapal yang dua kali lebih kuat menghadapi musuh 1,3 kali lebih tebal.
 
 ## Penjual
 

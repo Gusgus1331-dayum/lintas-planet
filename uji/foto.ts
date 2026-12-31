@@ -4,17 +4,18 @@
 //   node uji/foto.ts layar:toko layar:kapal       layar dermaga
 //   node uji/foto.ts --planet mars layar:peta mars-gerbang/0@5 boss:kompor:volumePenuh@3   simpanan yang sudah sampai Mars
 //   node uji/foto.ts boss:fobos@4 --setelah "lintas.dunia.bos.nyawa=1"    boss di fase berikutnya
-// Pilihan: --simpanan '{"bentuk":1}'  --ukuran 1366x768  --paket ringan  --keluar folder  --setelah "kode browser"  --polos (tanpa bot)
+// Pilihan: --simpanan '{"bentuk":1}'  --ukuran 1366x768  --paket ringan  --keluar folder  --setelah "kode browser"  --polos (tanpa bot)  --firefox
 import { existsSync, mkdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright-core';
+import { chromium, firefox } from 'playwright-core';
 import { createServer } from 'vite';
 
 const arg = process.argv.slice(2), ambil = (n: string, b: string) => { const i = arg.indexOf(`--${n}`); return i < 0 ? b : arg.splice(i, 2)[1]!; };
 const ubah = JSON.parse(ambil('simpanan', '{}')) as object, [w, h] = ambil('ukuran', '1366x768').split('x').map(Number) as [number, number], paket = ambil('paket', 'tinggi'), keluar = ambil('keluar', 'uji/hasil'), setelah = ambil('setelah', '');
 const planet = ambil('planet', arg.some((a) => /mars|boss:(kompor|komando|suster|fobos)/.test(a)) ? 'mars' : 'bumi');
 const polos = arg.includes('--polos'); if (polos) arg.splice(arg.indexOf('--polos'), 1);
+const rubah = arg.includes('--firefox'); if (rubah) arg.splice(arg.indexOf('--firefox'), 1);
 mkdirSync(keluar, { recursive: true });
 // Satu browser dalam satu waktu, supaya beberapa sesi tidak berebut kartu grafis. FOTO_JATAH=3 membolehkan tiga sekaligus, tapi angka fps-nya jadi tidak bisa dipercaya.
 const jatah = Number(process.env.FOTO_JATAH ?? 1), tempatKunci = Array.from({ length: jatah }, (_, i) => join(tmpdir(), `lintas-planet-foto${i || ''}.kunci`));
@@ -25,7 +26,7 @@ for (let i = 0; !kunci; i++) {
   if (!kunci) { if (!i) console.log('menunggu giliran memotret'); await new Promise((r) => setTimeout(r, 1000)); }
 }
 const server = await createServer({ server: { port: 0, hmr: false, watch: null }, logLevel: 'error' }); await server.listen();
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = rubah ? await firefox.launch({ channel: 'moz-firefox' }) : await chromium.launch({ channel: 'chrome' });
 try {
   const p = await (await browser.newContext({ viewport: { width: w, height: h }, bypassCSP: true })).newPage();
   p.on('pageerror', (e) => console.log('GALAT', e.message)); p.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(m.type().toUpperCase(), m.text().slice(0, 1500)); });

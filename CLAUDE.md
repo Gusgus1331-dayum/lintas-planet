@@ -44,6 +44,9 @@ Jatah pemakaian pemilik terbatas. Aturan ini mengalahkan kebiasaan bawaan.
 | `node uji/seimbang-prototipe.ts mars` | Tabel kesulitan satu planet prototipe |
 | `node uji/foto-prototipe.ts mars kompor@8` | Memotret planet prototipe di ketukan tertentu |
 | `node uji/setel.ts 40 '[["fobos",6800,2.1]]'` | Mencoba angka nyawa dan kuat boss Mars tanpa mengubah data |
+| `node uji/tembakan.ts mars` | Berapa tembakan untuk mematikan tiap musuh |
+| `node uji/ramai.ts` | Keramaian dan serpih tiap stage Mars |
+| `node uji/potret.ts keluar.png` | Memotret semua potret tokoh |
 | `bash uji/lembar.sh keluar.png foto...` | Menggabungkan foto jadi satu lembar |
 | `node uji/foto.ts boss:panen@8` | Memotret game tanpa menekan apa pun, pilihan lengkap di kepala berkasnya |
 

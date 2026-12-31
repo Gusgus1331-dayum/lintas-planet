@@ -29,12 +29,13 @@ Angka persis ada di `src/data` dan `src/aturan`. Dokumen ini menjelaskan bentuk 
 | `src/tampilan/{bahaya3d,bos3d}.ts` | Gambar semua serangan, dan badan boss |
 | `src/tampilan/mars/` | Semua gambar, bunyi, dan layar yang cuma ada di Mars: satu berkas per tempat, per boss, dan per kelompok serangan |
 | `src/tampilan/{rakit,relief,boneka,lukis}.ts` | Alat bersama untuk merakit benda, medan, boss, dan potret. Tidak mengimpor berkas planet mana pun |
+| `src/tampilan/{kroco,angin}.ts` | Musuh kecil dan ekspresinya, pita angin dan barang yang terbawa |
 | `src/tampilan/tempat.ts` | Suasana tiap tempat: matahari, langit, kabut, awan, warna film |
 | `src/tampilan/{langit,awan,medan,pasca,partikel}.ts` | Atmosfer, awan bervolume, medan dan bangunan, olahan akhir, partikel |
 | `src/tampilan/{bahan,tekstur,glsl,panaskan}.ts` | Bahan PBR, tekstur, potongan shader, penyiapan shader |
 | `src/tampilan/{model,instan}.ts` | Semua bentuk, dan pembuangan benda di luar pandangan |
 | `src/tampilan/setelan.ts` | Pengaturan grafik, kamera, dan suara |
-| `src/tampilan/{layar,hud,peta,potret,ikon}.ts` | Menu, indikator, peta tua, wajah tokoh, ikon |
+| `src/tampilan/{layar,hud,peta,potret,orang,ikon}.ts` | Menu, indikator, peta tua, wajah tokoh, ikon |
 | `src/tampilan/{suara,musik}.ts` | Efek dan suara tokoh, mesin musik empat lapis |
 | `src/main.ts` | Alur antar layar dan putaran utama |
 
@@ -60,7 +61,7 @@ Planet berikutnya terbuka setelah akhir cerita planet sebelumnya ditonton. Tiap 
 - **Paket Kilat:** terisi dari musuh yang hancur dan hindaran tepat. Saat penuh, delapan paket mengejar musuh.
 - Menghindar kebal sebentar. Terkena serangan juga kebal 0,7 detik supaya tidak mati beruntun.
 - Sel pulih 3 per stage, kapal melambat 0,6 detik saat memakainya.
-- Beberapa stage berangin: kapal terdorong ke samping bergantian.
+- Beberapa stage berangin: kapal terdorong ke samping bergantian. Arah dan kuatnya digambar `src/tampilan/angin.ts`.
 - Tata letak stage tetap (benih), jadi kekalahan mengajari pemain.
 
 | Musuh | Perilaku |

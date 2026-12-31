@@ -2,6 +2,17 @@
 
 Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka terakhir untuk perbaikan.
 
+## 2.12.0 (2027-01-01): Kroco berwajah, angin, dan potret baru
+
+- Kroco Mars datang beregu, 5 sampai 8 ekor dalam empat bentuk barisan. Mereka menyusul dari belakang, berbaris, lalu menukik satu-satu pas ketukan. Sekali tembak tetap jatuh.
+- Drone dan penyergap di Mars datang bertiga dan bergiliran.
+- Musuh besar Mars punya titik lemah: cincin emas menciut waktu titiknya terbuka, dan tembakan di saat itu tiga kali lebih sakit. Nyawanya ikut naik mengikuti meriam kapal, tapi lebih pelan daripada meriamnya, jadi upgrade tetap terasa.
+- Serpih tiap stage Mars setara dengan sebelumnya. Kesulitan Bumi dan nyawa semua boss tidak berubah.
+- Kroco digambar ulang dan punya wajah: pesawat mengantuk yang melotot waktu menukik, drone televisi, turet botak, penyergap bergigi.
+- Angin di Bumi dan Mars jadi pita tipis yang melengkung dan mengikal, dengan daun atau sobekan selebaran yang ikut terbawa. Makin kencang makin banyak dan makin cepat. Kuat dorongannya tidak berubah.
+- Potret Sena, Pipit, Kala, Elang, Dara, Togar, Mbok Obeng, dan Jali digambar ulang. Tokoh lain dapat garis tinta dan latar yang sama.
+- Alat baru: `uji/tembakan.ts` menghitung tembakan per musuh, `uji/ramai.ts` menghitung keramaian dan serpih per stage, `uji/potret.ts` memotret semua potret.
+
 ## 2.11.0 (2027-01-01): Mars versi lengkap
 
 - Tanda bahaya lebih ramah di Bumi dan Mars: garis tepi tipis bergigi, tengahnya tembus pandang, dan warnanya jadi oranye sesaat sebelum kena. Batas kenanya tidak berubah. Tampilan lama ada di Pengaturan, pilihan Tegas.

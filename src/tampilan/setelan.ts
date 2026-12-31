@@ -30,7 +30,7 @@ export const DAFTAR: { kelompok: string; isi: { id: Angka; nama: string; ket: st
     { id: 'otomatis', nama: 'Jaga 60 fps', ket: 'Resolusi turun sendiri kalau laptop mulai berat.', pilihan: [['Mati', 0], ['Nyala', 1]] },
   ] },
   { kelompok: 'Saat terbang', isi: [
-    { id: 'tanda', nama: 'Tanda bahaya', ket: 'Ramah: garis tipis, bendanya yang kamu lihat. Tegas: daerah bahayanya merah penuh.', pilihan: [['Ramah', 0], ['Tegas', 1]] },
+    { id: 'tanda', nama: 'Tanda bahaya', ket: 'Ramah: garis tipis di tepinya. Tegas: daerahnya merah penuh.', pilihan: [['Ramah', 0], ['Tegas', 1]] },
     { id: 'dialog', nama: 'Letak dialog', ket: 'Obrolan radio ikut kapalmu, atau diam di pojok.', pilihan: [['Pojok bawah', 0], ['Dekat kapal', 1]] },
     { id: 'pandang', nama: 'Lebar pandang', ket: 'Makin lebar makin terasa ngebut.', pilihan: [['55', 55], ['62', 62], ['70', 70], ['78', 78]] },
     { id: 'guncang', nama: 'Guncangan', ket: 'Kamera bergetar saat kena dan saat ledakan.', pilihan: [['Mati', 0], ['Setengah', 0.5], ['Penuh', 1]] },

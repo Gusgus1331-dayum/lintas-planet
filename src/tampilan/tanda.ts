@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { bahanSendiri } from './bahan.ts';
 import { setelan } from './setelan.ts';
 
-// ---------- Yang menentukan keterbacaan gaya Ramah. Jarak dalam satuan dunia: kapal pemain selebar 7, layar selebar 26. ----------
+// ---------- Yang menentukan keterbacaan gaya Ramah. Jarak dalam satuan dunia: kapal pemain selebar 6 sampai 7, layar sekitar 25. ----------
 /** Setengah tebal garis tepi, dan setengah tebal bayangan gelap di belakangnya. Bayangannya membuat garisnya terbaca di langit terang. */
 const TEPI = 0.055, BAYANG = 0.2;
 /** Panjang gigi ke arah yang kena, dan jarak antar giginya. */

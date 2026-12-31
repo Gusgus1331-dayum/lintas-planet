@@ -22,6 +22,8 @@ export interface DefLagu {
   /** x keras, o pelan. Huruf lain memilih bunyi kendang. */ drum: readonly Bagian[];
   /** 1 sampai 8 jarak dari akar akor, b setengah nada di atasnya, a di bawahnya. */ bas: readonly Bagian[];
   /** Seluruh akor. */ iring: readonly Bagian[]; /** 1, 2, 3 ... nada akor dari bawah ke atas. */ petik: readonly Bagian[]; /** Angka di `tangga`. */ nada: readonly Bagian[];
+  /** Boss yang memberi aba-aba: [alat, kuat, pola] untuk nama kalimat serangannya, dihitung dari awal kalimat itu. '_' belum mulai. Alat yang sama di lagunya diam dulu supaya aba-abanya terdengar. */
+  aba?: Readonly<Record<string, readonly (readonly [IdAlat, number, string])[]>>;
 }
 
 /** Satu pola diulang n bar, lalu ditutup isian. */

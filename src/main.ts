@@ -195,7 +195,7 @@ function putar(kini: number) {
     for (let i = n * cepat; i > 0 && dunia.hasil === 'jalan'; i--) langkah(dunia, bot ? bot(dunia) : bacaMasukan());
     dengar(dunia);
     const diam = dunia.bahaya.find((b) => b.jenis === 'diam' && b.tampil && !b.lewat);
-    rasaLagu({ hening: diam ? [diam.t, diam.t + diam.lama] : undefined, lapis: dunia.lapis, diam: dunia.perintah?.jenis === 'diam' && dunia.perintah.sisa <= 0, gelap: dunia.gelap, rehat: !!dunia.rehat, marah: !!dunia.bos?.marah, genting: dunia.nyawa < dunia.kapal.nyawaMaks * 0.3 });
+    rasaLagu({ hening: diam ? [diam.t, diam.t + diam.lama] : undefined, lapis: dunia.lapis, diam: dunia.perintah?.jenis === 'diam' && dunia.perintah.sisa <= 0, gelap: dunia.gelap, rehat: !!dunia.rehat, marah: !!dunia.bos?.marah, genting: dunia.nyawa < dunia.kapal.nyawaMaks * 0.3, kalimat: dunia.antre.daftar });
     tampilan!.tanggapi(dunia);
     dunia.kejadian.length = 0;
     perbaruiHud(dunia, s.perjalanan?.palka.serpih ?? 0, tampilan!.kapalDiLayar);

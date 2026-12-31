@@ -2,6 +2,7 @@
 // Ketiganya bergerak di ayunan yang sama: ketukan satu dan dua bersiap, ketukan tiga mendarat.
 import * as THREE from 'three';
 import { titikLampu } from '../../../aturan/bahaya.ts';
+import { BATAS } from '../../../aturan/tetap.ts';
 import { NOL, PI, bagian, bola, cincin, gabung, kerucut, kotak, nyala, tabung } from '../../rakit.ts';
 import type { Kulit } from '../../rakit.ts';
 import { HIJAU, RUPA, mulus } from '../../tanda.ts';
@@ -53,7 +54,7 @@ export const suster: KelompokBahaya = {
         a.taruh('jarumSuntik', x, y, 11 - 7 * tancap, 1, 0, i * 0.6, ayun, q > -1 ? SIAGA : DINGIN, 1, (q > -1 ? 1.5 : 0.9) + 0.5 * s.denyut + 1.5 * s.nyala);
         a.tanda.cahaya(x, y + 13, 11 - 7 * tancap, 3.4, q > -1 ? SIAGA : DINGIN, 0.3 * (1 - turun) * (1 - pulang));
       });
-      for (const x of b.xs) { a.tanda.tambah(RUPA.lantai, x, -10, 28, [b.r + 1.2, 0, 0], [0, 0, 30], { kuat: s.kuat * 0.4, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r }); a.tanda.tambah(RUPA.jalur, x, 0, 0, [b.r + 2.2, 0, 0], [0, 21, 0], { kuat: s.kuat * 0.3, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r, mundur: 3 }); }
+      for (const x of b.xs) { a.tanda.tambah(RUPA.jalur, x, 0, 0, [b.r + 2.2, 0, 0], [0, 21, 0], { kuat: s.kuat * 0.75, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r, mundur: 3 }); a.tanda.bayang(x, 11 - 7 * tancap, 1.4, 2.2, s.kuat * (1 - turun)); }
     },
     // Digulung keluar dari dua dinding bergantian, sepertiga jalan tiap ketukan, lalu ditarik kencang di ketukan mendarat.
     perban(b, _d, s, a) {
@@ -64,7 +65,7 @@ export const suster: KelompokBahaya = {
         a.taruh('helaiPerban', Math.min(awal, ujung), y, z, p, 0, 0, 0, 0xffffff, 1, 0.6 + 0.6 * s.denyut + 2 * s.nyala, 1);
         a.taruh('gulungPerban', ujung, y, z, 1.1 - 0.45 * buka, 0, p * 0.8 * kiri, 0, 0xffffff, 1.1 - 0.45 * buka, 1, 1);
       }
-      for (const h of [-1, 1]) a.tanda.tambah(RUPA.jalur, 0, y0 + h * (b.r + 12), 0, [0, 14, 0], [32, 0, 0], { kuat: s.kuat * 0.22, maju: s.maju, nyala: s.nyala * 0.5, r: 12, mundur: 8 });
+      a.tanda.tambah(RUPA.jalan, 0, y0, 0, [0, b.r + 2.2, 0], [BATAS.x * 2, 0, 0], { w: HIJAU, kuat: s.kuat, maju: s.maju, nyala: s.nyala, r: b.r, mundur: 3 });
     },
     // Lentera di rantai panjang. Cahayanya tidak ikut redup di antara ketukan, karena cuma itu pegangan pemain di dalam gelap.
     lampu(b, d, s, a) {

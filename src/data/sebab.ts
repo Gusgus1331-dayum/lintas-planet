@@ -43,7 +43,8 @@ export const SEBAB: Record<IdSebab, { nama: string; kiat: string }> = {
   perban: { nama: 'Perban', kiat: 'Cari selanya, terus masuk sebelum perbannya ketemu.' },
   lampu: { nama: 'Gelap di luar lampu', kiat: 'Tetap di dalam cahayanya. Dia pindah tiap ketukan, kamu ikut.' },
   tameng: { nama: 'Prajurit tameng', kiat: 'Tembak waktu tamengnya turun. Selain itu mantul.' },
-  penembak: { nama: 'Mortir tua', kiat: 'Dia diam di jauh. Bereskan duluan.' },
-  toa: { nama: 'Toa kecil', kiat: 'Dia nggak nembak, tapi bikin kamu makin marah. Tembak duluan.' },
-  seragam: { nama: 'Seragam kosong', kiat: 'Dia hilang, muncul, hilang, dan makin deket. Tembak waktu kelihatan.' },
+  penembak: { nama: 'Mortir tua', kiat: 'Tembak mulut larasnya waktu menyala, sebelum dia ngelempar.' },
+  toa: { nama: 'Toa kecil', kiat: 'Dia manggil regu terus. Tembak waktu dia ambil napas.' },
+  regu: { nama: 'Regu pesawat', kiat: 'Yang kedip bakal nukik ke tempatmu. Geser pas dia berangkat.' },
+  seragam: { nama: 'Seragam kosong', kiat: 'Dia hilang, muncul, dan makin deket. Paling lemah waktu nerjang.' },
 };

@@ -6,7 +6,7 @@ export type Baris = readonly [Pembicara, string];
 /** Rintangan tidak bisa dihancurkan. Bentuk 3D-nya mengikuti tempat: tiang jadi karang, pohon, pipa, atau menara. */
 export type JenisRintangan = 'tiang' | 'palang' | 'pintu' | 'laser';
 export type JenisMusuh = 'puing' | 'drone' | 'turet' | 'penyergap' | 'nyamuk' | 'maling' | 'ranjau'
-  /** Mars. */ | 'tameng' | 'penembak' | 'toa' | 'seragam' | JenisRintangan;
+  /** Mars. */ | 'tameng' | 'penembak' | 'toa' | 'seragam' | 'regu' | JenisRintangan;
 /** Serangan dan kejadian yang mendarat pas ketukan. Bentuk dan ukurannya di src/aturan/bahaya.ts. */
 export type JenisBahaya = 'tinju' | 'lempar' | 'laser' | 'diam' | 'jalan' | 'cincin' | 'pasang' | 'pintuIrama' | 'kereta' | 'lengan' | 'ombak' | 'tikung' | 'dorong' | 'rehat' | 'gelap'
   /** Mars. Tabel lengkapnya di docs/MARS.md. */ | 'antena' | 'runtuh' | 'laras' | 'jarum' | 'salvo' | 'teriak' | 'percik' | 'pantul' | 'hantam' | 'mortir' | 'badai' | 'barisan' | 'perban' | 'lampu';
@@ -47,7 +47,7 @@ export interface DefBos {
 export interface DefStage {
   nama: string; tujuan: string; panjang: number; tempat: IdTempat;
   /** Tata letak selalu sama untuk benih yang sama, supaya kekalahan mengajari sesuatu. */ benih: number;
-  /** Untuk nyamuk, angkanya jumlah barisan, bukan jumlah ekor. */ isi: Partial<Record<JenisMusuh, number>>;
+  /** Untuk nyamuk dan regu, angkanya jumlah barisan. Di Mars, satu drone atau penyergap berarti bertiga. */ isi: Partial<Record<JenisMusuh, number>>;
   /** Pengali kerusakan musuh biasa. */ kuat: number;
   /** Kalau kosong, lagunya mengikuti tempat. */ lagu?: IdLagu;
   /** Urutan frasa di src/data/pola.ts. Diputar berurutan sampai stage habis. */ pola?: readonly string[];

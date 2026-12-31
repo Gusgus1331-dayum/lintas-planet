@@ -36,6 +36,7 @@ export function buatBot(benih = 1, profil: keyof typeof PROFIL = 'jago'): (d: Du
         const sela = selaRintangan(m, jepit(x + ax * gerak, BATAS.x), jepit(y + ay * gerak, BATAS.y)) - 0.9;
         if (sela < 1.2) n += (1.2 - Math.max(-6, sela)) * (2 - t);
       } else if (m.jenis === 'penyergap' && m.aba <= 0.1 && m.t > 1) nilai(m.tx, m.ty, m.z / 95, m.r);
+      else if (m.jenis === 'regu') { if (m.t === 1 && m.z > 0) nilai(m.tx, m.ty, m.z / 80, m.r); }
       else if (m.z > 0 && m.z < 45 && m.jenis !== 'drone' && m.jenis !== 'maling' && m.jenis !== 'tameng') nilai(m.x, m.y, m.z / (m.jenis === 'nyamuk' ? 66 : 40), m.jenis === 'ranjau' ? 4 : m.r);
     }
     return n;

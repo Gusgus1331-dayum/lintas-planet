@@ -47,7 +47,7 @@ export const MARS: DefPlanet = {
       bonus: 260, inti: 1, dagangan: ['radiator', 'saringan'],
       surat: { untuk: 'Rudi, regu dua belas', isi: 'Pintu depan nggak Ibu kunci. Kuncinya macet, dan kamu suka pulang malam.', balasan: 'Rudi sekarang bapak dua anak. Dia pulang malam itu juga. Pintunya tidak dikunci.', upah: 140 },
       stage: [
-        st({ nama: 'Pendaratan', tujuan: 'Kenali amarahmu, dan tahu kapan berhenti nembak', panjang: 2000, tempat: 'gurun', benih: 111, isi: { drone: 6, puing: 6, toa: 1 }, pola: ['lega', 'gurunPanggil', 'lega', 'gurunPanggil', 'bukitKiri', 'lega', 'gurunBalas', 'gurunPanggil', 'badaiKiri', 'bukitKanan'], kuat: 2.4, saran: 12,
+        st({ nama: 'Pendaratan', tujuan: 'Kenali amarahmu, dan tahu kapan berhenti nembak', panjang: 2000, tempat: 'gurun', benih: 111, isi: { regu: 7, drone: 3, puing: 6, toa: 1 }, pola: ['lega', 'gurunPanggil', 'lega', 'gurunPanggil', 'bukitKiri', 'lega', 'gurunBalas', 'gurunPanggil', 'badaiKiri', 'bukitKanan'], kuat: 2.4, saran: 12,
           masuk: [
             ['Sena', 'Itu bulannya? Gede banget.'],
             ['Pipit', 'Fobos. Tiap tahun makin deket ke Mars. Yang satunya, Deimos, malah makin jauh.'],
@@ -66,7 +66,7 @@ export const MARS: DefPlanet = {
             { jarak: 1740, baris: ['Sena', 'Aku nggak marah.'] },
             { jarak: 1860, baris: ['Pipit', 'Mesinku panas, lho.'] },
           ] }),
-        st({ nama: 'Ladang Ranjau', tujuan: 'Tembak satu, sisanya ikut', panjang: 2300, tempat: 'gurun', benih: 112, isi: { turet: 5, tameng: 3, drone: 3 }, pola: ['ranjauJejer', 'ranjauSerong', 'bukitKiri', 'lega', 'ranjauSerong', 'gurunBalas', 'badaiKanan', 'ranjauSerong', 'bukitKanan', 'ranjauJejer', 'gurunPanggil'], kuat: 2.5, saran: 12, surat: { jarak: 1500, x: -9, y: -4 },
+        st({ nama: 'Ladang Ranjau', tujuan: 'Tembak satu, sisanya ikut', panjang: 2300, tempat: 'gurun', benih: 112, isi: { regu: 6, turet: 5, tameng: 3, drone: 2 }, pola: ['ranjauJejer', 'ranjauSerong', 'bukitKiri', 'lega', 'ranjauSerong', 'gurunBalas', 'badaiKanan', 'ranjauSerong', 'bukitKanan', 'ranjauJejer', 'gurunPanggil'], kuat: 2.5, saran: 12, surat: { jarak: 1500, x: -9, y: -4 },
           masuk: [
             ['Togar', 'Lama kali kau. Dua kali aku gulung tikar di sini.'],
             ['Sena', 'Barusan kamu masih di warungnya Uni Bara.'],
@@ -87,7 +87,7 @@ export const MARS: DefPlanet = {
             { jarak: 1960, baris: ['Pipit', 'Dia sengaja, Sena.'] },
             { jarak: 2070, baris: ['Sena', 'Aku tahu!'] },
           ] }),
-        st({ nama: 'Toa di Gerbang', tujuan: 'Tembak Kompor waktu dia ambil napas', panjang: 900, tempat: 'gurun', benih: 113, isi: { toa: 2, drone: 2 }, pola: ['gurunPanggil', 'gurunBalas'], kuat: 2.5, saran: 13, bos: KOMPOR,
+        st({ nama: 'Toa di Gerbang', tujuan: 'Tembak Kompor waktu dia ambil napas', panjang: 900, tempat: 'gurun', benih: 113, isi: { regu: 2, toa: 2, drone: 1 }, pola: ['gurunPanggil', 'gurunBalas'], kuat: 2.5, saran: 13, bos: KOMPOR,
           masuk: [
             ['', 'Di atas gerbang ada drone kecil. Toanya lebih besar dari badannya.'],
             ['Kompor', 'Selamat datang di Mars! Yang lemah parkir di kiri!'],
@@ -120,7 +120,7 @@ export const MARS: DefPlanet = {
       bonus: 280, inti: 0, dagangan: ['gema', 'jangkar'],
       surat: { untuk: 'Operator antena nomor 40', isi: 'Kita belum pernah ketemu. Tapi tiap malam kamu bilang "aman", terus aku bisa tidur. Makasih.', balasan: 'Jam sepuluh malam, radionya bunyi sekali. "Aman."', upah: 150 },
       stage: [
-        st({ nama: 'Jalan Daun Besi', tujuan: 'Ikuti jalan pucat di antara antena', panjang: 2300, tempat: 'karat', benih: 121, isi: { nyamuk: 4, penyergap: 4, drone: 2 }, pola: ['karatSinkop', 'antenaDua', 'lega', 'antenaTikung', 'antenaDua', 'lega', 'antenaKejar', 'antenaTikung', 'antenaApit', 'antenaDua'], kuat: 2.6, saran: 13,
+        st({ nama: 'Jalan Daun Besi', tujuan: 'Ikuti jalan pucat di antara antena', panjang: 2300, tempat: 'karat', benih: 121, isi: { regu: 9, penyergap: 3, drone: 2 }, pola: ['karatSinkop', 'antenaDua', 'lega', 'antenaTikung', 'antenaDua', 'lega', 'antenaKejar', 'antenaTikung', 'antenaApit', 'antenaDua'], kuat: 2.6, saran: 13,
           masuk: [
             ['Sena', 'Ini pohon semua?'],
             ['Pipit', 'Antena. Karatnya rontok kayak daun. Dulu dipasang buat nguping musuh.'],
@@ -138,7 +138,7 @@ export const MARS: DefPlanet = {
             { jarak: 1700, baris: ['Elang', 'Hutan itu tidak perlu didengarkan, Nak. Isinya gema tua.'] }, // (*)
             { jarak: 1980, baris: ['Pipit', 'Jangan lihat, jangan ngobrol, jangan denger. Lengkap.'] },
           ] }),
-        st({ nama: 'Antena yang Mendengar', tujuan: 'Diamkan toanya dulu, baru yang lain', panjang: 2500, tempat: 'karat', benih: 122, isi: { toa: 5, penembak: 3, turet: 2 }, pola: ['antenaDua', 'antenaKejar', 'lega', 'antenaApit', 'antenaTikung', 'lega', 'antenaBalik', 'antenaKejar', 'antenaApit', 'antenaTikung', 'antenaBalik'], kuat: 2.7, saran: 14, surat: { jarak: 1700, x: 9, y: 3 },
+        st({ nama: 'Antena yang Mendengar', tujuan: 'Diamkan toanya dulu, baru yang lain', panjang: 2500, tempat: 'karat', benih: 122, isi: { regu: 5, toa: 5, penembak: 3, turet: 3 }, pola: ['antenaDua', 'antenaKejar', 'lega', 'antenaApit', 'antenaTikung', 'lega', 'antenaBalik', 'antenaKejar', 'antenaApit', 'antenaTikung', 'antenaBalik'], kuat: 2.7, saran: 14, surat: { jarak: 1700, x: 9, y: 3 },
           masuk: [
             ['Togar', 'Di hutan ini jangan kau sebut harga keras-keras.'],
             ['', 'Dari puluhan antena, pelan-pelan, suara Togar menyahut. "Harga. Harga. Harga."'],
@@ -158,7 +158,7 @@ export const MARS: DefPlanet = {
             { jarak: 2030, baris: ['Sena', 'Pit. Itu... barusan siapa?'] },
             { jarak: 2180, baris: ['Pipit', 'Rekamannya kepotong. Sisanya di antena yang paling tua.'] },
           ] }),
-        st({ nama: 'Yang Paling Lama Berdiri', tujuan: 'Cari antena yang paling tua', panjang: 2600, tempat: 'karat', benih: 123, isi: { tameng: 3, penyergap: 4, nyamuk: 2 }, pola: ['antenaTikung', 'antenaBalik', 'lega', 'antenaApit', 'karatSinkop', 'lega', 'antenaKejar', 'antenaBalik', 'lega', 'antenaTikung', 'antenaApit', 'antenaBalik'], kuat: 2.8, saran: 14,
+        st({ nama: 'Yang Paling Lama Berdiri', tujuan: 'Cari antena yang paling tua', panjang: 2600, tempat: 'karat', benih: 123, isi: { regu: 8, tameng: 4, penyergap: 3 }, pola: ['antenaTikung', 'antenaBalik', 'lega', 'antenaApit', 'karatSinkop', 'lega', 'antenaKejar', 'antenaBalik', 'lega', 'antenaTikung', 'antenaApit', 'antenaBalik'], kuat: 2.8, saran: 14,
           masuk: [
             ['Sena', 'Yang paling tua yang mana?'],
             ['Pipit', 'Yang di ujung. Yang lain udah pada miring, dia doang yang lurus.'],
@@ -220,7 +220,7 @@ export const MARS: DefPlanet = {
           ] },
       ] },
       stage: [
-        st({ nama: 'Semua Menghadap Depan', tujuan: 'Lewati ladang kapal mati', panjang: 2300, tempat: 'bangkai', benih: 131, isi: { puing: 10, seragam: 4, turet: 3 }, pola: ['badaiKiri', 'lega', 'badaiKanan', 'runtuhPindah', 'lega', 'badaiRuntuh', 'runtuhPindah'], kuat: 2.6, saran: 13,
+        st({ nama: 'Semua Menghadap Depan', tujuan: 'Lewati ladang kapal mati', panjang: 2300, tempat: 'bangkai', benih: 131, isi: { regu: 6, puing: 10, seragam: 4, turet: 3 }, pola: ['badaiKiri', 'lega', 'badaiKanan', 'runtuhPindah', 'lega', 'badaiRuntuh', 'runtuhPindah'], kuat: 2.6, saran: 13,
           masuk: [
             ['Sena', 'Ini semua kapal perang?'],
             ['Pipit', 'Kapal perang, kapal angkut, kapal dapur. Ratusan. Nggak ada yang balik badan.'],
@@ -240,7 +240,7 @@ export const MARS: DefPlanet = {
             { jarak: 1770, baris: ['Pipit', 'Jali nanya tanpa ngeledek. Ada yang nggak beres.'] },
             { jarak: 1970, baris: ['Jali', 'Mesin gue sehat! Cuma... batuk dikit.'] },
           ] }),
-        st({ nama: 'Badai Bergelombang', tujuan: 'Pindah tempat sembunyi sebelum roboh', panjang: 2500, tempat: 'bangkai', benih: 132, isi: { drone: 5, penembak: 3, puing: 5 }, pola: ['badaiRuntuh', 'lega', 'badaiRuntuhBalik', 'runtuhPindah', 'badaiLompat', 'badaiRuntuh'], kuat: 2.7, saran: 14, surat: { jarak: 1600, x: -10, y: 5 },
+        st({ nama: 'Badai Bergelombang', tujuan: 'Pindah tempat sembunyi sebelum roboh', panjang: 2500, tempat: 'bangkai', benih: 132, isi: { regu: 7, drone: 3, penembak: 3, puing: 5 }, pola: ['badaiRuntuh', 'lega', 'badaiRuntuhBalik', 'runtuhPindah', 'badaiLompat', 'badaiRuntuh'], kuat: 2.7, saran: 14, surat: { jarak: 1600, x: -10, y: 5 },
           masuk: [
             ['Togar', 'Bangkai yang sudah kena badai jangan kau tunggui. Roboh dia. Nasihat gratis, jangan bilang orang.'],
             ['Sena', 'Kok kamu selalu sampai duluan, sih?'],
@@ -258,7 +258,7 @@ export const MARS: DefPlanet = {
             { jarak: 1920, baris: ['Sena', 'Suarnya udah kelihatan dari sini, Pit.'] },
             { jarak: 2110, baris: ['Pipit', 'Iya. Asap kapalnya Jali juga.'] },
           ] }),
-        st({ nama: 'Asap Biru', tujuan: 'Keluar sebelum pawainya sampai', panjang: 2200, tempat: 'bangkai', benih: 133, isi: { seragam: 6, tameng: 3, puing: 4 }, pola: ['runtuhPindah', 'badaiLompat', 'runtuhPindah', 'badaiRuntuhBalik', 'badaiKiri', 'pawaiKanan'], kuat: 2.6, saran: 14,
+        st({ nama: 'Asap Biru', tujuan: 'Keluar sebelum pawainya sampai', panjang: 2200, tempat: 'bangkai', benih: 133, isi: { regu: 5, seragam: 6, tameng: 3, puing: 4 }, pola: ['runtuhPindah', 'badaiLompat', 'runtuhPindah', 'badaiRuntuhBalik', 'badaiKiri', 'pawaiKanan'], kuat: 2.6, saran: 14,
           masuk: [
             ['Pipit', 'Kedengeran, nggak? Seribu pasang kaki, langkahnya bareng semua.'],
             ['Sena', 'Kita keluar sebelum mereka sampai.'],
@@ -286,7 +286,7 @@ export const MARS: DefPlanet = {
       bonus: 340, inti: 1, dagangan: ['piring', 'pelat'],
       surat: { untuk: 'Nining, jendela di jembatan timur', isi: 'Kalau kamu mau, pasang pita biru waktu pawai lewat. Kalau nggak, nggak apa-apa.', balasan: 'Nining sudah lama menikah dengan orang lain. Besoknya ada pita biru di jendelanya, sehari saja.', upah: 170 },
       stage: [
-        st({ nama: 'Tangga Marineris', tujuan: 'Turun ke jurang', panjang: 2400, tempat: 'jurang', benih: 141, isi: { drone: 4, penyergap: 3, penembak: 2, puing: 3 }, pola: ['jembatanGantung', 'tebingZigzag', 'lega', 'pawaiKanan', 'tebingBaris', 'lega', 'jembatanGantung', 'tebingZigzag', 'pawaiKiri', 'lega', 'tebingBaris', 'jembatanGantung'], kuat: 2.9, saran: 15,
+        st({ nama: 'Tangga Marineris', tujuan: 'Turun ke jurang', panjang: 2400, tempat: 'jurang', benih: 141, isi: { regu: 7, drone: 2, penyergap: 2, penembak: 3, puing: 3 }, pola: ['jembatanGantung', 'tebingZigzag', 'lega', 'pawaiKanan', 'tebingBaris', 'lega', 'jembatanGantung', 'tebingZigzag', 'pawaiKiri', 'lega', 'tebingBaris', 'jembatanGantung'], kuat: 2.9, saran: 15,
           masuk: [
             ['Uni Bara', 'Sena, kamu kan tukang pos. Titip satu surat, boleh? Untuk yang memimpin pawai itu.'],
             ['Sena', 'Isinya apa, Uni?'],
@@ -305,7 +305,7 @@ export const MARS: DefPlanet = {
             { jarak: 1790, baris: ['Uni Bara', 'Tiap sore lewat depan warung. Uni lambaikan serbet saja.'] },
             { jarak: 2060, baris: ['Sena', 'Sebelas tahun, Pit. Masa nggak ada yang ngomong.'] },
           ] }),
-        st({ nama: 'Jembatan Seribu Regu', tujuan: 'Melangkah bareng barisannya', panjang: 2600, tempat: 'jurang', benih: 142, isi: { tameng: 4, toa: 2, turet: 3 }, pola: ['pawaiKiri', 'tebingBaris', 'lega', 'jembatanGantung', 'pawaiSalvo', 'lega', 'tebingZigzag', 'pawaiKanan', 'tebingBaris', 'lega', 'pawaiSalvo', 'jembatanGantung'], kuat: 3, saran: 15, surat: { jarak: 1800, x: 10, y: -5 },
+        st({ nama: 'Jembatan Seribu Regu', tujuan: 'Melangkah bareng barisannya', panjang: 2600, tempat: 'jurang', benih: 142, isi: { regu: 9, tameng: 4, toa: 2, turet: 3 }, pola: ['pawaiKiri', 'tebingBaris', 'lega', 'jembatanGantung', 'pawaiSalvo', 'lega', 'tebingZigzag', 'pawaiKanan', 'tebingBaris', 'lega', 'pawaiSalvo', 'jembatanGantung'], kuat: 3, saran: 15, surat: { jarak: 1800, x: 10, y: -5 },
           masuk: [
             ['Sena', 'Kompor udah tahu kita bakal datang. Pasti ada yang ngelapor.'],
             ['Togar', 'Jangan kau lihat aku begitu. Tukang lapor itu digaji, kawan. Aku mana ada.'],
@@ -326,7 +326,7 @@ export const MARS: DefPlanet = {
             { jarak: 2250, baris: ['Sena', '...Pit.'] },
             { jarak: 2370, baris: ['Pipit', 'Ada tameng di depan.'] },
           ] }),
-        st({ nama: 'Perintah Terakhir', tujuan: 'Serang Radio Komando waktu dia hormat', panjang: 1000, tempat: 'jurang', benih: 143, isi: { tameng: 1, drone: 2 }, pola: ['pawaiKanan', 'jembatanGantung'], kuat: 3, saran: 16, bos: KOMANDO,
+        st({ nama: 'Perintah Terakhir', tujuan: 'Serang Radio Komando waktu dia hormat', panjang: 1000, tempat: 'jurang', benih: 143, isi: { regu: 2, tameng: 1, drone: 1 }, pola: ['pawaiKanan', 'jembatanGantung'], kuat: 3, saran: 16, bos: KOMANDO,
           masuk: [
             ['Komando', 'KAPAL KUNING. SUDAH DILAPORKAN TADI MALAM. DILARANG NAIK KE PUNCAK.'], // (*)
             ['Sena', 'Pak, ada surat.'],
@@ -359,7 +359,7 @@ export const MARS: DefPlanet = {
       bonus: 380, inti: 1, dagangan: ['gema', 'piring'],
       surat: { untuk: 'Ayah, ranjang nomor tujuh', isi: 'Gigiku copot dua. Yang satu kusimpan, biar Ayah bisa lihat.', balasan: 'Ayahnya masih hidup. Anaknya sekarang dokter gigi. Giginya masih ada, di stoples yang sama.', upah: 180 },
       stage: [
-        st({ nama: 'Lorong Seragam', tujuan: 'Jangan percaya yang tergantung', panjang: 2300, tempat: 'benteng', benih: 151, isi: { seragam: 6, laser: 3, turet: 2 }, pola: ['lorongJarum', 'lorongIngat', 'pintuBangsal', 'lega', 'lorongIngat', 'lorongKedip', 'lorongJarum', 'pintuBangsal'], kuat: 3.1, saran: 16,
+        st({ nama: 'Lorong Seragam', tujuan: 'Jangan percaya yang tergantung', panjang: 2300, tempat: 'benteng', benih: 151, isi: { regu: 5, seragam: 6, laser: 3, turet: 3 }, pola: ['lorongJarum', 'lorongIngat', 'pintuBangsal', 'lega', 'lorongIngat', 'lorongKedip', 'lorongJarum', 'pintuBangsal'], kuat: 3.1, saran: 16,
           masuk: [
             ['Sena', 'Ini rumah sakit?'],
             ['Pipit', 'Bangsal tentara. Kosong sebelas tahun.'],
@@ -377,7 +377,7 @@ export const MARS: DefPlanet = {
             { jarak: 1850, baris: ['Sena', 'Ngomong terus, Pit. Jangan diem.'] },
             { jarak: 2040, baris: ['Pipit', 'Kemarin aku disuruh diem.'] },
           ] }),
-        st({ nama: 'Lampu Berkedip', tujuan: 'Lihat waktu terang, ingat waktu gelap', panjang: 2500, tempat: 'benteng', benih: 152, isi: { seragam: 6, penyergap: 3, toa: 2 }, pola: ['lorongIngat', 'lorongKedip', 'pintuBangsal', 'lorongIngatDua', 'lega', 'lorongKedip', 'lorongIngatDua', 'pintuBangsal', 'lorongIngat'], kuat: 3.2, saran: 17, surat: { jarak: 1700, x: 0, y: -6 },
+        st({ nama: 'Lampu Berkedip', tujuan: 'Lihat waktu terang, ingat waktu gelap', panjang: 2500, tempat: 'benteng', benih: 152, isi: { regu: 6, seragam: 6, penyergap: 2, toa: 2 }, pola: ['lorongIngat', 'lorongKedip', 'pintuBangsal', 'lorongIngatDua', 'lega', 'lorongKedip', 'lorongIngatDua', 'pintuBangsal', 'lorongIngat'], kuat: 3.2, saran: 17, surat: { jarak: 1700, x: 0, y: -6 },
           masuk: [
             ['Togar', 'Cepat kau belanja. Aku tak betah di sini. Tadi ada yang ngukur suhu badanku.'],
             ['Sena', 'Siapa?'],
@@ -397,7 +397,7 @@ export const MARS: DefPlanet = {
             { jarak: 2150, baris: ['Sena', 'Kapal bisa takut?'] },
             { jarak: 2280, baris: ['Pipit', 'Cuma kapal juga bisa.'] },
           ] }),
-        st({ nama: 'Bangsal Nol', tujuan: 'Tenangkan diri dulu, baru tembak Suster Nol', panjang: 900, tempat: 'benteng', benih: 153, isi: { seragam: 2 }, pola: ['lorongJarum', 'lorongKedip'], kuat: 3.2, saran: 17, bos: SUSTER,
+        st({ nama: 'Bangsal Nol', tujuan: 'Tenangkan diri dulu, baru tembak Suster Nol', panjang: 900, tempat: 'benteng', benih: 153, isi: { regu: 1, seragam: 2 }, pola: ['lorongJarum', 'lorongKedip'], kuat: 3.2, saran: 17, bos: SUSTER,
           masuk: [
             ['Suster', 'Nah, ini pasiennya. Kok datangnya naik kasur kuning?'],
             ['Sena', 'Ini kapal, Sus.'],
@@ -432,7 +432,7 @@ export const MARS: DefPlanet = {
       id: 'mars-bos', nama: 'Puncak Olympus', tujuan: 'Kalahkan dua penjaga Suar Mars', bos: true, bintang: 3, peta: { x: 70, y: 16 },
       bonus: 700, inti: 1, dagangan: ['cermin', 'gema'],
       stage: [
-        st({ nama: 'Di Atas Badai', tujuan: 'Naik sampai langitnya hitam', panjang: 2200, tempat: 'puncak', benih: 161, isi: { drone: 4, penembak: 2, tameng: 3, nyamuk: 2 }, pola: ['puncakAngin', 'puncakMortir', 'lega', 'puncakTahan', 'antenaBalik', 'gurunBalas', 'lega', 'puncakAngin', 'puncakTahan', 'puncakMortir'], kuat: 3.3, saran: 17,
+        st({ nama: 'Di Atas Badai', tujuan: 'Naik sampai langitnya hitam', panjang: 2200, tempat: 'puncak', benih: 161, isi: { regu: 7, drone: 3, penembak: 2, tameng: 3 }, pola: ['puncakAngin', 'puncakMortir', 'lega', 'puncakTahan', 'antenaBalik', 'gurunBalas', 'lega', 'puncakAngin', 'puncakTahan', 'puncakMortir'], kuat: 3.3, saran: 17,
           masuk: [
             ['Pipit', 'Badainya di bawah kita semua. Di atas tinggal bintang.'],
             ['Sena', 'Sama dua orang itu.'],

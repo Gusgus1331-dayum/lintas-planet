@@ -10,7 +10,7 @@ import { bahanSendiri, bersama } from './bahan.ts';
 import type { OpsiBahan, PabrikBahan } from './bahan.ts';
 import { letakLempar, letakPemancar } from './bos3d.ts';
 import { Kumpulan } from './instan.ts';
-import { BENTUK_BAHAYA, gambarBahaya, mendaratMars } from './mars/bahaya.ts';
+import { BENTUK_BAHAYA, gambarBahaya, mendaratMars, tiapBahaya } from './mars/bahaya.ts';
 import type { AlatBahaya, Ini } from './mars/bahaya.ts';
 import { BENDA, BESI, KARAT, LOGAM, bagian, batu, bola, cincin, gabung, kerucut, kotak, nyala, tabung } from './model.ts';
 import type { Kulit } from './model.ts';
@@ -104,11 +104,11 @@ export class Bahaya3D {
   }
   readonly #alat: AlatBahaya = {
     tanda: this.#tanda, tenang: false, w: 0, hambur: (o) => this.#hambur(o),
-    taruh: (id, x, y, z, s = 1, rx = 0, ry = 0, rz = 0, w = 0xffffff, sz = s, terang = 1, sy = s) => this.#mars.get(id)!.tambah(SEMUA, x, y, z, s, rx, ry, rz, w, sz, terang, sy),
+    taruh: (id, x, y, z, s = 1, rx = 0, ry = 0, rz = 0, w = 0xffffff, sz = s, terang = 1, sy = s, ada = 1) => this.#mars.get(id)!.tambah(SEMUA, x, y, z, s, rx, ry, rz, w, sz, terang, sy, ada),
   };
   /** Benda serangan Mars baru dirakit waktu pemain sampai di sana, jadi layar memuat tidak ikut lama. */
   #siapkanMars() {
-    if (!this.#mars.size) for (const [id, [maks, o, buat]] of Object.entries(BENTUK_BAHAYA)) { const k = new Kumpulan(this.grup, buat(), this.#pabrik.buat(o), maks); k.mulai(); k.selesai(); this.#mars.set(id, k); }
+    if (!this.#mars.size) for (const [id, [maks, o, buat]] of Object.entries(BENTUK_BAHAYA)) { const jadi = typeof o === 'function', k = new Kumpulan(this.grup, buat(), jadi ? o() : this.#pabrik.buat(o), maks, !jadi); k.mulai(); k.selesai(); this.#mars.set(id, k); }
   }
   aturTempat(id: IdTempat, mars = false) {
     this.#tempat = id; if (mars) this.#siapkanMars(); const a = TEMPAT[id].air;
@@ -134,6 +134,7 @@ export class Bahaya3D {
       }
       this.#aliran(d, dt, terang);
     }
+    if (this.#mars.size) tiapBahaya(d, dt, this.#alat);
     t.selesai(); for (const q of Object.values(this.#kumpulan)) q.selesai(); for (const q of this.#mars.values()) q.selesai();
     this.#debu = Math.max(0, this.#debu - dt); this.#percik.mesh.visible = this.#debu > 0; this.#percik.kirim();
   }

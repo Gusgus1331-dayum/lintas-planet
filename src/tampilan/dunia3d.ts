@@ -31,7 +31,7 @@ import { bahanTekstur, buatTekstur } from './tekstur.ts';
 const jepit = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), mulus = (a: number, b: number, x: number) => { const t = jepit((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const V = THREE.Vector3, TAU = Math.PI * 2;
 /** Tiang di tiap tempat punya wujud sendiri. Area kenanya sama. */
-const TIANG: Partial<Record<IdTempat, IdBenda>> = { hutan: 'batang', ngarai: 'cadas', kawah: 'cadas', bulan: 'taring', kota: 'menara', barak: 'cadas', gurun: 'cadas', karat: 'cadas', bangkai: 'cadas', jurang: 'cadas', benteng: 'cadas', puncak: 'cadas' };
+const TIANG: Partial<Record<IdTempat, IdBenda>> = { hutan: 'batang', ngarai: 'cadas', kawah: 'cadas', bulan: 'taring', kota: 'menara', barak: 'cadas', gurun: 'tiangPasir', karat: 'tiangAntena', bangkai: 'tiangRusuk', jurang: 'tiangTebing', benteng: 'tiangBeton', puncak: 'tiangBasal' };
 const LOGAM: OpsiBahan = { tekstur: 'logam', skala: 0.32, lekuk: 0.9, isi: 0.3 }, PUNGUT: OpsiBahan = { tekstur: 'polos' }, ENERGI = 'energi';
 const RUPA: Partial<Record<IdBenda, [bahan: string, maks: number, opsi?: OpsiBahan]>> = {
   puing: ['karat', 90, { tekstur: 'karat', skala: 0.35 }], drone: ['musuh', 40, LOGAM], turet: ['musuh', 40, LOGAM], penyergap: ['musuh', 40, LOGAM], nyamuk: ['musuh', 60, LOGAM], maling: ['musuh', 8, LOGAM], ranjau: ['musuh', 40, LOGAM],
@@ -352,7 +352,7 @@ export class Tampilan {
     for (const m of d.musuh) {
       const siaga = m.aba > 0 && kedip, W = siaga ? 0xfff0c0 : 0xffffff, T = siaga ? 2.6 : 1, a = m.jenis === 'puing' || m.jenis === 'ranjau' || adalahRintangan(m.jenis) ? this.#ada(m, m.z, 258, 150) : this.#ada(m, m.z, 176, 128);
       const P = jepit(1 - (w - (this.#kenaSaat.get(m) ?? -9)) / 0.11, 0, 1) * 0.75;
-      const taruh = (id: IdBenda, x: number, y: number, s: number, rx = 0, ry = 0, rz = 0, warna = 0xffffff, sz = s, terang = 1, sy = s) => this.#ambil(id).tambah(f, x, y, m.z, s, rx, ry, rz, warna, sz, terang, sy, a, P);
+      const taruh = (id: IdBenda, x: number, y: number, s: number, rx = 0, ry = 0, rz = 0, warna = 0xffffff, sz = s, terang = 1, sy = s, dz = 0, pudar = 1) => this.#ambil(id).tambah(f, x, y, m.z + dz, s, rx, ry, rz, warna, sz, terang, sy, a * pudar, P);
       if (gambarMusuh(m, d, w, +siaga, taruh)) continue;
       if (m.jenis === 'tiang') taruh(TIANG[tempat] ?? 'karang', m.x, 0, 1, 0, m.fase);
       else if (m.jenis === 'palang') taruh('pipa', m.x * 0.5, m.y, 1);

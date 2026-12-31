@@ -20,7 +20,7 @@ export const KOMPOR: DefBos = {
   fase: [{ acak: ['ejekTeriak', 'ejekPercik', 'ejekCampur'], tutup: 'ambilNapas' }, { acak: ['volumePenuh', 'percikRentet', 'cekSuara'], tutup: 'ngosNgosan', lagu: 'kompor2' }],
 };
 export const KOMANDO: DefBos = {
-  id: 'komando', nama: 'Radio Komando', gelar: 'Yang masih memimpin pawai', hp: 5400, radius: 5.4, kuat: 1.35, lagu: 'komando', serpih: 200, zirah: 0.35, jarak: 60,
+  id: 'komando', nama: 'Radio Komando', gelar: 'Yang masih memimpin pawai', hp: 4600, radius: 5.4, kuat: 1.1, lagu: 'komando', serpih: 200, zirah: 0.35, jarak: 60,
   fase: [{ acak: ['majuJalan', 'balikKanan', 'salvoTiga'], tutup: 'hormat' }, { acak: ['lariTempat', 'tiangBendera', 'salvoTiang'], tutup: 'hormatBuru', lagu: 'komando2' }],
 };
 export const SUSTER: DefBos = {

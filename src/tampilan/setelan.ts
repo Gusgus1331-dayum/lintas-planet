@@ -3,7 +3,7 @@ export interface Setelan {
   paket: 'ringan' | 'sedang' | 'tinggi' | 'ultra' | 'sendiri';
   resolusi: number; tekstur: number; detail: number; bayangan: number; cahaya: number; tepi: number; efek: number; awan: number; pasca: number;
   /** Turunkan resolusi sendiri kalau laptop tidak kuat. */ otomatis: number;
-  guncang: number; pandang: number; /** 1: balon dialog mengikuti kapal. 0: di pojok bawah. */ dialog: number; suara: number; musik: number;
+  guncang: number; pandang: number; /** 1: balon dialog mengikuti kapal. 0: di pojok bawah. */ dialog: number; /** 0: garis tipis, bendanya yang utama. 1: tampilan lama yang serba merah. */ tanda: number; suara: number; musik: number;
   /** Milidetik. Positif kalau musik terdengar telat dari permainannya. */ geser: number;
 }
 type Angka = Exclude<keyof Setelan, 'paket'>;
@@ -13,7 +13,7 @@ const PAKET: Record<Exclude<Setelan['paket'], 'sendiri'>, Pick<Setelan, 'resolus
   tinggi: { resolusi: 1, tekstur: 2, detail: 2, bayangan: 2, cahaya: 1, tepi: 1, efek: 1, awan: 1, pasca: 2 },
   ultra: { resolusi: 1, tekstur: 3, detail: 3, bayangan: 3, cahaya: 2, tepi: 2, efek: 2, awan: 2, pasca: 2 },
 };
-const BAWAAN: Setelan = { paket: 'tinggi', ...PAKET.tinggi, otomatis: 1, guncang: 1, pandang: 62, dialog: 1, suara: 0.7, musik: 0.5, geser: 0 };
+const BAWAAN: Setelan = { paket: 'tinggi', ...PAKET.tinggi, otomatis: 1, guncang: 1, pandang: 62, dialog: 1, tanda: 0, suara: 0.7, musik: 0.5, geser: 0 };
 
 /** Isi menu pengaturan. Pilihan pertama selalu yang paling ringan. */
 export const DAFTAR: { kelompok: string; isi: { id: Angka; nama: string; ket: string; pilihan: readonly (readonly [string, number])[] }[] }[] = [
@@ -30,6 +30,7 @@ export const DAFTAR: { kelompok: string; isi: { id: Angka; nama: string; ket: st
     { id: 'otomatis', nama: 'Jaga 60 fps', ket: 'Resolusi turun sendiri kalau laptop mulai berat.', pilihan: [['Mati', 0], ['Nyala', 1]] },
   ] },
   { kelompok: 'Saat terbang', isi: [
+    { id: 'tanda', nama: 'Tanda bahaya', ket: 'Ramah: garis tipis di tepinya. Tegas: daerahnya merah penuh.', pilihan: [['Ramah', 0], ['Tegas', 1]] },
     { id: 'dialog', nama: 'Letak dialog', ket: 'Obrolan radio ikut kapalmu, atau diam di pojok.', pilihan: [['Pojok bawah', 0], ['Dekat kapal', 1]] },
     { id: 'pandang', nama: 'Lebar pandang', ket: 'Makin lebar makin terasa ngebut.', pilihan: [['55', 55], ['62', 62], ['70', 70], ['78', 78]] },
     { id: 'guncang', nama: 'Guncangan', ket: 'Kamera bergetar saat kena dan saat ledakan.', pilihan: [['Mati', 0], ['Setengah', 0.5], ['Penuh', 1]] },

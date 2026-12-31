@@ -36,7 +36,7 @@ export const DALAM_UKUR = '<div class="pelat" data-h="pelat" hidden></div>';
 const PIRING = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="5.500"/><path d="M13 1L9 8L14 12L10 17L12 23"/></svg>';
 
 /** Bara yang tersisa. Padamnya di ketukan, walau meledaknya mulai di tengah ketukan. */
-export const sisaBara = (ketuk: number, ledak: number) => ledak > 0 ? Math.min(BARA, Math.ceil(ledak), Math.round(ketuk + ledak) - Math.floor(ketuk)) : 0;
+const sisaBara = (ketuk: number, ledak: number) => ledak > 0 ? Math.min(BARA, Math.round(ketuk + ledak) - Math.floor(ketuk)) : 0;
 
 export function pasangHudMars(hud: HTMLElement, tulis: Tulis) {
   const ambil = (n: string) => hud.querySelector<HTMLElement>(`[data-h=${n}]`)!, tampak = (e: Element, ya: boolean) => e.toggleAttribute('hidden', !ya);

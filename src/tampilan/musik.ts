@@ -121,6 +121,12 @@ export const ALAT: Record<IdAlat, Alat> = {
   es: { dasar: [62], rendah: 56, lebar: true, serang: 0.25, lepas: 0.3, buat: (sr, f, s) => tahan(sr, f, { warna: urut(1, 0.1, 0.35, 0, 0.18, 0, 0.05, 0, 0.09), rapat: [-10, 3, 11], getar: 5, laju: 0.7, napas: 0.12 }, s) }, gerinda: { dasar: [30, 44, 56], rendah: 28, serang: 0.004, lepas: 0.03, buat: (sr, f) => { const x = tahan(sr, f, { warna: tumpul(1500), rapat: [-9, 8], lama: 2.4 }); for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i]! * 2.2); return x; } },
   basPetik: { dasar: [33, 43], rendah: 28, lepas: 0.05, buat: (sr, f) => campur(saring(senar(sr, f, 1.9, 2, 0.22, 0.28), sr, 'bawah', 1000), getaran(sr, f, 1.2, [[1, 0.35, 1.1], [2, 0.25, 0.7]])) }, basSynth: { dasar: [33, 43], rendah: 28, serang: 0.005, lepas: 0.05, buat: (sr, f) => luruh(tahan(sr, f, { warna: (h, hz) => h === 1 ? 1.1 : tumpul(520)(h, hz), rapat: [0], lama: 2.6 }), sr, 4) },
   tuba: { dasar: [33, 43], rendah: 29, serang: 0.02, lepas: 0.06, buat: (sr, f) => tahan(sr, f, { warna: (h, hz) => (h < 5 ? 1 : 0.6) / h ** 0.6 / (1 + (hz / 560) ** 3), getar: 4, lama: 2.6 }) }, asam: { dasar: [], buat: () => new Float32Array(1), rendah: 33 },
+
+  // Mars. Gambus: senar kembar yang sedikit fals di badan kayu cekung. Tanduk: tiupan yang terdengar dari balik bukit. Tanah: gendang tembikar. Piring: dua piring bersenggolan.
+  gambus: { dasar: [50, 60, 70], rendah: 50, pan: -0.16, lepas: 0.1, genjreng: 0.014, buat: (sr, f) => { const x = saring(campur(senar(sr, f, 2, 1.7, 0.42, 0.1), senar(sr, f * 1.0035, 2, 1.5, 0.36, 0.13), 0.8), sr, 'bawah', 3000); return campur(x, saring(x.slice(), sr, 'pita', 330, 1.2), 0.9); } },
+  tanduk: { dasar: [52, 62, 72], rendah: 52, pan: 0.2, lebar: true, serang: 0.09, lepas: 0.18, luncur: 0.4, buat: (sr, f, s) => tahan(sr, f, { warna: (h, hz) => 1 / h ** 0.6 / (1 + (hz / 900) ** 3), rapat: [-5, 4], getar: 6, napas: 0.08 }, s) },
+  tanah: pukul((sr) => campur(kulit(sr, 128, 80, 0.05, 0.36, 1.2, 0.06), getaran(sr, 196, 0.3, [[1, 0.35, 0.22], [2.1, 0.14, 0.09]])), -0.06),
+  piring: pukul((sr) => { const x = campur(getaran(sr, 1980, 0.4, [[1, 0.7, 0.2], [1.52, 0.5, 0.15], [2.37, 0.35, 0.1], [3.6, 0.2, 0.06]]), semprot(sr, 'pita', 5200, 1, 0.02), 0.3), y = x.slice(), d = Math.floor(sr * 0.034); for (let i = d; i < x.length; i++) x[i]! += 0.5 * y[i - d]!; return x; }, 0.3),
 };
 
 /** Lurus sampai `lurus`, lalu melengkung dan tidak pernah lewat `lurus + sisa`. */

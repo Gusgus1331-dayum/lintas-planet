@@ -121,6 +121,7 @@ const EFEK = {
   balik: () => { alat('tom', 0, 0, 0.7); nada(260, 1100, 0.2, 0.26, 'triangle'); alat('bilah', akor(0), 0.4, 0.5); }, pantul: () => { tunduk(0.55, 0.25); angin(1700, 70, 0.55, 0.6); nada(150, 32, 0.5, 0.6); alat('besi', 0, 0, 0.9); },
   kilat: () => { nada(200, 1100, 0.4, 0.2, 'sawtooth', 0, 2600); naik('kaca', 5, 0.055, 0.42, 0.6, 76); }, pulih: () => { nada(300, 620, 0.5, 0.16); naik('kotak', 3, 0.09, 0.4, 0.8); },
   pungut: () => { const k = ctx!.currentTime; untai = k - (terakhir.get('untai') ?? 0) < 1 ? Math.min(untai + 1, 7) : 0; terakhir.set('untai', k); alat('kaca', akor(untai, 72), 0.16, 0.28); },
+  regu: () => { for (const n of [0, 1, 2]) alat('kaca', akor(n + 1, 72), 0.14, 0.4, n * 0.06); },
   hadiah: () => naik('kotak', 5, 0.09, 0.55, 1.1), lelah: () => nada(150, 88, 0.36, 0.26, 'square', 0, 900), maling: () => { nada(700, 1500, 0.26, 0.4, 'triangle'); nada(700, 1500, 0.2, 0.36, 'triangle', 0.16); },
   marah: () => { tunduk(0.35, 0.7); nada(62, 175, 0.9, 0.5, 'sawtooth', 0, 1300); nada(93, 262, 0.9, 0.3, 'sawtooth', 0, 1300); angin(200, 1800, 1, 0.45, 0.8, 'lowpass', 0, 0.8); }, datang: () => { nada(56, 40, 2.4, 0.5, 'sawtooth', 0, 500); angin(120, 700, 2, 0.35, 0.8, 'lowpass', 0, 1.2); alat('gong', 0, 0, 0.8); },
   tekan: () => alat('kayu', 0, 0, 0.3), beli: () => { alat('kotak', akor(2), 0.2, 0.5); alat('kotak', akor(3), 0.5, 0.5, 0.08); alat('cap', 0, 0, 0.4, 0.08); }, kalah: () => { [0, -3, -7, -12].forEach((s, i) => alat('elpiano', 62 + s, 1.2, 0.5, i * 0.2)); nada(150, 48, 1.4, 0.24, 'triangle'); },

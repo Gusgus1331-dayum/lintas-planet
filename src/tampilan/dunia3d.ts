@@ -12,6 +12,7 @@ import { PabrikBahan, TANJAK, TEKUK, bahanSendiri, bersama, geserJalan, lengkung
 import type { OpsiBahan } from './bahan.ts';
 import { Bos3D } from './bos3d.ts';
 import { Kumpulan, hitung } from './instan.ts';
+import { gambarKroco, tandaLemah } from './kroco.ts';
 import { Langit } from './langit.ts';
 import { hembusMars, tanggapiMars } from './mars/efek.ts';
 import type { AlatEfek } from './mars/efek.ts';
@@ -38,8 +39,9 @@ const V = THREE.Vector3, TAU = Math.PI * 2;
 /** Tiang di tiap tempat punya wujud sendiri. Area kenanya sama. */
 const TIANG: Partial<Record<IdTempat, IdBenda>> = { hutan: 'batang', ngarai: 'cadas', kawah: 'cadas', bulan: 'taring', kota: 'menara', barak: 'cadas', gurun: 'tiangPasir', karat: 'tiangAntena', bangkai: 'tiangRusuk', jurang: 'tiangTebing', benteng: 'tiangBeton', puncak: 'tiangBasal' };
 const LOGAM: OpsiBahan = { tekstur: 'logam', skala: 0.32, lekuk: 0.9, isi: 0.3 }, PUNGUT: OpsiBahan = { tekstur: 'polos' }, ENERGI = 'energi';
+const KROCO = (maks: number): [string, number, OpsiBahan] => ['musuh', maks, LOGAM];
 const RUPA: Partial<Record<IdBenda, [bahan: string, maks: number, opsi?: OpsiBahan]>> = {
-  puing: ['karat', 90, { tekstur: 'karat', skala: 0.35 }], drone: ['musuh', 40, LOGAM], turet: ['musuh', 40, LOGAM], penyergap: ['musuh', 40, LOGAM], nyamuk: ['musuh', 60, LOGAM], maling: ['musuh', 8, LOGAM], ranjau: ['musuh', 40, LOGAM],
+  puing: ['karat', 90, { tekstur: 'karat', skala: 0.35 }], drone: KROCO(40), droneKipas: KROCO(80), droneCapek: KROCO(40), droneSebal: KROCO(40), turet: KROCO(40), penyergap: KROCO(40), nyamuk: KROCO(60), regu: KROCO(64), reguMata: KROCO(64), reguKelopak: KROCO(128), reguBaling: KROCO(64), maling: ['musuh', 8, LOGAM], ranjau: ['musuh', 40, LOGAM],
   laron: ['laron', 60, { tekstur: 'polos', skala: 0.6, dua: true }], laser: ['musuh', 12, LOGAM], pintu: ['dinding', 6, { tekstur: 'logam', skala: 0.09, lekuk: 1.3 }], pipa: ['pipa', 8, { tekstur: 'karat', skala: 0.14 }],
   karang: ['tiangBatu', 14, { tekstur: 'batu', skala: 0.11, logam: 0, lekuk: 1.8 }], cadas: ['tiangBatu', 14, { tekstur: 'batu', skala: 0.11, logam: 0, lekuk: 1.8 }], taring: ['tiangBatu', 14, { tekstur: 'batu', skala: 0.11, logam: 0, lekuk: 1.8 }],
   batang: ['kulitKayu', 14, { tekstur: 'tanah', skala: 0.16, logam: 0, lekuk: 1.8 }], menara: ['tembok', 14, { tekstur: 'tembok', skala: 0.14 }], bongkah: ['bara', 24, { tekstur: 'batu', skala: 0.2, logam: 0 }],
@@ -47,7 +49,7 @@ const RUPA: Partial<Record<IdBenda, [bahan: string, maks: number, opsi?: OpsiBah
   bulat: [ENERGI, 400], sinar: [ENERGI, 24], pelStempel: [ENERGI, 200], pelSobek: [ENERGI, 200], pelPaku: [ENERGI, 60], pelLebah: [ENERGI, 120],
   ...RUPA_MUSUH,
 };
-const WARNA_LEDAK: Partial<Record<JenisMusuh, number>> = { nyamuk: 0xff9040, maling: 0x50d8ff, ranjau: 0xff4a20, ...LEDAK_MUSUH };
+const WARNA_LEDAK: Partial<Record<JenisMusuh, number>> = { nyamuk: 0xff9040, regu: 0xffc890, drone: 0x7fe8e0, maling: 0x50d8ff, ranjau: 0xff4a20, ...LEDAK_MUSUH };
 /** Percikan tiap senjata: cap merah, sobekan kertas, bunga api, dan tetes madu. */
 const PERCIK: Record<IdSenjata, Omit<Semburan, 'x' | 'y' | 'z'>> = {
   stempel: { n: 3, warna: 0xffb060, ukuran: 0.2, laju: 16, umur: 0.35, terang: 6 }, sobek: { n: 4, warna: 0xfff0d2, ukuran: 0.3, laju: 11, umur: 0.7, terang: 1.6, berat: 9 },
@@ -261,7 +263,7 @@ export class Tampilan {
         case 'kena': if (k.bos) this.#bos.kena(k.bos, !!k.teks); else this.#kedipkan(d, k); p.sembur(w, { x, y, z, ...PERCIK[d.kapal.senjata], ...(k.teks ? { warna: 0xfff0a0, n: 6 } : {}) });
           if (d.kapal.senjata === 'stempel') p.sembur(w, { x, y, z: z - 0.6, n: 1, warna: 0xff5a38, ukuran: 1.1, laju: 0, umur: 0.2, terang: 2.2, jenis: 2 }); break;
         case 'mental': p.sembur(w, { x, y, z, n: 3, warna: 0xd8d8d0, ukuran: 0.14, laju: 12, umur: 0.3, terang: 2.5, berat: 8 }); break;
-        case 'hancur': if (k.teks === 'bos') { for (let i = 0; i < 9; i++) this.#ledak(x + (Math.random() - 0.5) * k.nilai * 2, y + (Math.random() - 0.5) * k.nilai * 2, z + (Math.random() - 0.5) * k.nilai, 4); this.#guncang = 1.6; this.#kilat = 1; } else this.#ledak(x, y, z, k.nilai * (k.teks === 'nyamuk' ? 0.4 : 1), WARNA_LEDAK[k.teks as JenisMusuh]); break;
+        case 'hancur': if (k.teks === 'bos') { for (let i = 0; i < 9; i++) this.#ledak(x + (Math.random() - 0.5) * k.nilai * 2, y + (Math.random() - 0.5) * k.nilai * 2, z + (Math.random() - 0.5) * k.nilai, 4); this.#guncang = 1.6; this.#kilat = 1; } else this.#ledak(x, y, z, k.nilai * (k.teks === 'nyamuk' ? 0.4 : k.teks === 'regu' ? 0.55 : 1), WARNA_LEDAK[k.teks as JenisMusuh]); break;
         case 'ledak': this.#ledak(x, y, z, 4, 0xff5a20); this.#guncang = Math.max(this.#guncang, z < 30 ? 0.7 : 0.2); break;
         case 'terluka': p.sembur(w, { x, y, z: 0.5, n: 16, warna: 0xff6a30, ukuran: 0.18, laju: 18, umur: 0.5, terang: 7 }); p.sembur(w, { x, y, z: 0, n: 3, warna: 0x908880, ukuran: 0.7, laju: 3, umur: 0.5, terang: 0.35, jenis: 1 }); this.#guncang = 1; this.#kena = 1; break;
         case 'mendarat': this.#guncang = Math.max(this.#guncang, BERAT[k.teks!] ?? 0); break;
@@ -370,10 +372,11 @@ export class Tampilan {
   #gambarIsi(d: Dunia) {
     const f = this.#pandangan, w = this.#waktu, kedip = Math.floor(w * 16) % 2 === 0, tempat = d.stage.tempat;
     for (const m of d.musuh) {
-      const siaga = m.aba > 0 && kedip, W = siaga ? 0xfff0c0 : 0xffffff, T = siaga ? 2.6 : 1, a = m.jenis === 'puing' || m.jenis === 'ranjau' || adalahRintangan(m.jenis) ? this.#ada(m, m.z, 258, 150) : this.#ada(m, m.z, 176, 128);
+      const siaga = m.aba > 0 && kedip, W = siaga ? 0xfff0c0 : 0xffffff, T = siaga ? 2.6 : 1, a = m.jenis === 'puing' || m.jenis === 'ranjau' || adalahRintangan(m.jenis) ? this.#ada(m, m.z, 258, 150) : m.jenis === 'regu' ? 1 : this.#ada(m, m.z, 176, 128);
       const P = jepit(1 - (w - (this.#kenaSaat.get(m) ?? -9)) / 0.11, 0, 1) * 0.75;
       const taruh = (id: IdBenda, x: number, y: number, s: number, rx = 0, ry = 0, rz = 0, warna = 0xffffff, sz = s, terang = 1, sy = s, dz = 0, pudar = 1) => this.#ambil(id).tambah(f, x, y, m.z + dz, s, rx, ry, rz, warna, sz, terang, sy, a * pudar, P);
-      if (gambarMusuh(m, d, w, +siaga, taruh)) continue;
+      if (d.amarah) tandaLemah(m, d, taruh);
+      if (gambarKroco(m, d, w, +siaga, taruh) || gambarMusuh(m, d, w, +siaga, taruh)) continue;
       if (m.jenis === 'tiang') taruh(TIANG[tempat] ?? 'karang', m.x, 0, 1, 0, m.fase);
       else if (m.jenis === 'palang') taruh('pipa', m.x * 0.5, m.y, 1);
       else if (m.jenis === 'pintu') taruh('pintu', m.x, m.y, 1);
@@ -385,14 +388,13 @@ export class Tampilan {
       }
       else if (m.jenis === 'puing') taruh('puing', m.x, m.y, m.r, m.fase + w * 0.4, m.fase * 2 + w * 0.3);
       else if (m.jenis === 'ranjau') taruh('ranjau', m.x, m.y, 1.35, w * 0.5, w * 0.7, 0, 0xffffff, 1.35, 0.4 + 2.6 * bersama.uDenyut.value.x);
-      else if (m.jenis === 'drone') taruh('drone', m.x, m.y, 1.3, 0, 0, w * 1.6, W, 1.3, T);
       else if (m.jenis === 'turet') taruh('turet', m.x, m.y, 1.5, Math.atan2(m.y - d.y, m.z), Math.atan2(d.x - m.x, m.z), 0, W, 1.5, T);
       else if (m.jenis === 'nyamuk') {
         if (d.stage.laron) { const kepak = 0.62 + 0.38 * Math.sin(w * 17 + m.urut * 1.7), u = 1.1; taruh('laron', m.x, m.y, u * kepak, 0.25, 0, 0, W, u, T, u * (1.5 - kepak * 0.5)); }
         else taruh('nyamuk', m.x, m.y, 1.25, 0, 0, Math.sin(w * 9 + m.urut) * 0.22, W, 1.25, T);
       }
       else if (m.jenis === 'maling') taruh('maling', m.x, m.y, 1.5, 0, m.aba ? Math.PI : 0, Math.sin(w * 6) * 0.2, W);
-      else taruh('penyergap', m.x, m.y, 1.35, 0, 0, m.t > 1.15 ? w * 12 : 0, W, 1.35, T);
+      else taruh('penyergap', m.x, m.y, 1.35, 0, 0, m.t > 1.15 ? w * 12 : Math.sin(w * 3 + m.fase) * 0.2 + (m.tx - m.x) * -0.03, W, 1.35, T);
     }
     for (const p of d.peluru) {
       if (p.rupa === 'paket') { this.#ambil('paket').tambah(f, p.x, p.y, p.z, 0.75, w * 9, w * 7); if (Math.random() < 0.6) this.#percik.sembur(w, { x: p.x, y: p.y, z: p.z, n: 1, warna: 0xffb850, ukuran: 0.5, laju: 1, umur: 0.35, terang: 2.4, jenis: 3 }); }

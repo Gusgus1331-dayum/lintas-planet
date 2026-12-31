@@ -38,6 +38,8 @@ export function tanggapiMars(k: Kejadian, d: Dunia, a: AlatEfek) {
       a.sembur({ x, y, z: 0, n: 60, warna: 0xff5a20, ukuran: 0.3, laju: 32, umur: 0.8, terang: 8, berat: -3 }); break;
     // Habis: apinya padam, tinggal asap.
     case 'habis': i.panas = 0; a.guncang(0.35); a.sembur({ x, y, z: -0.6, n: 10, warna: ASAP, ukuran: 0.8, laju: 5, umur: 0.7, terang: 0, jenis: 1, vy: 4 }); break;
+    // Satu barisan habis: kelopak api kecil, supaya menyapu bersih terasa beda dari sekadar kena satu.
+    case 'regu': gelang(a, x, y, z, 0xffe0a0, 4.5, 0.4); kilau(a, x, y, z, 0xffe0a0, 7, 0.25); a.sembur({ x, y, z, n: 18, warna: 0xffd890, ukuran: 0.26, laju: 17, umur: 0.6, terang: 5, berat: 10 }); break;
     case 'macet': a.guncang(0.5); batuk(d, a, 16); break;
     case 'bersih': batuk(d, a, 26); gelang(a, x, y, 1, 0xfff0d0, 2.6, 0.3); break;
     case 'ejek': gelang(a, x, y, z - 4, 0xff8a40, 9, 0.5); i.nanti.push({ t: 0.14, f: () => gelang(a, x, y, z - 4, 0xff8a40, 15, 0.5) }); break;

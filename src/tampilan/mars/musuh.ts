@@ -4,6 +4,7 @@ import { seragamTampak, tamengTurun } from '../../aturan/simulasi.ts';
 import type { Dunia, Musuh } from '../../aturan/simulasi.ts';
 import type { JenisMusuh } from '../../data/tipe.ts';
 import type { OpsiBahan } from '../bahan.ts';
+import type { BendaKroco } from '../kroco.ts';
 import { KARAT, LOGAM, NOL, PI, PUTIH, bagian, batu, bola, bubut, cincin, gabung, kerucut, kotak, nyala, papan, tabung, tiang } from '../rakit.ts';
 import type { Kulit, Tiga } from '../rakit.ts';
 
@@ -123,7 +124,7 @@ export const RUPA_MUSUH: Record<Benda, [bahan: string, maks: number, opsi?: Opsi
 export const LEDAK_MUSUH: Partial<Record<JenisMusuh, number>> = { tameng: 0xffb050, penembak: 0xff7a30, toa: 0xffd070, seragam: 0x9fb8ff };
 
 /** Menaruh benda di letak musuh yang sedang digambar. `dz` ke depan musuh menjauhi pemain, `pudar` 0 hilang sampai 1 utuh. */
-export type TaruhMusuh = (id: Benda, x: number, y: number, s: number, rx?: number, ry?: number, rz?: number, warna?: number, sz?: number, terang?: number, sy?: number, dz?: number, pudar?: number) => void;
+export type TaruhMusuh = (id: Benda | BendaKroco, x: number, y: number, s: number, rx?: number, ry?: number, rz?: number, warna?: number, sz?: number, terang?: number, sy?: number, dz?: number, pudar?: number) => void;
 const mulus = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** `siaga` 0 atau 1: berkedip karena akan menyerang. Mengembalikan false kalau bukan musuh Mars. */
 export function gambarMusuh(m: Musuh, d: Dunia, w: number, siaga: number, taruh: TaruhMusuh): boolean {

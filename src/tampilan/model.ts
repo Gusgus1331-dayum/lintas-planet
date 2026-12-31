@@ -6,8 +6,9 @@ import type { Rupa } from '../aturan/kapal.ts';
 import { BAJA, KARET, KAYU, KUNINGAN, TEMBAGA, kali, pipaZ, selang, taruh, tutupPanci } from './bagianKapal.ts';
 import type { Potong } from './bagianKapal.ts';
 import { HIAS_MODUL, KARATAN, KEPALA_PALU, PUCUK_PALU, badanBaja, lambungJauh, meriamJauh, reaktorJauh, siripJauh } from './mars/kapal.ts';
+import { BENDA_KROCO } from './kroco.ts';
 import { BENDA_MARS } from './mars/model.ts';
-import { BESI, KARAT, KULIT_MUSUH, LOGAM, NOL, PI, PUTIH, WARNA, bagian, batu, bola, bubut, cincin, gabung, kerucut, kotak, nyala, papan, tabung, tiang } from './rakit.ts';
+import { BESI, KARAT, LOGAM, NOL, PI, PUTIH, WARNA, bagian, batu, bola, bubut, cincin, gabung, kerucut, kotak, nyala, papan, tabung, tiang } from './rakit.ts';
 import type { Kulit, Tiga } from './rakit.ts';
 export * from './rakit.ts';
 
@@ -190,19 +191,7 @@ export const BENDA = {
   puing: () => gabung(
     bagian(kotak(1.25, 0.72, 0.95), KARAT, NOL, [0.3, 0.4, 0]), bagian(kotak(1.5, 0.06, 0.8), { w: 0x27415a, k: 0.35, l: 0.7 }, [-0.75, 0.3, 0.1], [0.5, 0.2, 0.7]),
     bagian(tabung(0.12, 0.12, 1.9, 8), LOGAM, [0.35, 0.1, 0.1], [0.2, 0, 0.8]), bagian(cincin(0.5, 0.09, 12, 5, 4), BESI, [0.3, -0.45, -0.1], [0.8, 0.4, 0]), bagian(tabung(0.42, 0.3, 0.5, 8), LOGAM, [-0.2, 0.5, -0.35], [0.4, 0, 0.3])),
-  drone: () => gabung(
-    bagian(new THREE.OctahedronGeometry(0.72, 1), KULIT_MUSUH, NOL, NOL, [1, 1, 0.8]), bagian(tabung(0.34, 0.42, 0.3, 14), BESI, [0, 0, 0.5], [PI / 2, 0, 0], 1, true), bagian(bola(0.28, 12), mataMerah, [0, 0, 0.62], NOL, [1, 1, 0.6], true),
-    bagian(cincin(1.08, 0.075, 28, 6), LOGAM, NOL, NOL, 1, true),
-    ...[0, 1, 2].flatMap((i) => { const a = i * 2.094 + 0.52; return [bagian(kotak(0.14, 0.62, 0.3), BESI, [Math.sin(a) * 0.86, Math.cos(a) * 0.86, 0], [0, 0, -a]), bagian(kerucut(0.13, 0.7, 4), KULIT_MUSUH, [Math.sin(a) * 1.4, Math.cos(a) * 1.4, 0], [0, 0, -a]), bagian(kotak(0.1, 0.1, 0.12), nyala(0xff5030, 3), [Math.sin(a) * 1.08, Math.cos(a) * 1.08, 0.08], [0, 0, -a])]; })),
-  turet: () => gabung(
-    bagian(tabung(0.85, 1.15, 0.6, 8), BESI, [0, -0.62, 0]), bagian(tabung(0.62, 0.78, 0.3, 8), KULIT_MUSUH, [0, -0.22, 0]), bagian(bola(0.62, 14), LOGAM, [0, 0.12, 0], NOL, [1, 0.85, 1], true),
-    ...[-0.26, 0.26].flatMap((x) => [bagian(tabung(0.13, 0.17, 1.6, 10), BESI, [x, 0.18, 0.95], [PI / 2, 0, 0], 1, true), bagian(tabung(0.1, 0.1, 0.06, 10), mataMerah, [x, 0.18, 1.77], [PI / 2, 0, 0])]), bagian(kotak(0.5, 0.1, 0.12), nyala(0xff5030, 4), [0, 0.45, 0.5], [-0.6, 0, 0])),
-  penyergap: () => gabung(
-    bagian(tabung(0, 0.5, 2.3, 5), KULIT_MUSUH, [0, 0, 0.35], [PI / 2, 0, 0]), bagian(kerucut(0.16, 0.7, 5), nyala(0xff4020, 5), [0, 0, 1.45], [PI / 2, 0, 0]),
-    ...[-1, 1].flatMap((s) => [bagian(papan([[0, -0.2], [1.5, 0.9], [1.35, 1.15], [0, 0.6]], 0.08), BESI, [s * 0.25, 0, -0.3], [0, 0, s * 0.3], [s, 1, 1]), bagian(papan([[0.55, 0.2], [1.5, 0.9], [1.42, 1.03], [0.55, 0.42]], 0.1), nyala(0xff3a20, 1.8), [s * 0.25, 0.01, -0.3], [0, 0, s * 0.3], [s, 1, 1])]), bagian(kotak(0.1, 0.8, 0.7), BESI, [0, 0.4, -0.6], [0.4, 0, 0])),
-  nyamuk: () => gabung(
-    bagian(bola(0.34, 10), KULIT_MUSUH, [0, 0, 0.25], NOL, 1, true), bagian(bubut([[-1.1, 0.04], [-0.7, 0.2], [0, 0.26], [0.2, 0.1]], 10), { w: 0x6a2f22, k: 0.5, l: 0.5 }, NOL, [-0.35, 0, 0], 1, true), bagian(tabung(0.015, 0.05, 0.9, 6), LOGAM, [0, -0.12, 0.85], [PI / 2 + 0.2, 0, 0]),
-    ...[-1, 1].flatMap((s) => [bagian(bola(0.13, 8), nyala(0xff7a30, 5), [s * 0.2, 0.1, 0.46], NOL, 1, true), bagian(papan([[0, 0], [1.15, -0.28], [1.3, 0.05], [0.9, 0.3], [0, 0.16]], 0.02), { w: 0xffb48a, k: 0.25, l: 0.2, n: 0.35 }, [s * 0.12, 0.26, 0], [0, 0, s * 0.35], [s, 1, 1])])),
+  ...BENDA_KROCO,
   laron: () => gabung(
     bagian(bubut([[-1.2, 0.03], [-0.8, 0.24], [0, 0.36], [0.5, 0.3], [0.7, 0.05]], 12), { w: 0xcdb08a, k: 1 }, NOL, [-0.2, 0, 0], 1, true),
     ...[-1, 1].flatMap((s) => [bagian(papan([[0, -0.2], [1, -1], [2.1, -0.9], [2.2, -0.2], [1.2, 0.35], [0, 0.25]], 0.03), { w: 0xe9c48c, k: 0.7, n: 0.35 }, [s * 0.2, 0.2, 0], [0, 0, s * 0.3], [s, 1, 1]), bagian(papan([[0, 0.2], [1.2, 0.35], [1.4, 1], [0.7, 1.3], [0, 0.6]], 0.03), { w: 0xb98a5c, k: 0.7, n: 0.25 }, [s * 0.2, 0.18, 0], [0, 0, s * 0.2], [s, 1, 1]),

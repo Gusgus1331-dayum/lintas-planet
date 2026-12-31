@@ -35,13 +35,12 @@
 /* ---------- Boss berdua: tiap batang punya nama sendiri, yang tersisa pindah ke tengah ---------- */
 #hud .bos[data-dua] { position: relative; width: min(22rem, 21.5vw); transition: width 0.5s 0.9s, translate 0.5s 0.9s; } #hud .bos[data-dua=sisa] { width: min(37rem, 42vw); } #hud [data-dua] u { display: none; }
 #hud [data-dua=dua][data-h=bos] { translate: calc(-50% - 0.8rem); } #hud [data-dua=dua][data-h=kembar] { translate: calc(50% + 0.8rem); }
-#hud [data-dua=dua] span { position: absolute; top: 100%; white-space: nowrap; } #hud [data-dua=dua][data-h=bos] span { left: 100%; translate: calc(0.8rem - 50%); } #hud [data-dua=dua][data-h=kembar] span { right: 100%; translate: calc(50% - 0.8rem); }
 #hud .bos.padam { filter: grayscale(1) brightness(0.6); opacity: 0; transition: opacity 0.4s 0.9s; } .bos.padam strong { text-decoration: line-through 3px; }
 
 /* ---------- Zirah boss: jeruji menutup batangnya, dan bergeser membuka di celah ---------- */
 #hud [data-zirah] .batang::before, #hud [data-zirah] .batang::after { content: ''; position: absolute; z-index: 1; inset: 0 50% 0 0; background: repeating-linear-gradient(90deg, #3a2a24 0 0.7rem, #8d7a6c 0.7rem 0.8rem, #0000 0.8rem 1.5rem); transform-origin: left; transform: scaleX(0); transition: transform 0.18s ease-in; }
 #hud [data-zirah] .batang::after { inset: 0 0 0 50%; transform-origin: right; }
-#hud :is([data-zirah=tutup], [data-zirah=resah]) .batang:is(::before, ::after) { transform: none; }
+#hud :is([data-zirah=tutup], [data-zirah=resah]) .batang::before, #hud :is([data-zirah=tutup], [data-zirah=resah]) .batang::after { transform: none; }
 #hud [data-zirah=buka] .batang { border-color: var(--asing); box-shadow: 0 0 0 2px #1a0a07, 0 0 0 4px var(--asing); }
 
 @media (prefers-reduced-motion: reduce) { .alur, .amarah :is(.lidah, .hitung) path, .mangkuk [data-h=pasir], #hud .bos[data-dua], #hud [data-zirah] .batang::before, #hud [data-zirah] .batang::after { transition: none; } }

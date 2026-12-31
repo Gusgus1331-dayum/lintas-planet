@@ -75,6 +75,8 @@ function zirah(d: Dunia, b: Bos) {
   return d.rehat ? 'buka' : b.def.zirah !== undefined ? 'tutup' : d.amarah && d.amarah.tingkat !== 'Tenang' ? 'resah' : 'lega';
 }
 const MENTAL: Record<string, string> = { tutup: 'Tembakanmu mental. Tunggu celahnya.', resah: 'Dia menahan yang marah. Tenang dulu.' };
+/** Waktu bossnya berdua, nama jurus ditulis di bawah yang melakukannya. */
+const PELAKU: Record<string, string> = { hantam: 'fobos', laras: 'deimos' };
 /** Sisa milidetik petunjuk zirah boleh tampil di pertarungan ini. Sesudah itu nama jurusnya tidak ditutupi lagi. */
 let petunjukZirah = 0;
 function perbaruiBos(d: Dunia, ms: number) {
@@ -92,7 +94,8 @@ function perbaruiBos(d: Dunia, ms: number) {
     if (mental) petunjukZirah -= ms;
     tulis(`zirah${i}`, z, (v) => { if (v) p.dataset.zirah = v; else delete p.dataset.zirah; });
     // Nama kalimat serangan yang sedang berjalan, supaya polanya bisa dihafal.
-    if (b === d.bos) tulis('jurus', mental ? MENTAL[z]! : d.antre.daftar.find((f) => f.awal <= d.ketuk && d.ketuk < f.akhir)?.nama ?? b.def.gelar, (v) => { p.children[1]!.textContent = v; });
+    const f = d.antre.daftar.find((q) => q.awal <= d.ketuk && d.ketuk < q.akhir), pelaku = d.kembar && f ? d.bahaya.filter((h) => h.awal === f.awal && h.jenis in PELAKU).map((h) => PELAKU[h.jenis]) : [];
+    tulis(`jurus${i}`, mental ? MENTAL[z]! : pelaku.length && !pelaku.includes(b.def.id) ? b.def.gelar : f?.nama ?? b.def.gelar, (v) => { p.children[1]!.textContent = v; });
   });
 }
 

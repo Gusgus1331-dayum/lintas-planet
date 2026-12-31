@@ -17,6 +17,7 @@ const baru = (d: Dunia) => ({ d, tingkat: d.amarah?.tingkat as Tingkat, ketuk: M
 let ingat: ReturnType<typeof baru> | null = null;
 const ingatan = (d: Dunia) => ingat?.d === d ? ingat : ingat = baru(d);
 
+/** Gelang membesar 2,4 kali dan hanyut ke arah kamera, jadi yang lahir di kapal harus kecil supaya tidak menutupi pandangan. */
 const gelang = (a: AlatEfek, x: number, y: number, z: number, warna: number, ukuran: number, umur = 0.45, terang = 2.4) => a.sembur({ x, y, z, n: 1, warna, ukuran, laju: 0, umur, terang, jenis: 2 });
 const kilau = (a: AlatEfek, x: number, y: number, z: number, warna: number, ukuran: number, umur = 0.2, terang = 3) => a.sembur({ x, y, z, n: 1, warna, ukuran, laju: 0, umur, terang, jenis: 3 });
 /** Pasir keluar dari ketiga knalpot, ke belakang dan jatuh. */
@@ -29,16 +30,16 @@ export function tanggapiMars(k: Kejadian, d: Dunia, a: AlatEfek) {
   const { x, y, z } = k, i = ingatan(d);
   switch (k.jenis) {
     // Pelatnya piring: pecah jadi keping putih yang berjatuhan.
-    case 'perisai': a.guncang(0.6); gelang(a, x, y, 1, 0xfff0d8, 7); kilau(a, x, y, 1.5, 0xfff0d8, 6);
+    case 'perisai': a.guncang(0.6); gelang(a, x, y, 1, 0xfff0d8, 2.8, 0.3); kilau(a, x, y, 1.5, 0xfff0d8, 6);
       a.sembur({ x, y, z: 1, n: 26, warna: 0xfff2dc, ukuran: 0.34, laju: 20, umur: 0.7, terang: 3.4, berat: 14, sebar: 0.8 }); break;
-    case 'balas': a.kilat(0.35); a.guncang(0.55); kilau(a, x, y, 3, 0xffa050, 9, 0.24, 4); gelang(a, x, y, 3, BARA, 7, 0.4, 3);
+    case 'balas': a.kilat(0.35); a.guncang(0.55); kilau(a, x, y, 3, 0xffa050, 9, 0.24, 4); gelang(a, x, y, 4, BARA, 3, 0.28, 3);
       a.sembur({ x, y, z: 2, n: 34, warna: BARA, ukuran: 0.24, laju: 14, umur: 0.55, terang: 8, vz: 46 }); a.sembur({ x, y, z: -1, n: 12, warna: 0xffc070, ukuran: 0.2, laju: 16, umur: 0.35, terang: 6, vz: -10 }); break;
-    case 'meledak': a.guncang(1); a.kilat(0.4); gelang(a, x, y, 0, 0xff5a20, 13, 0.6, 3); gelang(a, x, y, 0, 0xffd090, 8, 0.4, 3);
+    case 'meledak': a.guncang(1); a.kilat(0.4); gelang(a, x, y, 1, 0xff5a20, 5.5, 0.4, 3); gelang(a, x, y, 1, 0xffd090, 3.2, 0.3, 3);
       a.sembur({ x, y, z: 0, n: 60, warna: 0xff5a20, ukuran: 0.3, laju: 32, umur: 0.8, terang: 8, berat: -3 }); break;
     // Habis: apinya padam, tinggal asap.
     case 'habis': i.panas = 0; a.guncang(0.35); a.sembur({ x, y, z: -0.6, n: 10, warna: ASAP, ukuran: 0.8, laju: 5, umur: 0.7, terang: 0, jenis: 1, vy: 4 }); break;
     case 'macet': a.guncang(0.5); batuk(d, a, 16); break;
-    case 'bersih': batuk(d, a, 26); gelang(a, x, y, 0, 0xfff0d0, 6); break;
+    case 'bersih': batuk(d, a, 26); gelang(a, x, y, 1, 0xfff0d0, 2.6, 0.3); break;
     case 'ejek': gelang(a, x, y, z - 4, 0xff8a40, 9, 0.5); i.nanti.push({ t: 0.14, f: () => gelang(a, x, y, z - 4, 0xff8a40, 15, 0.5) }); break;
     // Mental: bunga api baja terpental balik ke arah penembaknya, dan pelatnya berkilat. Dibatasi, karena bisa delapan kali tiap ketukan.
     case 'mental': if (i.percik > 0) break; i.percik = 0.07;
@@ -51,7 +52,7 @@ export function tanggapiMars(k: Kejadian, d: Dunia, a: AlatEfek) {
       a.guncang(1.2); a.kilat(0.6); const r = k.nilai;
       for (let n = 0; n < 6; n++) i.nanti.push({ t: 0.05 + n * 0.15, f: () => { a.ledak(x + Math.sin(n * 9) * r * 0.9, y + Math.cos(n * 7) * r * 0.9, z - r * 0.6, 2.4); a.guncang(0.5); } });
       i.nanti.push({ t: 1.35, f: () => {
-        a.ledak(x, y - 1, z - r, 7, 0xffb060); a.guncang(1.6); a.kilat(0.7); gelang(a, x, y, z - r, 0xffd090, 30, 0.9, 3); gelang(a, x, y, z - r, 0xff6a30, 18, 0.7, 3);
+        a.ledak(x, y - 1, z - r, 7, 0xffb060); a.guncang(1.6); a.kilat(0.7); gelang(a, x, y, z - r, 0xffd090, 17, 0.7, 2.4); gelang(a, x, y, z - r, 0xff6a30, 10, 0.55, 3);
         a.sembur({ x, y, z: z - r, n: 90, warna: BARA, ukuran: 0.45, laju: 44, umur: 1.6, terang: 7, berat: 9 }); a.sembur({ x, y, z, n: 14, warna: ASAP, ukuran: 3, laju: 9, umur: 1.6, terang: 0.4, jenis: 1, sebar: r });
       } });
       break;
@@ -91,8 +92,8 @@ export function hembusMars(d: Dunia, dt: number, a: AlatEfek) {
     if (pas && macet) { batuk(d, a, 9); if (am.diam < 0.5) { kilau(a, x, y, 2.6, PASIR, 1.6, 0.12, 1.6); a.sembur({ x, y, z: 2.4, n: 10, warna: PASIR, ukuran: 0.2, laju: 8, umur: 0.35, terang: 1.6, berat: 18 }); } }
   } else if (am.pasir > 0.2 && sering(am.pasir * 16)) a.sembur({ x: x + sisi * 1.35, y: y - 0.2, z: -1, n: 1, warna: PASIR, ukuran: 0.14, laju: 2, umur: 0.4, terang: 1.2, berat: 14 });
 
-  if (d.gema && !i.gema) gelang(a, x, y, 2, 0xfff3c0, 5, 0.4, 1.6);
-  else if (!d.gema && i.gema) { kilau(a, x, y, 3, 0xfff3c0, 5); gelang(a, x, y, 4, 0xfff3c0, 4, 0.3, 3); }
+  if (d.gema && !i.gema) gelang(a, x, y, 2, 0xfff3c0, 2.4, 0.3, 1.6);
+  else if (!d.gema && i.gema) { kilau(a, x, y, 3, 0xfff3c0, 5); gelang(a, x, y, 4, 0xfff3c0, 2, 0.25, 3); }
   i.gema = d.gema;
 
   // Tembakan balas: berekor api, dan meletup di tempat dia hilang.

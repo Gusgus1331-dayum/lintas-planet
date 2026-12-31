@@ -20,7 +20,7 @@ export const komando: KelompokBahaya = {
       ...[-1, 1].map((s) => bagian(tabung(0.34, 0.3, 2.6, 7), TUA, [s * 1.45, -5.1, 0.35], [-0.5, 0, s * 0.12])), bagian(tabung(0.13, 0.17, 14, 7), BESI, [1.35, 0.6, 0.6]), bagian(kotak(0.42, 3, 0.6), KARAT, [1.35, -5.6, 0.6]), bagian(kerucut(0.3, 2.1, 4), KREM, [1.35, 8.5, 0.6]), bagian(bola(0.2, 6), nyala(0xffffff, 3), [1.35, 7.3, 0.6]))],
     tungkai: [240, { isi: 0.3, tekstur: 'karat', skala: 0.3 }, () => gabung(bagian(tabung(0.36, 0.5, 16, 8), BESI, [0, -8, 0]), bagian(bola(0.62, 8), KARAT, [0, -16, 0]), bagian(tabung(0.28, 0.4, 15, 8), TUA, [0, -23.5, 0]), bagian(kotak(1.3, 0.9, 2.6), BATA, [0, -31.2, 0.5]))],
     // Panji regu: kain pudar berujung lancip dengan garis pangkat.
-    panji: [40, { isi: 0.3, tekstur: 'polos', skala: 0.3 }, () => gabung(bagian(kotak(2.5, 0.16, 0.16), KARAT, [0.1, 6.9, 0.7]), ...Array.from({ length: 6 }, (_, i) => bagian(kotak(2.2 - i * 0.36, 0.72, 0.08), i % 2 ? BATA : KREM, [0.1 + (i % 3 - 1) * 0.05, 6.5 - i * 0.7, 0.7])))],
+    panji: [40, { isi: 0.3, tekstur: 'polos', skala: 0.3 }, () => gabung(bagian(kotak(2.5, 0.16, 0.16), KARAT, [0.1, 6.9, 0.7]), ...Array.from({ length: 6 }, (_, i) => bagian(kotak(2.2 - i * 0.36, 0.72, 0.08), i % 2 ? TUA : { w: 0xc98a34, k: 0.9, n: 0.12 }, [0.1 + (i % 3 - 1) * 0.05, 6.5 - i * 0.7, 0.7])))],
     // Moncongnya ke arah pemain.
     roket: [90, { isi: 0.3, tekstur: 'karat', skala: 0.35 }, () => gabung(bagian(bubut([[-3.4, 0.75], [-2.6, 1.15], [1.4, 1.25], [2, 1.2]], 14), ZAITUN, NOL, NOL, 1, true), bagian(bubut([[2, 1.22], [3, 1], [3.9, 0.55], [4.4, 0]], 14), BATA, NOL, NOL, 1, true), bagian(tabung(1.3, 1.3, 0.5, 14), KREM, [0, 0, 1.2], [PI / 2, 0, 0], 1, true), bagian(tabung(1.28, 1.24, 0.35, 14), KARAT, [0, 0, -1.8], [PI / 2, 0, 0], 1, true),
       ...[0, 1, 2, 3].map((i) => { const u = i * PI / 2 + PI / 4; return bagian(kotak(1.7, 0.22, 2.2), BATA, [Math.cos(u) * 1.6, Math.sin(u) * 1.6, -2.6], [0, 0, u]); }), bagian(tabung(0.8, 0.6, 0.3, 12), nyala(0xffffff, 3), [0, 0, -3.5], [PI / 2, 0, 0]), bagian(kerucut(0.95, 5, 10), nyala(0xffffff, 1.6), [0, 0, -6], [-PI / 2, 0, 0], 1, true), bagian(bola(0.24, 6), nyala(0xffffff, 3), [0, 0, 4.4]))],
@@ -31,7 +31,7 @@ export const komando: KelompokBahaya = {
       // Baris ke-n sampai di pemain tepat n ketukan sesudah yang pertama, dan celahnya celah ketukan itu.
       for (let n = 0; n < b.lama; n++) {
         const z = LANGKAH * (n - Math.floor(s.q) - pindah), x = xLindung(b, b.t + n + 0.5); if (z > 60 || z < -9) continue;
-        const turun = -34 * mulus(42, 60, z) - 30 * mulus(-1, -9, z), jauh = 1 - Math.max(0, z) / 70;
+        const turun = -34 * mulus(42, 60, z) - 34 * mulus(-0.5, -6.5, z), jauh = 1 - Math.max(0, z) / 70;
         a.tanda.tambah(RUPA.jalan, x, -10, z, [b.r + 1.2, 0, 0], [0, 0, LANGKAH / 2], { w: HIJAU, kuat: s.kuat * jauh * mulus(-9, -2, z), r: b.r });
         for (const sisi of [-1, 1]) for (let i = 0; i < 9; i++) {
           const px = x + sisi * (b.r + 1.5 + i * JAJAR), nomor = b.id * 7 + n * 31 + i * 3 + sisi; if (Math.abs(px) > 26) break;
@@ -40,7 +40,8 @@ export const komando: KelompokBahaya = {
           for (const k of [-1, 1]) a.taruh('tungkai', px + k * 0.65, y - 7.4 + (k === ganjil ? Math.sin(pindah * PI) * 2.6 : 0), pz, 1, k * ganjil * Math.sin(pindah * PI) * 0.2, 0, 0);
         }
       }
-      a.tanda.tambah(RUPA.jalan, xLindung(b, d.ketuk), 0, 0, [b.r + 2.2, 0, 0], [0, 16, 0], { w: HIJAU, kuat: s.kuat * 0.5, maju: s.maju, r: b.r, mundur: 3 });
+      // Barisan sambungan: gerbang hijaunya baru muncul waktu yang sebelumnya hampir lewat, jadi cuma ada satu.
+      if (!d.bahaya.some((o) => o.jenis === 'barisan' && o.t < b.t && d.ketuk < b.t - 0.6)) a.tanda.tambah(RUPA.jalan, xLindung(b, d.ketuk), 0, 0, [b.r + 2.2, 0, 0], [0, 16, 0], { w: HIJAU, kuat: s.kuat * 0.5, maju: s.maju, r: b.r, mundur: 3 });
     },
     salvo(b, d, s, a) {
       const mulai = Math.max(-b.aba, -2.7), kumpul = mulus(mulai, mulai + 1, s.q), lesat = Math.max(0, (s.q + LESAT) / LESAT), z = s.q < 0 ? SIAP * (1 - lesat ** 1.3) : -s.q * SIAP, api = mulus(-LESAT - 0.15, -LESAT + 0.1, s.q), o = d.bos;

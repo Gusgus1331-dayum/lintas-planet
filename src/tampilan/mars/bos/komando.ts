@@ -11,7 +11,7 @@ import type { Kulit } from '../../rakit.ts';
 import { mulus } from '../../tanda.ts';
 
 const V = THREE.Vector3, SISI = [-1, 1] as const, KAKI = 15.5, LENGAN = 7, DASAR = -35.5;
-const ZAITUN: Kulit = { w: 0x8a9a6c, k: 0.85, l: 0.25, n: 0.24 }, TUA: Kulit = { w: 0x56614a, k: 0.9, l: 0.25, n: 0.16 }, EMAS: Kulit = { w: 0xe0a53c, k: 0.45, l: 0.9, n: 0.22 }, GELAP: Kulit = { w: 0x120f0d, k: 0.9 }, PUTIH: Kulit = { w: 0xf0e6d2, k: 0.9, n: 0.3 }, MERAH_TUA: Kulit = { w: 0xb03a22, k: 0.9, n: 0.2 };
+const ZAITUN: Kulit = { w: 0x8a9a6c, k: 0.85, l: 0.25, n: 0.24 }, TUA: Kulit = { w: 0x56614a, k: 0.9, l: 0.25, n: 0.16 }, EMAS: Kulit = { w: 0xe0a53c, k: 0.45, l: 0.9, n: 0.22 }, GELAP: Kulit = { w: 0x120f0d, k: 0.9 }, PUTIH: Kulit = { w: 0xf0e6d2, k: 0.9, n: 0.3 }, KAIN: Kulit = { w: 0xc4602a, k: 0.95, n: 0.2 }, MERAH_TUA: Kulit = { w: 0xb03a22, k: 0.9, n: 0.2 };
 
 /** 0 menapak sampai 1 terangkat. Naiknya pelan, jatuhnya tepat di langkahnya. */
 function angkat(k: number, l: readonly number[], kanan: boolean): number {
@@ -57,8 +57,8 @@ export function komando(pasang: Pasang): Boneka {
   const NX = 16, NY = 6, kain = new THREE.PlaneGeometry(12, 6.4, NX, NY), sobek = kain.attributes.position!;
   for (let i = 0; i < sobek.count; i++) { const x = i % (NX + 1) / NX, y = Math.floor(i / (NX + 1)) / NY; sobek.setXYZ(i, x * 12 * (1 - 0.3 * (Math.sin(y * 19) * 0.5 + 0.5) * x), -y * 6.4 * (1 - 0.32 * x * (Math.sin(x * 23) * 0.5 + 0.5)), 0); }
   const muka2 = kain.index!.array, balik = Array.from(muka2, (_, i) => muka2[i - i % 3 + 2 - i % 3]!), dua = kain.clone(); dua.setIndex(balik);
-  const bendera = grupBaru(badan, -3.6, 19.8, -4.6), lembar = pasang(gabung(bagian(kain, MERAH_TUA, NOL, NOL, 1, true), bagian(dua, MERAH_TUA, NOL, NOL, 1, true)), 'polos', bendera), titik = lembar.geometry.attributes.position as THREE.BufferAttribute, asal = Float32Array.from(titik.array), cat = lembar.geometry.attributes.color as THREE.BufferAttribute;
-  for (let i = 0; i < titik.count; i++) if (Math.floor(i / (6 * NX)) % NY === 2) cat.setXYZ(i, 0.75, 0.6, 0.36); // selempang pudar
+  const bendera = grupBaru(badan, -3.6, 19.8, -4.6), lembar = pasang(gabung(bagian(kain, KAIN, NOL, NOL, 1, true), bagian(dua, KAIN, NOL, NOL, 1, true)), 'polos', bendera), titik = lembar.geometry.attributes.position as THREE.BufferAttribute, asal = Float32Array.from(titik.array), cat = lembar.geometry.attributes.color as THREE.BufferAttribute;
+  for (let i = 0; i < titik.count; i++) if (Math.floor(i / (6 * NX)) % NY === 2) cat.setXYZ(i, 0.07, 0.08, 0.05); // selempang pudar
   // ---------- Kaki dan lengan. Digambar di dunia, supaya telapaknya diam di tanah waktu badannya bergoyang ----------
   const ruas = (p: number, r: number, c: Kulit) => gabung(bagian(tabung(r * 0.8, r, p, 12), c, [0, 0, p / 2], [PI / 2, 0, 0], 1, true), bagian(tabung(r * 0.32, r * 0.32, p * 0.8, 8), LOGAM, [0, -r * 1.25, p * 0.48], [PI / 2, 0, 0], 1, true), bagian(tabung(r * 1.15, r * 1.15, p * 0.1, 12), BESI, [0, 0, p * 0.2], [PI / 2, 0, 0], 1, true), bagian(tabung(r * 1.05, r * 1.05, p * 0.07, 12), EMAS, [0, 0, p * 0.82], [PI / 2, 0, 0], 1, true), bagian(bola(r * 1.35, 12), KARAT, [0, 0, p], NOL, 1, true), ...SISI.map((s) => bagian(kotak(0.12, r * 0.5, p * 0.7), MERAH_TUA, [s * r * 0.95, 0, p * 0.52])));
   const anggota = (p: number, r: number, c: Kulit) => { const a = grupBaru(g), b = grupBaru(g); pasang(ruas(p, r, c), 'karat', a); pasang(ruas(p, r * 0.86, c), 'karat', b); return [a, b] as const; };
@@ -107,9 +107,9 @@ export function komando(pasang: Pasang): Boneka {
       (inti.material as THREE.MeshBasicMaterial).color.setRGB(1, 0.42, 0.08).multiplyScalar(panas * 1.6); (biji.material as THREE.MeshBasicMaterial).color.setRGB(1, 0.88, 0.55).multiplyScalar(panas * 2.6); biji.scale.setScalar(0.85 + 0.2 * nafas * buka);
       if (buka > 0.05 && panas > 0.05) { a.set(0, 0, 3.4).applyMatrix4(badan.matrix); tanda.cahaya(a.x, a.y, -a.z, 7 + 4 * buka * nafas, 0xffa040, Math.min(1, buka * panas * 0.6)); }
       // ---------- Wajahnya: jarum yang ikut suara. Waktu kalah turun pelan sampai nol ----------
-      const suara = mati ? 0 : rehat > 0.5 ? 0.22 + Math.sin(w * 2) * 0.03 : campur(0.2 + 0.55 * Math.max(denyut, jatuh), 0.72 + 0.26 * denyut + Math.sin(w * 47) * 0.03, Math.max(marah, siap * 0.7)); ukur = mati ? ukur * Math.exp(-dt * 0.95) - dt * 0.02 * +(ukur > 0) : campur(ukur, suara, 1 - Math.exp(-dt * 22));
-      jarum.rotation.z = campur(1.25, -1.3, jepit(ukur, 1)); const lampu = mati ? 0.08 + 0.92 * (1 - mulus(1.2, 4.2, mati)) : 1; kaca.color.setRGB(1, 0.66, 0.26).lerp(new THREE.Color(1, 0.3, 0.1), marah * 0.75).multiplyScalar(muncul * lampu * (0.75 + 0.3 * denyut)); zona.color.setRGB(1, 0.12, 0.04).multiplyScalar(lampu * (0.6 + 1.8 * mulus(0.6, 0.9, ukur)));
-      kepala.rotation.set(padam * 0.3 - rehat * hidup * 0.1 + jatuh * 0.05, jepit((d.x - b.x) * 0.02, 0.3) * hidup, Math.sin(k * PI / 2) * 0.03 * jalan + padam * 0.07); kepala.position.y = 6.4 - jatuh * 0.25 - padam * 0.3;
+      const suara = mati ? 0 : rehat > 0.5 ? 0.22 + Math.sin(w * 2) * 0.03 : campur(0.2 + 0.55 * Math.max(denyut, jatuh), 0.72 + 0.26 * denyut + Math.sin(w * 47) * 0.03, Math.max(marah, siap * 0.7)); ukur = mati ? ukur * Math.exp(-dt * 0.7) - dt * 0.02 * +(ukur > 0) : campur(ukur, suara, 1 - Math.exp(-dt * 22));
+      jarum.rotation.z = campur(1.25, -1.3, jepit(ukur, 1)); const lampu = mati ? 0.08 + 0.92 * (1 - mulus(2.6, 6, mati)) : 1; kaca.color.setRGB(1, 0.66, 0.26).lerp(new THREE.Color(1, 0.3, 0.1), marah * 0.75).multiplyScalar(muncul * lampu * (0.75 + 0.3 * denyut)); zona.color.setRGB(1, 0.12, 0.04).multiplyScalar(lampu * (0.6 + 1.8 * mulus(0.6, 0.9, ukur)));
+      kepala.rotation.set(padam * 0.1 - rehat * hidup * 0.1 + jatuh * 0.05, jepit((d.x - b.x) * 0.02, 0.3) * hidup, Math.sin(k * PI / 2) * 0.03 * jalan + padam * 0.07); kepala.position.y = 6.4 - jatuh * 0.25 - padam * 0.3;
       corong.forEach((o, i) => { const s = o.userData.besar as number, u = 1 + jepit((denyut * 0.12 + siap * 0.1 * Math.abs(Math.sin(w * 30))) * jalan, 0.25); o.scale.set(s * u, s * u, s * (2 - u)); o.rotation.x = -0.08 + padam * (0.4 + i * 0.15); });
       const putaran = Math.floor(k) + mulus(0, 0.35, k - Math.floor(k)); piringan.rotation.z = mati ? piringan.rotation.z * Math.exp(-dt) : -putaran * 0.6;
       cambuk.rotation.set(0.08 - jatuh * 0.06, 0, -0.1 + Math.sin(w * 3.1) * 0.025 - condong * 0.05); (pucuk.material as THREE.MeshBasicMaterial).color.setRGB(1, 0.2, 0.08).multiplyScalar(lampu * (mati ? 0.5 : 0.3 + 2.4 * denyut));

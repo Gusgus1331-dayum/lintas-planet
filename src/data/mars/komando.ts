@@ -43,26 +43,26 @@ const telat = (pola: string, n: number) => { const p = pola.replaceAll(' ', '');
 export const LAGU_KOMANDO = {
   // Mars yang pincang: ribuan sepatu, tuba, dan terompet jauh. Besi yang beradu di langkah keempat adalah kaki kanannya.
   komando: {
-    bpm: 104, bar: 4, tangga: ['D4', 'frigia'], keras: 1, gema: 0.34, akor: AKOR, aba: ABA,
+    bpm: 104, bar: 4, tangga: ['D4', 'frigia'], keras: 0.83, gema: 0.34, akor: AKOR, aba: ABA,
     drum: [
       [0, 'kick', 1.15, tapak(LANGKAH.komando)], [0, 'sikat', 0.55, tapak(LANGKAH.komando)], [0, 'kocok', 0.3, '.o...o...o.....o'], [0, 'besi', 0.34, '..............x.'], [0, 'snareMars', 0.46, 'x..oo.x.x..oo.x. x..oo.x.x..oo.x. x..oo.x.x..oo.x. x.oox.ooxoxoxxx.'], [0, 'gong', 0.4, `x............... ${kosong(7)}`],
       [2, 'tom', 0.5, '............x.x. ............xxx.'], [3, 'snareMars', 0.36, 'xoxoxoxoxoxoxox.'], [3, 'tamborin', 0.32, '....x.......x...'], [3, 'krash', 0.22, `x............... ${kosong(3)}`],
     ],
     bas: [[0, 'tuba', 0.56, '1---5---1-----5- 1---5---1-----b-']],
     iring: [[0, 'paduan', 0.34, 'x---------------'], [3, 'terompet', 0.24, 'x-..x-..x.....x-']],
-    petik: [[3, 'lonceng', 0.34, '4.......6.....5.']],
+    petik: [[3, 'lonceng', 0.34, '5.......6.....4.']],
     nada: [[1, 'terompet', 0.6, `${PANGGIL} ${kosong(8)}`], [1, 'biola', 0.72, `${kosong(8)} ${RUMAH}`], [2, 'siul', 0.24, PULANG], [3, 'biola', 0.24, `${PANGGIL} ${kosong(8)}`]],
   },
   // Lagu yang sama, dipaksa lari. Terompet kedua telat setengah ketukan, dan kakinya tersandung dua kali tiap bar.
   komando2: {
-    bpm: 126, bar: 4, tangga: ['D4', 'frigia'], keras: 1, gema: 0.26, pompa: 0.3, akor: AKOR, aba: ABA,
+    bpm: 126, bar: 4, tangga: ['D4', 'frigia'], keras: 0.83, gema: 0.26, pompa: 0.3, akor: AKOR, aba: ABA,
     drum: [
       [0, 'kickKeras', 1.2, tapak(LANGKAH.komando2)], [0, 'sikat', 0.5, tapak(LANGKAH.komando2)], [0, 'tom', 0.5, 'x..x..x..x..x.x.'], [0, 'besi', 0.36, '......x.......x.'], [0, 'snareMars', 0.5, 'x.oox.oxx.oox.xo x.oox.oxx.oox.xo x.oox.oxx.oox.xo xxoxxoxxoxxoxxxx'], [0, 'hat', 0.36, '..x.'],
       [2, 'kocok', 0.3, 'xoxo'], [3, 'snareMars', 0.36, 'oxoxoxoxoxoxoxox'], [3, 'tepuk', 0.5, '....x.......x...'], [3, 'krash', 0.24, `x............... ${kosong(3)}`],
     ],
     bas: [[0, 'tuba', 0.5, '1-.1-.1-5-.5-.b-'], [0, 'gerinda', 0.26, '1-.1-.1-1-.1-.1-']],
     iring: [[0, 'paduan', 0.3, 'x---------------'], [2, 'organ', 0.28, 'x.....x.x.....x.'], [3, 'terompet', 0.26, 'x-....x-x-....x-']],
-    petik: [[3, 'lonceng', 0.32, '4.....6.5.....7.']],
-    nada: [[1, 'terompet', 0.62, `${PANGGIL} ${RUMAH}`], [1, 'sinar', 0.3, telat(`${PANGGIL} ${RUMAH}`, 2)], [2, 'siul', 0.22, PULANG], [3, 'biola', 0.26, telat(`${PANGGIL} ${RUMAH}`, 3)]],
+    petik: [[3, 'lonceng', 0.32, '5.....6.7.....4.']],
+    nada: [[1, 'terompet', 0.62, `${PANGGIL} ${RUMAH}`], [1, 'sinar', 0.3, telat(`${PANGGIL} ${RUMAH}`, 2)], [2, 'siul', 0.22, PULANG], [3, 'biola', 0.26, telat(`${PANGGIL} ${RUMAH}`, 2)]],
   },
 } satisfies Partial<Record<IdLaguMars, DefLagu>>;

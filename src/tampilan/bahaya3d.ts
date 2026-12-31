@@ -130,7 +130,7 @@ export class Bahaya3D {
         // Dua serangan sejenis yang bertumpuk: yang belakangan redup dulu, supaya jelas mana yang harus dihindari sekarang.
         let giliran = 1; for (const o of d.bahaya) if (o.jenis === b.jenis && o.t < b.t - 0.2 && o.t > k - 0.3) giliran = Math.min(giliran, 0.3 + 0.7 * mulus(0, 0.3, k - o.t));
         const s: Ini = { q, maju, nyala, kilat, kuat: terang * muncul * giliran * (q > b.lama ? 1 - mulus(b.lama, b.lama + 0.4, q) : 1), denyut, dt };
-        if (b.jenis === 'ombak') { const o = this.#ombak[ombak++]; if (o) this.#gambarOmbak(o, b, d, s); } else if (bahayaMars(b.jenis)) gambarBahaya(b as Bahaya & { jenis: JenisMars }, d, s, this.#alat); else this.#JENIS[b.jenis]?.(b, d, s);
+        t.sisa = -q; if (b.jenis === 'ombak') { const o = this.#ombak[ombak++]; if (o) this.#gambarOmbak(o, b, d, s); } else if (bahayaMars(b.jenis)) gambarBahaya(b as Bahaya & { jenis: JenisMars }, d, s, this.#alat); else this.#JENIS[b.jenis]?.(b, d, s);
       }
       this.#aliran(d, dt, terang);
     }
@@ -140,7 +140,9 @@ export class Bahaya3D {
 
   readonly #JENIS: Partial<Record<Bahaya['jenis'], (b: Bahaya, d: Dunia, s: Ini) => void>> = {
     tinju: (b, _d, s) => {
-      for (const x of b.xs) this.#jalur(x, b.r, 60, s);
+      // Letaknya mengikuti kepalan di bos3d.ts: menggantung di atas jalurnya, lalu jatuh ke kapal di sepertiga ketukan terakhir.
+      const f = Math.max(0, Math.min(1, (s.q + 0.32) / 0.32)) ** 2;
+      for (const x of b.xs) { this.#jalur(x, b.r, 60, s); this.#sorot(x, 10 - 8 * f, 30 * (1 - f) + 3, 10, b.r, s); }
       // Dua tangan sekaligus: sela terlebar yang tersisa digelari karpet hijau.
       if (b.xs.length < 2 || s.q > 0.2) return;
       const tepi = [-BATAS.x, ...[...b.xs].sort((p, q) => p - q).flatMap((x) => [x - b.r, x + b.r]), BATAS.x]; let x = 0, r = 0;
@@ -150,7 +152,7 @@ export class Bahaya3D {
     lempar: (b, d, s) => {
       const { x, y, z } = letakLempar(b, d, this.#v), w = bersama.uWaktu.value, milik = d.kapal.bentuk ? 0x6affc0 : 0xffc84a; if (z < -9 || (b.balik && d.ketuk - b.balik >= 1)) return;
       this.#kumpulan.rongsok.tambah(SEMUA, x, y, z, 1.12 * mulus(-b.aba, -b.aba + 0.5, s.q), w * 3 + b.id, w * 2, 0, b.balik ? milik : 0xffffff, undefined, b.balik ? 2.4 : 1.8);
-      this.#tanda.cahaya(x, y, z + 1.5, b.balik ? 9 : 8 + z * 0.03, b.balik ? milik : 0xff4a20, (b.balik ? 0.8 : 0.6 + 0.4 * s.denyut) * s.kuat);
+      if (b.balik) this.#tanda.cahaya(x, y, z + 1.5, 9, milik, 0.8 * s.kuat); else if (s.q < 0.2) this.#sorot(x, y, z + 1.5, 5 + z * 0.05, b.r, s);
       if (s.dt && (s.q > -2 || b.balik) && z > 2) this.#hambur({ x, y, z: z + (b.balik ? -2 : 2), n: 1, warna: b.balik ? milik : 0xff8a40, ukuran: 1.1, laju: 2, umur: 0.4, terang: 2.4, jenis: 3, sebar: 0.8 });
       if (!b.balik && s.q < b.lama) this.#tanda.tambah(RUPA.sasar, b.xs[0]!, b.ys[0]!, 0, [9, 0, 0], [0, 9, 0], { kuat: s.kuat, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r, mundur: 3 });
     },
@@ -220,6 +222,8 @@ export class Bahaya3D {
     this.#tanda.tambah(RUPA.jalur, x, 0, 0, [r + 2.2, 0, 0], [0, 21, 0], { ...o, mundur: 3 });
     this.#tanda.tambah(RUPA.lantai, x, -10, panjang / 2 - 2, [r + 1.2, 0, 0], [0, 0, panjang / 2], o);
   }
+  /** Cahaya tepi di balik benda yang datang dan bayangannya di lantai: siluetnya lepas dari latar, dan jauhnya terbaca. */
+  #sorot(x: number, y: number, z: number, r: number, lebar: number, s: Ini) { this.#tanda.cahaya(x, y, z, r, MERAH, (0.3 + 0.2 * s.denyut) * s.kuat); this.#tanda.bayang(x, z, lebar, lebar * 0.8 + z * 0.05, s.kuat); }
   #perintah(b: Bahaya, s: Ini, w: number) { const jalan = b.jenis === 'jalan'; this.#tanda.tambah(RUPA.layar, 0, 0, 0, [1, 0, 0], [0, 1, 0], { w, kuat: s.kuat * (s.q >= b.lama ? 1 - mulus(b.lama, b.lama + 0.3, s.q) : 1), maju: s.q < 0 ? s.maju : 1 - Math.min(1, s.q / b.lama), nyala: s.nyala, kilat: jalan ? 1 : 0, r: innerWidth / innerHeight }); }
   #gambarOmbak(o: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>, b: Bahaya, d: Dunia, s: Ini) {
     const z = zJalan(b, d.ketuk, d.spb), x = b.xs[0]!, u = o.material.uniforms, jauh = b.aba * d.spb * LAJU_MAJU, sisi = x > 0 ? 1 : -1, X = sisi * 40, Z = z + 26; if (z < -26) return;

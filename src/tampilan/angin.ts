@@ -37,9 +37,11 @@ export class Angin {
     const a = this.arah, h = 1 - Math.exp(-dt * 6); a[0] += (dorong[0] - a[0]) * h; a[1] += (dorong[1] - a[1]) * h; this.#waktu += dt;
     const g = Math.hypot(...a), k = this.kuat = mulus(0.8, 8, g);
     for (let i = this.pita.length - 1; i >= 0; i--) { const q = this.pita[i]!; q.t += dt; q.z -= dt * 5; if (q.t > q.lama * (1 + q.ekor)) this.pita.splice(i, 1); }
+    // Angin yang baru datang langsung ramai, supaya arahnya terbaca sebelum kapal sempat hanyut.
+    const datang = Math.max(0, mulus(0.8, 8, Math.hypot(...dorong)) - k);
     if (k > 0.01) {
       const ex = a[0] / g, ey = a[1] / g, embus = 0.65 + 0.7 * Math.max(0, Math.sin(this.#waktu * 2.3)) ** 2;
-      this.#utang = Math.min(3, this.#utang + dt * (3 + 10 * k) * embus * this.banyak * (tenang ? 0.4 : 1));
+      this.#utang = Math.min(4, this.#utang + dt * (3 + 10 * k + 60 * datang) * embus * this.banyak * (tenang ? 0.4 : 1));
       for (; this.#utang >= 1; this.#utang--) this.#lahir(x, y, ex, ey, g, k);
     }
     this.#terbang(dt, x, y, k);
@@ -48,7 +50,7 @@ export class Angin {
   #lahir(x: number, y: number, ex: number, ey: number, g: number, k: number) {
     const acak = Math.random, z = 15 + acak() ** 1.3 * 42, lebar = 1 + z * 0.028, panjang = (30 + g * 2.4) * lebar, l = (acak() * 2 - 1) * 13 * lebar, ikal = acak() < 0.42 ? (l * (ex || 1) > 0 ? -1 : 1) : 0;
     const jalan = jalurSepoi(ex, ey, panjang, 0.2 + acak() * 0.16, acak() * 6, ikal), ax = x * 0.6 - ex * panjang * (0.5 + acak() * 0.2) - ey * l, ay = Math.max(-7, y * 0.6 - ey * panjang * (0.5 + acak() * 0.2) + ex * l), lama = (1.9 - 0.95 * k) * (ikal ? 1.25 : 1), n = 1 + Math.floor(acak() * 2.4);
-    for (let i = 0; i < n && this.pita.length < 30; i++) { const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.62 * lebar; this.pita.push({ jalan, x: ax - ey * s, y: ay + ex * s, z, t: -i * 0.09 - acak() * 0.04, lama, ekor: 0.42 + 0.12 * acak(), tebal: (0.13 + 0.09 * k) * lebar ** 0.5 * (i ? 0.5 : 1), kuat: (0.62 + 0.36 * k) * (i ? 0.65 : 1) }); }
+    for (let i = 0; i < n && this.pita.length < 30; i++) { const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.62 * lebar; this.pita.push({ jalan, x: ax - ey * s, y: ay + ex * s, z, t: -i * 0.09 - acak() * 0.04, lama, ekor: 0.42 + 0.12 * acak(), tebal: (0.15 + 0.09 * k) * lebar ** 0.5 * (i ? 0.5 : 1), kuat: (0.62 + 0.36 * k) * (i ? 0.65 : 1) }); }
   }
   #terbang(dt: number, x: number, y: number, k: number) {
     const [ax, ay] = this.arah, n = Math.round(LEMBAR * k * this.banyak ** 0.5), D = this.#daun;

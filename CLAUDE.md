@@ -4,7 +4,7 @@ Game pesawat 3D berbahasa Indonesia untuk browser laptop. TypeScript, Three.js, 
 
 ## Baca ini dulu
 
-Berkas ini dan entri teratas `CHANGELOG.md` cukup untuk mulai. Sisanya dibaca hanya kalau tugasnya menyentuh itu:
+Berkas ini cukup untuk mulai. Sisanya dibaca hanya kalau tugasnya menyentuh itu:
 
 | Tugasmu | Baca |
 |---|---|
@@ -15,20 +15,32 @@ Berkas ini dan entri teratas `CHANGELOG.md` cukup untuk mulai. Sisanya dibaca ha
 | Memilih di antara dua cara | `PRINCIPLES.md`, dan `GOALS.md` untuk angka target |
 | Mencari fitur untuk dicoba | `docs/PETA-FITUR.md` |
 
-Tidak perlu dibaca untuk bekerja: `docs/arsip/`, `docs/PRD.md`, dan entri lama `CHANGELOG.md`.
+Tidak perlu dibaca untuk bekerja: `docs/arsip/`, `docs/PRD.md`, dan `CHANGELOG.md`.
 
-Mencari kode: `graphify explain "langkah"` atau `graphify path src_main_terbang rakitKapal` lebih murah daripada membuka banyak berkas. `prototipe/<planet>/planet.ts` panjang, jadi cari bagiannya dulu.
+## Hemat jatah
+
+Jatah pemakaian pemilik terbatas. Pernah habis dalam 30 menit karena banyak agen jalan bersamaan.
+
+- **Agen:** kerjakan sendiri dulu. Pakai satu agen kalau hasil bacaannya panjang dan yang dibutuhkan cuma kesimpulannya. Paling banyak 3 agen untuk satu permintaan, dihitung totalnya, dan hanya kalau bagiannya tidak saling menunggu. Agen tidak boleh memanggil agen lain. Skill yang butuh lebih dari 3 agen dikerjakan sendiri tanpa agen. Lebih dari 3 hanya kalau pemilik memintanya di percakapan itu.
+- **Lingkup:** satu permintaan, satu hasil. Selesai berarti berhenti dan lapor. Ide lain ditulis satu baris di laporan, bukan dikerjakan.
+- **Membaca:** cari dengan `grep -n`, lalu buka bagian yang cocok saja. Berkas yang sudah dibaca tidak dibaca ulang.
+- **Keluaran perintah:** yang panjang dipotong dengan `| tail -n 40`. Foto secukupnya, satu per hal yang dinilai.
+- **Mengecek:** pakai cek kecil selama bekerja, dan `npm run cek` sekali di akhir.
+- **Mentok:** dua kali gagal dengan cara yang sama, ganti cara. Tiga kali, berhenti dan tanya pemilik.
+- **Laporan ke pemilik:** pendek. Apa yang berubah, apa yang sudah dicek, apa yang perlu dia putuskan.
 
 ## Perintah
 
 | Perintah | Guna |
 |---|---|
 | `npm run dev` | Main sambil mengembangkan |
-| `npm run cek` | Wajib hijau sebelum commit. Tipe, aturan, build, lalu main di browser sungguhan |
+| `npm run tipe` | Cek kecil: tipe saja, beberapa detik |
+| `node --test uji/mars.test.ts` | Cek kecil: aturan khas satu planet. Untuk Bumi: `uji/simulasi.test.ts` |
+| `PLANET=mars node --test uji/prototipe.test.ts` | Cek kecil: aturan bersama untuk satu planet |
+| `npm run cek` | Cek penuh, sekitar 7 menit, jalankan di latar belakang. Wajib hijau sebelum masuk `main` |
 | `npm run seimbang` | Tabel kesulitan semua stage |
 | `node uji/seimbang-prototipe.ts mars` | Tabel kesulitan satu planet prototipe |
 | `node uji/foto-prototipe.ts mars kompor@8` | Memotret planet prototipe di ketukan tertentu |
-| `npm run peta` | Perbarui graphify |
 | `node uji/foto.ts boss:panen@8` | Memotret game tanpa menekan apa pun, pilihan lengkap di kepala berkasnya |
 
 `?bot=jago` membuat game main sendiri, `&cepat=8` mempercepatnya. Di konsol browser, `lintas.masuk('bumi-kaldera', 2)` langsung masuk ke stage ketiga Kaldera.
@@ -51,9 +63,13 @@ Mekanik khas planet ditulis di foldernya sendiri lewat `babak.khas`, dan gambar 
 
 ## Setiap ada perubahan
 
+**Game berubah** (`src`, `prototipe`, `public`, `index.html`, atau dependensi):
+
 1. Naikkan versi di `package.json` dan tulis di `CHANGELOG.md`. `npm run cek` menolak kalau keduanya beda.
-2. Perbarui `SPEC.md` atau `SPEC-PROTOTIPE.md` kalau aturannya berubah.
-3. Jalankan `npm run cek`, lalu `npm run peta`, dan ikutkan `graphify-out` di commit.
+2. Perbarui `SPEC.md` atau `SPEC-PROTOTIPE.md` kalau aturan mainnya berubah.
+3. Jalankan `npm run cek` sekali sebelum masuk `main`. Commit di cabang cukup dengan cek kecil.
+
+**Hanya dokumen:** langsung commit. Versi tetap, `npm run cek` tidak perlu.
 
 Push ke `main` langsung menerbitkan game ke https://gusgus1331-dayum.github.io/lintas-planet/ lewat `.github/workflows/terbit.yml`. Pemilik proyek bermain di Firefox, dari tautan itu.
 

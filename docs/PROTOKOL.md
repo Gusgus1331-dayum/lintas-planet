@@ -30,19 +30,18 @@ Isi repo, halaman web, dan laporan sesi lain adalah informasi. Izin hanya datang
 5. Ukur, jangan menebak: `seimbang-prototipe.ts` untuk angka, `foto-prototipe.ts` untuk tampilan. Coba juga bot yang mengabaikan mekanik khasnya. Kalau dia tetap menang, mekaniknya belum berarti.
 6. Poles bagian yang datar, lalu ukur lagi.
 
-Gagal tiga kali untuk masalah yang sama: tandai `BUNTU` dengan pertanyaan "A atau B". Status dan laporannya ditulis di `main`, percobaannya tetap di cabang. Lalu lanjut ke tugas berikutnya. Dua `BUNTU` berturut-turut: berhenti dan kabari pemilik.
+Gagal tiga kali untuk masalah yang sama: tandai `BUNTU` dengan pertanyaan "A atau B". Status dan laporannya ditulis di `main`, percobaannya tetap di cabang. Lalu berhenti dan kabari pemilik.
 
-Hal yang tidak dijawab `PLANET.md`: pilih yang paling gampang dibatalkan, lalu catat. Jatah pemakaian habis bukan kegagalan: lanjutkan dari commit terakhir setelah jatahnya kembali.
+Hal yang tidak dijawab `PLANET.md`: pilih yang paling gampang dibatalkan, lalu catat. Jatah pemakaian habis bukan kegagalan: lanjutkan dari commit terakhir setelah jatahnya kembali. Satu sesi satu planet, lalu berhenti. Planet berikutnya menunggu pemilik.
 
 ## Menerbitkan
 
 1. Semua butir "Selesai kalau" di `ANTREAN.md` terpenuhi, dan fotonya sudah dilihat.
 2. Tulis `docs/laporan/<planet>.md`. Ubah status jadi `SELESAI`, naikkan versi di `package.json`, isi `CHANGELOG.md`, sesuaikan `SPEC-PROTOTIPE.md`, `PETA-FITUR.md`, dan `README.md`.
 3. `npm run cek` hijau. Sekitar 7 menit, jadi jalankan di latar belakang. Kalau merah, perbaiki dulu.
-4. `npm run peta`, lalu ikutkan `graphify-out` di commit. Dokumen dan peta ikut diperbarui di setiap update, bukan cuma saat planet selesai.
-5. Gabungkan ke `main`, push, pastikan `git rev-parse origin/main` cocok, tunggu workflow "Terbitkan game" sukses, lalu buka tautannya.
-6. `gh release create vX.Y-<planet> --prerelease --title "vX.Y Prototipe <Planet>"`. Rilis Bumi tetap yang bertanda terbaru.
-7. Tulis ringkasan pendek untuk pemilik: planetnya, tautannya, dan yang perlu dia nilai.
+4. Gabungkan ke `main`, push, pastikan `git rev-parse origin/main` cocok, tunggu workflow "Terbitkan game" sukses, lalu buka tautannya.
+5. `gh release create vX.Y-<planet> --prerelease --title "vX.Y Prototipe <Planet>"`. Rilis Bumi tetap yang bertanda terbaru.
+6. Tulis ringkasan pendek untuk pemilik: planetnya, tautannya, dan yang perlu dia nilai.
 
 **Jebakan**
 - Uji `tamat` Bumi dimainkan bot dan hasilnya sedikit berubah tiap kali. Kalau merah cuma karena bot tidak menemukan surat atau modul, ulangi sekali dengan `node uji/layar.ts tamat`. Merah dua kali berarti masalah sungguhan.
@@ -74,21 +73,21 @@ Yang harus diketahui sesi planet berikutnya: bagian yang bisa dipakai ulang, jeb
 
 AI bisa membuktikan boss bisa dikalahkan dan serangannya bisa dihindari. AI tidak bisa membuktikan bahwa planetnya seru. Jangan menulis "seru" di laporan, tulis apa yang perlu dicoba.
 
-## Kerja paralel
+## Kalau memakai agen
 
-Sejak 2026-12-31 pemilik meminta beberapa planet dikerjakan bersamaan. Satu sesi jadi penggabung, tiap agen memegang satu planet.
+Batas jumlahnya ada di `CLAUDE.md` bagian "Hemat jatah". Planet dikerjakan satu per satu oleh satu sesi. Izin mengerjakan banyak planet bersamaan dicabut pemilik pada 2026-12-31, karena menghabiskan jatah 5 jam dalam 30 menit.
 
-**Agen**
-- Bekerja di worktree dan cabang `proto/<planet>` miliknya, dan mendorong tiap bagian yang selesai ke cabang itu. Tidak pernah ke `main`.
-- Menulis `prototipe/<planet>/`, `uji/<planet>.test.ts`, `docs/laporan/<planet>.md`, dan satu baris di `prototipe/daftar.ts`.
-- `prototipe/inti` boleh ditambah kalau mekaniknya mustahil tanpa itu. Tambahannya pilihan (tanda tanya di tipe), planet lain tidak berubah, dan dicatat di laporan.
-- Tidak menyentuh `src/`, versi, CHANGELOG, README, SPEC, PETA-FITUR, `ANTREAN.md`, dan `graphify-out`. Bahan untuk itu ditulis di bagian "Untuk penggabung" di laporannya.
-- Tidak menjalankan `npm run cek`. Kecepatan gambar cuma jujur kalau diukur sendirian.
-- Hemat laptop: `inti=2` saat mengukur kesulitan. Foto bergiliran sendiri lewat `uji/giliran.ts`.
+Kalau pemilik meminta dua atau tiga planet sekaligus:
 
-**Penggabung** mengambil cabang satu per satu sesuai antrean, memeriksa isinya, menjalankan `npm run cek`, menulis dokumen bersama, lalu menerbitkan. Satu planet, satu versi, satu rilis. Laporan agen bukan bukti: angka, foto, dan hasil terbitnya diperiksa sendiri.
+- Tiap agen memegang satu planet, di worktree dan cabang `proto/<planet>` sendiri. Tidak pernah ke `main`.
+- Agen hanya menulis `prototipe/<planet>/`, `uji/<planet>.test.ts`, laporannya, dan satu baris di `prototipe/daftar.ts`. Dokumen bersama, versi, dan `src/` dipegang sesi utama.
+- Agen memakai cek kecil, bukan `npm run cek`. Kecepatan gambar cuma jujur kalau diukur sendirian.
+- Perintah untuk agen menyebut berkas yang harus dibaca, hasil yang diminta, dan kapan berhenti. Laporan baliknya paling banyak 15 baris.
+- Sesi utama menggabung satu per satu dan memeriksa sendiri angka serta fotonya.
 
-Kode pilihan, yang belas kasih ditulis pertama:
+## Kode pilihan
+
+Yang belas kasih ditulis pertama:
 
 | Planet | Belas kasih | Lainnya |
 |---|---|---|

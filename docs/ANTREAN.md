@@ -18,7 +18,7 @@ Status: `ANTRE`, `JALAN`, `SELESAI`, `BUNTU`. Terbit berurutan dari atas.
 
 Kalau ada tugas yang dilewati, pakai nomor versi berikutnya yang kosong.
 
-Sejak 2026-12-31 T3 sampai T8 dikerjakan paralel, masing-masing di cabang `proto/<planet>`. Digabung dan terbit satu per satu. Aturannya di `PROTOKOL.md` bagian "Kerja paralel".
+Sejak 2026-12-31 T3 sampai T8 dikerjakan paralel, masing-masing di cabang `proto/<planet>`. Cara itu tidak dipakai lagi, lihat `PROTOKOL.md` bagian "Kalau memakai agen".
 
 ## Syarat semua planet (T1 sampai T8)
 

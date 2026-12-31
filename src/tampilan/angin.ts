@@ -46,9 +46,9 @@ export class Angin {
   }
   /** Datang berkelompok: satu goresan utama dan satu atau dua yang mengiringinya lebih tipis, seperti goresan kuas. */
   #lahir(x: number, y: number, ex: number, ey: number, g: number, k: number) {
-    const acak = Math.random, z = 8 + acak() ** 1.4 * 44, lebar = 1 + z * 0.028, panjang = (30 + g * 2.4) * lebar, l = (acak() * 2 - 1) * 13 * lebar, ikal = acak() < 0.42 ? (l * (ex || 1) > 0 ? -1 : 1) : 0;
+    const acak = Math.random, z = 15 + acak() ** 1.3 * 42, lebar = 1 + z * 0.028, panjang = (30 + g * 2.4) * lebar, l = (acak() * 2 - 1) * 13 * lebar, ikal = acak() < 0.42 ? (l * (ex || 1) > 0 ? -1 : 1) : 0;
     const jalan = jalurSepoi(ex, ey, panjang, 0.2 + acak() * 0.16, acak() * 6, ikal), ax = x * 0.6 - ex * panjang * (0.5 + acak() * 0.2) - ey * l, ay = Math.max(-7, y * 0.6 - ey * panjang * (0.5 + acak() * 0.2) + ex * l), lama = (1.9 - 0.95 * k) * (ikal ? 1.25 : 1), n = 1 + Math.floor(acak() * 2.4);
-    for (let i = 0; i < n && this.pita.length < 30; i++) { const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.62 * lebar; this.pita.push({ jalan, x: ax - ey * s, y: ay + ex * s, z, t: -i * 0.09 - acak() * 0.04, lama, ekor: 0.42 + 0.12 * acak(), tebal: (0.15 + 0.11 * k) * lebar ** 0.5 * (i ? 0.5 : 1), kuat: (0.62 + 0.36 * k) * (i ? 0.65 : 1) }); }
+    for (let i = 0; i < n && this.pita.length < 30; i++) { const s = (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.62 * lebar; this.pita.push({ jalan, x: ax - ey * s, y: ay + ex * s, z, t: -i * 0.09 - acak() * 0.04, lama, ekor: 0.42 + 0.12 * acak(), tebal: (0.13 + 0.09 * k) * lebar ** 0.5 * (i ? 0.5 : 1), kuat: (0.62 + 0.36 * k) * (i ? 0.65 : 1) }); }
   }
   #terbang(dt: number, x: number, y: number, k: number) {
     const [ax, ay] = this.arah, n = Math.round(LEMBAR * k * this.banyak ** 0.5), D = this.#daun;

@@ -25,7 +25,7 @@ Jatah pemakaian pemilik terbatas. Pernah habis dalam 30 menit karena banyak agen
 - **Lingkup:** satu permintaan, satu hasil. Selesai berarti berhenti dan lapor. Ide lain ditulis satu baris di laporan, bukan dikerjakan.
 - **Membaca:** cari dengan `grep -n`, lalu buka bagian yang cocok saja. Berkas yang sudah dibaca tidak dibaca ulang.
 - **Keluaran perintah:** yang panjang dipotong dengan `| tail -n 40`. Foto secukupnya, satu per hal yang dinilai.
-- **Mengecek:** pakai cek kecil selama bekerja, dan `npm run cek` sekali di akhir.
+- **Mengecek:** jalankan cek kecil untuk bagian yang diubah saja, lalu `npm run cek` sekali di akhir. Yang sudah hijau tidak diulang kalau kodenya tidak berubah. Mengukur dan membandingkan dengan versi lama hanya kalau diminta, atau kalau kesulitan planetnya berubah.
 - **Mentok:** dua kali gagal dengan cara yang sama, ganti cara. Tiga kali, berhenti dan tanya pemilik.
 - **Laporan ke pemilik:** pendek. Apa yang berubah, apa yang sudah dicek, apa yang perlu dia putuskan.
 

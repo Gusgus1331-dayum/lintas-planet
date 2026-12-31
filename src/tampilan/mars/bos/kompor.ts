@@ -27,7 +27,7 @@ const tempel = (r: number, a: number, lebar: number, tinggi: number, y: number, 
 
 export function kompor(pasang: Pasang): Boneka {
   const g = new THREE.Group(), badan = grupBaru(g); badan.scale.setScalar(BESAR);
-  const cat: Kulit = { w: 0x4f8a9c, k: 0.6, l: 0.25, n: 0.16 }, tua: Kulit = { w: 0x35606e, k: 0.8, l: 0.3, n: 0.1 }, krem: Kulit = { w: 0xeadfc2, k: 0.7, n: 0.16 }, merah: Kulit = { w: 0xc23a26, k: 0.7, n: 0.2 }, gelap: Kulit = { w: 0x14100f, k: 0.95 }, emas: Kulit = { w: 0xffb43c, k: 0.4, l: 0.3, n: 0.5 }, kuning: Kulit = { w: 0xe8b030, k: 0.8, n: 0.2 };
+  const cat: Kulit = { w: 0x2fa2be, k: 0.6, l: 0.15, n: 0.42 }, tua: Kulit = { w: 0x2c6c80, k: 0.8, l: 0.2, n: 0.24 }, krem: Kulit = { w: 0xeadfc2, k: 0.7, n: 0.3 }, merah: Kulit = { w: 0xd8402a, k: 0.7, n: 0.36 }, gelap: Kulit = { w: 0x14100f, k: 0.95 }, emas: Kulit = { w: 0xffb43c, k: 0.4, l: 0.3, n: 0.5 }, kuning: Kulit = { w: 0xf0b428, k: 0.8, n: 0.4 };
   const drum = penyok(bubut([[-2.95, 0], [-2.95, 2.3], [-2.6, 2.9], [-1.5, 3.2], [-0.4, 3.3], [0.7, 3.25], [1.7, 3], [2.35, 2.45], [2.5, 1.9], [2.5, 0]], 44).rotateX(-PI / 2), [[[-2.7, 1.2, 1.9], 1.5, 0.16], [[3.1, -1, 1], 1.7, 0.17], [[1.6, 2.4, 1.6], 1.1, 0.12], [[-2.6, -2, 1.4], 1.2, 0.12]]);
   pasang(gabung(bagian(drum, cat, NOL, NOL, 1, true), bagian(cincin(3.02, 0.17, 44, 6), krem, [0, 1.72, 0], [PI / 2, 0, 0], 1, true), bagian(cincin(3.16, 0.2, 44, 6), tua, [0, -1.9, 0], [PI / 2, 0, 0], 1, true),
     // Tempelan: garis balap, plester silang, hati yang sudah pudar, dan stiker garis bahaya.
@@ -45,14 +45,14 @@ export function kompor(pasang: Pasang): Boneka {
   pasang(gabung(bagian(bubut([[-0.4, 1.3], [0.9, 1.75], [1.5, 2.12], [1.62, 2.1], [1.5, 1.86], [0.7, 1.35], [0, 0.95], [-0.1, 0]], 30), emas, NOL, NOL, 1, true), bagian(cincin(2.08, 0.16, 34, 8), BESI, [0, 0, 1.45], NOL, 1, true)), 'logam', corong);
   const bentuk = new THREE.Shape([[-1.04, 0], [1.04, 0], [0.62, -1.02], [0, -1.78], [-0.62, -1.02]].map(([x, y]) => new THREE.Vector2(x, y)));
   const kelopak = Array.from({ length: KELOPAK }, (_, i) => {
-    const putar = new THREE.Group(); putar.rotation.z = i * PI * 2 / KELOPAK; putar.position.z = 1.6; corong.add(putar); const q = grupBaru(putar, 0, 1.8, 0);
+    const putar = new THREE.Group(); putar.rotation.z = (i + 0.5) * PI * 2 / KELOPAK; putar.position.z = 1.6; corong.add(putar); const q = grupBaru(putar, 0, 1.8, 0);
     pasang(gabung(bagian(new THREE.ExtrudeGeometry(bentuk, { depth: 0.12, bevelSize: 0.03, bevelThickness: 0.04, bevelSegments: 1 }), i % 2 ? { w: 0x3a3634, k: 0.6, l: 0.6, n: 0.12 } : kuning, NOL), bagian(new THREE.ExtrudeGeometry(bentuk, { depth: 0.05, bevelEnabled: false }), emas, [0, 0, -0.1], NOL, [0.92, 0.92, 1]), bagian(tabung(0.13, 0.13, 1.5, 8), BESI, [0, 0, 0.05], [0, 0, PI / 2], 1, true)), 'logam', q); return q;
   });
 
   // Mata, alis, dan sirene kecil di dua sisi kompornya.
   const m = mata(1.12, 0xff9a2c, 0x35606e); m.m.position.set(0, 1.72, 3.2); m.m.rotation.x = -0.12; badan.add(m.m);
   pasang(bagian(cincin(1.16, 0.2, 28, 8), krem, [0, 1.72, 3.1], [-0.12, 0, 0], 1, true), 'polos', badan);
-  const alis = grupBaru(badan, 0, 2.95, 3.35); pasang(bagian(kotak(2.5, 0.4, 0.45), { w: 0x2a1d18, k: 0.9 }), 'polos', alis);
+  const alis = grupBaru(badan, 0, 2.75, 3.6); pasang(gabung(bagian(kotak(2.7, 0.42, 0.5), merah), bagian(kotak(0.5, 0.46, 0.54), krem, [0.85, 0, 0])), 'polos', alis);
   const sirene = [-1, 1].map((s) => { const b = bahanNyala(), q = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8), b); q.position.set(s * 2.35, 2.75, 1.1); badan.add(q); return b; });
   const untai = [0, 1].map((n) => { const b = bahanNyala(); badan.add(new THREE.Mesh(gabung(...Array.from({ length: 11 }, (_, i) => i).filter((i) => i % 2 === n).map((i) => { const a = (i - 5) * 0.27; return bagian(bola(0.17, 8), krem, [Math.sin(a) * 3.36, -2.02 - Math.cos((i - 5) * PI) * 0.06, Math.cos(a) * 3.36], NOL, 1, true); })), b)); return b; });
 
@@ -66,10 +66,10 @@ export function kompor(pasang: Pasang): Boneka {
 
   const toa = [0, 1, 2, 3].map((i) => {
     const s = i < 2 ? -1 : 1, t = grupBaru(g), rumah = new V(s * 6.2, i % 2 ? -3.3 : 3.6, 1.6);
-    pasang(gabung(bagian(bubut([[-1.5, 0], [-1.5, 0.62], [-0.7, 0.62], [-0.5, 0.5], [0.3, 0.8], [0.95, 1.2], [1.4, 1.72], [1.5, 1.74], [1.42, 1.58], [0.9, 1.06], [0.2, 0.62], [0, 0]], 26), krem, NOL, NOL, 1, true), bagian(cincin(1.7, 0.13, 30, 6), i % 3 ? merah : tua, [0, 0, 1.46], NOL, 1, true), bagian(cincin(0.68, 0.1, 18, 6), BESI, [0, 0, -0.9], NOL, 1, true)), 'polos', t);
+    pasang(gabung(bagian(bubut([[-1.5, 0], [-1.5, 0.62], [-0.7, 0.62], [-0.5, 0.5], [0.3, 0.8], [0.95, 1.2], [1.4, 1.72], [1.5, 1.74], [1.42, 1.58], [0.9, 1.06], [0.2, 0.62], [0, 0]], 26), krem, NOL, NOL, 1, true), bagian(cincin(1.7, 0.13, 30, 6), i % 3 ? merah : krem, [0, 0, 1.46], NOL, 1, true), bagian(cincin(0.68, 0.1, 18, 6), BESI, [0, 0, -0.9], NOL, 1, true)), 'polos', t);
     const n = bahanNyala(), suara = new THREE.Mesh(new THREE.CircleGeometry(0.72, 20), n); suara.position.z = 0.42; t.add(suara);
     // Tutup panci, supaya dia bisa pura-pura tutup mulut.
-    const tutup = grupBaru(t, 0, 1.62, 1.55); pasang(gabung(bagian(bubut([[0, 1.72], [0.1, 1.7], [0.42, 0.9], [0.5, 0]], 24), i % 3 ? tua : cat, [0, -1.62, 0], NOL, 1, true), bagian(bola(0.26, 8), BESI, [0, -1.62, 0.62], NOL, 1, true)), 'logam', tutup);
+    const tutup = grupBaru(t, 0, 1.62, 1.55); pasang(gabung(bagian(bubut([[0, 1.72], [0.1, 1.7], [0.42, 0.9], [0.5, 0]], 24), i % 3 ? krem : merah, [0, -1.62, 0], NOL, 1, true), bagian(cincin(1.1, 0.09, 26, 5), i % 3 ? tua : krem, [0, -1.62, 0.34], NOL, 1, true), bagian(bola(0.28, 8), gelap, [0, -1.62, 0.62], NOL, 1, true)), 'logam', tutup);
     return { t, tutup, n, rumah, s, buka: 0, pangkal: new V(s * 2.75, i % 2 ? -1.2 : 1.5, -0.9), jatuh: false };
   });
   const ruas = new THREE.InstancedMesh(gabung(bagian(tabung(0.34, 0.34, 1.05, 8), gelap, NOL, [PI / 2, 0, 0], 1, true), bagian(cincin(0.4, 0.12, 12, 6), KARAT, NOL, NOL, 1, true)), (alis.children[0] as THREE.Mesh).material, RUAS * 4);
@@ -121,12 +121,12 @@ export function kompor(pasang: Pasang): Boneka {
       buka = campur(buka, mati ? (mati < 0.5 ? 1 : 0.1) : (rehat > 0.5 ? 0.3 + 0.12 * napas : 0.74 + kembung * 0.26 - oceh * 0.14 - hentak * 0.3 + marah * 0.14) * muncul * (Math.sin(w * 0.9) > 0.995 ? 0 : 1), 1 - Math.exp(-dt * 18));
       m.u.buka.value = Math.max(0.04, Math.min(1, buka)); m.u.miring.value = (0.22 + oceh * 0.12) * bicara * (Math.floor(k / 4) % 2 ? 1 : -1); m.u.lihat.value.set(jepit((d.x - b.x) * 0.055, 0.85) + napas * 0.1, rehat > 0.5 ? 0.35 : jepit((d.y - b.y) * 0.06, 0.75)); if (mati > 0.5) m.u.lihat.value.set(Math.cos(w * 20) * 0.6, Math.sin(w * 20) * 0.6);
       m.u.warna.value.setRGB(1, 0.36, 0.03).lerp(MURKA, marah * bicara); m.u.terang.value = (1.35 + 0.5 * denyut + kembung) * muncul * (1 - rehat * 0.45) * Math.max(0, 1 - Math.max(0, mati - 1.4));
-      if (!mati) { alis.rotation.z = (Math.floor(k / 4) % 2 ? 1 : -1) * (0.2 + oceh * 0.12) * bicara + rehat * 0.05; alis.position.y = 2.95 + oceh * 0.28 + kembung * 0.3 - marah * 0.15 * bicara + rehat * 0.18 - hentak * 0.3; }
+      if (!mati) { alis.rotation.z = (Math.floor(k / 4) % 2 ? 1 : -1) * (0.2 + oceh * 0.12) * bicara + rehat * 0.05; alis.position.y = 2.75 + oceh * 0.28 + kembung * 0.3 - marah * 0.15 * bicara + rehat * 0.18 - hentak * 0.3; }
 
       // ---------- Api dan lampu ----------
       const besar = hidup * (1 + marah * 0.35 - rehat * 0.62) * (0.8 + 0.3 * denyut) + kobar * 0.95 + (mati && mati < 0.5 ? 1 : 0);
       lidah.forEach((q, i) => { const s = 0.85 + 0.25 * Math.sin(w * (13 + i * 2.3) + i * 1.9); q.scale.set(0.75 + besar * 0.3, Math.max(0.01, besar * s), 0.75 + besar * 0.3); q.rotation.set(Math.sin(w * 7 + i) * 0.1, i, Math.sin(w * 9 + i * 2) * 0.12 - goyang * 0.15); });
-      warnaApi[0]!.color.setRGB(3, 0.7 + kobar * 0.5, 0.1); warnaApi[1]!.color.setRGB(3.2, 2 + kobar * 0.6, 0.5); api.visible = besar > 0.03;
+      warnaApi[0]!.color.setRGB(2.6, 0.42 + kobar * 0.4, 0.04); warnaApi[1]!.color.setRGB(3, 1.5 + kobar * 0.6, 0.25); api.visible = besar > 0.03;
       const genap = Math.floor(k) % 2; untai.forEach((q, i) => q.color.setRGB(2.4, 1.3, 0.4).multiplyScalar(mati ? 0.05 : i === genap ? 0.25 + 0.75 * denyut : 0.12)); const nadi = marah * hidup * (0.25 + 0.75 * denyut); sirene.forEach((q, i) => q.color.setRGB(0.2 + 4 * nadi * (i === genap ? 1 : 0.15), 0.05 + 0.2 * nadi, 0.04));
       a.set(0, 4.4, 0.5).applyMatrix4(badan.matrix); if (besar > 0.1) tanda.cahaya(a.x, a.y, -a.z, 3.4 + besar * 1.6, 0xff8a30, 0.22 + kobar * 0.4); if (nadi > 0.05) tanda.cahaya(a.x, a.y - 1, -a.z, 9, MERAH, nadi * 0.3);
       if (terbuka > 0.05) { a.set(0, -0.95, 5).applyMatrix4(badan.matrix); tanda.cahaya(a.x, a.y, -a.z, 6.5, 0xffc050, terbuka * (0.5 + 0.3 * denyut)); }

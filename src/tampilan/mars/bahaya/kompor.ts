@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { Bahaya } from '../../../aturan/bahaya.ts';
 import type { Dunia } from '../../../aturan/simulasi.ts';
 import { hertz } from '../../musik.ts';
-import { NOL, PI, bagian, batu, gabung, kerucut } from '../../rakit.ts';
+import { NOL, PI, bagian, batu, cincin, gabung, kerucut } from '../../rakit.ts';
 import { RUPA, mulus } from '../../tanda.ts';
 import type { KelompokBahaya } from './alat.ts';
 
@@ -21,11 +21,11 @@ export function letakToa(b: Bahaya, n: number, d: Dunia) {
   return { i: sisi * 2 + (b.ys.length > 1 ? +(y < 0) : (b.id >> 1) % 2), x: bos.x + (sisi ? 6.6 : -6.6), y: Math.max(-7.5, Math.min(7.5, y)), z: bos.z - 4 };
 }
 
-/** Bingkai lonjong yang pinggir atas dan bawahnya bergerigi seperti gambar suara. Setengah lebar dan setengah tingginya 1. */
+/** Bingkai suara: pinggir luarnya rata di batas kena, giginya masuk ke dalam seperti rekaman suara. Dirakit selebar aslinya supaya tebalnya rata, lalu dikecilkan jadi setengah lebar dan setengah tinggi 1. */
 function gelombang() {
-  const t: THREE.Vector3[] = [], N = 132, pangkat = (v: number) => Math.sign(v) * Math.abs(v) ** 0.5;
-  for (let i = 0; i < N; i++) { const u = i / N * PI * 2, x = pangkat(Math.cos(u)), y = pangkat(Math.sin(u)), gigi = Math.abs(x) < 0.86 ? (i % 2 ? 0.1 : -0.1) * (0.4 + 0.6 * Math.abs(Math.sin(i * 1.7))) : 0; t.push(new THREE.Vector3(x, y + Math.sign(y) * gigi, 0)); }
-  return bagian(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(t, true, 'catmullrom', 0.1), N * 2, 0.034, 4, true), { w: 0xffffff, k: 1, n: 1 });
+  const t: THREE.Vector3[] = [], X = 19, Y = 3, N = 44, sisi = (s: number) => { for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1, keras = 0.25 + 1.1 * Math.abs(Math.sin(i * 0.9) * Math.cos(i * 0.31)); t.push(new THREE.Vector3(s * u * (X - 1.5), s * (Y - (i % 2 ? keras : 0)), 0)); } t.push(new THREE.Vector3(s * X, 0, 0)); };
+  sisi(1); sisi(-1); // searah jarum jam: atas, ujung kanan, bawah, ujung kiri
+  return bagian(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(t, true, 'catmullrom', 0), t.length * 3, 0.15, 4, true), { w: 0xffffff, k: 1, n: 1 }, NOL, NOL, [1 / X, 1 / Y, 1]);
 }
 /** Kembang api: jarum yang menyebar ke segala arah, sejauh 1. */
 const kembang = () => gabung(...Array.from({ length: 34 }, (_, i) => {
@@ -37,25 +37,26 @@ const MERAH = 0xff3c14, KUNING = 0xffb440;
 export const kompor: KelompokBahaya = {
   bentuk: {
     komporGelombang: [64, { tekstur: 'polos', lekuk: 0 }, gelombang],
+    komporHirup: [12, { tekstur: 'polos', lekuk: 0 }, () => bagian(cincin(1, 0.05, 30, 5), { w: 0xffffff, n: 1 })],
     komporBara: [48, { tekstur: 'polos' }, () => gabung(bagian(batu(0.8, 5, 0.4, 1), { w: 0xffffff, n: 1 }), ...[0, 1, 2, 3, 4, 5].map((i) => bagian(batu(0.34, 20 + i, 0.5, 0), { w: 0x241410, k: 1 }, [Math.cos(i * 2.4) * 0.66, i * 0.22 - 0.55, Math.sin(i * 2.4) * 0.66])))],
     komporKembang: [12, { tekstur: 'polos', lekuk: 0 }, kembang],
     komporPeluru: [12, { tekstur: 'polos', lekuk: 0 }, () => bagian(new THREE.OctahedronGeometry(1), { w: 0xffffff, n: 1 }, NOL, NOL, [0.34, 0.34, 1.7])],
   },
   gambar: {
     teriak(b, d, s, a) {
-      const bos = asal(d), n = a.tenang ? 3 : 5;
+      const bos = asal(d), n = a.tenang || b.lama < 0.5 ? 3 : 5;
       b.ys.forEach((y, j) => {
         a.tanda.tambah(RUPA.jalur, 0, y, 0, [0, b.r + 2.2, 0], [34, 0, 0], { kuat: s.kuat, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r, mundur: 3 });
         const m = letakToa(b, j, d), hirup = s.q + TEMPUH;
         if (hirup < 0) { // toanya menghirup: cincin mengecil masuk ke corongnya, satu tiap setengah ketukan
           const u = ((hirup * 2) % 1 + 1) % 1, siap = mulus(-b.aba, -TEMPUH, s.q);
-          a.taruh('komporGelombang', m.x, m.y, m.z - 2.4 * (1 - u), 0.7 + 3 * (1 - u), 0, 0, 0, KUNING, 1, (0.25 + siap) * u * 1.4);
+          a.taruh('komporHirup', m.x, m.y, m.z - 2.4 * (1 - u), 0.7 + 3 * (1 - u), 0, 0, 0, KUNING, 1, (0.25 + siap) * u * 1.4);
         }
         a.tanda.cahaya(m.x, m.y, m.z - 1, 5.5, 0xff8030, s.kuat * mulus(-0.7, 0, hirup) * (1 - mulus(0, b.lama + 0.4, hirup)));
         for (let i = n - 1; i >= 0; i--) {
-          const f = (hirup - i / (n - 1) * b.lama) / TEMPUH; if (f <= 0 || f > 1.22) continue;
+          const f = (hirup - i / (n - 1) * b.lama) / TEMPUH; if (f <= 0 || f > 1.07) continue; // lewat dari kapal langsung hilang, supaya tidak menutupi layar
           const g = Math.min(1, f), z = m.z * (1 - f), lebar = campur(1.8, 19, g ** 1.3), tinggi = campur(1.6, b.r, g);
-          a.taruh('komporGelombang', campur(m.x, 0, g), campur(m.y, y, g), z, lebar, 0, 0, 0, i % 2 ? KUNING : MERAH, 1, (i ? 1.1 : 2.4) * (1 - mulus(1, 1.22, f)), tinggi);
+          a.taruh('komporGelombang', campur(m.x, 0, g), campur(m.y, y, g), z, lebar, 0, 0, 0, i % 2 ? KUNING : MERAH, 1, i ? 1.1 : 2.4, tinggi);
           if (!i && f < 1) a.tanda.bayang(campur(bos.x, 0, g), z, lebar, 1.4, s.kuat * 0.7);
         }
       });
@@ -67,7 +68,7 @@ export const kompor: KelompokBahaya = {
         const letak = (u: number) => [campur(bos.x, x, u), campur(yb, y, u) + Math.sin(u * PI) * 5, campur(zb, 0, u)] as const;
         if (f <= 0) { const siap = mulus(-b.aba, -TEMPUH, s.q); a.taruh('komporBara', bos.x, yb + siap * 1.2, zb, 0.3 + siap * 0.8, a.w * 5, a.w * 7, 0, 0xffa030, undefined, 1 + siap * 2); return; }
         if (f < 1) {
-          for (let e = a.tenang ? 2 : 5; e >= 0; e--) { const u = f - e * 0.032; if (u > 0) a.taruh('komporBara', ...letak(u), (1.1 + 0.35 * u) * (1 - e * 0.15), a.w * 6 + e, a.w * 8 + b.id, e, e ? MERAH : 0xffc050, undefined, e ? 1.8 - e * 0.25 : 3); }
+          for (let e = a.tenang ? 2 : 5; e >= 0; e--) { const u = f - e * 0.036; if (u > 0) a.taruh('komporBara', ...letak(u), (1.1 + 0.35 * u) * 0.68 ** e, a.w * 6 + e, a.w * 8 + b.id, e, e ? MERAH : 0xff9a30, undefined, e ? 1.8 - e * 0.25 : 1.9); }
           const [px, py, pz] = letak(f); a.tanda.cahaya(px, py, pz, 4.2, 0xff8a30, s.kuat * 0.8); a.tanda.bayang(px, pz, 1.8, 2.4, s.kuat);
           if (Math.random() < s.dt * 45) a.hambur({ x: px, y: py, z: pz, n: 2, warna: 0xffb050, ukuran: 0.22, laju: 5, umur: 0.45, terang: 5, berat: 5 });
         } else if (s.q < b.lama + 0.35) a.taruh('komporKembang', x, y, 0, b.r * (0.45 + 0.55 * mulus(0, 0.14, s.q)), 0, 0, b.id * 1.3 + s.q * 0.5, i || b.id % 2 ? KUNING : 0xff7a2c, undefined, 3.2 * (1 - mulus(0.1, b.lama + 0.35, s.q)));

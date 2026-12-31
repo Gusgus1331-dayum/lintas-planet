@@ -4,7 +4,8 @@ import { LAGU_MARS } from './laguMars.ts';
 import type { IdLagu } from './tipe.ts';
 
 export type IdAlat = 'kick' | 'kickKeras' | 'kickPecah' | 'snare' | 'snareMars' | 'sikat' | 'tepuk' | 'jentik' | 'hat' | 'hatBuka' | 'kocok' | 'tamborin' | 'kayu' | 'jam' | 'kendang' | 'tom' | 'besi' | 'uap' | 'krash' | 'gong' | 'desir' | 'cap'
-  | 'gitar' | 'cuk' | 'siter' | 'piano' | 'elpiano' | 'kotak' | 'lonceng' | 'bilah' | 'kaca' | 'gambang' | 'suling' | 'siul' | 'biola' | 'terompet' | 'organ' | 'sinar' | 'lirih' | 'paduan' | 'alas' | 'es' | 'gerinda' | 'basPetik' | 'basSynth' | 'tuba' | 'asam';
+  | 'gitar' | 'cuk' | 'siter' | 'piano' | 'elpiano' | 'kotak' | 'lonceng' | 'bilah' | 'kaca' | 'gambang' | 'suling' | 'siul' | 'biola' | 'terompet' | 'organ' | 'sinar' | 'lirih' | 'paduan' | 'alas' | 'es' | 'gerinda' | 'basPetik' | 'basSynth' | 'tuba' | 'asam'
+  /* Mars */ | 'gambus' | 'tanduk' | 'tanah' | 'piring';
 /** 0 dasar, 1 melodi, 2 bel dan hiasan, 3 ramai, 4 cuma saat boss marah. */
 export type Lapis = 0 | 1 | 2 | 3 | 4;
 /** [lapis, alat, kuat, pola]. */

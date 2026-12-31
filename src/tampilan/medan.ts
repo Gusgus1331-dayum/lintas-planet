@@ -237,8 +237,8 @@ export class Pemandangan {
     return { ke: NaN, g, medan, hias, uap: [] };
   }
 
-  #isi(p: Petak, ke: number) {
-    p.ke = ke;
+  #isi(p: Petak, nomor: number) {
+    p.ke = nomor; const ke = nomor + (this.#suasana.mulai ?? 0);
     const id = this.#id, def = this.#suasana.medan, s0 = ke * PETAK, md = def ? MEDAN[def] : null;
     if (p.medan && md) {
       const { nx, nz } = p.medan.userData as { nx: number; nz: number }, a = p.medan.geometry.attributes, pos = a.position!, nor = a.normal!, col = a.color!;

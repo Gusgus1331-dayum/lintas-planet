@@ -65,6 +65,7 @@ vec3 beriKabut(vec3 warna, vec3 pos){
 export interface OpsiBahan {
   tekstur?: JenisTekstur; /** Ulangan tekstur per satuan jarak. */ skala?: number; warna?: number; kasar?: number; logam?: number;
   /** Kekuatan lekuk permukaan. */ lekuk?: number;
+  /** Riak angin di pasir, 0 sampai 1. Hanya untuk bahan `dunia`. */ riak?: number;
   /** Tekstur menempel di dunia yang bergerak, bukan di benda. */ dunia?: boolean; /** Tekstur untuk bagian landai. */ landai?: JenisTekstur;
   /** Warna tiap benda mengalikan seluruh permukaan, bukan hanya bagian yang menyala. */ kalikan?: boolean;
   /** Jendela menyala di sisi gedung. */ jendela?: boolean;
@@ -96,7 +97,7 @@ export class PabrikBahan {
     const kilat = { value: new THREE.Color(0, 0, 0) };
     const u: Record<string, THREE.IUniform> = { tWarna: { value: null }, tArah: { value: null }, tWarna2: { value: null }, tArah2: { value: null }, uSkala: { value: o.skala ?? 0.35 }, uLekuk: { value: o.lekuk ?? 1 }, uKilat: kilat, uGoyang: { value: o.goyang ?? 0 }, uIkut: { value: o.ikut ?? 0 }, uIsi: { value: o.isi ?? 0 }, uTepi: { value: o.samar === 'benda' ? 1 : 0 },
       // Pembeda ringan jadi nilai, bukan program sendiri: tiap program tambahan menahan layar memuat sekitar 0,3 detik di Firefox.
-      uKalikan: { value: +!!o.kalikan }, uJendela: { value: +!!o.jendela }, uDekat: { value: +!!o.samar },
+      uRiak: { value: o.riak ?? 0 }, uKalikan: { value: +!!o.kalikan }, uJendela: { value: +!!o.jendela }, uDekat: { value: +!!o.samar },
       uSamar: o.samar === 'ujung' ? bersama.uUjung : { value: !o.samar || o.samar === 'benda' ? new THREE.Vector2(1e6, 1e5) : new THREE.Vector2(255, 190) }, ...bersama };
     this.#isi(o, u); this.#semua.push({ o, u });
     const m = new THREE.MeshStandardMaterial({ color: o.warna ?? 0xffffff, roughness: o.kasar ?? 1, metalness: o.logam ?? 1, vertexColors: true, side: o.dua ? THREE.DoubleSide : THREE.FrontSide }) as BahanPbr;
@@ -141,7 +142,7 @@ export class PabrikBahan {
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vMat, vNyala, vTex, vNo, vPosDunia; flat varying mat3 vPutar; flat varying float vBenih; flat varying vec2 vLain;
-          uniform sampler2D tWarna, tArah, tWarna2, tArah2; uniform float uSkala, uLekuk, uWaktu, uIkut, uTepi, uIsi, uJendela, uDekat; uniform vec2 uSamar; uniform vec3 uKilat; ${KABUT_PARS} ${DERAU}`)
+          uniform sampler2D tWarna, tArah, tWarna2, tArah2; uniform float uSkala, uLekuk, uWaktu, uIkut, uTepi, uIsi, uJendela, uDekat, uRiak; uniform vec2 uSamar; uniform vec3 uKilat; ${KABUT_PARS} ${DERAU}`)
         .replace('#include <map_fragment>', `
           #ifdef LARUT
             if (smoothstep(LARUT - 12., LARUT + 12., vTex.y + (texture2D(tWarna, vTex.xz * .02).r - .5) * 16.) < ${TITIK}) discard;
@@ -164,6 +165,12 @@ export class PabrikBahan {
           float celah = ax.b*bT.x + ay.b*bT.y + az.b*bT.z;
           ax = ax*2. - 1.; ay = ay*2. - 1.; az = az*2. - 1.;
           vec3 miring = vec3(0., ax.y, ax.x)*bT.x + vec3(ay.x, 0., ay.y)*bT.y + vec3(az.x, az.y, 0.)*bT.z;
+          #ifdef DUNIA
+            if (uRiak > 0.) { // garisnya hampir searah jalan, supaya tidak berkedip-kedip waktu dilewati cepat
+              vec2 r = vTex.xz; float f = r.x*.78 + r.y*.13 + derau(vec3(r*.045, 1.), 256.)*5. + derau(vec3(r*.17, 5.), 256.)*1.3, k = uRiak * smoothstep(.34, .1, fwidth(f)) * smoothstep(.6, .88, no.y) * (.12 + .88*smoothstep(.3, .75, derau(vec3(r*.031, 9.), 256.)));
+              miring += vec3(.78, 0., .13) * cos(f*6.2831853) * k; tw.rgb *= 1. + .13*k*sin(f*6.2831853);
+            }
+          #endif
           diffuseColor.rgb *= tw.rgb * tw.rgb * 2.;
           float nyalaJendela = 0.; vec3 warnaJendela = vec3(0.);
           if (uJendela > 0. && abs(no.y) < .4 && vMat.z < .01) {

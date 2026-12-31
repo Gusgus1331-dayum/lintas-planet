@@ -6,10 +6,10 @@ import { PETAK, fbm, mulus, pilih, punggung } from '../../relief.ts';
 import type { DefHias, DefMedan } from '../../relief.ts';
 import type { Raksasa, Suasana } from '../../tempat.ts';
 import { lembar } from '../../tirai.ts';
-import { dasar } from './dasar.ts';
+import { KULIT_FOBOS, dasar } from './dasar.ts';
 
 const LAUT = -34, KULIT = { tekstur: 'batu', skala: 0.12, kasar: 1, logam: 0, lekuk: 0.9 } as const;
-const fobos: Raksasa = { benda: 'fobosJauh', dari: [0.56, 0.34, -0.95], ke: [0.42, 0.33, -0.95], jarak: 900, skala: 17, putar: [0.2, 0.5, 0.3], bahan: KULIT };
+const fobos: Raksasa = { benda: 'fobosJauh', dari: [0.56, 0.34, -0.95], ke: [0.42, 0.33, -0.95], jarak: 900, skala: 17, putar: [0.2, 0.5, 0.3], bahan: KULIT_FOBOS };
 const deimos: Raksasa = { benda: 'deimosJauh', dari: [-0.2, 0.3, -1], ke: [-0.3, 0.32, -1], jarak: 900, skala: 5.5, putar: [0.4, 0.2, -0.3], bahan: KULIT };
 
 export const SUASANA: Suasana = {

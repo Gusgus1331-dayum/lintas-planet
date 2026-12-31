@@ -6,7 +6,7 @@ import { bagian } from '../rakit.ts';
 import { fbm, mulus, punggung } from '../relief.ts';
 
 /** Bola bertitik rapat. `bentuk` memberi jari-jari dan mengisi warna untuk satu arah. */
-function bola(rinci: number, bentuk: (n: THREE.Vector3, c: THREE.Color) => number): THREE.BufferGeometry {
+export function bola(rinci: number, bentuk: (n: THREE.Vector3, c: THREE.Color) => number): THREE.BufferGeometry {
   const g = mergeVertices(new THREE.IcosahedronGeometry(1, rinci).deleteAttribute('uv').deleteAttribute('normal')), p = g.attributes.position!, n = new THREE.Vector3(), c = new THREE.Color(), w = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) { n.fromBufferAttribute(p, i).normalize(); const r = bentuk(n, c); p.setXYZ(i, n.x * r, n.y * r, n.z * r); w.set([c.r, c.g, c.b], i * 3); }
   g.computeVertexNormals(); const urut = g.index!.array, h = bagian(g, { w: 0xffffff, k: 1 }, [0, 0, 0], [0, 0, 0], 1, true), t = h.attributes.color!.array as Float32Array;

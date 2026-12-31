@@ -9,6 +9,7 @@ Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka ter
 - Amarah dan pasir terlihat di sekeliling kapal, boss berdua punya dua batang nyawa, dan boss berzirah memberi tahu kenapa tembakanmu mental.
 - Empat musuh Mars, tiang khas tiap tempat, badai pasir dengan lorong berlindung, dan rintangan jalan yang jatuh di ketukan.
 - Dunia Valles Marineris, Bangsal Nol, dan Puncak Olympus, plus pembuka yang turun ke Mars dari luar angkasa.
+- Peta level Mars: gunung Olympus dibelah menyamping, 18 ruangan bernomor dengan tiga bintang, dan jalan yang bercabang.
 - Graphify dimatikan atas permintaan pemilik. Kewajiban memperbaruinya dihapus dari `CLAUDE.md` dan `PROTOKOL.md`, dan perintah `npm run peta` dilepas. Folder `graphify-out` dibiarkan. Cara membatalkan: kembalikan commit "Matikan graphify di panduan proyek".
 
 ## 2.10.0 (2026-12-31): Prototipe Neptunus dan tiga akhir

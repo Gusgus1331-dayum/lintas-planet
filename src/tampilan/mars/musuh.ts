@@ -102,10 +102,10 @@ export const BENDA_MUSUH = {
   // ---------- Tiang rintangan tiap tempat. Jari-jarinya sama dengan area kenanya ----------
   tiangPasir: () => gabung(...kali(7, (i) => bagian(tiang([2.6, 2, 2.45, 1.85, 2.3, 1.7, 2.1][i]!, -28 + i * 7, -20.6 + i * 7, 40 + i, 0.7, 14, 6), { w: [0x9c4f2e, 0xc67a48, 0x8a4228, 0xb8683c, 0xd08a55, 0x94492c, 0xb8683c][i]!, k: 1 })), bagian(batu(3.6, 47, 0.35, 2, [1, 0.5, 1]), { w: 0x7c3a24, k: 1 }, [0.3, 22.4, 0])),
   tiangAntena: () => gabung(...rangka(1.55, -30, 27, 16, 0.34, (i) => i % 4 < 2 ? KARAT : { w: 0xb9a583, k: 0.9, l: 0.3 }), bagian(tabung(0.4, 0.4, 57, 8), TUA, [0, -1.5, 0]), ...[-9, 5].map((y) => bagian(tabung(2.3, 2.3, 0.3, 10), KARAT, [0, y, 0])), bagian(bola(0.5, 8), nyala(0xffb45a, 5), [0, 28, 0])),
-  tiangRusuk: () => gabung(bagian(kotak(1.1, 58, 3.4), { w: 0x6d4a3c, k: 0.9, l: 0.5 }), ...dua((s) => [bagian(kotak(0.5, 58, 3.9), KARAT, [s * 1.4, 0, 0]), ...kali(9, (i) => bagian(tegak([[0, 0], [2.4, 0.4], [2.1, 2.2], [0, 2.8]], 0.22), i % 2 ? { w: 0x8c7b6c, k: 0.85, l: 0.4 } : KARAT, [s * 0.2, -26 + i * 6 + s, 1.86], NOL, [s * 0.9, 1, 1]))]), ...kali(6, (i) => bagian(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[1.6, 4, 1], [2.3, 0, 1.2], [1.9, -3, 0.8]].map((q) => new THREE.Vector3(...q as [number, number, number]))), 8, 0.09, 5), TUA, [0, -22 + i * 9, 0], [0, i * 2.3, 0]))),
-  tiangTebing: () => gabung(...kali(9, (i) => bagian(tiang(1.85 + ((i * 37) % 7) * 0.12, -28 + i * 6, -21.6 + i * 6, 60 + i, 0.45, 7, 4), { w: [0x8a3a26, 0x74301f, 0xa9553a][i % 3]!, k: 1 }, [((i * 13) % 5 - 2) * 0.12, 0, 0], [0, i * 0.7, 0])), ...[-16, -4, 9].map((y, i) => bagian(batu(2.75, 80 + i, 0.4, 1, [1, 0.3, 1]), { w: 0xb8674a, k: 1 }, [0, y, 0]))),
+  tiangRusuk: () => gabung(bagian(kotak(1.1, 58, 3.4), { w: 0xa07a66, k: 0.9, l: 0.2 }), ...dua((s) => [bagian(kotak(0.5, 58, 3.9), KARAT, [s * 1.4, 0, 0]), ...kali(9, (i) => bagian(tegak([[0, 0], [2.4, 0.4], [2.1, 2.2], [0, 2.8]], 0.22), i % 2 ? { w: 0xc0a890, k: 0.85, l: 0.2 } : KARAT, [s * 0.2, -26 + i * 6 + s, 1.86], NOL, [s * 0.9, 1, 1]))]), ...kali(6, (i) => bagian(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[1.6, 4, 1], [2.3, 0, 1.2], [1.9, -3, 0.8]].map((q) => new THREE.Vector3(...q as [number, number, number]))), 8, 0.09, 5), TUA, [0, -22 + i * 9, 0], [0, i * 2.3, 0]))),
+  tiangTebing: () => gabung(...kali(9, (i) => bagian(tiang(1.85 + ((i * 37) % 7) * 0.12, -28 + i * 6, -21.6 + i * 6, 60 + i, 0.45, 7, 4), { w: [0xa04a32, 0x87402c, 0xc06a4a][i % 3]!, k: 1 }, [((i * 13) % 5 - 2) * 0.12, 0, 0], [0, i * 0.7, 0])), ...[-16, -4, 9].map((y, i) => bagian(batu(2.75, 80 + i, 0.4, 1, [1, 0.3, 1]), { w: 0xcc7a58, k: 1 }, [0, y, 0]))),
   tiangBeton: () => gabung(bagian(tabung(1.9, 1.9, 58, 8), { w: 0xb4a998, k: 0.95 }), ...kali(7, (i) => bagian(tabung(2.2, 2.2, 0.8, 8), { w: 0x7a7066, k: 0.9 }, [0, -25 + i * 8.5, 0])), ...[-13.5, 3.5, 12].map((y) => bagian(tabung(1.98, 1.98, 2.4, 8), { w: 0x8a4334, k: 0.9 }, [0, y - 2.6, 0])), ...kali(4, (i) => bagian(kotak(0.5, 1.2, 0.16), nyala(0xffe2b0, 2), [Math.sin(i * PI / 2) * 1.84, 5.4, Math.cos(i * PI / 2) * 1.84], [0, i * PI / 2, 0]))),
-  tiangBasal: () => gabung(...kali(7, (i) => { const a = i * PI / 3, r = i ? 1.28 : 0, atas = 22 + ((i * 29) % 11); return bagian(tabung(0.76, 0.76, atas + 28, 6), { w: [0x4c4244, 0x5e5050, 0x3d3538][i % 3]!, k: 0.95 }, [Math.sin(a) * r, (atas - 28) / 2, Math.cos(a) * r]); }), ...kali(5, (i) => bagian(tiang(2.12, -24 + i * 10, -23.2 + i * 10, 90 + i, 0.2, 6, 1), { w: 0x7a4436, k: 1 }))),
+  tiangBasal: () => gabung(...kali(7, (i) => { const a = i * PI / 3, r = i ? 1.28 : 0, atas = 12 + ((i * 29) % 20); return bagian(tabung(0.76, 0.76, atas + 28, 6), { w: [0x85706e, 0xa08880, 0x6c5a5c][i % 3]!, k: 0.95 }, [Math.sin(a) * r, (atas - 28) / 2, Math.cos(a) * r]); }), ...kali(5, (i) => bagian(tiang(2.12, -24 + i * 10, -23.2 + i * 10, 90 + i, 0.2, 6, 1), { w: 0xa45c44, k: 1 }))),
 
   pelPalu: () => gabung(bagian(kotak(0.9, 0.5, 0.5), PUTIH), bagian(tabung(0.08, 0.08, 0.9, 6), PUTIH, [0, 0, 0.5], [PI / 2, 0, 0])),
   pelBalas: () => gabung(bagian(bola(0.5, 10), PUTIH, [0, 0, 0], [0, 0, 0], [1, 1, 1.8])),
@@ -129,7 +129,7 @@ export function gambarMusuh(m: Musuh, d: Dunia, w: number, siaga: number, taruh:
   switch (m.jenis) {
     case 'tameng': {
       // Mulai bergerak sedikit sebelum aturannya berubah, jadi pas ketukannya datang sudah kebuka.
-      const buka = Math.max(mulus(1.8, 2.06, bar) - mulus(3.8, 3.98, bar), 0), kaget = tamengTurun(d.ketuk) ? Math.exp(-(bar - 2) * 6) : 0, S = 1.4, ganjil = Math.floor(bar) % 2, pincang = ganjil ? 0.13 * hentak : -0.04 * hentak, y = m.y - (ganjil ? 0.26 : 0.1) * hentak * S;
+      const buka = Math.max(mulus(1.8, 2.06, bar) - mulus(3.8, 3.98, bar), 0), kaget = tamengTurun(d.ketuk) ? Math.exp(-(bar - 2) * 6) : 0, S = 1.6, ganjil = Math.floor(bar) % 2, pincang = ganjil ? 0.13 * hentak : -0.04 * hentak, y = m.y - (ganjil ? 0.26 : 0.1) * hentak * S;
       const di = (px: number, py: number): [number, number] => [m.x + (px * Math.cos(pincang) - py * Math.sin(pincang)) * S, y + (px * Math.sin(pincang) + py * Math.cos(pincang)) * S], langkah = Math.sin(d.ketuk * PI) * 0.6;
       taruh('tameng', m.x, y, S, 0.06 + kaget * 0.16, 0, pincang, W, S, siaga ? T : 0.35 + buka * 1.3);
       taruh('tamengKaki', ...di(-0.38, -0.95), S, langkah, 0, pincang); taruh('tamengPincang', ...di(0.38, -0.95), S, -langkah * 0.75, 0, pincang * 2.4);
@@ -139,13 +139,13 @@ export function gambarMusuh(m: Musuh, d: Dunia, w: number, siaga: number, taruh:
       return true;
     }
     case 'penembak': {
-      const S = 1.6, baru = m.jeda === Math.floor(d.ketuk / 4) && m.t >= bar * d.spb, isi = mulus(2.4, 3.9, bar), batuk = baru ? Math.max(Math.exp(-bar * 5), bar > 0.5 ? 0.45 * Math.exp(-(bar - 0.5) * 9) : 0, bar > 0.75 ? 0.35 * Math.exp(-(bar - 0.75) * 9) : 0) : 0, gigil = isi * Math.sin(w * 46) * 0.035;
+      const S = 1.95, baru = m.jeda === Math.floor(d.ketuk / 4) && m.t >= bar * d.spb, isi = mulus(2.4, 3.9, bar), batuk = baru ? Math.max(Math.exp(-bar * 5), bar > 0.5 ? 0.45 * Math.exp(-(bar - 0.5) * 9) : 0, bar > 0.75 ? 0.35 * Math.exp(-(bar - 0.75) * 9) : 0) : 0, gigil = isi * Math.sin(w * 46) * 0.035;
       taruh('penembak', m.x, m.y - batuk * 0.4, S * (1 + batuk * 0.12), -batuk * 0.12, hadap, gigil, W, S, T * (1 - isi * 0.3 + batuk), S * (1 - batuk * 0.16 + isi * 0.05), batuk * 0.9);
       taruh('penembakLaras', m.x, m.y + (0.42 - batuk * 0.36) * S, S * (1 + isi * 0.2 - batuk * 0.12), 0.85 - batuk * 0.3 - isi * 0.15, hadap, gigil * 2, W, S * (1 + isi * 0.2 - batuk * 0.12), 0.5 + isi * 3 + batuk * 5, S * (1 - isi * 0.16 + batuk * 0.14), batuk * 0.9);
       return true;
     }
     case 'toa': {
-      const S = 1.3, oceh = Math.max(hentak, 0.55 * Math.max(0, Math.sin(w * 31 + m.fase)) * (f < 0.7 ? 1 : 0)), rz = Math.sin(d.ketuk * PI + m.fase) * 0.16, x = m.x, y = m.y + Math.abs(Math.sin(d.ketuk * PI)) * 0.4, C = S * (0.86 + oceh * 0.3), kepak = Math.cos(d.ketuk * PI * 4) * 0.55 + 0.15;
+      const S = 1.7, oceh = Math.max(hentak, 0.55 * Math.max(0, Math.sin(w * 31 + m.fase)) * (f < 0.7 ? 1 : 0)), rz = Math.sin(d.ketuk * PI + m.fase) * 0.16, x = m.x, y = m.y + Math.abs(Math.sin(d.ketuk * PI)) * 0.4, C = S * (0.86 + oceh * 0.3), kepak = Math.cos(d.ketuk * PI * 4) * 0.55 + 0.15;
       taruh('toa', x, y, S, -0.06, hadap, rz); taruh('toaCorong', x, y, C, -0.06 - hentak * 0.12, hadap, rz, 0xffffff, S * (0.92 + oceh * 0.24), 1 + hentak * 2);
       taruh('toaMata', x - Math.sin(rz) * C * 1.12, y + Math.cos(rz) * C * 1.12, S * 1.05, 0, hadap, rz, 0xffffff, S, 1, S * (1.05 + hentak * 0.2), -S * 0.55);
       const c = Math.cos(rz), s = Math.sin(rz); taruh('toaKiri', x - 0.36 * S * c, y - 0.36 * S * s, S, 0, 0, rz - kepak, 0xffffff, S, 1, S, S * 0.8); taruh('toaKanan', x + 0.36 * S * c, y + 0.36 * S * s, S, 0, 0, rz + kepak, 0xffffff, S, 1, S, S * 0.8);
@@ -153,7 +153,7 @@ export function gambarMusuh(m: Musuh, d: Dunia, w: number, siaga: number, taruh:
       return true;
     }
     case 'seragam': {
-      const S = 1.45, tampak = seragamTampak(m, d.ketuk), nekat = m.pola === 2, k = nekat ? 1 : mulus(0, 0.12, f) * (1 - mulus(0.84, 1, f)), n = Math.floor(d.ketuk / 2), acak = Math.sin(n * 12.9 + m.fase * 7), rz = acak * 0.14 + Math.sin(w * 1.3 + m.fase) * 0.05, ry = hadap + acak * 0.25;
+      const S = 1.55, tampak = seragamTampak(m, d.ketuk), nekat = m.pola === 2, k = nekat ? 1 : mulus(0, 0.12, f) * (1 - mulus(0.84, 1, f)), n = Math.floor(d.ketuk / 2), acak = Math.sin(n * 12.9 + m.fase * 7), rz = acak * 0.14 + Math.sin(w * 1.3 + m.fase) * 0.05, ry = hadap + acak * 0.25;
       if (!tampak) { taruh('seragamSamar', m.x, m.y, S, 0, hadap, rz, 0xffffff, S, 0.7 + Math.max(0, Math.sin(w * 11 + m.fase)) * 1.6); return true; }
       const dekat = mulus(60, 24, m.z), raih = nekat ? 1.55 : 0.12 + dekat * 0.75, rx = nekat ? 0.35 : 0;
       taruh('seragam', m.x, m.y, S, rx, ry, rz, W, S, T, S, 0, k);

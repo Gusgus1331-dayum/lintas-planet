@@ -632,7 +632,7 @@ function gerakPeluru(d: Dunia) {
       let kena = false;
       for (const [o, id] of [[b, 0], [d.kembar, -1]] as const) if (o && p.r > 0 && !p.lewat?.includes(id) && p.z >= o.z - o.def.radius && zLama <= o.z + o.def.radius && Math.hypot(p.x - o.x, p.y - o.y) < o.def.radius) {
         kena = true;
-        if (p.rupa !== 'balas' && o.def.zirah === 0 && !d.rehat && d.ketuk - d.tutup > 1) { p.r = 0; pantulkan(d, p.x, p.y, o.z - o.def.radius); continue; }
+        if (p.rupa !== 'balas' && p.rupa !== 'paket' && o.def.zirah === 0 && !d.rehat && d.ketuk - d.tutup > 1) { p.r = 0; pantulkan(d, p.x, p.y, o.z - o.def.radius); continue; }
         if (p.lewat) p.lewat.push(id); else p.r = 0;
         if (p.rupa !== 'paket' && p.rupa !== 'balas') isiKilat(d, 0.55 * p.rusak / d.kapal.kerusakan);
         lukaiBos(d, o, p.rusak, p.x, p.y, p.rupa === 'balas' || o.def.zirah === 0);

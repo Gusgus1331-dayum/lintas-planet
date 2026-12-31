@@ -10,7 +10,7 @@ import { HIJAU, RUPA, mulus } from '../../tanda.ts';
 import type { KelompokBahaya } from './alat.ts';
 
 const HANGAT = 0xffc46a, DINGIN = 0xbfe4ff, SIAGA = 0xff9a3c;
-const KROM: Kulit = { w: 0xc9ccca, k: 0.35, l: 0.9 }, ENAMEL: Kulit = { w: 0xe4dccb, k: 0.6, l: 0.2 }, KAIN: Kulit = { w: 0xe6d9c0, k: 0.95 }, NODA: Kulit = { w: 0xcbb693, k: 0.95 }, KUNING: Kulit = { w: 0xc99a4a, k: 0.5, l: 0.8 };
+const KROM: Kulit = { w: 0xc9ccca, k: 0.35, l: 0.9 }, ENAMEL: Kulit = { w: 0xe4dccb, k: 0.6, l: 0.2 }, KAIN: Kulit = { w: 0xe6d9c0, k: 0.95 }, NODA: Kulit = { w: 0xdac9a8, k: 0.95 }, KUNING: Kulit = { w: 0xc99a4a, k: 0.5, l: 0.8 };
 /** Tinggi satu helai perban, setengah lebar lorong yang ditutupnya, dan ukuran jarumnya. */
 const HELAI = 3.5, TEPI = 26, JARUM = 0.82;
 
@@ -25,13 +25,17 @@ const jarum = () => gabung(
   // Lengan panjang ke langit-langit: kolomnya tetap terisi sampai atas waktu jarumnya sudah di lantai.
   bagian(tabung(0.42, 0.42, 26, 10), BESI, [0, 27.4, 0], NOL, 1, true), ...[16, 19, 22, 25, 28].map((y) => bagian(cincin(0.5, 0.12, 14, 5), KUNING, [0, y, 0], [PI / 2, 0, 0], 1, true)));
 
-/** Satu helai sepanjang x dari 0 sampai 1, bergelombang tipis, pinggirnya berserabut dan sedikit menyala. */
+/** Satu helai sepanjang x dari 0 sampai 1, berlipat tipis dan pinggirnya sedikit menyala. Dua muka, karena dilihat dari depan dan belakang. */
 function helai(): THREE.BufferGeometry {
-  const n = 40, isi = [-1, 1].flatMap((sisi) => Array.from({ length: n }, (_, i) => {
-    const u = (i + 0.5) / n, z = Math.sin(u * 19) * 0.16 + Math.sin(u * 47) * 0.07;
-    return bagian(new THREE.PlaneGeometry(1.03 / n, HELAI * (0.95 + 0.04 * Math.sin(i * 2.7))), Math.sin(i * 5.3) > 0.75 ? NODA : KAIN, [u, Math.sin(i * 1.9) * 0.05, z], [0, sisi > 0 ? 0 : PI, 0]);
-  }));
-  return gabung(...isi, ...[-1, 1].map((s) => bagian(kotak(1, 0.09, 0.12), nyala(0xffd9a0, 0.9), [0.5, s * HELAI * 0.5, 0.2])));
+  const lipat = (u: number) => Math.sin(u * 31) * 0.3 + Math.sin(u * 73) * 0.13, muka = [1, -1].map((sisi) => {
+    const g = new THREE.PlaneGeometry(1, HELAI, 90, 1), p = g.attributes.position!;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + 0.5, p.getY(i) + Math.sin(p.getX(i) * 41) * 0.07, lipat(p.getX(i) + 0.5));
+    if (sisi < 0) g.index!.array.reverse();
+    const h = bagian(g, KAIN), q = h.attributes.position!, w = h.attributes.color!; // lekuknya lebih gelap, supaya lipatannya terbaca waktu helainya sudah kencang
+    for (let i = 0; i < q.count; i++) { const n = 0.86 + 0.32 * lipat(q.getX(i)); w.setXYZ(i, w.getX(i) * n, w.getY(i) * n, w.getZ(i) * n); }
+    return h;
+  });
+  return gabung(...muka, ...[-1, 1].map((s) => bagian(kotak(1, 0.09, 0.12), nyala(0xffd9a0, 0.9), [0.5, s * HELAI * 0.5, 0])));
 }
 const gulungan = () => gabung(bagian(tabung(1.25, 1.25, HELAI, 22), KAIN, NOL, NOL, 1, true), ...[-1, 1].flatMap((s) => [1.05, 0.72, 0.4].map((r) => bagian(cincin(r, 0.07, 20, 5), NODA, [0, s * HELAI / 2, 0], [PI / 2, 0, 0], 1, true))), bagian(tabung(0.24, 0.24, HELAI + 1, 10), KROM, NOL, NOL, 1, true));
 
@@ -53,11 +57,11 @@ export const suster: KelompokBahaya = {
     jarum(b, d, s, a) {
       const { q } = s, turun = 1 - mulus(-b.aba, -b.aba + 0.8, q), tarik = mulus(-0.95, -0.3, q), tancap = q < 0 ? mulus(-0.22, 0, q) ** 2 : 1, pulang = mulus(b.lama, b.lama + 0.55, q);
       if (pulang < 1) b.xs.forEach((x, i) => {
-        const ayun = Math.cos((d.ketuk - 2) * PI / 3 + i * 0.7) * 0.05 * (1 - tancap), gantung = d.y * 0.5 + 2.4, y = campur(gantung + turun * 22 + tarik * 1.6, -13, tancap) + pulang * 34, z = 7 - 4 * tancap;
+        const ayun = Math.cos((d.ketuk - 2) * PI / 3 + i * 0.7) * 0.05 * (1 - tancap), gantung = d.y * 0.5 + 1.2, y = campur(gantung + turun * 22 + tarik * 1.6, -13, tancap) + pulang * 34, z = 5 - 2 * tancap;
         a.taruh('jarumSuntik', x, y, z, JARUM, 0, i * 0.6, ayun, q > -1 ? SIAGA : DINGIN, JARUM, (q > -1 ? 1.5 : 0.9) + 0.5 * s.denyut + 1.5 * s.nyala);
         a.tanda.cahaya(x, y + 8.3 * JARUM, z, 3.4, q > -1 ? SIAGA : DINGIN, 0.3 * (1 - turun) * (1 - pulang));
       });
-      for (const x of b.xs) { a.tanda.tambah(RUPA.jalur, x, 0, 0, [b.r + 2.2, 0, 0], [0, 21, 0], { kuat: s.kuat * 0.55, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r, mundur: 3 }); a.tanda.bayang(x, 7 - 4 * tancap, 1.4, 2.2, s.kuat * (1 - turun)); }
+      for (const x of b.xs) { a.tanda.tambah(RUPA.jalur, x, 0, 0, [b.r + 2.2, 0, 0], [0, 21, 0], { kuat: s.kuat * 0.55, maju: s.maju, nyala: s.nyala, kilat: s.kilat, r: b.r, mundur: 3 }); a.tanda.bayang(x, 5 - 2 * tancap, 1.4, 2.2, s.kuat * (1 - turun)); }
     },
     // Digulung keluar dari dua dinding bergantian, sepertiga jalan tiap ketukan, lalu ditarik kencang di ketukan mendarat.
     perban(b, _d, s, a) {

@@ -48,7 +48,7 @@ export function suster(pasang: Pasang): Boneka {
     ...[-1, 1].flatMap((s) => [bagian(bola(0.16, 6), KROM, [s * 1.5, 0.75, 0.5]), bagian(bola(0.16, 6), KROM, [s * 1.5, 1.95, 0.5]), bagian(tabung(0.42, 0.42, 0.35, 14), KUSAM, [s * 1.62, 1.35, 0], [0, 0, PI / 2], 1, true)]), bagian(kotak(0.9, 0.35, 0.5), KUSAM, [0, -0.3, 0.85], [0.3, 0, 0]),
     ...[[0.55, 2.55, 1.02, 0.5, 0.7], [0.85, 2.3, 1.1, -0.4, 0.6], [1.12, 2, 1, 0.7, 0.55]].map(([x, y, z, r, l]) => bagian(kotak(0.05, l!, 0.05), GELAP, [x!, y!, z!], [-0.5, 0, r!]))), 'logam', kepala);
   pasang(gabung(bagian(new THREE.CylinderGeometry(1.62, 1.35, 1.35, 7, 1, false, -PI * 0.5, PI), ENAMEL, [0, 0.55, 0.05], [0.1, 0, 0], [1, 1, 0.75]), bagian(new THREE.CylinderGeometry(1.42, 1.42, 0.3, 14, 1, false, -PI * 0.55, PI * 1.1), KUNING, [0, 0.02, 0.05], [0.1, 0, 0], [1, 1, 0.78]),
-    ...[-1, 1].map((s) => bagian(kotak(1.5, 0.95, 0.12), ENAMEL, [s * 1.45, 0.42, -0.55], [0, s * 1.15, s * -0.12])), bagian(tabung(0.32, 0.32, 0.12, 16), nyala(0xffb050, 1.4), [0, 0.72, 1.35], [PI / 2, 0, 0], 1, true)), 'polos', topi);
+    bagian(tabung(0.32, 0.32, 0.12, 16), nyala(0xffb050, 1.4), [0, 0.72, 1.35], [PI / 2, 0, 0], 1, true)), 'polos', topi);
   const m = mata(1.38, 0xffb24a, 0xcfc3ad); m.m.position.set(0, 1.35, 1.72); kepala.add(m.m);
 
   // Gaun: enam belas helai sobek, panjangnya tidak ada yang sama.

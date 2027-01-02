@@ -1,6 +1,7 @@
 // Satu stage terbang. Murni aturan: tidak tahu soal layar, suara, atau browser.
 // Koordinat z relatif terhadap kapal: kapal selalu di z = 0, makin besar makin jauh di depan.
 // Semua yang berbahaya mendarat pas ketukan lagu: `Dunia.ketuk` adalah jamnya, dan musik mengikutinya.
+import { lebihSakit } from '../data/barang.ts';
 import { LAGU } from '../data/lagu.ts';
 import type { IdSenjata } from '../data/senjata.ts';
 import type { DefBos, DefStage, IdLagu, IdSebab, IdTempat, JenisMusuh, JenisRintangan } from '../data/tipe.ts';
@@ -211,6 +212,7 @@ const keKetukan = (d: Dunia, detik: number, pecah = 1) => d.mulaiLagu + Math.rou
 function lukai(d: Dunia, rusak: number, sebab: IdSebab) {
   if (d.kebal > 0 || d.hasil !== 'jalan') return;
   if (d.perisai > 0) { d.perisai--; d.kebal = 0.9; tambahAmarah(d, AMARAH.kena / 2); catat(d, 'perisai', d.x, d.y, 0, d.perisai); return; }
+  rusak *= lebihSakit(d.kapal.upgrade, d.stage.acuan);
   d.sebab = sebab; tambahAmarah(d, AMARAH.kena);
   if (!d.kapal.kaset) aturIrama(d, -Math.ceil(d.irama / 2));
   d.nyawa -= rusak * d.kapal.tahan;

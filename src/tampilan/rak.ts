@@ -1,5 +1,5 @@
 // Tombol dan baris barang yang dipakai semua layar dagang: lapak Togar, warung Uni Bara, dan bengkel.
-import { MODUL, STAT, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
+import { MODUL, STAT, TOKO, IKUT, hargaAsing, hargaUpgrade, lebihSakit } from '../data/barang.ts';
 import type { IdModul, IdStat, IdToko } from '../data/barang.ts';
 import { SENJATA } from '../data/senjata.ts';
 import type { IdSenjata } from '../data/senjata.ts';
@@ -33,7 +33,13 @@ export const takik = (s: Simpanan, id: IdStat) => `<small class="takik" role="im
 
 const daftar = <T extends string>(id: readonly T[], isi: (id: T) => string) => `<ul>${id.map((q) => `<li>${isi(q)}</li>`).join('')}</ul>`;
 export const rakToko = (s: Simpanan) => daftar(Object.keys(TOKO) as IdToko[], (id) => { const h = P.hargaToko(s, id); return tombol(`beli:${id}`, `${ikon(id)}<b>${TOKO[id].nama}</b><small>Punya ${s.toko[id]}</small>${h === null ? '<span class="harga">Habis</span>' : serpih(h)}`, { kelas: 'barang', mati: !P.bisaBeliToko(s, id), ket: ket(TOKO[id].nama, TOKO[id].ket, TOKO[id].rahasia) }); });
+/** Kapan kapalnya boleh dilas lagi, dan akibatnya ke musuh di planet ini. Di Bumi sebelum tamat tidak ada aturannya, jadi tidak ada tulisannya. */
+export function kabarLas(s: Simpanan): string {
+  const tiap = P.stagePerUpgrade(s), sisa = P.sisaUji(s), p = P.cariPlanet(s.planet), acuan = p.level[0]!.stage[0]!.acuan, persen = (n: number) => Math.round(n * 100);
+  if (!tiap) return '';
+  return `<p class="las"><strong>${sisa ? `Terbang ${sisa} stage lagi, baru bisa upgrade.` : 'Siap upgrade.'}</strong> Jatahnya satu tiap ${tiap} stage.${acuan === undefined ? '' : ` Tiap upgrade, serangan di ${p.nama} ${persen(IKUT.tiap)}% lebih sakit. Sekarang ${persen(lebihSakit(P.totalUpgrade(s), acuan) - 1)}%.`}</p>`;
+}
 /** `catatan`: kalimat tukang lasnya, tampil di papan keterangan. */
-export const rakStat = (s: Simpanan, catatan: string) => daftar(P.daftarStat, (id) => tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b>${takik(s, id)}${s.stat[id] < P.batasStat(s) ? `<small class="baru">${wujudBaru(s, id)}</small>${serpih(hargaUpgrade(P.totalUpgrade(s)))}` : '<span class="harga">Penuh</span>'}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id), ket: ket(STAT[id].nama, `${STAT[id].ket} ${STAT[id].satuan}.`, catatan) }));
+export const rakStat = (s: Simpanan, catatan: string) => kabarLas(s) + daftar(P.daftarStat, (id) => tombol(`stat:${id}`, `${ikon(id)}<b>${STAT[id].nama}</b>${takik(s, id)}${s.stat[id] < P.batasStat(s) ? `<small class="baru">${wujudBaru(s, id)}</small>${serpih(hargaUpgrade(P.totalUpgrade(s)))}` : '<span class="harga">Penuh</span>'}`, { kelas: 'barang', mati: !P.bisaUpgrade(s, id), ket: ket(STAT[id].nama, `${STAT[id].ket} ${STAT[id].satuan}.`, catatan) }));
 export const rakSenjata = (s: Simpanan, id: readonly IdSenjata[]) => daftar(id, (q) => { const punya = s.gudang.includes(q), pakai = s.senjata === q; return tombol(`senjata:${q}`, `${ikon(q)}<b>${SENJATA[q].nama}</b><small>${pakai ? 'Sedang dipakai' : punya ? 'Punyamu, tekan untuk pakai' : 'Belum punya'}</small>${punya ? '' : serpih(SENJATA[q].harga)}`, { kelas: `barang${pakai ? ' pakai' : ''}`, mati: !punya && !P.bisaBeliSenjata(s, q), ket: ket(SENJATA[q].nama, SENJATA[q].ket, SENJATA[q].rahasia) }); });
 export const rakModul = (s: Simpanan, id: readonly IdModul[]) => daftar(id, (m) => { const punya = s.modul.includes(m); return tombol(`asing:${m}`, `${ikon(m)}<b>${MODUL[m].nama}</b><small>${punya ? 'Punyamu' : 'Harga orang asing'}</small>${punya ? '<span class="harga">Lunas</span>' : serpih(hargaAsing(m))}`, { kelas: 'barang', mati: !P.bisaBeliAsing(s, m), ket: ket(MODUL[m].nama, MODUL[m].ket, MODUL[m].rahasia) }); });

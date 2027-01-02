@@ -15,6 +15,15 @@ export const STAT_MAKS_JAUH = 7;
 /** Harga naik dari jumlah semua upgrade, seperti level di game soul. */
 export const hargaUpgrade = (total: number) => 50 + 24 * total + 2 * total * total;
 
+/** Setelah Bumi tamat, las yang baru harus dibawa terbang dulu: sekian stage per upgrade. Planet ketiga dan seterusnya lebih lama. */
+export const UJI_TERBANG = { mars: 2, jauh: 3 } as const;
+/**
+ * Tiap upgrade di atas `acuan` stage membuat semua serangan 5% lebih sakit, jadi 20% tiap empat upgrade. Bumi tidak punya acuan, jadi tidak ikut.
+ * 20% tiap satu upgrade sudah diukur (bot santai, 2027-01-02): menang stage Mars turun dari 92% ke 24%, jadi upgrade malah merugikan.
+ */
+export const IKUT = { tiap: 0.05 };
+export const lebihSakit = (upgrade: number, acuan: number | undefined) => acuan === undefined ? 1 : 1 + IKUT.tiap * Math.max(0, upgrade - acuan);
+
 export const BENTUK = [
   { nama: 'Pipit', ket: 'Kapal pos tua peninggalan Kala.', butuhTotal: 0, butuhInti: 0, harga: 0 },
   { nama: 'Pipit Retak', ket: 'Inti asing numbuh di sayapnya. Laras nambah satu, tembakan 25% lebih sakit.', butuhTotal: 4, butuhInti: 1, harga: 150 },

@@ -5,6 +5,7 @@ export interface Kapal {
   nyawaMaks: number; tenagaMaks: number; pulihTenaga: number; kerusakan: number; laju: number;
   kebal: number; biayaHindar: number; sel: number; tahan: number; bidik: number;
   magnet: number; serap: number; sapu: boolean; bentuk: number;
+  /** Jumlah semua upgrade. */ upgrade: number;
   /** Pengali isi Paket Kilat. */ isiKilat: number; /** Pengali sakit menabrak rintangan. */ helm: number; /** Pengali lebar waktu hindaran tepat. */ tepat: number; kacamata: boolean;
   senjata: IdSenjata; /** Jumlah peluru sekali tembak, 1 sampai 4. Kerusakan totalnya tetap `kerusakan`. */ laras: number;
   /** Pengali lebar waktu hindaran pas ketukan. */ pas: number; /** Pengali sakit rongsokan yang dipantulkan. */ balik: number;
@@ -38,7 +39,7 @@ export function rakitKapal(s: BahanKapal): Kapal {
     magnet: pakai('magnet') ? 12 : 4.5,
     serap: (pakai('vampir') ? 4 : 0) + (bawa('jamu') ? 3 : 0),
     sapu: s.bentuk >= 2,
-    bentuk: s.bentuk,
+    bentuk: s.bentuk, upgrade: s.stat.lambung + s.stat.reaktor + s.stat.meriam + s.stat.sirip,
     isiKilat: (pakai('baterai') ? 1.4 : 1) * (bawa('stiker') ? 1.35 : 1),
     helm: pakai('helm') ? 0.5 : 1,
     tepat: pakai('cermin') ? 1.5 : 1,

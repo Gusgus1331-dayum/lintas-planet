@@ -18,6 +18,15 @@ Angka di sini titik awal. Boleh diubah kalau hasil uji menunjukkan sebaliknya, a
 
 Tiap planet menambah **satu** harga baru dari mekanik khasnya. Tidak pernah dua sekaligus.
 
+### Upgrade membantu, tapi tidak memenangkan
+
+Arahan pemilik 2027-01-02: menang karena jago, upgrade cuma bantuan, rasanya seperti game soul.
+
+- Mulai planet ketiga, satu upgrade butuh minimal 3 stage. Kodenya sudah siap di `UJI_TERBANG`.
+- Tiap stage baru menulis `acuan`, jumlah upgrade yang dipakai waktu angkanya disetel. Di atas itu serangan ikut lebih sakit.
+- Tiap planet lebih sulit dari yang sebelumnya dengan `acuan`-nya sendiri. Stage biasa tidak boleh jadi pasti menang karena upgrade.
+- Tiap senjata punya untung dan rugi, tapi semua musuh harus tetap bisa dijatuhkan olehnya. Dijaga `uji/regu.test.ts`.
+
 ### Kalah yang masuk akal
 
 - Serangan baru diperlihatkan sekali dalam bentuk mudah sebelum dipakai sungguhan.

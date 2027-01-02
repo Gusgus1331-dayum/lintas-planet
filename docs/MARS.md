@@ -92,7 +92,7 @@ Tiap boss punya lagu, tempo, dan kelemahan sendiri. Ganti fase boleh ganti lagu,
 | Jenis | Nama | Tingkah |
 |---|---|---|
 | `tameng` | Prajurit Tameng | Tamengnya turun di dua ketukan dari empat. Selain itu tembakan mental |
-| `penembak` | Mortir Tua | Diam di jauh, tiap empat ketukan melempar `mortir` ke letakmu |
+| `penembak` | Mortir Tua | Mulai dari jauh, tiap empat ketukan melempar `mortir` ke letakmu lalu maju selangkah. Amplop Sobek baru sampai di langkah ketiga |
 | `toa` | Toa Kecil | Tidak menyerang. Selama hidup, amarahmu naik |
 | `seragam` | Seragam Kosong | Cuma kelihatan dan bisa kena di ketukan genap. Mendekat waktu tidak kelihatan |
 | `regu` | Regu Pesawat | Barisan `baji`, `ular`, `pagar`, atau `cincin`. Menyusul dari belakang selama 8 ketukan, berkedip seketukan, lalu menukik bergiliran. `ular` cuma menyeberang |
@@ -124,7 +124,7 @@ Nyawa musuh besar dikali `tebal()`: pangkat 0,4 dari kerusakan kapal, jadi kapal
 | Sambal Karat (bekal) | `sambal` | Mulai stage dalam keadaan Panas |
 | Kelambu (bekal) | `kelambu` | Pasir tidak masuk mesin |
 
-Kapal: wujud keempat **Pipit Baja** (pelat perang, menahan satu pukulan tiap stage). Setelah Bumi tamat, tiap upgrade bisa sampai tingkat 7.
+Kapal: wujud keempat **Pipit Baja** (pelat perang, menahan satu pukulan tiap stage). Setelah Bumi tamat, tiap upgrade bisa sampai tingkat 7, butuh 2 stage per upgrade, dan serangan musuh ikut 5% lebih sakit (lihat `docs/SPEC.md`, bagian Uang dan gagal).
 
 ## Tanda bahaya yang ramah
 
@@ -137,7 +137,7 @@ Lingkaran merah bersilang dihapus. Aturannya: bendanya yang dilihat, tandanya cu
 
 ## Selesai kalau
 
-- Bot santai menang 33 sampai 60% lawan tiap boss Mars dengan upgrade yang disarankan, dan paling banyak 10% lawan Fobos dan Deimos dengan kapal 12 upgrade.
+- Bot santai menang 85 sampai 95% di stage biasa dengan berapa pun upgrade, rata-rata sekitar 20% lawan boss dengan 12 dan 16 upgrade, dan sekitar 43% dengan 20 dan 28. Diukur 2027-01-02, 50 kali per stage.
 - Semua serangan mendarat pas ketukan dan selalu ada tempat aman yang terjangkau.
 - Minimal 55 fps di 1080p, dan unduhan pertama tetap di bawah 1 MB gzip.
 - Simpanan Bumi yang lama terbaca, dan Mars terbuka untuk yang sudah menamatkan Bumi.

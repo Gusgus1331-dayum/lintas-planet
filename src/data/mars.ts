@@ -3,7 +3,7 @@ import { KOMANDO, KOMPOR, PENJAGA_MARS, SUSTER } from './bos.ts';
 
 // Rancangan Mars di docs/MARS.md. Kalimat bertanda (*) adalah petunjuk cerita besar. Jangan diubah tanpa membaca docs/CERITA.md.
 // Radio dibaca sambil terbang: paling panjang 70 huruf, satu pikiran per baris. `jarak` 40 sama dengan satu detik.
-const st = (s: Omit<DefStage, 'amarah'>): DefStage => ({ ...s, amarah: true });
+const st = (s: Omit<DefStage, 'amarah' | 'acuan'>): DefStage => ({ ...s, amarah: true, acuan: 12 });
 
 export const MARS: DefPlanet = {
   id: 'mars', nama: 'Mars', rasa: 'Marah',

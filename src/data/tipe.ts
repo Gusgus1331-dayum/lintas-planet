@@ -52,6 +52,7 @@ export interface DefStage {
   /** Kalau kosong, lagunya mengikuti tempat. */ lagu?: IdLagu;
   /** Urutan frasa di src/data/pola.ts. Diputar berurutan sampai stage habis. */ pola?: readonly string[];
   /** Saran jumlah upgrade, tampil di peta dan pos. */ saran?: number;
+  /** Jumlah upgrade yang dipakai waktu angka stage ini ditulis. Upgrade di atasnya membuat serangan ikut lebih sakit. Kosong berarti tidak ikut. */ acuan?: number;
   /** Dorongan angin ke samping, satuan per detik. */ angin?: number;
   /** Stage cerita: pemain yang diam tidak harus kalah. */ tenang?: boolean;
   /** Nyamuk tampil sebagai laron. */ laron?: boolean;

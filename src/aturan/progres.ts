@@ -1,5 +1,5 @@
 // Kemajuan pemain: uang, upgrade, toko, dan aturan gagal. Semua fungsi mengembalikan simpanan baru.
-import { BENTUK, MODUL, STAT, STAT_MAKS, STAT_MAKS_JAUH, TOKO, hargaAsing, hargaUpgrade } from '../data/barang.ts';
+import { BENTUK, MODUL, STAT, STAT_MAKS, STAT_MAKS_JAUH, TOKO, UJI_TERBANG, hargaAsing, hargaUpgrade } from '../data/barang.ts';
 import type { IdModul, IdStat, IdToko } from '../data/barang.ts';
 import { PLANET, cariLevel } from '../data/planet.ts';
 import { BEKAL, BEKAL_MARS, SENJATA } from '../data/senjata.ts';
@@ -27,14 +27,14 @@ export interface Simpanan {
   /** Akhir cerita penuh sudah ditonton. */ tamat: boolean;
   /** Id level yang Surat Telat-nya sudah ditemukan dan sudah diantar. */ surat: string[]; diantar: string[]; mati: number; perjalanan: Perjalanan | null;
   /** Planet yang sedang ditinggali. */ planet: string; /** Planet selain Bumi yang pembukanya sudah ditonton, dan yang akhir ceritanya sudah. Bumi memakai `prolog` dan `tamat`. */ tiba: string[]; usai: string[];
-  /** Jawaban tiap pilihan cerita. Ikut menentukan akhir game. */ pilih: Record<string, string>; /** Bintang tiap stage, kuncinya `level/stage`. */ nilai: Record<string, number>;
+  /** Jawaban tiap pilihan cerita. Ikut menentukan akhir game. */ pilih: Record<string, string>; /** Stage yang ditamatkan sejak upgrade terakhir, dihitung setelah Bumi tamat. */ uji: number; /** Bintang tiap stage, kuncinya `level/stage`. */ nilai: Record<string, number>;
 }
 
 export const simpananBaru = (): Simpanan => ({
   versi: 1, bank: 0, inti: 0, stat: { lambung: 0, reaktor: 0, meriam: 0, sirip: 0 }, bentuk: 0,
   modul: [], dipasang: [], toko: { sel: 0, asuransi: 0, kacamata: 0, slot: 0 }, senjata: 'stempel', gudang: ['stempel'],
   selesai: [], prolog: false, tamat: false, surat: [], diantar: [], mati: 0, perjalanan: null,
-  planet: 'bumi', tiba: [], usai: [], pilih: {}, nilai: {},
+  planet: 'bumi', tiba: [], usai: [], pilih: {}, uji: 0, nilai: {},
 });
 
 function ubah(s: Simpanan, f: (b: Simpanan) => void): Simpanan {
@@ -52,9 +52,14 @@ export const totalUpgrade = (s: Simpanan) => Object.values(s.stat).reduce((a, b)
 export const jumlahSlot = (s: Simpanan) => 2 + s.toko.slot;
 
 export const batasStat = (s: Pick<Simpanan, 'tamat'>) => s.tamat ? STAT_MAKS_JAUH : STAT_MAKS;
-export const bisaUpgrade = (s: Simpanan, id: IdStat) => s.stat[id] < batasStat(s) && s.bank >= hargaUpgrade(totalUpgrade(s));
+/** Berapa stage yang harus diterbangi untuk satu upgrade. Di Bumi bebas. */
+export const stagePerUpgrade = (s: Pick<Simpanan, 'tamat' | 'usai'>) => !s.tamat ? 0 : s.usai.includes('mars') ? UJI_TERBANG.jauh : UJI_TERBANG.mars;
+/** Sisa stage sebelum Mbok mau mengelas lagi. */
+export const sisaUji = (s: Simpanan) => Math.max(0, stagePerUpgrade(s) - s.uji);
+export const bisaUpgrade = (s: Simpanan, id: IdStat) => !sisaUji(s) && s.stat[id] < batasStat(s) && s.bank >= hargaUpgrade(totalUpgrade(s));
 export const upgrade = (s: Simpanan, id: IdStat) => !bisaUpgrade(s, id) ? s : ubah(s, (b) => {
   b.bank -= hargaUpgrade(totalUpgrade(s));
+  b.uji -= stagePerUpgrade(s);
   b.stat[id]++;
 });
 
@@ -170,6 +175,7 @@ export const selesaiStage = (s: Simpanan, dapat: number, acak?: () => number) =>
   const p = jalan(b), lv = cariLevel(p.level);
   p.palka.serpih += dapat;
   p.bangkai = null;
+  if (b.tamat) b.uji++;
   if (p.stage < lv.stage.length - 1) { p.stage++; p.tawaran = tawarkanBekal(p.bekal, acak, !!lv.stage[p.stage]!.amarah); return; }
   const pertama = !b.selesai.includes(lv.id);
   b.bank += p.palka.serpih + Math.round(lv.bonus * (pertama ? 1 : BONUS_ULANG));

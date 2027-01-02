@@ -165,6 +165,8 @@ Tes menjaga keempatnya setara melawan boss. **Bekal**: di tiap pos pemain memili
 - Pulang dari menu jeda dihitung sama dengan gagal lalu pulang.
 - Mengulang level yang sudah tamat memberi 35% bonus.
 - Harga upgrade ke-n (mulai 0): `50 + 24n + 2n²`, dihitung dari jumlah semua upgrade.
+- Setelah Bumi tamat, satu upgrade juga butuh 2 stage yang ditamatkan (`UJI_TERBANG`), dan 3 stage setelah Mars tamat. Hitungannya di `Simpanan.uji`, boleh ditabung, dan mengulang stage ikut dihitung. Sebelum Bumi tamat tidak ada batas ini.
+- `DefStage.acuan` adalah jumlah upgrade yang dipakai waktu angka stage ditulis. Tiap upgrade di atasnya membuat semua serangan 5% lebih sakit (`IKUT`), jadi 20% tiap empat upgrade. Bumi tidak punya acuan.
 - Togar menjual modul dari level yang sudah tamat seharga 1,8x. Lebih mahal, tapi langsung aman.
 - Surat Telat yang ketemu tersimpan saat itu juga, walau stagenya gagal. Diantar sekali dari tab Surat Telat.
 

@@ -101,7 +101,7 @@ button[aria-disabled=true] { cursor: not-allowed; }
 .bekal ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.7rem; margin-top: 0.35rem; } .bekal li { display: grid; }
 #layar .bekal button { display: grid; align-content: start; gap: 0.2rem; padding: 0.7rem 0.85rem 0.85rem; background: linear-gradient(160deg, #f8e7bf, #dfbd7c); color: var(--tinta); border-bottom: 5px solid #8f1f14; } #layar .bekal button:hover { background: #fff4d6; } .bekal button b { font: 600 1.4rem/1.05 var(--judul); color: #7c1a14; } .bekal button span { line-height: 1.25; } .bekal .ikon { width: 2.3rem; height: 2.3rem; } .bekal .ikon path { stroke: #8f1f14; }
 .bawaan { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; } .bawaan li { display: flex; align-items: center; gap: 0.4rem; } .bawaan .ikon { width: 1.6rem; height: 1.6rem; } .bawaan .ikon path { stroke: var(--asing); }
-.saran { color: var(--bahaya); font-weight: 700; } .saran.cukup { color: var(--asing); } .redup { color: var(--redup); }
+.saran { color: var(--bahaya); font-weight: 700; } .saran.cukup { color: var(--asing); } .redup { color: var(--redup); } .las { font-size: 0.95rem; line-height: 1.3; } .las strong { color: var(--emas); } .rak section > .las { padding: 0 0.8rem 0.5rem; }
 
 /* ---------- Dermaga ---------- */
 .hangar .atas { position: relative; z-index: 3; padding: 1.1rem 2.2rem 0.4rem; }

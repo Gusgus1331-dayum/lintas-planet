@@ -63,6 +63,16 @@ test('belanja tidak pernah membuat uang minus', () => {
   const p = P.selesaiStage(P.mulaiLevel(awal(), 'bumi-teluk'), MODUL.magnet.harga - 1);
   assert.equal(P.beliModul(p, 'magnet'), p);
 });
+test('setelah Bumi tamat, upgrade menunggu dua stage, dan tiga stage setelah Mars', () => {
+  const stage = (s: P.Simpanan, n: number) => { for (let i = 0; i < n; i++) s = P.selesaiStage(s.perjalanan ? s : P.mulaiLevel(s, 'bumi-teluk'), 0); return s; };
+  const bumi = P.upgrade(P.upgrade(awal({ bank: 9999 }), 'meriam'), 'meriam'); assert.equal(bumi.stat.meriam, 2, 'di Bumi bebas'); assert.equal(stage(bumi, 3).uji, 0, 'stage Bumi sebelum tamat tidak ditabung');
+  for (const [usai, tiap] of [[[], 2], [['mars'], 3]] as const) {
+    let s = awal({ bank: 9999, tamat: true, usai: [...usai] }); assert.equal(P.bisaUpgrade(s, 'meriam'), false);
+    s = stage(s, tiap - 1); assert.deepEqual([P.sisaUji(s), P.bisaUpgrade(s, 'meriam')], [1, false]);
+    s = P.upgrade(stage(s, 1), 'meriam'); assert.deepEqual([s.stat.meriam, s.uji], [1, 0]); assert.equal(P.upgrade(s, 'meriam'), s);
+  }
+  const lama = JSON.parse(JSON.stringify(awal({ tamat: true }))); delete lama.uji; assert.equal(bacaSimpanan(JSON.stringify(lama))!.uji, 0, 'simpanan lama tetap terbaca');
+});
 test('berubah bentuk butuh upgrade, inti, dan serpih', () => {
   const siap = awal({ bank: 150, inti: 1, stat: { lambung: 1, reaktor: 1, meriam: 1, sirip: 1 } });
   assert.equal(P.berubah(siap).bentuk, 1);

@@ -23,7 +23,7 @@ export function bacaSimpanan(teks: string): Simpanan | null {
   const m = objek(mentah);
   if (m.versi !== 1) return null;
   const s = simpananBaru(), stat = objek(m.stat), toko = objek(m.toko);
-  s.bank = angka(m.bank); s.inti = angka(m.inti, 12); s.mati = angka(m.mati);
+  s.bank = angka(m.bank); s.inti = angka(m.inti, 12); s.mati = angka(m.mati); s.uji = angka(m.uji);
   s.bentuk = angka(m.bentuk, BENTUK.length - 1);
   s.prolog = m.prolog === true;
   s.tamat = m.tamat === true;

@@ -9,6 +9,7 @@ import { MARS } from '../src/data/mars.ts';
 import { SENJATA } from '../src/data/senjata.ts';
 import type { IdSenjata } from '../src/data/senjata.ts';
 import type { DefStage, JenisMusuh } from '../src/data/tipe.ts';
+import type { Simpanan } from '../src/aturan/progres.ts';
 import { kapalUji, rata } from './bantu.ts';
 
 const dasar: DefStage = { ...MARS.level[0]!.stage[0]!, isi: {}, pola: [], panjang: 4000 };
@@ -81,6 +82,10 @@ test('serpih yang tersedia di tiap stage Mars tidak meledak', () => {
   const DASAR: Partial<Record<JenisMusuh, number>> = { puing: 3, drone: 12, turet: 14, penyergap: 13, nyamuk: 14, tameng: 18, penembak: 18, toa: 14, seragam: 16 };
   const kini = (j: JenisMusuh) => j === 'regu' ? 9 : (SIFAT_MARS[j]?.serpih ?? DASAR[j] ?? 0) * (j === 'drone' || j === 'penyergap' ? 3 : 1);
   for (const l of MARS.level) for (const s of l.stage) { const n = Object.entries(s.isi).reduce((a, [j, k]) => a + kini(j as JenisMusuh) * k!, 0); assert.ok(n <= 230, `${s.nama}: ${n} serpih`); }
+});
+test('serangan di Mars ikut lebih sakit 20% tiap empat upgrade, di Bumi tidak', () => {
+  const luka = (st: DefStage, stat: Partial<Simpanan['stat']>) => { const d = buatDunia({ ...st, isi: {}, pola: [] }, kapalUji({ stat: { lambung: 3, reaktor: 3, meriam: 3, sirip: 3, ...stat } })), awal = d.nyawa; d.peluru.push({ x: d.x, y: d.y, z: 1, vx: 0, vy: 0, vz: -30, r: 1, rusak: 50, kawan: false }); for (let i = 0; i < 20; i++) langkah(d, DIAM); return awal - d.nyawa; };
+  const bumi = BUMI.level[0]!.stage[0]!; assert.equal(luka(dasar, {}), 50); assert.equal(Math.round(luka(dasar, { reaktor: 7 })), 60); assert.equal(Math.round(luka(dasar, { reaktor: 7, meriam: 7, sirip: 7, lambung: 7 })), 90); assert.equal(luka(bumi, { reaktor: 7 }), 50);
 });
 test('Bumi tidak ikut berubah', () => {
   for (const l of BUMI.level) for (const s of l.stage) { assert.ok(!s.amarah && !('regu' in s.isi), s.nama); }

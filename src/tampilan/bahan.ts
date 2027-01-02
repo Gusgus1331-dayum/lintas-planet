@@ -10,6 +10,7 @@ export const bersama = {
   uLangit: { value: null as THREE.Texture | null },
   /** kepadatan, susut per tinggi, tinggi dasar, batas paling tebal */ uKabut: { value: new THREE.Vector4(0.002, 0, 0, 1) },
   uKabutWarna: { value: new THREE.Color(1, 1, 1) },
+  /** Di bawah tinggi ini semua benda larut ke lautan awan. */ uAwan: { value: -1e6 },
   uSurya: { value: new THREE.Vector3(0, 1, 0) }, uSuryaWarna: { value: new THREE.Color(1, 1, 1) },
   uWaktu: { value: 0 }, uTempuh: { value: 0 },
   /** Lengkung jalan di depan, diisi `lengkungkan`. */ uBelok: { value: new Float32Array(LENGKUNG.n * 4) },
@@ -142,10 +143,13 @@ export class PabrikBahan {
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vMat, vNyala, vTex, vNo, vPosDunia; flat varying mat3 vPutar; flat varying float vBenih; flat varying vec2 vLain;
-          uniform sampler2D tWarna, tArah, tWarna2, tArah2; uniform float uSkala, uLekuk, uWaktu, uIkut, uTepi, uIsi, uJendela, uDekat, uRiak; uniform vec2 uSamar; uniform vec3 uKilat; ${KABUT_PARS} ${DERAU}`)
+          uniform sampler2D tWarna, tArah, tWarna2, tArah2; uniform float uSkala, uLekuk, uWaktu, uIkut, uTepi, uIsi, uJendela, uDekat, uRiak, uAwan; uniform vec2 uSamar; uniform vec3 uKilat; ${KABUT_PARS} ${DERAU}`)
         .replace('#include <map_fragment>', `
           #ifdef LARUT
             if (smoothstep(LARUT - 12., LARUT + 12., vTex.y + (texture2D(tWarna, vTex.xz * .02).r - .5) * 16.) < ${TITIK}) discard;
+          #endif
+          #ifndef LARUT
+            if (vPosDunia.y < uAwan + 20. && smoothstep(uAwan - 12., uAwan + 12., vPosDunia.y) < ${TITIK}) discard;
           #endif
           // 0 belum ada, 1 utuh. Titiknya penuh lebih dulu selagi warnanya masih warna udara, jadi yang terlihat siluet tipis yang pelan-pelan berisi.
           float ada = (1. - vLain.x) * (1. - smoothstep(uSamar.y, uSamar.x, -vPosDunia.z));
@@ -201,6 +205,8 @@ export class PabrikBahan {
         .replace('#include <opaque_fragment>', `outgoingLight = beriKabut(outgoingLight, vPosDunia);
           #ifdef LARUT
             outgoingLight = mix((uSuryaWarna * .15 + .12) * uTerang, outgoingLight, smoothstep(LARUT - 6., LARUT + 24., vTex.y)); // warnanya sudah warna awan sebelum titiknya menipis
+          #else
+            if (vPosDunia.y < uAwan + 24.) outgoingLight = mix((uSuryaWarna * .15 + .12) * uTerang, outgoingLight, smoothstep(uAwan - 6., uAwan + 24., vPosDunia.y));
           #endif
           if (ada < 1.) outgoingLight = mix(udara(normalize(vPosDunia - cameraPosition)), outgoingLight, smoothstep(.12, 1., ada));
           #include <opaque_fragment>`);

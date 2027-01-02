@@ -7,7 +7,7 @@ import type { Dunia } from '../../../aturan/simulasi.ts';
 import type { IdTempat } from '../../../data/tipe.ts';
 import { bahanSendiri, bersama } from '../../bahan.ts';
 import type { OpsiBahan } from '../../bahan.ts';
-import { BESI, KARAT, NOL, PI, bagian, batu, bola, bubut, cincin, gabung, kotak, nyala, papan, tabung, tiang } from '../../rakit.ts';
+import { BESI, KARAT, NOL, PI, bagian, batu, bola, bubut, cincin, gabung, kaki, kotak, nyala, papan, tabung, tiang } from '../../rakit.ts';
 import type { Kulit } from '../../rakit.ts';
 import { HIJAU, RUPA, mulus } from '../../tanda.ts';
 import { rangka } from '../musuh.ts';
@@ -20,6 +20,8 @@ const kali = <T>(n: number, f: (i: number) => T) => Array.from({ length: n }, (_
 const tegak = (t: readonly (readonly [number, number])[], tebal: number) => papan(t, tebal).rotateX(-PI / 2);
 /** Di tempat ini yang roboh bangkai kapal. Selain itu tebing batu. */
 const KAPAL_MATI = new Set<IdTempat>(['karat', 'bangkai', 'benteng']);
+/** Di sini jalannya melayang jauh di atas dasar jurang, jadi semua yang berdiri butuh kaki batu. */
+const DALAM = new Set<IdTempat>(['jurang', 'puncak']);
 
 /** Rusuk lengkung: setengah lingkaran di atas, kaki lurus di bawah. */
 const lengkung = (r: number, tebal: number, k: Kulit, z: number) => [bagian(cincin(r, tebal, 14, 6, PI), k, [0, 5, z], NOL, [1, 1.45, 1]), ...[-1, 1].map((s) => bagian(kotak(tebal * 2, 22, tebal * 2), k, [s * r, -6, z]))];
@@ -82,6 +84,7 @@ function gambarAntena(b: Bahaya, d: Dunia, a: AlatBahaya, dt: number) {
     const x = incar(b, i), putar = Math.atan2(x - s.x0, Math.max(6, z)), m = rebah(q, b.aba, 1), ada = Math.min(1, (a.w - s.sejak) / 0.8, mulus(230, 170, z)), kedip = 0.5 + 4 * Math.exp(-(((d.ketuk * (q > -1 ? 4 : q > -b.aba ? 2 : 1)) % 1 + 1) % 1) * 4);
     const ex = Math.sin(putar) * Math.sin(m), ey = Math.cos(m), ez = Math.cos(putar) * Math.sin(m), rz = -Math.asin(ex), rx = Math.atan2(ez, ey);
     a.taruh('jlMenara', s.x0, TANAH, z, 1, rx, 0, rz, 0xffffff, 1, 1, 1, ada); a.taruh('jlTapak', s.x0, TANAH, z, 1, 0, 0, 0, 0xffffff, 1, 1, 1, ada);
+    if (DALAM.has(d.stage.tempat)) a.taruh('jlKaki', s.x0, 0, z, 1, 0, b.id + i, 0, 0xffffff, 1, 1, 1, ada);
     a.taruh('jlLampu', s.x0 + ex * (H + 2.4), TANAH + ey * (H + 2.4), z - ez * (H + 2.4), 1.1, 0, 0, 0, 0xffb860, 1.1, kedip * ada);
     if (!dt || a.tenang) return;
     const langkah = Math.floor(q + b.aba); if (q >= -b.aba && langkah !== s.retak && q < 0) { s.retak = langkah; debu(a, s.x0, TANAH + 1, z - 1, 4, 2.4); a.hambur({ x: s.x0, y: TANAH + 2, z: z - 2, n: 9, warna: 0xffb050, ukuran: 0.22, laju: 17, umur: 0.6, terang: 6, berat: 18 }); }
@@ -89,15 +92,15 @@ function gambarAntena(b: Bahaya, d: Dunia, a: AlatBahaya, dt: number) {
   });
 }
 function gambarRuntuh(b: Bahaya, d: Dunia, a: AlatBahaya, dt: number) {
-  const q = d.ketuk - b.t, satu = d.spb * 40, kapal = KAPAL_MATI.has(d.stage.tempat), H = TINGGI.runtuh;
+  const q = d.ketuk - b.t, satu = d.spb * 40, kapal = KAPAL_MATI.has(d.stage.tempat), dalam = DALAM.has(d.stage.tempat), H = TINGGI.runtuh;
   tegakkan(b, a).forEach((s, i) => {
     const z = 15 - q * satu, x = incar(b, i); if (z > 230) return;
     const m = rebah(q, b.aba, 0.6), ada = Math.min(1, (a.w - s.sejak) / 0.8, mulus(230, 170, z));
-    if (z > -30) { a.taruh(kapal ? 'jlLempeng' : 'jlTebing', x, TANAH - 1, z, 1, m, 0, 0, 0xffffff, 1, 1, 1, ada); a.taruh(kapal ? 'jlPuing' : 'jlBatu', x, TANAH - 0.5, z + 1.5, 4.6, 0.4, b.id, 0, 0xffffff, 3, 1, 1.6, ada); }
+    if (z > -30) { a.taruh(kapal ? 'jlLempeng' : 'jlTebing', x, TANAH - 1, z, 1, m, 0, 0, 0xffffff, 1, 1, 1, ada); a.taruh(kapal ? 'jlPuing' : 'jlBatu', x, TANAH - 0.5, z + 1.5, 4.6, 0.4, b.id, 0, 0xffffff, 3, 1, 1.6, ada); if (dalam) a.taruh('jlKaki', x, 0, z, 1.7, 0, b.id + i, 0, 0xffffff, 1.2, 1, 1, ada); }
     // Bongkahannya lepas waktu mendarat dan memantul melewati kapal, tetap di dalam lajurnya.
     if (q > -0.5) for (let n = 0; n < 11; n++) {
       const u = (q + 0.5 - acak(n + b.id) * 0.35) * d.spb; if (u < 0 || u > 1.7) continue;
-      const bx = x + (acak(n * 3 + b.id) - 0.5) * 8.4, tinggi = 14 - n * 1.5, T = Math.sqrt((tinggi + 11) / 32), y = u < T ? tinggi - 32 * u * u : TANAH + 1.5 + Math.abs(Math.sin((u - T) * 5)) * 5 * Math.exp(-(u - T) * 2.4);
+      const bx = x + (acak(n * 3 + b.id) - 0.5) * 8.4, tinggi = 14 - n * 1.5, T = Math.sqrt((tinggi + 11) / 32), y = dalam || u < T ? tinggi - 32 * u * u : TANAH + 1.5 + Math.abs(Math.sin((u - T) * 5)) * 5 * Math.exp(-(u - T) * 2.4);
       a.taruh(kapal ? 'jlPuing' : 'jlBatu', bx, y, 13 - acak(n * 7 + b.id) * 12 - u * 24, 0.55 + acak(n * 5 + b.id) * 1.15, u * (4 + n % 3), n, u * 3, 0xffffff, undefined, 1, undefined, Math.min(1, u * 9));
     }
     if (!dt || a.tenang) return;
@@ -144,6 +147,7 @@ export const jalan: KelompokBahaya = {
       bagian(bubut([[-0.6, 0.3], [0, 1.6], [0.9, 3.3], [1.7, 4.2]], 22), KREM, [0, 38, 1.2], NOL, 1, true), bagian(bubut([[1.7, 4.2], [0.95, 3.2], [0.1, 1.5], [-0.4, 0]], 22), LAMBUNG, [0, 38, 1.2], NOL, 1, true), bagian(cincin(4.2, 0.16, 26, 6), KARAT, [0, 38, 2.9], NOL, 1, true), bagian(tabung(0.1, 0.1, 3.4, 5), BESI, [0, 38, 2.6], [PI / 2, 0, 0]), bagian(bola(0.4, 8), KREM, [0, 38, 4.2]),
       bagian(tabung(0.12, 0.12, 9, 5), BESI, [0, 44.5, 0], [0, 0, PI / 2]), bagian(tabung(0.12, 0.12, 6, 5), BESI, [0, 42, 0], [0, 0, PI / 2]), bagian(tabung(2.4, 2.4, 0.3, 10), LAMBUNG, [0, 26, 0]))],
     jlTapak: [8, RONGSOK, () => gabung(bagian(kotak(5.4, 1.6, 5.4), GELAP, [0, -0.6, 0]), bagian(kotak(4.2, 18, 4.2), LAMBUNG, [0, -10, 0]), ...kali(4, (i) => bagian(kotak(0.5, 2.6, 0.5), KARAT, [i % 2 ? 2 : -2, 0.8, i < 2 ? 2 : -2])))],
+    jlKaki: [14, CADAS, () => gabung(bagian(kaki(3.3, TANAH - 1.2, 145), TEBING_TUA), bagian(batu(4.2, 146, 0.4, 2, [1, 0.3, 1]), TEBING, [0, TANAH - 1.6, 0]))],
     jlLampu: [8, { tekstur: 'polos', samar: 'benda' }, () => bagian(bola(0.62, 10), nyala(0xffffff, 1), NOL, NOL, 1, true)],
     // Lambung kapal yang berdiri tegak: tepi atasnya sobek, rusuknya kelihatan, jendelanya bolong.
     jlLempeng: [6, RONGSOK, () => gabung(bagian(tegak([[-5, 0], [5, 0], [5.2, 28], [3.6, 31], [3.1, 29], [1.6, 36], [0.2, 31.5], [-1.4, 34], [-2.4, 30], [-4.2, 32.5], [-5.1, 26]], 1), LAMBUNG), ...kali(6, (i) => bagian(kotak(10.4, 0.7, 1.5), i % 2 ? KARAT : GELAP, [0, 3 + i * 4.8, 0.7])), ...[-3.6, 3.6].map((x) => bagian(kotak(0.6, 29, 1.4), KARAT, [x, 14.5, 0.8])),
@@ -154,7 +158,7 @@ export const jalan: KelompokBahaya = {
     jlBom: [16, { tekstur: 'logam', skala: 0.32, lekuk: 0.9, isi: 0.3, samar: 'benda' }, () => gabung(bagian(bubut([[-1.1, 0.16], [-0.7, 0.4], [0, 0.78], [0.5, 0.74], [0.95, 0.42], [1.2, 0]], 16).rotateX(-PI / 2), { w: 0x59646c, k: 0.6, l: 0.5 }, NOL, NOL, 1, true), bagian(cincin(0.8, 0.09, 20, 6), nyala(0xffa040, 2.4), [0, 0.2, 0], [PI / 2, 0, 0], 1, true), bagian(bola(0.2, 8), nyala(0xffd080, 3), [0, 1.2, 0]), ...kali(4, (i) => bagian(kotak(0.07, 0.8, 0.62), KARAT, [Math.sin(i * PI / 2) * 0.42, -1.15, Math.cos(i * PI / 2) * 0.42], [0, i * PI / 2, 0])))],
     // Lorong sepanjang RUAS satuan, mulutnya di z 0 dan masuk menjauhi pemain.
     jlLorong: [12, RONGSOK, () => gabung(...kali(4, (i) => lengkung(7, i % 2 ? 0.42 : 0.62, i % 2 ? KARAT : LAMBUNG, -1 - i * 8)).flat(), ...[-1, 1].flatMap((s) => [bagian(kotak(0.5, 17, RUAS), LAMBUNG, [s * 7.4, -9.5, -RUAS / 2]), ...kali(3, (i) => bagian(kotak(0.3, 1.2, RUAS), i % 2 ? KARAT : GELAP, [s * 7.05, -14 + i * 5.4, -RUAS / 2])), bagian(kotak(0.4, 5.4, RUAS), GELAP, [s * 7.1, 3.4, -RUAS / 2]), ...kali(3, (i) => bagian(kotak(0.5, 5, 5.4), KARAT, [s * 5.7, 11.2, -4.5 - i * 8.6], [0, 0, s * 0.62]))]), bagian(kotak(5, 0.5, RUAS), LAMBUNG, [0, 15.4, -RUAS / 2]), ...lentera(6.3))],
-    jlCeruk: [12, CADAS, () => gabung(...[-1, 1].flatMap((s) => kali(4, (i) => bagian(tiang(2.9, -26, 14 + (i * 7 + s) % 5, 160 + i * 2 + s, 0.45, 8, 10, (t) => 1.15 - 0.25 * t), i % 2 ? TEBING : TEBING_TUA, [s * 8.9, 0, -3.2 - i * 6.6], NOL, [1, 1, 1.35]))), ...kali(3, (i) => bagian(batu(5.4, 175 + i, 0.4, 2, [1.9, 0.5, 0.9]), i % 2 ? TEBING_TUA : TEBING, [0, 17 + i % 2, -4.5 - i * 8.5])), ...lentera(5.7))],
+    jlCeruk: [12, CADAS, () => gabung(...[-1, 1].flatMap((s) => kali(4, (i) => bagian(tiang(2.9, -26, 14 + (i * 7 + s) % 5, 160 + i * 2 + s, 0.45, 8, 10, (t) => 1.15 - 0.25 * t), i % 2 ? TEBING : TEBING_TUA, [s * 8.9, 0, -3.2 - i * 6.6], NOL, [1, 1, 1.35]))), ...[-1, 1].flatMap((s) => [0, 1].map((i) => bagian(kaki(3.4, -22, 190 + i * 2 + s), TEBING_TUA, [s * 9.6, 0, -6.5 - i * 13.2], NOL, [1, 1, 1.9]))), ...kali(3, (i) => bagian(batu(5.4, 175 + i, 0.4, 2, [1.9, 0.5, 0.9]), i % 2 ? TEBING_TUA : TEBING, [0, 17 + i % 2, -4.5 - i * 8.5])), ...lentera(5.7))],
     jlBibir: [6, { tekstur: 'polos', samar: 'benda' }, () => gabung(...[-1, 1].map((s) => bagian(kotak(0.16, 20, 0.16), nyala(0xffffff, 1.6), [s * 5.6, -2, 0])), bagian(cincin(5.6, 0.08, 20, 5, PI), nyala(0xffffff, 1.6), [0, 8, 0], NOL, [1, 0.8, 1], true))],
     jlPasir: [220, bahanBadai, () => new THREE.PlaneGeometry(1, 1, 10, 6)],
   },

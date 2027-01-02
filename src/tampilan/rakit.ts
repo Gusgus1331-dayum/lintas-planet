@@ -66,6 +66,9 @@ export function tiang(r: number, bawah: number, atas: number, benih: number, kas
   return g;
 }
 
+/** Kaki batu yang melebar sampai dasar jurang, supaya yang berdiri di atasnya tidak melayang. Dasar terdalam di Mars ada di -98. */
+export const kaki = (r: number, atas: number, benih: number) => tiang(r, -106, atas, benih, 0.5, 9, 14, (t) => 1 + 1.7 * Math.max(0, 1 - t) ** 1.6);
+
 export const LOGAM: Kulit = { w: 0x8d979c, k: 0.7, l: 1 }, BESI: Kulit = { w: 0x3a4348, k: 0.75, l: 0.9 }, KULIT_MUSUH: Kulit = { w: 0x4a2a2c, k: 0.6, l: 0.8 }, KARAT: Kulit = { w: 0x8a4a2a, k: 0.95, l: 0.5 };
 export const nyala = (w: number, n = 4): Kulit => ({ w, k: 0.4, n });
 export const PUTIH = nyala(0xffffff, 1);

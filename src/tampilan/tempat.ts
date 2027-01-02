@@ -23,6 +23,7 @@ export interface Suasana {
   /** Puting debu yang berputar di cakrawala, 0 sampai 1. */ puting?: number;
   kabut: { padat: number; susut: number; dasar: number; batas: number; warna: number; terang: number };
   pajanan: number; /** Warna film: pengali terang, warna bayangan, kejenuhan. */ film: { terang: V3; gelap: V3; jenuh: number };
+  /** Di bawah tinggi ini semua benda larut ke lautan awan. */ larut?: number;
   awan?: { bawah: number; atas: number; tutup: number; padat: number; teduh: number; terang: number; /** Awan jadi lantai di tengah dan menjulang di samping, 0 sampai 1. */ menara?: boolean | number; /** Kilat jauh di dalam awan, pas ketukan. */ kilat?: number };
   medan?: 'pulau' | 'puncak' | 'hutan' | 'ngarai' | 'kawah' | 'bulan' | 'dermaga' | 'kota' | IdMedanMars;
   air?: { dalam: number; dangkal: number; ombak: number; lampu: number; /** Buih yang menyala di tiap ketukan. */ nyala?: number };

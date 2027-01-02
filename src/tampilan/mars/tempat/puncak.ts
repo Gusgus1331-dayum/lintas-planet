@@ -13,7 +13,7 @@ const fobos: Raksasa = { benda: 'fobosJauh', dari: [0.56, 0.34, -0.95], ke: [0.4
 const deimos: Raksasa = { benda: 'deimosJauh', dari: [-0.2, 0.3, -1], ke: [-0.3, 0.32, -1], jarak: 900, skala: 5.5, putar: [0.4, 0.2, -0.3], bahan: KULIT };
 
 export const SUASANA: Suasana = {
-  ...dasar, medan: 'olympus', surya: [0.8, 0.34, 0.42], suryaWarna: 0xffc898, suryaKuat: 5, piringan: 0.012, bintang: 1.45, galaksi: [0.62, 0.62, 0.42],
+  ...dasar, medan: 'olympus', larut: LAUT - 4, surya: [0.8, 0.34, 0.42], suryaWarna: 0xffc898, suryaKuat: 5, piringan: 0.012, bintang: 1.45, galaksi: [0.62, 0.62, 0.42],
   langit: { atas: 0x020207, ufuk: 0xd0683a, tanah: 0xa8542c, terang: 0.7, terangTanah: 0.8, campur: 1, tipis: 1 }, pantul: 1.4,
   kabut: { padat: 0.0022, susut: 0.05, dasar: LAUT, batas: 0.96, warna: 0xffd8b8, terang: 0.9 },
   awan: { bawah: -96, atas: -2, tutup: 0.9, padat: 2.4, teduh: 0xa8522c, terang: 0.55, menara: true, kilat: 5 },

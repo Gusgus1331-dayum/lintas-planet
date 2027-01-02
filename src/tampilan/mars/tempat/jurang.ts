@@ -10,7 +10,7 @@ import { lembar } from '../../tirai.ts';
 import { dasar, pasir } from './dasar.ts';
 
 export const SUASANA: Suasana = {
-  ...dasar, medan: 'jurang', surya: [0.52, 0.4, -0.76], suryaWarna: 0xffc48a, suryaKuat: 5, piringan: 0.016, bintang: 0.3,
+  ...dasar, medan: 'jurang', larut: [-1e6, -54, -15], surya: [0.52, 0.4, -0.76], suryaWarna: 0xffc48a, suryaKuat: 5, piringan: 0.016, bintang: 0.3,
   langit: { atas: 0x8a2a1a, ufuk: 0xf0a060, tanah: 0x8a4424, terang: 0.8, terangTanah: 0.8, campur: 0.85, debu: 1.4, serat: 0.7 }, pantul: 1.7,
   kabut: { padat: 0.0026, susut: 0.032, dasar: -14, batas: 0.97, warna: 0xffe6cc, terang: 0.92 },
   pajanan: 0.95, film: { terang: [1.06, 0.99, 0.9], gelap: [0.026, 0.012, 0.018], jenuh: 1.02 },

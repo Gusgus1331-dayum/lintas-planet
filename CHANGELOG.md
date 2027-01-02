@@ -7,7 +7,7 @@ Versi terbaru di atas. Angka tengah naik untuk fitur atau planet baru, angka ter
 - Setelah Bumi tamat, satu upgrade butuh 2 stage yang ditamatkan, selain serpih. Setelah Mars tamat jadi 3 stage. Stage boleh ditabung. Upgrade yang sudah dimiliki tidak hilang, tapi hitungannya mulai dari nol.
 - Tiap upgrade di atas 12 membuat semua serangan di Mars 5% lebih sakit, jadi 20% tiap empat upgrade. Angkanya tampil di meja las dan di tab Kapal. Kesulitan Bumi tidak berubah.
 - Pelontar mortir maju selangkah tiap habis melempar. Dulu dia diam di luar jangkauan Amplop Sobek, jadi tidak pernah bisa jatuh.
-- Tiang, antena, tebing, dan lorong badai di Pawai Terakhir dan Puncak Olympus berdiri di kaki batu sampai dasar jurang. Di Olympus kakinya tenggelam di lautan awan. Area kenanya tidak berubah.
+- Tiang, antena, tebing, dan lorong badai di Pawai Terakhir dan Puncak Olympus berdiri di kaki batu sampai dasar jurang. Kakinya pelan-pelan hilang ditelan kabut yang bergulung, jadi terasa tinggi dan tidak kelihatan ujungnya. Area kenanya tidak berubah.
 
 ## 2.12.0 (2027-01-01): Kroco berwajah, angin, dan potret baru
 

@@ -172,7 +172,7 @@ export class Tampilan {
     const s = this.#asal = this.#suasana = suasana(id, stage), pantul = setelan.cahaya > 0;
     if (id !== this.#tempat || stage !== this.#stage) { this.#gelap = 1; this.#hadap = 0; }
     this.#tempat = id; this.#stage = stage; this.#detail = setelan.detail; this.#pindah = 0;
-    bersama.uKabut.value.set(s.kabut.padat, s.kabut.susut, s.kabut.dasar, s.kabut.batas); bersama.uKabutWarna.value.set(s.kabut.warna).multiplyScalar(s.kabut.terang); bersama.uAwan.value = s.larut ?? -1e6;
+    bersama.uKabut.value.set(s.kabut.padat, s.kabut.susut, s.kabut.dasar, s.kabut.batas); bersama.uKabutWarna.value.set(s.kabut.warna).multiplyScalar(s.kabut.terang); bersama.uAwan.value.fromArray(s.larut ?? [-1e6, -1e6, -1e6]);
     this.#langit.atur(s, this.#adegan);
     if (!pantul) this.#adegan.environment = null;
     this.#hemi.color.set(s.langit.atas).lerp(new THREE.Color(s.langit.ufuk), 0.6); this.#hemi.groundColor.set(s.langit.tanah);
@@ -187,7 +187,7 @@ export class Tampilan {
     const a = this.#asal, m = a.menuju; if (!m?.jadi) return;
     const [dari, ke] = m.antara ?? [0, 1], t = Math.round(mulus(dari, ke, bagian) * 60) / 60; if (t === this.#pindah) return;
     this.#pindah = t; const s = this.#suasana = alih(a, m.jadi, t), env = this.#adegan.environment;
-    bersama.uKabut.value.set(s.kabut.padat, s.kabut.susut, s.kabut.dasar, s.kabut.batas); bersama.uKabutWarna.value.set(s.kabut.warna).multiplyScalar(s.kabut.terang); bersama.uAwan.value = s.larut ?? -1e6;
+    bersama.uKabut.value.set(s.kabut.padat, s.kabut.susut, s.kabut.dasar, s.kabut.batas); bersama.uKabutWarna.value.set(s.kabut.warna).multiplyScalar(s.kabut.terang); bersama.uAwan.value.fromArray(s.larut ?? [-1e6, -1e6, -1e6]);
     this.#langit.atur(s, this.#adegan); if (!env) this.#adegan.environment = null;
     this.#surya.color.set(s.suryaWarna); this.#pasca.warna(s); this.#butir.atur(s.butir, setelan.efek); if (s.awan) this.#awan.rasa(s.awan);
   }

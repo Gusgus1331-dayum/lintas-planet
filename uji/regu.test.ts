@@ -33,6 +33,14 @@ test('kroco kecil mati sekali tembak dengan senjata apa pun, walau tanpa upgrade
     assert.equal(tembakan, 1, `${jenis} butuh ${tembakan} tembakan ${senjata} dengan ${n * 4} upgrade`);
   }
 });
+test('tiap musuh Mars bisa dijatuhkan dengan senjata apa pun sebelum dia pergi', () => {
+  for (const senjata of Object.keys(SENJATA) as IdSenjata[]) for (const jenis of ['penembak', 'toa', 'tameng', 'turet', 'seragam'] as JenisMusuh[]) {
+    const d = buatDunia({ ...dasar, isi: { [jenis]: 1 } }, kapalUji({ ...rata(4), bentuk: 2, senjata, gudang: [senjata] })); while (!d.musuh.length) langkah(d, DIAM);
+    const m = d.musuh[0]!; let jatuh = false;
+    for (let i = 0; i < 60 * 14 && !jatuh; i++) { d.x = m.x; d.y = m.y; d.vx = d.vy = 0; d.nyawa = d.kapal.nyawaMaks; d.tenaga = d.kapal.tenagaMaks; d.lelah = false; if (d.amarah) d.amarah.nilai = 0; d.kejadian.length = 0; langkah(d, { ...DIAM, tembak: true }); jatuh = d.kejadian.some((k) => k.jenis === 'hancur' && k.teks === jenis); }
+    assert.ok(jatuh, `${jenis} tidak pernah jatuh oleh ${senjata}`);
+  }
+});
 test('musuh besar ikut menebal, tapi upgrade tetap mengurangi tembakan', () => {
   const kuat = [3, 4, 5, 7].map((n) => kapalUji({ ...rata(n), bentuk: n > 4 ? 3 : 2 }).kerusakan);
   for (let i = 1; i < kuat.length; i++) { assert.ok(tebal(kuat[i]!) > tebal(kuat[i - 1]!)); assert.ok(kuat[i]! / tebal(kuat[i]!) > kuat[i - 1]! / tebal(kuat[i - 1]!) * 1.05, 'upgradenya tidak terasa'); }

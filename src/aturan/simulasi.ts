@@ -10,7 +10,7 @@ import type { Amarah } from './amarah.ts';
 import { SIFAT, adalahBahaya, ambilFrasa, buatBahaya, dalamBidang, jalurTinju, kenaBahaya, lamaFrasa, menetap, zLempar } from './bahaya.ts';
 import type { Bahaya } from './bahaya.ts';
 import type { Kapal } from './kapal.ts';
-import { BARIS, LEMAH, PANGGIL, SIFAT_MARS, banyakRegu, gerakRegu, mundurRegu, tebal, terbuka } from './regu.ts';
+import { BARIS, LEMAH, PANGGIL, SIFAT_MARS, banyakRegu, gerakRegu, jauhPelontar, mundurRegu, tebal, terbuka } from './regu.ts';
 import type { Regu } from './regu.ts';
 import { BATAS, DT, LAJU_MAJU, MULAI_LAGU, R_KAPAL, jepit } from './tetap.ts';
 
@@ -420,7 +420,8 @@ function gerakJaga(d: Dunia, m: Musuh) {
   const bar = Math.floor(d.ketuk / 4);
   if (m.jenis === 'penembak') {
     if (m.aba > 0) m.aba -= DT;
-    if (bar > m.jeda) { m.jeda = bar; m.aba = 0.5; d.bahaya.push(buatBahaya(d.idBaru++, 'mortir', Math.floor(d.ketuk), 3, { x: 'kamu', y: 'kamu' })); }
+    m.z += (jauhPelontar(m.urut) - m.z) * 2.5 * DT;
+    if (bar > m.jeda) { m.jeda = bar; m.urut++; m.aba = 0.5; d.bahaya.push(buatBahaya(d.idBaru++, 'mortir', Math.floor(d.ketuk), 3, { x: 'kamu', y: 'kamu' })); }
   } else if (m.aba > 0) { if ((m.aba -= DT) <= 0) tembakKe(d, m.x, m.y, m.z, d.x + d.vx * 0.5, d.y + d.vy * 0.5, 52, 16 * d.stage.kuat); }
   else if (bar > m.jeda && tamengTurun(d.ketuk)) { m.jeda = bar; m.aba = 0.4; }
 }

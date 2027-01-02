@@ -18,6 +18,9 @@ export const LEMAH = 3;
 /** Toa Kecil memanggil regu tiap sekian ketukan. Dua ketukan sebelumnya dia ambil napas. */
 export const PANGGIL = 8;
 
+/** Pelontar mulai dari jauh, lalu maju selangkah tiap habis melempar. Di langkah ketiga dia masuk jangkauan Amplop Sobek. */
+export const jauhPelontar = (lemparan: number) => Math.max(58, 92 - 13 * lemparan);
+
 const sisa = (n: number, m: number) => ((n % m) + m) % m;
 /** Titik lemah musuh ini sedang terbuka? Dipakai aturan dan tampilan, supaya yang menyala memang yang kena. */
 export function terbuka(m: Pick<Musuh, 'jenis' | 'aba' | 'pola' | 't'>, ketuk: number): boolean {
